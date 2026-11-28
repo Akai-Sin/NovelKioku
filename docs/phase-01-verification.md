@@ -14,3 +14,9 @@ Date: 2026-11-29 (Vietnam time)
 ## Release gate
 
 Pending local install with Node 24, lockfile generation, dependency review, quality checks, green CI, and demo preview. No real content allowed. No phase completion or release claimed.
+
+## CI follow-up
+
+- Run 46199420748: failed because the lockfile was missing.
+- Run 46200090956: lockfile generated and frozen installation succeeded; lint failed on postcss.config.mjs anonymous default export. Later gates skipped.
+- The generated lockfile is committed; restored mandatory frozen install and fixed PostCSS export. New CI result pending.

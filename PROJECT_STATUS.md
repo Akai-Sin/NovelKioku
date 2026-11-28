@@ -13,7 +13,7 @@
 - [x] Prepare unit tests and CI workflow
 - [x] Prepare roadmap, agent instructions, and acceptance checklist
 - [ ] Verify Windows environment and dependency installation
-- [ ] Generate and commit pnpm lockfile
+- [x] Generate and commit pnpm lockfile
 - [ ] Pass lint, typecheck, audit and production build
 - [x] Create/access private GitHub repository and push source
 - [ ] Verify GitHub Actions run
@@ -28,8 +28,8 @@
 
 ## Blockers
 
-npm registry DNS inaccessible in authoring environment. No Windows execution, remote CI or preview verified. No lockfile generated.
+npm registry DNS inaccessible in authoring environment. GitHub Actions generated and installed the lockfile successfully; ESLint flagged an anonymous default export. Fix committed; complete CI, Windows execution and preview still pending.
 
 ## Next action
 
-Clone the private repository, run README setup on Windows, commit the lockfile, and verify all remaining gates.
+Verify CI on the new commit, then clone the private repository, run README setup on Windows, and verify all remaining gates.
