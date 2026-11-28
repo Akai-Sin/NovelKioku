@@ -1,0 +1,16 @@
+# Phase 01 verification report
+
+Date: 2026-11-29 (Vietnam time)
+
+## Observed results
+
+- Authoring environment: Linux, Node.js 22.16.0, npm 10.9.2, Git 2.47.3; pnpm unavailable.
+- `node --test tests/*.test.mjs`: 4 passed, 0 failed. This verifies pure foundation configuration and the health payload, not the Next.js HTTP endpoint.
+- `git diff --cached --check`: passed.
+- npm registry DNS resolution failed (EAI_AGAIN); dependency installation and lockfile generation blocked. No framework build, lint, typecheck, audit, browser test or Windows execution verified.
+- GitHub: private repository Akai-Sin/NovelKioku access and push permission verified.
+- Vercel: project search returned no matching project. Supabase: project list empty. Cloudflare identity lookup succeeded. No resource creation, plan/quota verification, or billing changes performed.
+
+## Release gate
+
+Pending local install with Node 24, lockfile generation, dependency review, quality checks, green CI, and demo preview. No real content allowed. No phase completion or release claimed.

@@ -1,0 +1,36 @@
+# Phase 01 — Foundation
+
+## Scope
+
+Prepare tooling, source repository, demo shell, documentation and automated quality checks. No database schema, production auth, encryption implementation or real data yet.
+
+## Execution sequence
+
+| Step | Work | Evidence |
+| --- | --- | --- |
+| 01.1 | Verify Node 24, pnpm, Git on Windows | Tool versions and exit code |
+| 01.2 | Create private repository | Visibility and access verified |
+| 01.3 | Initialize scaffold and lock dependencies | Committed package and lockfile |
+| 01.4 | Validate source and run smoke checks | Lint, typecheck, tests, audit, build; local URLs |
+| 01.5 | Configure CI | Successful workflow run and protected main checks where available |
+| 01.6 | Verify cloud readiness and demo deployment | Vercel preview URL, verified account quotas; no real data |
+| 01.7 | Review and document | All acceptance items and status updated |
+
+## Acceptance
+
+- Local app starts on Windows with documented commands.
+- Home and health endpoint return expected results.
+- Lint, typecheck, unit tests, dependency audit (high/critical findings resolved) and production build pass.
+- Frozen lockfile install is reproducible; private repository and CI verified.
+- No real content, secrets, or unnecessary privileges; preview uses demo data only.
+- Cloud account eligibility and free-tier quotas checked. No billing enabled or paid resources created without approval.
+- Preview verified; deployment rollback path documented.
+- PROJECT_STATUS.md updated with evidence, blockers and phase closure.
+
+## Cloud readiness
+
+Vercel: confirm Hobby eligibility and deployment settings. Supabase: verify access and plan; do not initialize production schema until Phase 03. Cloudflare: confirm R2 eligibility and billing implications; do not enable billable features. Use separate environments and least privilege. No domain purchase required for Phase 01.
+
+## Rollback
+
+For preview use the previous known-good Git commit or remove the demo deployment; no persistent database changes are introduced in this phase.

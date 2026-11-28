@@ -1,0 +1,35 @@
+# NovelKioku — Project Status
+
+- Current phase: 01 — Foundation
+- Status: In progress; scaffold prepared, acceptance pending
+- Target milestone: v0.1.0 (not released)
+- Accepted phases: 0/12
+- Verified overall milestone progress: 0%
+
+## Phase 01
+
+- [x] Prepare scaffold and config files
+- [x] Prepare baseline secret hygiene rules and demo-only page
+- [x] Prepare unit tests and CI workflow
+- [x] Prepare roadmap, agent instructions, and acceptance checklist
+- [ ] Verify Windows environment and dependency installation
+- [ ] Generate and commit pnpm lockfile
+- [ ] Pass lint, typecheck, audit and production build
+- [x] Create/access private GitHub repository and push source
+- [ ] Verify GitHub Actions run
+- [ ] Verify Vercel preview and cloud account readiness
+
+## Verification
+
+- Four dependency-free Node tests passed on Node 22 (not the target Node 24).
+- Git whitespace check passed.
+- Vercel and Supabase read-only discovery succeeded; Cloudflare identity lookup succeeded. Account plans, quotas and deployment not verified.
+- See `docs/phase-01-verification.md`.
+
+## Blockers
+
+npm registry DNS inaccessible in authoring environment. No Windows execution, remote CI or preview verified. No lockfile generated.
+
+## Next action
+
+Clone the private repository, run README setup on Windows, commit the lockfile, and verify all remaining gates.
