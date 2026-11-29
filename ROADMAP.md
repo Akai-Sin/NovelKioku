@@ -16,3 +16,48 @@
 | 12 | Production & Release | 3% |
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
+
+## Research integration — 2026-11-29
+
+These additions preserve the existing 12 phases, phase weights, release target and acceptance status. They translate selected Data & Security Research findings into deliverables and validation gates. Recommendations below are planned work, not completed implementation. Keep the deployment cloud-first and free-tier-first; verify actual quotas, billing controls and portability before provisioning.
+
+| Phase | Research-backed additions | Acceptance evidence |
+| --- | --- | --- |
+| 01 — Foundation | Record architecture candidates, data classification, threat-model outline, secret hygiene, and research decision log. | Existing Phase 01 verification gates remain unchanged; no real content or persistent cloud resources. |
+| 02 — System Architecture | Adopt a modular storage interface and portable content format; define trust boundaries, metadata exposure, and backup/recovery requirements. Evaluate database-only versus PostgreSQL + private object storage. | Architecture decision records (ADRs); prototype and cost/quota comparison before choosing hybrid storage. |
+| 03 — Database & Storage | PostgreSQL relational schema for novels, volumes, chapters, source/translation documents, immutable committed revisions, reading progress and bookmarks. Enforce PK/FK, uniqueness, NOT NULL/CHECK and transactions. Define stable IDs, revision lineage and current-revision pointers. | Migration and rollback tests; duplicate prevention; integrity and concurrent-write tests; storage benchmark using representative Japanese/Vietnamese text. |
+| 04 — Security & Encryption | Private-by-default authentication, deny-by-default RLS/authorization, least-privilege roles, private buckets, TLS and secret management. Evaluate envelope encryption using reviewed libraries, AES-256-GCM, random DEKs, protected KEKs and Argon2id where password-derived keys are appropriate. | Negative authorization tests; documented key custody, recovery, rotation, nonce uniqueness, authenticated metadata, XSS defenses and lost-key tests; select crypto design only after review. |
+| 05 — UI/UX & Design System | Design clear locked/unlocked, saving, conflict and recovery states where applicable; preserve accessibility. | Responsive/accessibility checks and usable error states. |
+| 06 — Novel Library | Use stable source identifiers to prevent duplicate imports; keep original text intact and support portable export. | Import/export round trip and duplicate-import tests. |
+| 07 — Novel Reader | Fetch only needed chapter content; enforce access checks and avoid unsafe plaintext caching. | Mobile/desktop latency, memory and privacy tests against agreed budgets. |
+| 08 — Translation Studio | Immutable committed revisions, linked source revisions, explicit restore as a new revision, separate draft autosave, optimistic concurrency using base revision IDs. | Concurrent edits preserve both drafts; rollback preserves history; source updates flag translations for review. |
+| 09 — Search, Sync & Offline | Introduce a search adapter and separate normalized search text from originals; evaluate Japanese tokenization and Vietnamese search without exposing encrypted content through indexes. | Search relevance and privacy tests; offline SQLite deferred until needed and supported runtime verified. |
+| 10 — Backup & Disaster Recovery | Independent encrypted backups of DB, content objects and required recovery metadata; portable export, documented key recovery and restore drills. Start a minimal tested recovery path before any real data; automate and harden it here. | Restore on a clean environment, check revision/content consistency, test deletion and lost-key scenarios; document measured RPO/RTO and retention. |
+| 11 — Performance, Testing & Audit | Benchmark database vs object storage, gzip vs Zstandard, and encryption/decryption on representative mobile devices. Test quota usage, consistency, authorization, dependencies and recovery. | Recorded p50/p95 latency, compression ratio, resource use, storage/request estimates and security regression results. |
+| 12 — Production & Release | Enforce security, recoverability, quota/cost and portability gates; document migration and operational procedures. | All release gates pass; no real content until security and recovery gates pass. |
+
+### Adopt as baseline
+
+- PostgreSQL relational model, constraints and transactional integrity, subject to the Phase 02 provider decision.
+- Private authentication and least-privilege access control; RLS where PostgreSQL policies are used, with independent object-level authorization.
+- Immutable committed content revisions and optimistic concurrency; drafts must not generate permanent history on every keystroke.
+- Portable exports, independently encrypted backups and demonstrated restore capability.
+
+### Validate before committing to implementation
+
+- **Hybrid storage:** compare PostgreSQL-only chapter storage with private Cloudflare R2 for chapter/revision payloads and media. Start simple unless measured size/quota and latency justify hybrid storage. If selected, use immutable object keys, verified upload before publishing DB pointers, idempotent retries, orphan cleanup, and consistent backup manifests; do not assume DB/object writes are atomic.
+- **Envelope encryption:** determine whether the threat model requires client-side encryption or server-side application encryption; do not describe server-accessible keys as E2EE. Use reviewed cryptographic APIs, versioned ciphertext and key metadata; test recovery before importing real data. Avoid custom cryptography.
+- **Compression:** benchmark gzip and Zstandard on representative JP/VI text. If justified, compress before encrypting; evaluate size leakage, decompression limits and runtime compatibility.
+- **Backup implementation:** evaluate pg_dump and Restic or compatible tooling, separate backup credentials from app credentials, and keep an independent recovery copy. Provider snapshots alone are insufficient.
+
+### Deferred unless justified by requirements
+
+Searchable encryption, CRDT/collaborative editing, offline SQLite synchronization, vector databases, microservices and post-quantum migration are not current release prerequisites. Advanced search and offline capabilities remain within Phase 09 subject to scope and privacy requirements.
+
+### Research references
+
+- [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), [RLS](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), [backup](https://www.postgresql.org/docs/current/backup.html)
+- [OWASP Cryptographic Storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html), [Key Management](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html), [RFC 9106 (Argon2)](https://www.rfc-editor.org/rfc/rfc9106)
+- [Cloudflare R2 documentation](https://developers.cloudflare.com/r2/), [Restic documentation](https://restic.readthedocs.io/)
+
+Research basis: NovelKioku Data & Security Research, latest recorded completed run 2026-11-29; supplementary architecture prioritization from the Research project. Earlier reports were not fully retrievable. No benchmarks or provider quota verification are implied by this roadmap update.
