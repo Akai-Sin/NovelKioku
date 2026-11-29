@@ -1,6 +1,6 @@
 # NovelKioku
 
-Private digital library and translation management platform.
+Private digital library and Vietnamese translation management platform. Only Vietnamese-translated chapter content is stored, edited, searched, exported and backed up. Japanese original chapter text is out of scope; optional source URLs or external identifiers are provenance metadata only.
 
 Phase 01 — Foundation (in progress). This package is a source scaffold, not a released application. It contains no real novels or credentials. Do not upload real data.
 

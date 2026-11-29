@@ -6,6 +6,10 @@
 - Accepted phases: 0/12
 - Verified overall milestone progress: 0%
 
+## Scope update — 2026-11-29
+
+Vietnamese translations only; Japanese original chapter content and bilingual editing/storage are excluded. Optional source provenance identifiers remain metadata. No existing content or schema migration is required at the Foundation stage. See ROADMAP.md for revised downstream deliverables. Phase weights and acceptance status are unchanged.
+
 ## Phase 01
 
 - [x] Prepare scaffold and config files

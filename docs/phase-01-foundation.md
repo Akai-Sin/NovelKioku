@@ -2,7 +2,7 @@
 
 ## Scope
 
-Prepare tooling, source repository, demo shell, documentation and automated quality checks. No database schema, production auth, encryption implementation or real data yet.
+Prepare tooling, source repository, demo shell, documentation and automated quality checks. No database schema, production auth, encryption implementation or real data yet. Future chapter content is Vietnamese translation only; Japanese original chapter content and bilingual editing/storage are out of scope.
 
 ## Execution sequence
 
