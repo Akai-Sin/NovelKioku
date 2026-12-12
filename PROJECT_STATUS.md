@@ -96,3 +96,7 @@ Phase 02 checklist: 3/6 verified or documented (50%; weighted overall checklist 
 - User-approved Midnight Memory palette: background #0F172A, surface #1E293B, border #334155, primary #818CF8, secondary #A78BFA, text #E2E8F0, muted #94A3B8, identity gradient #6366F1 to #A78BFA. Design decision only, implementation belongs to Phase 05.
 - Research chat reports seven skill updates (novelkioku-chapter-import, codebase-design, novelkioku-storage-integrity, novelkioku-data-protection, threat-model, tdd, novelkioku-reader-quality); not a repository feature completion or independent installation verification.
 - Benchmark results recorded in architecture report. Versioned metadata-only recovery manifest validator and seven tests added. No live restore, encryption or cleanup worker. New CI pending. Foundation remains 9/10; no formal phase acceptance.
+
+## Recovery manifest CI correction — 2026-12-12
+
+Run [48940932753](https://github.com/Akai-Sin/NovelKioku/actions/runs/48940932753) failed on both Linux and Windows at TypeScript TS5097 in recovery-manifest.ts: the explicit .ts runtime import was not permitted by the compiler configuration. Frozen install and lint passed; all later gates were skipped. Enable allowImportingTsExtensions with existing noEmit=true and moduleResolution=bundler, retaining strict type checking and the explicit extension required by native Node 24 TypeScript test execution. No dependency, workflow, security gate, or cloud changes. Recovery manifest tests and full build remain pending the next CI result. Checklist progress unchanged.
