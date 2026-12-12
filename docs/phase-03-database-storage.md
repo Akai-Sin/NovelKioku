@@ -45,3 +45,9 @@ CI 48960330118 verified the refined eleven-table draft and both PostgreSQL cycle
 - [ ] 03.2: actual Supabase-compatible migration execution/history and ownership/permission checks; isolated vanilla PostgreSQL baseline already verified, not sufficient for full acceptance. 03.3–03.8 remain open.
 
 Current Phase 03 checklist 1/8 (12.5%); weighted roadmap checklist 13.25%; formally accepted phases 2/12 (12%). Do not count the rest of the phase as verified. See metadata model and PROJECT_STATUS.md. No live apply.
+
+## Phase 03.2 migration history and target compatibility — 2026-12-12
+
+CI 48961160257 confirms committed initial migration checksum and both PostgreSQL 18.7 SQL cycles. 03.1 is verified. Read-only target inspection: hosted PostgreSQL 17.12, UTF8, 8192-byte blocks, auth.users present, private application schema absent. No live write. Do not assume target compatibility from PostgreSQL 18 results.
+
+The existing Linux gate now additionally uses pinned official Supabase CLI v3.6.0 with a clean unlinked workspace, the exact committed migration, and a fixed loopback URI verified against the disposable runner cluster. The two original psql/rollback cycles are unchanged. Check migration up twice, migration list, single expected migration-history entry, eleven relations and repeated SQL/RLS/grant tests. Temporary history and password are destroyed by cluster cleanup. No hosted project access. This is a one-time CLI evidence increment, not full Supabase stack or target-major testing; remove repeated download after evidence. New CI pending. 03.2 remains open, Phase 03 1/8. Next: inspect CLI results, target-major compatibility and real Supabase authorization/advisor checks in isolated environments.
