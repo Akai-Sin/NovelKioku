@@ -7,5 +7,5 @@ export const project = Object.freeze({
 });
 
 export function healthStatus() {
-  return { status: "ok", stage: project.stage };
+  return { status: "ok", stage: project.stage } as const;
 }

@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { project, healthStatus } from "../src/lib/project.ts";
+
+test("foundation is demo-only", () => {
+  assert.equal(project.name, "NovelKioku");
+  assert.equal(project.demoOnly, true);
+  assert.equal(project.phase, 1);
+});
+test("health response exposes no infrastructure information", () => {
+  assert.deepEqual(healthStatus(), { status: "ok", stage: "foundation" });
+});
+test("package is private and strict TypeScript is enabled", () => {
+  const pkg: unknown = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const ts: unknown = JSON.parse(readFileSync(new URL("../tsconfig.json", import.meta.url), "utf8"));
+  assert.ok(typeof pkg === "object" && pkg !== null && "private" in pkg);
+  assert.equal(pkg.private, true);
+  assert.ok(typeof ts === "object" && ts !== null && "compilerOptions" in ts);
+  const options = ts.compilerOptions;
+  assert.ok(typeof options === "object" && options !== null && "strict" in options && "allowJs" in options);
+  assert.equal(options.strict, true);
+  assert.equal(options.allowJs, false);
+});
+test("environment file template contains no credentials", () => {
+  const env = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+  assert.ok(env.split("\n").every((line) => !line.trim() || line.trim().startsWith("#")));
+});
+
+test("TypeScript is the primary language in application, test and script directories", () => {
+  // A future justified JavaScript exception must be explicitly reviewed and allowlisted here.
+  const exceptions = new Set<string>();
+  for (const directory of ["src", "tests", "scripts"]) {
+    const files = readdirSync(new URL("../" + directory + "/", import.meta.url), { recursive: true });
+    for (const file of files) {
+      const path = directory + "/" + file.replaceAll("\\", "/");
+      if (/\.(?:js|jsx|mjs|cjs)$/i.test(path)) {
+        assert.ok(exceptions.has(path), "Undocumented JavaScript exception: " + path);
+      }
+    }
+  }
+});

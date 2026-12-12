@@ -1,0 +1,29 @@
+# NovelKioku Architecture Standard
+
+Adopted 2026-12-12. Applies to every phase of NovelKioku Development Plan and supersedes weaker language and cloud-cost preferences.
+
+## Language and maintainability
+
+- TypeScript is the primary development language. Default to strict TypeScript for frontend (TSX), API, application/domain logic, storage, auth, security orchestration, tests and Node tooling.
+- SQL for PostgreSQL schema, migrations, RLS and database operations; CSS/Tailwind for styles; JSON/YAML for configuration and CI; platform-specific shell scripts and compatible ESLint/PostCSS JavaScript configurations are legitimate exceptions.
+- Other languages (including Rust/Wasm) are permitted only for a technical requirement or a measured material improvement. Document why TypeScript is insufficient, benchmark the improvement where relevant, evaluate build/runtime cost, security, portability, test coverage and maintenance, and record the exception before adoption. Avoid extra runtimes or paid cloud dependencies without necessity.
+- Keep strict type checking, runtime validation at external boundaries, shared domain/API contracts, explicit null handling, typed errors, consistent formatting and imports. Generate database types from reviewed migrations at the provider boundary. Do not treat compile-time types as validation of network input.
+- Node 24 native TypeScript execution uses explicit .ts extensions for runtime-relative imports in scripts/tests and type-only imports for erased types. Next.js application code may use its configured alias. Keep noEmit and allowImportingTsExtensions; avoid TypeScript constructs requiring runtime transpilation in native scripts.
+- Migration stages: (1) all six remaining application/test/script .mjs files to .ts, allowJs=false, baseline strict checks and automated language-policy test; (2) tighten unchecked indexed access, exact optional properties, unused checks and architectural import rules after the migration CI passes; (3) integrate runtime schemas, generated database contracts and adapter contract tests as features are implemented. Preserve tests and behavior throughout. No new dependency just for migration.
+
+## Architecture
+
+Use a feature-based modular monolith, evolving incrementally. Keep Next.js presentation and route handlers thin. Application use cases coordinate authorization and workflows; domain types and logic do not import provider SDKs or UI. Define ports where a genuine external boundary exists, implement Supabase/R2 adapters on the server, and inject them at composition boundaries. Avoid speculative abstractions or empty feature folders. Add automated boundary checks incrementally.
+
+Use versioned API/data contracts where compatibility is needed, reviewed migrations, backwards-compatible readers, encrypted portable exports and independent recoverability. Treat server-only secrets, session verification, RLS, private content delivery and tested restore as requirements; no real content before acceptance gates. Store Vietnamese translations only. Do not persist Japanese chapter originals.
+
+## Free-first infrastructure (mandatory long-term cost target)
+
+- Target zero recurring cloud service charges during development and long-term use, excluding the already registered domain's registration/renewal fees. GitHub Free, Vercel Hobby (where eligible), Supabase Free and Cloudflare DNS Free / R2 within its free allowance are the existing intended providers. R2 is metered; a free allowance or billing alert is not a hard spending cap.
+- Verify actual account entitlement, terms and current quota before a production dependency is accepted; review again when plan terms or usage change. Keep provider-specific thresholds configurable and auditable; estimate monthly requests, compute, storage, backup growth, egress, database size and CI use. Reserve headroom, alert before exhaustion, stop/defer nonessential writes and jobs when thresholds or usage telemetry are unreliable, preserve essential safe reads/exports as feasible, and avoid unbounded retries, logs, polling and data retention.
+- Do not enable paid services, add automatic paid upgrades, or circumvent plan terms. If the workload cannot fit free allowances, pause the affected operation, optimize or reduce scope, and evaluate legitimate free alternatives. Provider offerings and quota policies can change; no architecture can guarantee a permanent zero invoice.
+- Use provider-independent ports and portable formats, not vendor-specific constructs in core logic. A provider move requires compatibility review and verified migration, not an assumption that swapping one adapter is sufficient. Do not delete backups or weaken security to meet cost limits. Record actual evidence versus projections.
+
+## Quality gates and reporting
+
+Run frozen dependency install, lint, typecheck, unit tests, synthetic benchmark, dependency audit, build and HTTP smoke on Windows and Linux. Review Vercel deployment where relevant. No overlapping CI; unreleased project develops on main. Report each CI run with commit, link, job results, skipped checks, failures, outstanding limitations, current weighted phase progress and next action. Never count unverified gates as passed. Keep PROJECT_STATUS.md and ADRs current. Do not alter production resources or billing as part of a source migration.

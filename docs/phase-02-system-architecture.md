@@ -38,7 +38,7 @@ The chapter service is not wired to Next.js routes. It accepts trusted owner ide
 5. Synthetic workload measurements and quota estimate recorded, distinguished from live-provider metrics.
 6. Recovery requirements, portable format and architecture acceptance reviewed. Live-provider verification remains mandatory before real data.
 
-See `src/modules/storage/`, `tests/storage-architecture.test.mjs`, `tests/support/storage-prototype.ts` and `docs/research/foundation-baseline.md`. CI evidence is recorded in PROJECT_STATUS.md; new changes require their own completed run.
+See `src/modules/storage/`, `tests/storage-architecture.test.ts`, `tests/support/storage-prototype.ts` and `docs/research/foundation-baseline.md`. CI evidence is recorded in PROJECT_STATUS.md; new changes require their own completed run.
 
 ## ADR-002: recoverable publication request (prototype)
 
@@ -85,3 +85,7 @@ Version 1 is a metadata-only synthetic snapshot of committed revision references
 ### Recovery prototype CI correction
 
 CI 48940932753 failed at TS5097 on both platforms before unit tests. The runtime import from recovery-manifest.ts to chapter-service.ts uses an explicit TypeScript extension for Node 24 native type stripping. Enable allowImportingTsExtensions in the existing noEmit/bundler TypeScript configuration rather than remove the extension, suppress type errors, or skip tests. Verification requires a new completed CI run.
+
+## ADR-005: TypeScript-first and free-first long-term standard
+
+User approved TypeScript as the primary language and the long-term zero-recurring-cloud-cost requirement, with justified language exceptions. See docs/architecture-standard.md for the cross-phase standard. Migrate remaining application JavaScript, tests and Node scripts, keep the compatible ESLint/PostCSS configuration files, and validate strict compilation and native Node execution in both CI environments. Further strict flags and architecture boundary checks are staged after a green migration CI. No provider or data changes.

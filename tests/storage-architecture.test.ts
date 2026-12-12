@@ -36,7 +36,9 @@ test("failed upload and corrupted upload cannot publish metadata", async () => {
   content.failWrite = false;
   content.corruptWrite = true;
   await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử"), /CONTENT_INTEGRITY/);
-  assert.equal((await metadata.getHead("owner-1", "chapter-1")).current, null);
+  const head = await metadata.getHead("owner-1", "chapter-1");
+  assert.ok(head);
+  assert.equal(head.current, null);
   assert.equal(metadata.history.length, 0);
 });
 
@@ -44,6 +46,7 @@ test("missing or tampered stored content fails closed", async () => {
   const { content, service } = fixture();
   const revision = await service.publish("owner-1", "chapter-1", null, "Ký ức");
   const bytes = content.objects.get(revision.objectKey);
+  assert.ok(bytes && bytes.length > 0);
   bytes[0] ^= 1;
   await assert.rejects(service.read("owner-1", "chapter-1"), /CONTENT_INTEGRITY/);
   content.objects.delete(revision.objectKey);
@@ -56,7 +59,9 @@ test("stale expected revision is rejected before writing; earlier body remains i
   const next = await service.publish("owner-1", "chapter-1", first.id, "Chương sửa");
   assert.equal(metadata.history.length, 2);
   assert.equal(await service.read("owner-1", "chapter-1"), "Chương sửa");
-  assert.equal(new TextDecoder().decode(content.objects.get(first.objectKey)), "Chương đầu");
+  const original = content.objects.get(first.objectKey);
+  assert.ok(original);
+  assert.equal(new TextDecoder().decode(original), "Chương đầu");
   assert.notEqual(first.objectKey, next.objectKey);
   const writes = content.writes;
   await assert.rejects(service.publish("owner-1", "chapter-1", first.id, "Bản cũ"), /REVISION_CONFLICT/);
@@ -71,7 +76,10 @@ test("concurrent writers publish at most one revision from the same base", async
   ]);
   assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
   const rejected = results.find((r) => r.status === "rejected");
-  assert.match(rejected.reason.message, /REVISION_CONFLICT/);
+  assert.ok(rejected && rejected.status === "rejected");
+  const reason: unknown = rejected.reason;
+  assert.ok(reason instanceof Error);
+  assert.match(reason.message, /REVISION_CONFLICT/);
   assert.equal(metadata.history.length, 1);
 });
 
@@ -108,6 +116,7 @@ test("lost upload response retries same object key", async () => {
   await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"), /UPLOAD_RESPONSE_LOST/);
   assert.equal(metadata.history.length, 0);
   const key = [...content.objects.keys()][0];
+  assert.ok(key);
   content.failAfterWrite = false;
   const result = await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
   assert.equal(result.objectKey, key);

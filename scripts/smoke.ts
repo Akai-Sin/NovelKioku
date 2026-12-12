@@ -15,7 +15,7 @@ const server = spawn(process.execPath, [
   env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
 });
 
-let spawnError;
+let spawnError: Error | undefined;
 server.on("error", (error) => { spawnError = error; });
 const closed = once(server, "close").catch(() => []);
 try {

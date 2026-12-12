@@ -17,6 +17,12 @@
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
+## Long-term architecture standard — 2026-12-12
+
+TypeScript is the primary development language across all 12 phases. Adopt TypeScript-first strict typing, modular monolith with selective ports and adapters, runtime validation, provider-independent domain logic, security by design, data portability, minimal dependencies and measured performance. SQL, CSS, configuration and other languages are allowed when technically required or justified by measured benefit and maintainability. Maintain zero recurring cloud service cost as a long-term requirement (domain registration/renewal excluded), not merely a development preference. Respect free-plan eligibility and quotas; stop/defer work or evaluate compliant free alternatives if the limits cannot be met. No automatic paid upgrade. See [Architecture Standard](docs/architecture-standard.md).
+
+Phase 02 includes staged TypeScript migration and strict type safety. Convert application helpers, unit tests and Node scripts first; retain necessary tool configurations. Add CI enforcement, then strengthen indexed access/optional property/unused-code checks in separate verified increments. Do not change phase weights or mark a phase accepted solely because files were renamed.
+
 ## Parallel development and infrastructure — 2026-12-12
 
 Continue Phase 02 software architecture after successful Foundation software CI while Phase 01 cloud readiness remains open in a separate track. The 12 phase weights, formal acceptance criteria and release target stay unchanged. Do not credit a deferred gate as passed. Work on later software deliverables only within explicitly selected scope; use synthetic Vietnamese content, test-only adapters and no cloud credentials. No mock authentication or mock storage may become a deployed production fallback. Live provider integration, authorization, encryption, recovery and cost controls remain mandatory before real data or release. Keep the infrastructure blockers visible in PROJECT_STATUS.md.

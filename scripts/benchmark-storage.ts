@@ -6,7 +6,7 @@ import { MemoryMetadata, MemoryContent } from "../tests/support/storage-prototyp
 // Synthetic in-process workload. No network, credentials, or real content.
 const sentence = "Buổi sáng yên bình, những ký ức trở về trong từng trang sách.\n";
 const encoder = new TextEncoder();
-const percentile = (samples, p) => {
+const percentile = (samples: readonly number[], p: number): number => {
   const sorted = [...samples].sort((a, b) => a - b);
   return Number(sorted[Math.max(0, Math.ceil(sorted.length * p) - 1)].toFixed(3));
 };
@@ -18,9 +18,9 @@ for (const target of [16 * 1024, 64 * 1024, 256 * 1024]) {
   const body = sentence.repeat(Math.floor(target / encoder.encode(sentence).byteLength));
   const warmup = 5;
   const iterations = 30;
-  const publishMs = [];
-  const readMs = [];
-  let expected = null;
+  const publishMs: number[] = [];
+  const readMs: number[] = [];
+  let expected: string | null = null;
   let measuredBytes = 0;
   let beforeReads = 0;
   let beforeWrites = 0;

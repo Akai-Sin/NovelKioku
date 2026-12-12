@@ -1,4 +1,4 @@
-import { project } from "@/lib/project.mjs";
+import { project } from "@/lib/project";
 
 export default function Home() {
   return (

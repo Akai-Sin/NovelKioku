@@ -17,7 +17,7 @@ async function fixture() {
 
 test("portable manifest round trip verifies every immutable committed revision", async () => {
   const { manifest, content, first, latest } = await fixture();
-  const parsed = JSON.parse(JSON.stringify(manifest));
+  const parsed: unknown = JSON.parse(JSON.stringify(manifest));
   assert.deepEqual(parseRecoveryManifest(parsed), manifest);
   const writes = content.writes;
   assert.deepEqual(await verifyRecoveryManifest(parsed, content), { chapters: 1, revisions: 2, bytes: first.byteLength + latest.byteLength });
@@ -60,6 +60,7 @@ test("missing historical object prevents recovery even when the current revision
 test("tampered object prevents recovery", async () => {
   const { manifest, content, latest } = await fixture();
   const body = content.objects.get(latest.objectKey);
+  assert.ok(body && body.length > 0);
   body[0] ^= 1;
   await assert.rejects(verifyRecoveryManifest(manifest, content), /RECOVERY_CONTENT_INTEGRITY/);
 });

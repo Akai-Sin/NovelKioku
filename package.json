@@ -9,12 +9,12 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "smoke": "node scripts/smoke.mjs",
+    "smoke": "node scripts/smoke.ts",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test tests/*.test.mjs",
-    "benchmark:storage": "node scripts/benchmark-storage.mjs",
+    "test": "node --test tests/*.test.ts",
+    "benchmark:storage": "node scripts/benchmark-storage.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke"
