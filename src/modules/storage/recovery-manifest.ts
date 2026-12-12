@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ChapterContentPort, RevisionRef } from "./contracts";
-import { MAX_CHAPTER_BYTES } from "./chapter-service.ts";
+import { isRevisionId, isRevisionRef } from "./revision-validation.ts";
 
 /** Synthetic architecture prototype; not a complete backup format or restore API. */
 export interface RecoveryChapter {
@@ -15,8 +15,6 @@ export interface RecoveryManifest {
 }
 
 const chapterIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
-const revisionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const digestPattern = /^[0-9a-f]{64}$/;
 const MAX_CHAPTERS = 10000;
 const MAX_REVISIONS = 100000;
 
@@ -42,17 +40,13 @@ export function parseRecoveryManifest(value: unknown): RecoveryManifest {
     const item = record(entry, ["chapterId", "currentRevisionId", "revisions"]);
     const { chapterId, currentRevisionId, revisions } = item;
     if (typeof chapterId !== "string" || !chapterIdPattern.test(chapterId) || seenChapters.has(chapterId)) return invalid();
-    if (currentRevisionId !== null && (typeof currentRevisionId !== "string" || !revisionIdPattern.test(currentRevisionId))) return invalid();
+    if (currentRevisionId !== null && !isRevisionId(currentRevisionId)) return invalid();
     if (!Array.isArray(revisions) || revisions.length > MAX_REVISIONS - seenRevisions.size) return invalid();
     seenChapters.add(chapterId);
     const refs: RevisionRef[] = [];
     for (const raw of revisions) {
-      const ref = record(raw, ["id", "objectKey", "byteLength", "sha256", "format"]);
-      const { id, objectKey, byteLength, sha256, format } = ref;
-      if (typeof id !== "string" || !revisionIdPattern.test(id) || seenRevisions.has(id)) return invalid();
-      if (objectKey !== "revisions/" + id || typeof objectKey !== "string") return invalid();
-      if (typeof byteLength !== "number" || !Number.isSafeInteger(byteLength) || byteLength < 0 || byteLength > MAX_CHAPTER_BYTES) return invalid();
-      if (typeof sha256 !== "string" || !digestPattern.test(sha256) || format !== "text/plain; charset=utf-8") return invalid();
+      if (!isRevisionRef(raw) || seenRevisions.has(raw.id)) return invalid();
+      const { id, objectKey, byteLength, sha256, format } = raw;
       seenRevisions.add(id);
       refs.push({ id, objectKey, byteLength, sha256, format });
     }

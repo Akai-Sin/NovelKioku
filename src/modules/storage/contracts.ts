@@ -42,3 +42,6 @@ export interface ChapterContentPort {
   putImmutable(key: string, bytes: Uint8Array): Promise<void>;
   get(key: string): Promise<Uint8Array | null>;
 }
+
+// Returned metadata must satisfy the canonical prototype reference shape. The service validates
+// it defensively, but adapters remain responsible for durable owner scoping and atomicity.

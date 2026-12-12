@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { ChapterContentPort, ChapterMetadataPort, RevisionRef } from "./contracts";
+import type { ChapterContentPort, ChapterMetadataPort, PublishRequest, RevisionRef } from "./contracts";
+import { isRevisionRef, MAX_CHAPTER_BYTES, validatePublishResult } from "./revision-validation.ts";
+export { MAX_CHAPTER_BYTES } from "./revision-validation.ts";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-/** Prototype resource limit, not the final product limit. */
-export const MAX_CHAPTER_BYTES = 2 * 1024 * 1024;
 
 function digest(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -37,12 +37,14 @@ export class ChapterService {
     if (!head || head.ownerId !== ownerId || head.chapterId !== chapterId || !head.current) {
       throw new Error("CHAPTER_NOT_FOUND");
     }
+    if (!isRevisionRef(head.current)) throw new Error("INVALID_STORAGE_METADATA");
     return decoder.decode(verify(await this.content.get(head.current.objectKey), head.current));
   }
 
   async publish(ownerId: string, chapterId: string, expected: string | null, vietnameseText: string, requestId: string = randomUUID()): Promise<RevisionRef> {
     const head = await this.metadata.getHead(ownerId, chapterId);
     if (!head || head.ownerId !== ownerId || head.chapterId !== chapterId) throw new Error("CHAPTER_NOT_FOUND");
+    if (head.current !== null && !isRevisionRef(head.current)) throw new Error("INVALID_STORAGE_METADATA");
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestId)) throw new Error("INVALID_REQUEST_ID");
     if (vietnameseText.length > MAX_CHAPTER_BYTES) throw new Error("CONTENT_TOO_LARGE");
     const bytes = encoder.encode(vietnameseText);
@@ -57,9 +59,10 @@ export class ChapterService {
       sha256: digest(bytes),
       format: "text/plain; charset=utf-8",
     };
-    const reserved = await this.metadata.reservePublish(ownerId, chapterId, {
-      requestId, expected, revision, state: "pending",
-    });
+    const request: PublishRequest = { requestId, expected, revision, state: "pending" };
+    const reserved = validatePublishResult(
+      await this.metadata.reservePublish(ownerId, chapterId, request), request, false,
+    );
     if (reserved.state === "conflict") throw new Error("REVISION_CONFLICT");
     if (reserved.state === "committed") return reserved.revision;
 
@@ -67,7 +70,9 @@ export class ChapterService {
     // Conditional creation must never overwrite different bytes.
     await this.content.putImmutable(reserved.revision.objectKey, bytes);
     verify(await this.content.get(reserved.revision.objectKey), reserved.revision);
-    const result = await this.metadata.finishPublish(ownerId, chapterId, requestId);
+    const result = validatePublishResult(
+      await this.metadata.finishPublish(ownerId, chapterId, requestId), reserved, true,
+    );
     if (result.state === "conflict") throw new Error("REVISION_CONFLICT");
     if (result.state !== "committed") throw new Error("PUBLISH_INCOMPLETE");
     return result.revision;

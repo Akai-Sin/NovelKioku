@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (synthetic retry tests verified)
+- Current software phase: 02 — System Architecture (module/data-boundary review verified; metadata validation pending CI)
 - Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
 - Status: In progress; no phase accepted
 - Target milestone: v0.1.0 (not released)
@@ -61,14 +61,14 @@ Verify recovery manifest tests, review architecture and remaining recovery requi
 
 - Prior [CI 48921468934](https://github.com/Akai-Sin/NovelKioku/actions/runs/48921468934) for 8de3267: Linux and Windows all checks passed.
 - Software and cloud tracks proceed in parallel; Phase 01 remains at 9/10 until remaining evidence is available.
-- [ ] Review architecture ADR and module/data boundaries (draft committed)
+- [x] Review architecture ADR and module/data boundaries (ADR-001–006 reviewed; CI 48946236377 passed architecture tests)
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
 - [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
 - [x] Finalize authorization and private content delivery design (ADR-003: authenticated server delivery; implementation pending)
 - [x] Record synthetic latency, request counts and capacity estimates (CI 48936920526; see architecture report)
-- [ ] Review recovery, portable format and acceptance evidence (committed-revision manifest prototype and tests added, CI pending; complete format and restore not implemented)
+- [ ] Review recovery, portable format and acceptance evidence (committed-revision manifest tests passed; complete format and restore review remain open)
 
-Phase 02 checklist: 3/6 verified or documented (50%; weighted overall checklist progress 8.0%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+Phase 02 checklist: 4/6 verified or documented (66.7%; weighted overall checklist progress 9.17%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
 
 ### Publication retry update
 
@@ -125,3 +125,7 @@ CI [48945525622](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945525622
 
 - CI [48945746954](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945746954), e6c35e0, completed successfully on Windows and Linux: frozen install, lint, strict typecheck, tests, benchmark, audit, build and smoke. No active CI before next push.
 - Added TypeScript AST-based dependency checks using existing TypeScript compiler API and six tests (source scan, allowed dependencies, provider/UI/cross-feature rejection, prototype/test isolation, import syntax, computed import rejection). Updated ADR-006, architecture standard, AGENTS.md and module guidance. No new package or cloud change. First-stage lexical boundary rules, not complete graph/security verification. New CI pending. Phase 02 checklist remains 3/6 pending review and verification; Foundation 9/10; weighted checklist progress 8.0%, no formal phase acceptance.
+
+## Architecture review and canonical metadata validation — 2026-12-12
+
+CI [48946236377](https://github.com/Akai-Sin/NovelKioku/actions/runs/48946236377), f441921, passed both OSes with 33/33 tests, no skipped or failed tests, synthetic benchmark, audit gate (one low advisory on each OS), build and HTTP smoke. Reviewed ADR-001–006 and module/data boundaries against the accepted architecture. Design review item now checked (4/6 Phase 02; 66.7%, weighted overall checklist 9.17%; formal acceptance 0/12). Durable provider retry and full recovery review remain open. Added shared runtime revision validation, defensive reservation/finalization checks and five tests under ADR-007; no provider calls/dependencies added or cloud changes. New CI pending; 38 tests expected, not yet verified. Finalization response validation cannot undo a committed transaction; retry uses original request ID. Foundation remains 9/10. Next: verify CI and complete remaining review/acceptance evidence; no live data until mandatory gates pass.
