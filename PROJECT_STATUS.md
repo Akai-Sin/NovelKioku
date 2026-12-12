@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (initial prototype, verification pending)
+- Current software phase: 02 — System Architecture (initial prototype verified, retry extension pending CI)
 - Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
 - Status: In progress; no phase accepted
 - Target milestone: v0.1.0 (not released)
@@ -56,10 +56,15 @@ Verify new architecture prototype CI, continue Phase 02 design and synthetic wor
 - Prior [CI 48921468934](https://github.com/Akai-Sin/NovelKioku/actions/runs/48921468934) for 8de3267: Linux and Windows all checks passed.
 - Software and cloud tracks proceed in parallel; Phase 01 remains at 9/10 until remaining evidence is available.
 - [ ] Review architecture ADR and module/data boundaries (draft committed)
-- [ ] Verify storage interfaces and synthetic in-memory read/publish prototype (tests added; CI pending)
-- [ ] Verify failure handling, concurrent saves and idempotent retries (initial cases added; full retry protocol pending)
+- [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
+- [ ] Verify failure handling, concurrent saves and idempotent retries (initial cases passed; eight retry tests pending CI; real provider durability unverified)
 - [ ] Finalize authorization and private content delivery design
 - [ ] Record synthetic latency, request counts and capacity estimates
 - [ ] Review recovery, portable format and acceptance evidence
 
-No Phase 02 checklist item is credited until reviewed or verified. The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+Phase 02 checklist: 1/6 verified (16.7%; weighted overall checklist progress approximately 5.7%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+
+### Publication retry update
+
+- CI [48927363371](https://github.com/Akai-Sin/NovelKioku/actions/runs/48927363371): Linux and Windows passed frozen install, lint, typecheck, tests, audit, build and smoke for e5c50dd.
+- Added reservation/finalization protocol and eight synthetic tests for idempotent retries and ambiguous upload/commit outcomes. New CI pending. No cloud changes; cleanup worker, real DB transactions, conditional R2 writes, auth, encryption and recovery remain pending.

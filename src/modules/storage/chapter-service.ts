@@ -20,7 +20,8 @@ function verify(bytes: Uint8Array | null, revision: RevisionRef): Uint8Array {
 /**
  * Server-oriented prototype only; not wired to routes.
  * ownerId is a trusted identity supplied by a future auth boundary.
- * Idempotent retry records and orphan cleanup are deliberately deferred.
+ * Reuse a caller-generated request ID after transport errors; generated defaults are test convenience.
+ * No automatic deletion or durable provider implementation is included.
  */
 export class ChapterService {
   private readonly metadata: ChapterMetadataPort;
@@ -39,10 +40,10 @@ export class ChapterService {
     return decoder.decode(verify(await this.content.get(head.current.objectKey), head.current));
   }
 
-  async publish(ownerId: string, chapterId: string, expected: string | null, vietnameseText: string): Promise<RevisionRef> {
+  async publish(ownerId: string, chapterId: string, expected: string | null, vietnameseText: string, requestId: string = randomUUID()): Promise<RevisionRef> {
     const head = await this.metadata.getHead(ownerId, chapterId);
     if (!head || head.ownerId !== ownerId || head.chapterId !== chapterId) throw new Error("CHAPTER_NOT_FOUND");
-    if ((head.current?.id ?? null) !== expected) throw new Error("REVISION_CONFLICT");
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestId)) throw new Error("INVALID_REQUEST_ID");
     if (vietnameseText.length > MAX_CHAPTER_BYTES) throw new Error("CONTENT_TOO_LARGE");
     const bytes = encoder.encode(vietnameseText);
     if (bytes.byteLength > MAX_CHAPTER_BYTES) throw new Error("CONTENT_TOO_LARGE");
@@ -56,13 +57,19 @@ export class ChapterService {
       sha256: digest(bytes),
       format: "text/plain; charset=utf-8",
     };
-    await this.content.putImmutable(revision.objectKey, bytes);
-    verify(await this.content.get(revision.objectKey), revision);
-    if (!(await this.metadata.publishIfCurrent(ownerId, chapterId, expected, revision))) {
-      // An unreferenced immutable object is safer than deleting a potentially published object.
-      // Production must reconcile orphan objects and ambiguous commits separately.
-      throw new Error("REVISION_CONFLICT");
-    }
-    return revision;
+    const reserved = await this.metadata.reservePublish(ownerId, chapterId, {
+      requestId, expected, revision, state: "pending",
+    });
+    if (reserved.state === "conflict") throw new Error("REVISION_CONFLICT");
+    if (reserved.state === "committed") return reserved.revision;
+
+    // Replaying a pending request always uses the originally reserved key.
+    // Conditional creation must never overwrite different bytes.
+    await this.content.putImmutable(reserved.revision.objectKey, bytes);
+    verify(await this.content.get(reserved.revision.objectKey), reserved.revision);
+    const result = await this.metadata.finishPublish(ownerId, chapterId, requestId);
+    if (result.state === "conflict") throw new Error("REVISION_CONFLICT");
+    if (result.state !== "committed") throw new Error("PUBLISH_INCOMPLETE");
+    return result.revision;
   }
 }

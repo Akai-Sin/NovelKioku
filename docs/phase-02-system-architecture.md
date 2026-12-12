@@ -21,7 +21,7 @@ The chapter service is not wired to Next.js routes. It accepts trusted owner ide
 
 ## Remaining decisions and failure handling
 
-- Design durable idempotency records scoped to owner/chapter/request and reconcile ambiguous commits; the current prototype returns conflicts rather than guaranteeing replay.
+- The prototype now reserves a request before writing an object and atomically finalizes its outcome. Production durable records, retention policy, and provider-specific atomicity remain unverified.
 - Preserve conflicting drafts in the future editor; a failed publish does not currently create a recoverable draft record.
 - Reconcile unreferenced objects with grace period and transactional reference checks; no automatic deletion in prototype.
 - Evaluate authenticated server delivery versus short-lived signed URLs; consider encryption, cache isolation, URL leakage, latency and quota usage before choosing.
@@ -39,3 +39,11 @@ The chapter service is not wired to Next.js routes. It accepts trusted owner ide
 6. Recovery requirements, portable format and architecture acceptance reviewed. Live-provider verification remains mandatory before real data.
 
 See `src/modules/storage/`, `tests/storage-architecture.test.mjs`, `tests/support/storage-prototype.ts` and `docs/research/foundation-baseline.md`. All new tests are pending CI until a completed run is observed.
+
+## ADR-002: recoverable publication request (prototype)
+
+Use an opaque, caller-generated request ID reused for retries, scoped by verified owner and chapter. Validate ID length and alphabet. Persist the expected base revision, byte length, digest, format, reserved revision ID/object key, and state (pending, committed, conflict) before object upload. A retry with differing input fails with IDEMPOTENCY_MISMATCH. A committed retry returns the original revision even if the chapter head advanced. A pending retry uses conditional create-or-verify-identical semantics; never overwrite different bytes. Finalize ownership, compare-and-swap, append revision, update head and request state in one DB transaction. Terminal conflicts never delete objects. A lost response may be retried with the same ID; a new ID is a different operation.
+
+Test-only adapters emulate transaction atomicity in a single JS process; they do not demonstrate durable persistence, network behavior, real R2 conditional requests, or PostgreSQL locks. For cleanup, retain pending reservations and all committed objects; conflicting objects are candidates only after a retention interval and a final reference/state check. Do not run a deletion worker until races with uploads, retries, backup references and transactions are addressed. No automatic garbage collection or draft recovery is implemented. The production request ID must be generated and retained by the client/application before first submission; the service's optional random default is only prototype convenience, not a retry guarantee. Request retention must exceed the supported retry window; define expiry and cleanup policy before production.
+
+Run 48927363371 verified the original 7 architecture tests on both OSes. Eight additional tests exercise replay, conflicting inputs, lost upload response, pre/post-commit errors, concurrent replay, terminal conflict and unauthorized/invalid request IDs. New results pending CI.

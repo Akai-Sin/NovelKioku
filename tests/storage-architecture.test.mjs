@@ -81,3 +81,94 @@ test("prototype rejects oversized UTF-8 and invalid surrogate input", async () =
   await assert.rejects(service.publish("owner-1", "chapter-1", null, "\uD800"), /INVALID_UNICODE/);
   assert.equal(content.writes, 0);
 });
+
+test("committed request replay after newer revision returns original without another upload", async () => {
+  const { metadata, content, service } = fixture();
+  const first = await service.publish("owner-1", "chapter-1", null, "Bản một", "req-1");
+  await service.publish("owner-1", "chapter-1", first.id, "Bản hai", "req-2");
+  const writes = content.writes;
+  assert.deepEqual(await service.publish("owner-1", "chapter-1", null, "Bản một", "req-1"), first);
+  assert.equal(content.writes, writes);
+  assert.equal(metadata.history.length, 2);
+  assert.equal(await service.read("owner-1", "chapter-1"), "Bản hai");
+});
+
+test("same request ID cannot publish different text or base revision", async () => {
+  const { content, service } = fixture();
+  const first = await service.publish("owner-1", "chapter-1", null, "Bản một", "req-1");
+  const writes = content.writes;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản khác", "req-1"), /IDEMPOTENCY_MISMATCH/);
+  await assert.rejects(service.publish("owner-1", "chapter-1", first.id, "Bản một", "req-1"), /IDEMPOTENCY_MISMATCH/);
+  assert.equal(content.writes, writes);
+});
+
+test("lost upload response retries same object key", async () => {
+  const { metadata, content, service } = fixture();
+  content.failAfterWrite = true;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"), /UPLOAD_RESPONSE_LOST/);
+  assert.equal(metadata.history.length, 0);
+  const key = [...content.objects.keys()][0];
+  content.failAfterWrite = false;
+  const result = await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
+  assert.equal(result.objectKey, key);
+  assert.equal(content.objects.size, 1);
+  assert.equal(metadata.history.length, 1);
+});
+
+test("metadata failure before commit can be retried without duplicate objects", async () => {
+  const { metadata, content, service } = fixture();
+  metadata.failBeforeCommit = true;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"), /METADATA_UNAVAILABLE/);
+  assert.equal(metadata.history.length, 0);
+  metadata.failBeforeCommit = false;
+  await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
+  assert.equal(content.objects.size, 1);
+  assert.equal(metadata.history.length, 1);
+});
+
+test("lost commit response replays original result without writing again", async () => {
+  const { metadata, content, service } = fixture();
+  metadata.failAfterCommit = true;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"), /RESPONSE_LOST/);
+  assert.equal(metadata.history.length, 1);
+  const writes = content.writes;
+  const result = await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
+  assert.deepEqual(result, metadata.history[0]);
+  assert.equal(content.writes, writes);
+  assert.equal(metadata.history.length, 1);
+});
+
+test("concurrent identical requests share a single revision and object", async () => {
+  const { metadata, content, service } = fixture();
+  const [a, b] = await Promise.all([
+    service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"),
+    service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1"),
+  ]);
+  assert.deepEqual(a, b);
+  assert.equal(metadata.history.length, 1);
+  assert.equal(content.objects.size, 1);
+});
+
+test("pending request conflicting with a newer head remains terminal and does not delete objects", async () => {
+  const { metadata, content, service } = fixture();
+  metadata.failBeforeCommit = true;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản cũ", "req-1"), /METADATA_UNAVAILABLE/);
+  metadata.failBeforeCommit = false;
+  await service.publish("owner-1", "chapter-1", null, "Bản mới", "req-2");
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản cũ", "req-1"), /REVISION_CONFLICT/);
+  const writes = content.writes;
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản cũ", "req-1"), /REVISION_CONFLICT/);
+  assert.equal(content.writes, writes);
+  assert.equal(metadata.history.length, 1);
+  assert.equal(content.objects.size, 2);
+  assert.equal(await service.read("owner-1", "chapter-1"), "Bản mới");
+});
+
+test("invalid request ID and cross-owner replay cannot touch object storage", async () => {
+  const { content, service } = fixture();
+  await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
+  const writes = content.writes;
+  await assert.rejects(service.publish("stranger", "chapter-1", null, "Bản thử", "req-1"), /CHAPTER_NOT_FOUND/);
+  await assert.rejects(service.publish("owner-1", "chapter-1", null, "Bản thử", "../bad"), /INVALID_REQUEST_ID/);
+  assert.equal(content.writes, writes);
+});
