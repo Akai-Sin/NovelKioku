@@ -76,3 +76,7 @@ Current checklist 3/8 (37.5%), weighted roadmap checklist 15.75%, formally accep
 ## 03.4 private R2 adapter handoff — 2026-12-12
 
 03.3 acceptance confirmed by CI 48965776210 and follow-up CI 48966027293. Current PostgreSQL baseline is 17.12. Continue with [03.4 Codex handoff](phase-03-04-codex-handoff.md); review the private S3 adapter design and execute implementation/testing in the CLI environment only after user handoff. No provider write, dependency installation or adapter implementation in this increment. Actual R2 test requires approved isolated resources and quota headroom. Phase 03 remains 3/8 (37.5%), weighted checklist 15.75%, formally accepted 2/12 (12%).
+
+## 03.4 isolated implementation — 2026-12-12
+
+The [private adapter and verification plan](phase-03-r2.md) cover conditional writes, bounded reads, retries and pending publication recovery. The endpoint used for automated tests is synthetic. Keep 03.4 open until the isolated live R2 gate is authorized and passes. Phase 03 stays at 3/8.

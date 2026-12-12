@@ -30,8 +30,10 @@ export function boundaryRule(file: string, specifier: string): string | undefine
   const source = file.replaceAll("\\", "/");
   const target = localTarget(source, specifier);
   const sourceFeature = feature(source);
+  const adapter = source === "src/infrastructure/r2/client.ts";
   const shared = inDirectory(source, "src/lib") || inDirectory(source, "src/shared");
   if (target === undefined) {
+    if (!adapter && /^@(aws-sdk|smithy)\//.test(specifier)) return "R2 dependencies are server infrastructure only";
     if (specifier.startsWith("/") || /^[A-Za-z]:/.test(specifier) || specifier.includes("\\")) {
       return "Use repository-relative imports or the configured @/ alias";
     }
@@ -41,6 +43,9 @@ export function boundaryRule(file: string, specifier: string): string | undefine
     return undefined;
   }
   if (!inDirectory(target, "src")) return "Application source cannot import outside src";
+  if (!adapter && inDirectory(target, "src/infrastructure/r2")) return "R2 composition is deferred";
+  if (adapter && (target === "src/modules/storage/contracts.ts" ||
+      target === "src/modules/storage/revision-validation.ts")) return undefined;
   const targetFeature = feature(target + "/");
   if (targetFeature === "storage" && sourceFeature !== "storage") {
     return "Phase 02 storage prototype must remain isolated from other application modules";

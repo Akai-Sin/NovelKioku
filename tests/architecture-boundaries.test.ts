@@ -34,6 +34,18 @@ test("provider SDKs, UI dependencies and cross-feature imports are rejected in c
   }
 });
 
+test("only the R2 adapter may use the reviewed storage boundary and SDK", () => {
+  const adapter = "src/infrastructure/r2/client.ts";
+  for (const specifier of ["@aws-sdk/client-s3", "@smithy/node-http-handler",
+    "../../modules/storage/contracts.ts", "../../modules/storage/revision-validation.ts"]) {
+    assert.equal(boundaryRule(adapter, specifier), undefined);
+  }
+  assert.ok(boundaryRule(adapter, "@/modules/storage/chapter-service.ts"));
+  for (const path of ["@/infrastructure/r2/client", "@aws-sdk/client-s3", "@smithy/node-http-handler"]) {
+    assert.ok(boundaryRule("src/app/page.tsx", path));
+  }
+});
+
 test("prototype isolation and test-only adapter isolation apply to relative and alias imports", () => {
   for (const specifier of ["@/modules/storage/chapter-service", "../modules/storage/chapter-service.ts",
     "../../tests/support/storage-prototype.ts", "@/../tests/support/storage-prototype"]) {

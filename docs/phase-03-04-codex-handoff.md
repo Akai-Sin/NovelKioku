@@ -1,6 +1,6 @@
 # Phase 03.4 — Codex handoff: private R2 storage adapter
 
-Status: ready for implementation in an isolated CLI environment; not implemented or accepted. Phase 03.3 is complete at isolated metadata scope. CI 48965776210 (ba29331) verified actual publication transactions and the local Supabase stack; CI 48966027293 (cf91313) confirmed the 3/8 progress update and standalone PostgreSQL 17.12 rollback. HEAD 59b077b was the status-only closure before this handoff. Phase 03 is 3/8 (37.5%); weighted overall checklist 15.75%; formally accepted phases 2/12 (12%).
+Status: [adapter and isolated probes](phase-03-r2.md) implemented. Acceptance still requires explicit authorization, verified quota headroom and actual R2 evidence. Phase 03 is 3/8 (37.5%), weighted checklist 15.75%, formally accepted phases 2/12 (12%). The original handoff below records the starting assumptions and requirements.
 
 ## Resume and environment
 

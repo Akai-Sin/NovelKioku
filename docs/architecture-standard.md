@@ -58,3 +58,7 @@ Use the reviewed official actions/cache release pinned by full commit SHA, for t
 ## CLI handoff boundary
 
 Repository review, documentation, and connector-supported updates may continue without local CLI work. When the next implementation step requires hands-on CLI execution, stop and notify the user for Codex handoff before that step. Do not work around this boundary through remote terminals or newly constructed CI jobs. Preserve normal existing CI and no-overlap policy; report verified evidence and the next acceptance target. See AGENTS.md for the canonical rule.
+
+## Phase 03.4 private object boundary
+
+Only src/infrastructure/r2/client.ts may import the storage port types and revision validators from storage. It uses a Node streaming reader with explicit stream destruction and bounded error handling. The static boundary rejects S3/Smithy imports outside that file and application imports of the adapter. Composition and session binding remain deferred. AWS SDK v3 and its Node handler stay on the server. Tests inject loopback routing below the signed request using synthetic credentials. There is no production endpoint override, client delivery, shared cache, fallback adapter or public route.

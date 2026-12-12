@@ -6,6 +6,7 @@ import type { ChapterHead, ChapterMetadataPort, PublishRequest, RevisionRef } fr
 import { ChapterService } from "../src/modules/storage/chapter-service.ts";
 import { isRevisionRef } from "../src/modules/storage/revision-validation.ts";
 import { MemoryContent } from "../tests/support/storage-prototype.ts";
+import { loopback } from "../tests/support/r2-loopback.ts";
 
 const local = process.argv[2];
 const stack = local === "--stack";
@@ -216,3 +217,32 @@ assert.equal((await metadata.getHead(owner, chapter))?.current?.id, recovered.re
 assert.equal(await sql(`SELECT count(*) FROM novelkioku_private.chapter_objects
   WHERE owner_id='${owner}' AND chapter_id='${chapter}';`), "4");
 console.log("PUBLICATION_SERVICE_OK");
+
+// A corrupt readback must leave PostgreSQL pending. A new service instance
+// can recover the same immutable object once readback is trustworthy again.
+const localBucket = await loopback();
+try {
+  const publish = () => new ChapterService(new TestSession(), localBucket.content)
+    .publish(owner, chapter, recovered.revision.id, text, "bounded-replay");
+  const before = await history();
+  const oldHead = await current();
+  localBucket.state.fault = "tamper";
+  await assert.rejects(publish(), /CONTENT_INTEGRITY/);
+  assert.equal(await history(), before);
+  assert.equal(await current(), oldHead);
+  const state = () => sql(`SELECT state FROM novelkioku_private.publish_requests
+    WHERE owner_id='${owner}' AND chapter_id='${chapter}' AND request_id='bounded-replay';`);
+  assert.equal(await state(), "pending");
+  const [reservedKey] = localBucket.objects.keys();
+  assert.ok(reservedKey);
+  localBucket.state.fault = "";
+  const committed = await publish();
+  assert.equal(committed.objectKey, reservedKey);
+  assert.equal(await state(), "committed");
+  assert.equal(await history(), before + "," + committed.id);
+  assert.deepEqual(await publish(), committed);
+  assert.deepEqual(localBucket.calls, ["PUT", "GET", "PUT", "GET", "GET"]);
+  console.log("PUBLICATION_LOOPBACK_READBACK_OK");
+} finally {
+  localBucket.close();
+}
