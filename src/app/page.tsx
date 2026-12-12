@@ -7,8 +7,8 @@ import { developmentProgress, project, projectIcon } from "@/lib/project";
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const { foundation, architecture, database, security, current, detailsUrl } = developmentProgress;
-  const accepted = [foundation, architecture, database, security];
+  const { foundation, architecture, database, security, design, current, detailsUrl } = developmentProgress;
+  const accepted = [foundation, architecture, database, security, design];
 
   return (
     <main aria-label="NovelKioku" className="nk-shell nk-app-shell">

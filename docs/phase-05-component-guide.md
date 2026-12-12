@@ -35,3 +35,12 @@ Record DESIGN_SYSTEM_INTEGRATION_OK in Chrome on both OSes: approved semantic pa
 Record DESIGN_SYSTEM_ASSET_BASELINE from the production build on both OSes: total raw JavaScript/CSS files and bytes in .next/static. This includes all public static JS/CSS artifacts, not necessarily the assets requested by one visit. No compressed transfer, LCP/INP/CLS or device latency claim. Compare future changes with the recorded baseline, investigate growth, set measured performance budgets in Phase 11; do not invent a pass threshold now. Existing benchmark concerns storage/encryption, not frontend speed.
 
 Review the named checkpoints against actual CI and manual evidence; keep 05.8 pending until successful normal CI, including full Ubuntu integration. Then Phase 05 is complete at synthetic presentation scope (42% weighted overall, five of twelve phases), not a production release. Phase 06 must begin with a scoped catalog/authorization design and the existing readiness matrix. No actual private route, database/credential change, real data, automatic translation or paid upgrade authorized here. Maintain corresponding source availability, existing favicon and demo labels. A separate deployed commit is recorded in PROJECT_STATUS.md, even if main later advances.
+
+## Verified baseline — CI 49020206833
+
+| OS | JS files | JS bytes | CSS files | CSS bytes | Total bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows | 10 | 599895 | 1 | 18888 | 618783 |
+| Ubuntu | 10 | 599961 | 1 | 18888 | 618849 |
+
+Both passed DESIGN_SYSTEM_INTEGRATION_OK and all prior gates, including full isolated Ubuntu integration. Accept 05.8 at synthetic presentation scope. These raw bytes are not page transfer or frontend latency. No actual UI change since the manual accessibility review except progress text. See PROJECT_STATUS.md.

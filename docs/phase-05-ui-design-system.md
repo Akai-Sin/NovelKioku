@@ -75,3 +75,7 @@ Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [acces
 ## Phase 05.7 accepted; Phase 05.8 final integration
 
 [CI 49019152281](https://github.com/Akai-Sin/NovelKioku/actions/runs/49019152281) and [manual review](phase-05-accessibility.md) establish scoped accessibility evidence. [Component usage and integration guide](phase-05-component-guide.md) describes the implemented system, tested states, reproducible static asset measurement and remaining gates. 05.8 pending normal full CI review; 7/8 accepted, 41% weighted overall. No new real feature or production readiness claim.
+
+## Phase 05 acceptance
+
+[CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833) passed both OS quality gates and full isolated integration, including DESIGN_SYSTEM_INTEGRATION_OK. The component guide records the raw asset baseline and limitations. Accept 8/8 at synthetic presentation scope; 42% overall. Continue [Phase 06](phase-06-novel-library.md); visual design remains iterative and actual features/hosted readiness remain gated.

@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Last tested commit: [7ffddc9](https://github.com/Akai-Sin/NovelKioku/commit/7ffddc999dc6d9bfe41b5fcb30b14bba1a4bf5f0); prior HEAD bed4f06 status-only.
-- Verified CI: [49019152281](https://github.com/Akai-Sin/NovelKioku/actions/runs/49019152281), 104/104 tests per OS, full Ubuntu integration, ACCESSIBILITY_UI_OK and documented native zoom/NVDA Speech Viewer evidence. Vercel demo on exact 7ffddc9 verified HTTP 200.
-- Phase 05.7 accepted; Phase 05 7/8 (87.5%), weighted 41%, four development phases completed (34% weight). Hosted private readiness blocked.
-- Current milestone: **05.8 — Design system integration and final review**. Read component guide, accessibility matrix, progress and CI. Record raw asset baseline and review full integration, no credit before verified CI.
+- Last tested commit: [ef7c4c9](https://github.com/Akai-Sin/NovelKioku/commit/ef7c4c9dff9f9eb05fb46b5962003c18de44581c).
+- Verified CI: [49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833), 104/104 tests per OS, all UI regression and full isolated Ubuntu integration. Raw assets and limitations recorded in PROJECT_STATUS.md.
+- Phase 05 complete at synthetic presentation scope, weighted 42%, five development phases accepted. Hosted readiness blocked.
+- Current milestone: **06.1 — Catalog capability and threat design**. Read docs/phase-06-novel-library.md and existing security/metadata/recovery contracts. Review pending CI before acceptance.
 
-## Next milestone: Phase 06 only after 05.8 acceptance
+## Next milestone: 06.2 after 06.1 acceptance
 
-Novel Library. Design scoped catalog capability with least privilege, runtime validation and bounded metadata reads, then implement and verify in isolation according to the roadmap and readiness matrix. No real data, live provider modification, new private production routes or unapproved credential changes. Follow AGENTS.md CLI handoff where needed. Stop at scoped acceptance.
+Implement provider-neutral exact catalog DTO and pagination validation, parent/owner scope and bounded response tests. Preserve storage feature isolation; document any needed shared contract changes. Stop before 06.3 CLI-generated migration and integration; follow AGENTS.md handoff. No live provider changes or private routes.
 
 ## Handoff report template
 
