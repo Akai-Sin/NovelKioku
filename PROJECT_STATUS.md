@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (03.1 catalog projection tests passed in CI, SQL draft untested, 0/8 verified)
+- Current software phase: 03 — Database & Storage (03.1 expanded metadata and locator draft pending CI; SQL untested; 0/8 verified)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -207,3 +207,8 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - [CI 48956876564](https://github.com/Akai-Sin/NovelKioku/actions/runs/48956876564) passed on commit b3230b6 on Ubuntu and Windows. Each job passed frozen install, lint, strict typecheck, 71/71 tests (zero failures or skips), storage benchmark, audit at low (no known vulnerabilities), production build and HTTP smoke. Only the Windows environment check was skipped on Ubuntu as designed. It passed on Windows.
 - The catalog projection tests now pass on both systems. CI did not execute the SQL draft. Phase 03 remains 0/8 with 2/12 phases accepted and 12% overall progress. Next, complete the 03.1 metadata model and prepare migrations and rollback checks in an isolated environment.
+
+## Phase 03.1 expanded metadata design — 2026-12-12
+
+- Rechecked [CI 48956876564](https://github.com/Akai-Sin/NovelKioku/actions/runs/48956876564), b3230b6, on both actual job logs: 71/71 tests each, zero failed/skipped, all quality gates green, low-severity audit reports no known vulnerabilities; Windows environment check passed on Windows and skipped on Linux by design. Next.js no-build-cache notice remains. Prior failed CI 48954009735 and unused-variable lint fix already recorded. HEAD 5335ce0 differs from tested commit only in PROJECT_STATUS.md via documented status-only [skip ci] policy. No active CI before push.
+- Add separate extension SQL draft containing five metadata relations (eleven total): draft_objects, drafts, cover_objects, reading_progress and bookmarks, scoped cover pointer, indexes and default-deny RLS/revocation. Add revision-bound UTF-8 byte location contract and six synthetic tests; helper requires verified valid UTF-8 for exact revision. Document provisional cover limits, version semantics and isolated rollback order. No new dependencies, real migration or SQL execution; no cloud/data/billing changes. 77 tests expected; new CI pending. Phase 03 remains 0/8; accepted 2/12 (12%). Next: verify CI and prepare isolated PostgreSQL migration and constraint/rollback tests. All provider/security/recovery gates remain mandatory.
