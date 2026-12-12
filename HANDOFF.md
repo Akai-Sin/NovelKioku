@@ -12,10 +12,10 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-12
 
-- Baseline HEAD before this documentation update: [4acc044](https://github.com/Akai-Sin/NovelKioku/commit/4acc044788e50e0830f91305987955b71b815c32).
-- Last verified source CI: [48991036125](https://github.com/Akai-Sin/NovelKioku/actions/runs/48991036125) on 79a0288, both OSes 97/97 tests, clean low audit, full isolated Supabase measurement gate on Ubuntu. Recheck the new documentation CI and current HEAD before work.
-- Phase 03.7 accepted for software development by owner decision with an unresolved live R2 quota exception. Development checklist 7/8 (87.5%), weighted development 20.75% including the conditional step, fully evidenced 19.5%, formal phase acceptance 2/12 (12%).
-- Next milestone: **03.8 — Recovery compatibility and final verification**. No actual cloud write, real-data import, or production change is authorized. The deferred operational gate in AGENTS.md remains binding.
+- Baseline HEAD before this documentation update: [0da00a2](https://github.com/Akai-Sin/NovelKioku/commit/0da00a279967aff3d25de27979399912aaf6873d).
+- Latest verified CI: [48993136324](https://github.com/Akai-Sin/NovelKioku/actions/runs/48993136324) on 0da00a2, both OSes 97/97 tests and clean low audit. Full isolated Supabase last passed CI 48991036125. Recheck new documentation CI and current HEAD before work.
+- Phase 03.7 accepted under revised owner scope. Development checklist 7/8 (87.5%), weighted development 20.75%, formal phase acceptance 2/12 (12%). R2 billing-period usage remains unverified; manual verification is no longer a prerequisite.
+- Next milestone: **03.8 — Recovery compatibility and final verification**. Follow the R2 telemetry policy in AGENTS.md. The current 03.8 implementation remains isolated; no actual content or hosted recovery write is part of this handoff. Security and recovery gates still apply to real content.
 
 ## Next milestone: Phase 03.8
 
@@ -24,7 +24,7 @@ Read [Phase 03 checklist](docs/phase-03-database-storage.md), [measurement and q
 - In a disposable PostgreSQL/Supabase 17.12 environment with synthetic Vietnamese fixtures, verify owner-scoped consistent snapshot extraction against the actual accepted schema; use one coherent transaction snapshot, including empty chapters, current pointers and ordered committed revision references. Test concurrent publication from a second connection; a captured snapshot must not mix old/new pointers and history. Exclude pending/conflict objects from the committed manifest while documenting the separate need to preserve/reconcile request state for full backup.
 - Validate portable format fields, version, stable IDs, object keys, exact lengths, hashes, UTF-8, lineage and metadata/reference completeness. Check against independent database assertions and actual adapter bytes over signed loopback. Test missing/corrupt/foreign references, duplicate IDs, oversized manifests, read/byte budgets and owner isolation before content reads. Preserve immutable objects and do not delete history. No administrative runtime export or public endpoint.
 - Document isolated staging, compatibility and rollback plan for a future restore; distinguish the existing plaintext metadata-only prototype from a full authenticated encrypted backup. No real import, encryption design implementation, cloud write, hosted credentials, or production schema changes. Keep both accepted migration bytes unchanged; review narrowly needed boundaries and add tests if changed.
-- Run all applicable TESTING.md checks with pinned Node 24/pnpm 11.29.0 and the existing isolated integration gate. Do not start overlapping CI. Record actual evidence and limitations, update PROJECT_STATUS.md, and stop at 03.8 acceptance. Full Phase 03 software closure must explicitly retain the deferred quota gate; formal release/real-data gates and later Phase 04/10 work are separate. No advance without a separate request.
+- Run all applicable TESTING.md checks with pinned Node 24/pnpm 11.29.0 and the existing isolated integration gate. Do not start overlapping CI. Record actual evidence and limitations, update PROJECT_STATUS.md, and stop at 03.8 acceptance. Full Phase 03 closure must record the R2 telemetry limitation without reinstating it as a blocker; formal release/real-data security and recovery gates and later Phase 04/10 work remain separate. No advance without a separate request.
 
 ## Handoff report template
 

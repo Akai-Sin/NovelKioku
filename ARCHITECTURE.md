@@ -43,7 +43,7 @@ The current restricted database adapter uses a server-verified UUID, transaction
 
 Use strict TypeScript by default for application code, API, domain logic, providers, tests and Node tooling. SQL, CSS, JSON/YAML, platform shell tooling and required JavaScript tool configuration are valid exceptions. Document necessary or measured alternatives; do not rewrite accepted migrations for language statistics. Use the pinned Node/pnpm baselines, reviewed dependencies and committed lockfile. Preserve AGPL-3.0-only and third-party license requirements.
 
-Target zero recurring service charges excluding the registered domain; verify actual free allowances and retain headroom. R2 is metered, and alerts are not hard spending caps. No paid changes or production resources without approval. No secrets or real translations in public source, logs, previews, artifacts or fixtures. Do not import real data before authentication, authorization, encryption and independent recovery are verified. Integrity hashes are not encryption. Portable exports and verified restore remain required.
+Target zero recurring service charges excluding the registered domain; use published free allowances and retain headroom where measurable; follow the owner-approved R2 telemetry exception in AGENTS.md. R2 is metered, and alerts are not hard spending caps. No paid changes or production resources without approval. No secrets or real translations in public source, logs, previews, artifacts or fixtures. Do not import real data before authentication, authorization, encryption and independent recovery are verified. Integrity hashes are not encryption. Portable exports and verified restore remain required.
 
 ## Design and implementation references
 

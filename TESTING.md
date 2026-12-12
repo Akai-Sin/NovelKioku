@@ -41,7 +41,7 @@ Linux CI always runs the pinned PostgreSQL baseline container without networking
 
 [scripts/check-supabase.sh](scripts/check-supabase.sh) is CI-only and creates an unlinked disposable stack with CLI 3.6.0; do not spoof GITHUB_ACTIONS to run it locally. Codex may prepare explicitly isolated local tests following [publication](docs/phase-03-publication.md), [provider integration](docs/phase-03-providers.md) and the current [Phase 03 checklist](docs/phase-03-database-storage.md). Read the actual script and CLI help before executing. Never target a hosted database, run destructive reset/rollback against existing data, or expose a private schema just to generate types. Keep both accepted migrations unchanged unless a new reviewed migration is required.
 
-Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 transport and separately authorized actual R2 tests. Live R2 work needs explicit isolated test/cleanup authorization, scoped private credentials and verified free-quota headroom. Do not use production buckets or real content. The prior live adapter test is not evidence for a newly changed end-to-end workflow.
+Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 transport and separately authorized actual R2 tests. Live R2 work needs explicit isolated test/cleanup authorization, scoped private credentials and bounded operation budgets under the R2 telemetry policy in AGENTS.md. Do not use production buckets or real content. The prior live adapter test is not evidence for a newly changed end-to-end workflow.
 
 ## Phase 03.6 synthetic workflow
 
