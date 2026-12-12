@@ -31,7 +31,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 ## Development status
 
-The website currently hosts a development preview with a landing page and an application health endpoint. Software development is in **Phase 02 · System Architecture**, while infrastructure verification continues under **Phase 01 · Foundation**. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+The website hosts a protected development demo with a landing page and an application health endpoint. **Phase 01 · Foundation** is accepted, and software development continues in **Phase 02 · System Architecture**. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 

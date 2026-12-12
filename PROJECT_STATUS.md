@@ -1,15 +1,23 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (canonical metadata validation verified; bounded recovery verification pending CI)
-- Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
-- Status: In progress; no phase accepted
+- Current software phase: 02 — System Architecture (canonical metadata validation and bounded recovery preflight verified in CI)
+- Foundation: Phase 01 accepted on 2026-12-12 (10/10)
+- Status: In progress
 - Target milestone: v0.1.0 (not released)
-- Accepted phases: 0/12
-- Verified overall milestone progress: 0%
+- Accepted phases: 1/12
+- Verified overall milestone progress: 5% by roadmap weight
 
-## Latest consolidated status — 2026-12-12
+## Phase 01 acceptance — 2026-12-12
 
-This section supersedes older cloud snapshots below. CI 48936920526 (747925a) passed on both OSes, including all 19 existing tests and benchmark. Supabase project NovelKioku now ACTIVE_HEALTHY in Singapore (ap-southeast-1), Free organization, no public tables. Vercel reports seven production-only variables (two Supabase public configuration names, five sensitive R2 variables), READY deployment, SSO enabled with deploymentType=all, and authenticated apex health HTTP 200. Both domains have valid DNS. R2 storage and backups remain private, APAC Standard, empty. Provider API access is not proof that production runtime credentials work. Prior project-chat reports record Vercel Hobby, 2FA, cache excess billing disabled, R2 budget alert and synthetic provider-level write/read/delete; those dashboard details are not independently reproduced here. Cloudflare billing scope is still missing and DNSSEC pending. No real content.
+- Foundation is **10/10 (100%)**. The protected preview and cloud account readiness checks are complete. Foundation accounts for 5% of the full roadmap. With Phase 02 at 4/6, weighted checklist progress is 9.67%.
+- [CI 48947397047](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947397047) at `3dbde32` passed frozen install, lint, strict typecheck, all 44 tests, synthetic benchmark, high-severity audit gate, production build and HTTP smoke on Windows and Linux. The Windows-only environment check passed on its runner and was skipped on Linux by design. No quality gate failed. The audit reported one low `minimatch` advisory on both runners.
+- This Windows PC independently passed environment verification, frozen install, lint, strict typecheck, 44/44 tests, synthetic benchmark, high-severity audit gate, production build and loopback HTTP smoke using Node 24.24.0 and the pinned pnpm 11.29.0. npm and the pinned pnpm were supplied per command because the default shell exposes pnpm 11.25.0 and has no npm on PATH.
+- Vercel preview `21ce2d6` and the apex deployment at `3dbde32` both returned authenticated HTTP 200 for the demo and health. Unauthenticated health requests redirected to Vercel SSO. Authenticated `www` returned HTTP 308. The Vercel usage dashboard confirmed Hobby and usage within its included limits. Supabase confirmed Free and a healthy Singapore project.
+- Cloudflare lists the existing usage-based R2 subscription as `R2 Paid`. The R2 dashboard showed usage within the free allowance and no billable usage at the time checked. Both buckets are private and empty. A project budget notification is enabled. R2 can charge for usage above the included allowance. No cloud or billing changes were made during acceptance. See the [Phase 01 verification report](docs/phase-01-verification.md).
+
+## Earlier consolidated status — 2026-12-12
+
+This historical snapshot supersedes the older cloud snapshots below. CI 48936920526 (747925a) passed on both OSes, including all 19 existing tests and benchmark. Supabase project NovelKioku now ACTIVE_HEALTHY in Singapore (ap-southeast-1), Free organization, no public tables. Vercel reports seven production-only variables (two Supabase public configuration names, five sensitive R2 variables), READY deployment, SSO enabled with deploymentType=all, and authenticated apex health HTTP 200. Both domains have valid DNS. R2 storage and backups remain private, APAC Standard, empty. Provider API access is not proof that production runtime credentials work. Prior project-chat reports record Vercel Hobby, 2FA, cache excess billing disabled, R2 budget alert and synthetic provider-level write/read/delete; those dashboard details are not independently reproduced here. Cloudflare billing scope is still missing and DNSSEC pending. No real content.
 
 Security remediation: Supabase Security Advisor initially returned two warnings on public.rls_auto_enable(). Verified it is the SECURITY DEFINER event trigger function backing ensure_rls; applied migration restrict_rls_auto_enable_execute to revoke EXECUTE from PUBLIC, anon and authenticated. Rechecked both role privileges=false, event trigger enabled, and advisor lints empty. No table/data changes or trigger removal. Runtime trigger execution and application RLS policies still require testing.
 
@@ -28,7 +36,7 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 - [x] Pass lint, typecheck, audit and production build (committed patched dependency set)
 - [x] Create/access public GitHub repository and push source
 - [x] Verify successful GitHub Actions run on both platforms
-- [ ] Verify Vercel preview and cloud account readiness
+- [x] Verify Vercel preview and cloud account readiness
 
 ## Verification
 
@@ -40,27 +48,25 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 - Run [48917932210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48917932210), commit 21ce2d6: frozen-only install, lint, typecheck, tests, audit, build and HTTP smoke including icon passed on Linux and Windows.
 - Vercel project novelkioku: Next.js / Node 24.x; production and protected preview READY for commit 21ce2d6. Preview homepage and health returned HTTP 200, including icon metadata and expected health JSON.
 - Official domain novelkioku.com is attached and verified in Vercel. Cloudflare zone is Active / Free Website. Added two DNS-only apex A records using Vercel's rank-1 recommended values. Vercel DNS configuration now reports misconfigured=false, no conflicts. Custom-domain HTTPS health check returned HTTP 200; see current cloud evidence below.
-- Supabase organization plan Free, no projects. R2 now accessible with two existing private empty buckets in APAC Standard storage; prior code 10042 is superseded. Vercel account plan and Cloudflare billing entitlements remain unverified.
+- Supabase organization Free with an active project. The signed-in dashboards verified Vercel Hobby and the existing R2 subscription and usage. See the acceptance evidence above.
 - See `docs/phase-01-verification.md`.
 
-## Blockers
+## Open follow-up
 
-Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project provisioning is complete; production runtime integration remains pending. DNSSEC pending; www TLS/redirect verified HTTP 308. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
+DNSSEC is pending. Supabase and R2 production runtime integration and application authentication are later-phase work. The deployed demo contains synthetic content only.
 
 ## Next action
 
-Verify recovery manifest tests, review architecture and remaining recovery requirements, and resolve provider entitlement/cost checks and safe runtime integration. No real content, paid provisioning or production integration.
+Continue Phase 02 with the durable provider retry and full recovery review items.
 
 ## Foundation research update
 
 - Research baseline prepared in `docs/research/foundation-baseline.md`; design decisions and open questions are documented, not implemented.
-- Checklist: 9/10 (90% Foundation, 4.5% weighted project progress); the combined cloud-readiness gate remains open. No phase is formally accepted yet.
 - Approved book-and-stars icon added at public/icon.png (192x192 PNG derived from the approved artwork), configured as browser and Apple touch icon.
 
 ## Phase 02 — System Architecture
 
 - Prior [CI 48921468934](https://github.com/Akai-Sin/NovelKioku/actions/runs/48921468934) for 8de3267: Linux and Windows all checks passed.
-- Software and cloud tracks proceed in parallel; Phase 01 remains at 9/10 until remaining evidence is available.
 - [x] Review architecture ADR and module/data boundaries (ADR-001–006 reviewed; CI 48946236377 passed architecture tests)
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
 - [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
@@ -68,9 +74,13 @@ Verify recovery manifest tests, review architecture and remaining recovery requi
 - [x] Record synthetic latency, request counts and capacity estimates (CI 48936920526; see architecture report)
 - [ ] Review recovery, portable format and acceptance evidence (committed-revision manifest tests passed; complete format and restore review remain open)
 
-Phase 02 checklist: 4/6 verified or documented (66.7%; weighted overall checklist progress 9.17%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+Phase 02 checklist: 4/6 verified or documented (66.7%). The prototype remains isolated from app routes. Durable provider retry and full recovery review are open.
 
-### Publication retry update
+### Historical Phase 02 and cloud updates
+
+The entries below report progress at the time of each check. See the acceptance section above for the current phase totals.
+
+#### Publication retry update
 
 - CI [48927363371](https://github.com/Akai-Sin/NovelKioku/actions/runs/48927363371): Linux and Windows passed frozen install, lint, typecheck, tests, audit, build and smoke for e5c50dd.
 - Added reservation/finalization protocol and eight synthetic tests for idempotent retries and ambiguous upload/commit outcomes. CI 48930379717 succeeded on Windows and Linux; cleanup worker, real DB transactions, conditional R2 writes, auth, encryption and recovery remain pending.
