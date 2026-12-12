@@ -114,34 +114,58 @@ cli migration list
 sql < "$root/tests/sql/catalog-plan.sql"
 { echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/catalog-rollback.sql"; } | sql
 echo CATALOG_HISTORY_REPLAY_ROLLBACK_OK
+cp "$root/supabase/migrations/20261212211044_catalog_writes.sql" supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  sql < "$root/tests/sql/edit-checks.sql"
+  sql < "$root/tests/sql/catalog-checks.sql"
+  sql < "$root/tests/sql/cipher-checks.sql"
+  [[ "$(sql -Atc "SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations")" == "20261212100105,20261212105132,20261212170803,20261212203904,20261212211044" ]]
+  [[ "$(sql -Atc "SELECT name FROM supabase_migrations.schema_migrations WHERE version='20261212211044' AND cardinality(statements)>0")" == catalog_writes ]]
+  ledger="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
+    'nk_edit.mutate(text,text,text,text,integer,text,text,text,text)'::regprocedure::oid,
+    'nk_edit_owner'::regrole::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
+  if [[ "$pass" == 1 ]]; then first="$ledger"; else [[ "$first" == "$ledger" ]]; fi
+done
+cli migration list
+{ echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/edit-rollback.sql"; } | sql
+echo CATALOG_WRITE_HISTORY_REPLAY_ROLLBACK_OK
+cli gen types --lang typescript --schema nk_edit > "$work/edit.ts"
 cli gen types --lang typescript --schema nk_catalog > "$work/catalog.ts"
 cli gen types --lang typescript --schema nk_cipher > "$work/cipher.ts"
 (
   cd "$root"
   cp "$work/cipher.ts" cipher-generated.ts
   cp "$work/catalog.ts" catalog-generated.ts
-  trap 'rm -f catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
+  cp "$work/edit.ts" edit-generated.ts
+  trap 'rm -f edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
   cat > cipher-contract.ts <<'TS'
 import type { Database } from "./cipher-generated.ts";
 import type { Reservation, Commit, Arguments } from "./src/infrastructure/postgres/cipher-store.ts";
 import type { Database as ReadDatabase } from "./catalog-generated.ts";
 import type { CatalogArguments } from "./src/infrastructure/postgres/catalog.ts";
+import type { Database as EditDatabase } from "./edit-generated.ts";
+import type { MutationArguments } from "./src/infrastructure/postgres/catalog-writer.ts";
+type Mutation = EditDatabase["nk_edit"]["Functions"]["mutate"];
 type ReadPage = ReadDatabase["nk_catalog"]["Functions"]["read_page"];
 type D = Database["nk_cipher"];
 type Exact<A,B> = [A,B] extends [B,A] ? true : false;
 const check: [
   Exact<D["Tables"]["requests"]["Row"],Reservation>,
   Exact<D["Tables"]["commits"]["Row"],Commit>,
+  Exact<Mutation["Args"],MutationArguments>,
+  Exact<Mutation["Returns"],string>,
   Exact<ReadPage["Args"],CatalogArguments>,
   Exact<ReadPage["Returns"],string>,
   Exact<D["Functions"]["publish"]["Args"],Arguments>
-] = [true,true,true,true,true];
+] = [true,true,true,true,true,true,true];
 void check;
 TS
   pnpm exec tsc --noEmit --incremental false
 )
 echo CIPHER_GENERATED_TYPES_OK
 echo CATALOG_GENERATED_TYPES_OK
+echo CATALOG_WRITE_GENERATED_TYPES_OK
 # A fresh single-generation key stays in the supervising shell, outside the artifacts.
 offline="$(openssl rand -base64 32)"
 printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts"
@@ -162,6 +186,7 @@ cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/cipher-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/catalog-checks.sql"
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/edit-checks.sql"
 cli status -o env > "$work/restore-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"

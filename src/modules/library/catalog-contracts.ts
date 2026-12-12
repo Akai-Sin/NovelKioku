@@ -42,7 +42,7 @@ function invalidRequest(): never { throw new Error("INVALID_CATALOG_REQUEST"); }
 function invalidMetadata(): never { throw new Error("INVALID_CATALOG_METADATA"); }
 
 // Data-only decoded records. Reject inherited fields, accessors, symbols and unknown keys.
-function record(value: unknown, required: readonly string[], optional: readonly string[], fail: () => never): Record<string, unknown> {
+export function record(value: unknown, required: readonly string[], optional: readonly string[], fail: () => never): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return fail();
   const proto: unknown = Object.getPrototypeOf(value);
   if (proto !== Object.prototype && proto !== null) return fail();

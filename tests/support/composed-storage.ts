@@ -1,3 +1,4 @@
+import { createCatalogWriter } from "../../src/infrastructure/postgres/catalog-writer.ts";
 import { createCatalogServer } from "../../src/infrastructure/postgres/catalog.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -75,10 +76,15 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         const calls = bucket.calls.length;
         // A new lazy pool with no connections must remain unused on both operations.
         const cold = open(a.id);
+        const writer = createCatalogWriter({ auth, admittedOwner: a.id,
+          writer: { ...database, password: randomBytes(32).toString("hex") } });
         const catalog = createCatalogServer({ auth, admittedOwner: a.id,
           reader: { ...database, password: randomBytes(32).toString("hex") } });
         try {
           assert.equal(connections(), "0");
+          await assert.rejects(writer.write(token, { operation: "createNovel", novelId: a.id,
+            title: "Thử", sourceRef: null }), /SESSION_REQUIRED/);
+          assert.deepEqual(writer.usage(), { attempts: 0, calls: 0 });
           await assert.rejects(catalog.read(token, { operation: "listNovels" }), /SESSION_REQUIRED/);
           assert.deepEqual(catalog.usage(), { attempts: 0, calls: 0, maxBytes: 0 });
           await assert.rejects(cold.read(token, target), /SESSION_REQUIRED/);
@@ -87,7 +93,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
           assert.equal(bucket.calls.length, calls);
           assert.equal(snapshot(), before);
         } finally {
-          await Promise.all([cold.close(), catalog.close()]);
+          await Promise.all([cold.close(), catalog.close(), writer.close()]);
         }
       }
       await deny(b.token, other);
@@ -198,6 +204,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         }
       });
       console.log("CATALOG_LIVE_DENIALS_ZERO_IO_OK");
+      console.log("CATALOG_WRITE_LIVE_DENIALS_ZERO_IO_OK");
     } finally {
       bucket.close();
     }

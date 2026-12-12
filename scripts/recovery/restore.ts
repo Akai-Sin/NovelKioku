@@ -76,6 +76,9 @@ try {
   await upload(bucket,false);
   stage(owner,catalog);
   check(canonical(snapshot(target,owner)) === canonical(catalog));
+  check(catalog.novels[0]?.source_ref === "opaque/1" && catalog.volumes[0]?.title === "Tập một" &&
+    catalog.chapters.some(c => c.position === 1 && c.title === "Một a\u0306\u0301 🌙" && c.source_ref === "opaque/2"));
+  console.log("CATALOG_WRITE_RESTORED_EXACT_OK");
   const usage = bucket.content.usage();
   check(usage.getAttempts === catalog.requests.length && usage.putAttempts === objects.size);
   const password = randomBytes(32).toString("hex");

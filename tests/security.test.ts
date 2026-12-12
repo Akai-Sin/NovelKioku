@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
-test("the four reviewed migration contents remain unchanged", () => {
+test("the five reviewed migration contents remain unchanged", () => {
   const files = readdirSync("supabase/migrations").filter(path => path.endsWith(".sql")).sort();
   assert.deepEqual(files.map(path => createHash("sha256")
     .update(readFileSync("supabase/migrations/"+path,"utf8").replaceAll("\r\n","\n")).digest("hex")), [
@@ -12,6 +12,7 @@ test("the four reviewed migration contents remain unchanged", () => {
     "13a6914c8467ce26ce7c5745905be9ab66aff9eb74ad110c85867d8c21ee4102",
     "42892afb79cd9df99ac608ec2b5ac8061782b2acc510db619f7dd64ff7941020",
     "292bc202cf50ab68396ae89115dfe71b0a425e171b55d29ff159a5da76eef44f",
+    "07743dda0c32daacfe15283f96d9c52360d68c1bac6a40ab385d8759eb2ae7b0",
   ]);
 });
 

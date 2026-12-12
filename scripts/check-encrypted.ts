@@ -1,3 +1,4 @@
+import { exerciseWriter } from "./check-catalog-writes.ts";
 import { backup } from "./recovery/fixture.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -46,15 +47,10 @@ const history = () => inspect(`SELECT revision FROM nk_cipher.commits WHERE chap
 const request = (id: string) => inspect(`SELECT 'revisions/'||object_id FROM nk_cipher.requests WHERE
   owner_id='${owner}' AND chapter_id='${chapter}' AND request_id='${id}'`);
 inspect(`BEGIN;
-  INSERT INTO novels(owner_id,novel_id,title) VALUES ('${owner}','${owner}','Thử');
-  INSERT INTO volumes(owner_id,novel_id,volume_id,position,title) VALUES ('${owner}','${owner}','${owner}',1,'Tập');
-  INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title) VALUES
-    ('${owner}','${owner}','${owner}','${chapter}',1,'Một'), ('${owner}','${owner}','${owner}','${sibling}',2,'Hai');
-  INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title,source_ref) VALUES
-    ('${owner}','${owner}','${owner}','${randomUUID()}',3,'Trống','fixture-03');
   CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
   GRANT nk_publisher TO nk_server;
   COMMIT;`);
+const edits = await exerciseWriter(auth, token, owner, chapter, sibling, password, () => bucket.calls.length);
 try {
   assert.equal(await a.read(token, chapter), null);
   await assert.rejects(a.publish(token+"bad", chapter, null, text, "bad"), /SESSION_REQUIRED/);
@@ -141,12 +137,13 @@ try {
     bucket.state.fault = "missing";
     await assert.rejects(b.publish(token,chapter,last.id,text,"uploaded"), /CONTENT_MISSING/);
     bucket.state.fault = "";
+    await edits.afterPublication();
     console.log("CIPHER_CONCURRENCY_CONFLICT_HISTORY_OK", JSON.stringify([a.usage(),b.usage()]));
   } finally {
     await restart.close();
   }
 } finally {
-  await Promise.all([a.close(),b.close(),fresh.close()]);
+  await Promise.all([a.close(),b.close(),fresh.close(),edits.close()]);
   inspect("DROP ROLE nk_server;");
 }
 try {

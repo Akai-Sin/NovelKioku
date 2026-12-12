@@ -17,7 +17,12 @@ export function createCatalogPool(config: DatabaseConfig) {
   return connect(config, "nk_reader");
 }
 
-function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader") {
+export function createWriterPool(config: DatabaseConfig) {
+  if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
+  return connect(config, "nk_catalog_writer");
+}
+
+function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer") {
   const local = config.host === "127.0.0.1";
   if (
     typeof config.password !== "string" || !config.password.trim() ||
@@ -33,7 +38,7 @@ function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader") {
     port: config.port,
     database: config.database,
     user,
-    ...(user === "nk_reader" ? { queue_timeout: 5, query_timeout: 5, cancel_timeout: 1,
+    ...(user !== "nk_server" ? { queue_timeout: 5, query_timeout: 5, cancel_timeout: 1,
       connection: { statement_timeout: 4000, idle_in_transaction_session_timeout: 5000 } } : {}),
     password: config.password,
     ssl: local ? false : { rejectUnauthorized: true, servername: config.host },

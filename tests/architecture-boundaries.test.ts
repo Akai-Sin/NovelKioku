@@ -85,8 +85,10 @@ test("catalog composition uses the existing private entry and pool boundary", ()
   assert.equal(boundaryRule("src/infrastructure/server.ts", "./postgres/catalog.ts"), undefined);
   assert.equal(boundaryRule("src/infrastructure/postgres/catalog.ts", "./pool.ts"), undefined);
   assert.ok(boundaryRule("src/infrastructure/postgres/catalog.ts", "postgres"));
+  assert.equal(boundaryRule("src/infrastructure/server.ts", "./postgres/catalog-writer.ts"), undefined);
+  assert.ok(boundaryRule("src/infrastructure/postgres/catalog-writer.ts", "postgres"));
   for (const source of ["src/app/page.tsx", "src/modules/library/a.ts", "src/lib/project.ts"]) {
-    for (const target of ["server.ts", "postgres/catalog.ts", "postgres/pool.ts"])
+    for (const target of ["server.ts", "postgres/catalog.ts", "postgres/catalog-writer.ts", "postgres/pool.ts"])
       assert.ok(boundaryRule(source, "@/infrastructure/" + target));
   }
 });

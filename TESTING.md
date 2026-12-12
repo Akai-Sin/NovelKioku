@@ -132,3 +132,7 @@ Run tests/library-catalog.test.ts with existing test suite on both OSes. Verify 
 ## Catalog read acceptance
 
 Run the existing two disposable PostgreSQL cycles and isolated Supabase CI. Require CATALOG_ACL_SCOPE_RESET_OK, CATALOG_PLAN_BOUNDS_OK, CATALOG_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_GENERATED_TYPES_OK. The rollback-only plan fixture measures projected keyset queries under the definer with 4096 rows per table. Preserve historical checks before the fourth migration. Require live session denials with zero catalog attempts, both login denials, CATALOG_LOGIN_RESTORED_OK, CATALOG_PAGING_RESET_OK and CATALOG_RESTORED_ZERO_R2_OK after independent recovery. Post-restore fixtures stay on the disposable target and outside the archive. See [06.3 boundaries](docs/phase-06-novel-library.md).
+
+## Catalog write acceptance
+
+Run the existing gates on both platforms. Ubuntu applies the fifth migration after historical reader checks. Require CATALOG_WRITE_ACL_RESET_OK, CATALOG_WRITE_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_WRITE_GENERATED_TYPES_OK. Check actual disposable Auth denials with zero attempts, distinct logins, concurrent inserts and expected-value edits, replay, lost acknowledgement reconciliation, real lock timeout, rollback and pool reuse. The writer creates the original encrypted fixture and edits published chapter metadata before capture. Require CATALOG_WRITE_ENCRYPTED_HISTORY_ZERO_R2_OK and CATALOG_WRITE_RESTORED_EXACT_OK alongside the previous independent restore and read-only probes.
