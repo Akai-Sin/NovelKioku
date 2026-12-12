@@ -4,6 +4,7 @@ Status: planning and decision record, not a security audit or implemented archit
 
 ## Architecture and scope
 
+- Public source repository, private application/data. CI and fixtures contain no secrets or real translations; untrusted PRs receive no privileged tokens.
 - One personal web application (Next.js on Vercel proposed); separate catalog, content, reader, editor, auth and recovery module boundaries.
 - Adopt Supabase PostgreSQL for metadata and transactional revision pointers; private R2 for every Vietnamese chapter body, draft, committed revision and cover. A DB-only content store is excluded by the recorded storage decision.
 - No original-language chapter text, bilingual content, full-text copies or chapter excerpts in PostgreSQL. Optional provenance URL/ID is metadata only.

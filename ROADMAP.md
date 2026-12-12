@@ -17,6 +17,10 @@
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
+## Repository visibility — 2026-12-12
+
+The source repository is public; the deployed personal library, user metadata, chapter content, credentials and backups remain private. Keep public CI secret-free and read-only for untrusted contributions. Public source does not imply a public app or an open-source license.
+
 ## Content scope — Vietnamese translations only (2026-11-29)
 
 NovelKioku is a private archive for Vietnamese-translated novel chapters. Store, edit, version, search, read, export and back up only the Vietnamese chapter text. Do not store Japanese original chapter text, parallel bilingual documents, source-text revisions, or source-text search indexes in PostgreSQL, R2, browser/offline storage, backups, logs or exports. No Japanese-text import or side-by-side original/translation editor is in scope. Optional provenance metadata (source URL or stable external chapter identifier) may be retained for attribution and duplicate detection; this is not original chapter content. Vietnamese titles are the default; author names and other essential metadata are separate from chapter text. No automatic fetching of source text is required.

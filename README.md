@@ -23,10 +23,10 @@ If PowerShell blocks the script, inspect it and run the checks manually (`node -
 
 ## GitHub
 
-The private repository already exists. Clone it with `git clone https://github.com/Akai-Sin/NovelKioku.git`. Develop on `main` while there is no official release, and verify the previous CI run has finished before pushing another change. GitHub Actions checks Linux and Windows. Never commit secret values.
+The public source repository already exists. The deployed library and its data remain private. The npm package remains non-publishable (`private: true`). Clone it with `git clone https://github.com/Akai-Sin/NovelKioku.git`. Develop on `main` while there is no official release, and verify the previous CI run has finished before pushing another change. GitHub Actions checks Linux and Windows. Never commit secret values.
 
 ## Preview
 
-Import the private repository into Vercel Hobby, choose Next.js, Node 24 and pnpm, use the committed lockfile. Deploy demo-only content. Test `/` and `/api/health`. Production data and credentials are prohibited until the security and recovery gates pass. A private repository and noindex do not secure a deployed URL.
+Import the public repository into Vercel Hobby, choose Next.js, Node 24 and pnpm, use the committed lockfile. Deploy demo-only content. Test `/` and `/api/health`. Production data and credentials are prohibited until the security and recovery gates pass. Repository visibility and noindex do not secure a deployed URL. Do not expose real data, credentials or private metadata in source, issues, CI logs or artifacts.
 
 See `ROADMAP.md`, `PROJECT_STATUS.md`, and `docs/phase-01-foundation.md`.
