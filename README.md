@@ -1,41 +1,41 @@
 <div align="center">
-  <img src="public/icon.png" alt="Biểu tượng NovelKioku" width="108">
+  <img src="public/icon.png" alt="NovelKioku logo" width="108">
   <h1>NovelKioku</h1>
   <hr>
-  <p><strong>Không gian lưu giữ những câu chuyện.</strong></p>
-  <p>Thư viện riêng cho những bộ web novel đã được dịch sang tiếng Việt.<br>
-  Được thiết kế để sắp xếp các chương, đọc tiếp từ chỗ đã dừng và biên tập bản dịch trong cùng một không gian.</p>
+  <p><strong>A quiet place to keep your favorite stories.</strong></p>
+  <p>A private library for Vietnamese translations of web novels.<br>
+  Designed to keep chapters in order, pick up where you left off, and edit translations in one place.</p>
   <p>
-    <a href="https://novelkioku.com"><img src="https://img.shields.io/badge/Website-novelkioku.com-6D588F?style=flat-square" alt="Website chính thức"></a>
-    <a href="PROJECT_STATUS.md"><img src="https://img.shields.io/badge/Tr%E1%BA%A1ng%20th%C3%A1i-Development%20Preview-42465E?style=flat-square" alt="Trạng thái bản xem trước kỹ thuật"></a>
-    <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Next.js%20%C2%B7%20TypeScript-565377?style=flat-square" alt="Next.js và TypeScript">
+    <a href="https://novelkioku.com"><img src="https://img.shields.io/badge/Website-novelkioku.com-6D588F?style=flat-square" alt="Official website"></a>
+    <a href="PROJECT_STATUS.md"><img src="https://img.shields.io/badge/Status-Development%20Preview-42465E?style=flat-square" alt="Development preview status"></a>
+    <img src="https://img.shields.io/badge/Stack-Next.js%20%C2%B7%20TypeScript-565377?style=flat-square" alt="Next.js and TypeScript">
   </p>
   <p>
-    <a href="#không-gian-novelkioku">Khám phá</a> ·
-    <a href="#chạy-từ-mã-nguồn">Chạy từ mã nguồn</a> ·
-    <a href="ROADMAP.md">Lộ trình</a>
+    <a href="#the-novelkioku-workspace">Explore</a> ·
+    <a href="#run-from-source">Run from source</a> ·
+    <a href="ROADMAP.md">Roadmap</a>
   </p>
 </div>
 
 ---
 
-## Không gian NovelKioku
+## The NovelKioku workspace
 
-NovelKioku hướng đến một góc đọc yên tĩnh, với nền xanh đen và sắc lavender dịu. Giao diện tối giản để người đọc tập trung vào câu chuyện, kể cả khi đọc trên màn hình điện thoại.
+A deep blue-black palette, soft lavender accents, and a minimal layout set the tone for reading on desktop and mobile.
 
-| Không gian | Định hướng |
+| Workspace | Planned features |
 | --- | --- |
-| **Novel Library** | Sắp xếp các bộ truyện, quản lý thứ tự chương và lưu thông tin nguồn của bản dịch. |
-| **Novel Reader** | Đọc trên máy tính và điện thoại, đánh dấu chương và tiếp tục từ vị trí đã lưu. |
-| **Translation Studio** | Biên tập chương tiếng Việt, lưu bản nháp, chỉnh định dạng, thống nhất thuật ngữ và xem lịch sử chỉnh sửa. |
+| **Novel Library** | Organize novels, manage chapter order, and keep track of where translations came from. |
+| **Novel Reader** | Read on desktop or mobile, bookmark chapters, and resume from your saved position. |
+| **Translation Studio** | Edit Vietnamese chapters, save drafts, adjust formatting, keep terminology consistent, and review revision history. |
 
-## Trạng thái phát triển
+## Development status
 
-Website hiện chạy bản xem trước kỹ thuật với trang giới thiệu và điểm kiểm tra hoạt động. Các không gian đọc và biên tập trong bảng là định hướng của sản phẩm. Phần mềm đang ở **Phase 02 · System Architecture**, song song với việc xác minh hạ tầng của **Phase 01 · Foundation**. [Tiến độ dự án](PROJECT_STATUS.md) · [Lộ trình](ROADMAP.md)
+The website currently hosts a development preview with a landing page and an application health endpoint. Software development is in **Phase 02 · System Architecture**, while infrastructure verification continues under **Phase 01 · Foundation**. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
-## Chạy từ mã nguồn
+## Run from source
 
-Cần **Git**, **Node.js 24 LTS** và **pnpm 11.29.0**. Các lệnh cài đặt dùng lockfile đã commit.
+You need **Git**, **Node.js 24 LTS**, and **pnpm 11.29.0**. Dependencies are installed from the committed lockfile.
 
 ```sh
 git clone https://github.com/Akai-Sin/NovelKioku.git
@@ -45,19 +45,19 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Trên Windows, có thể chạy `powershell -NoProfile -File .\scripts\check-env.ps1` từ thư mục dự án sau khi cài pnpm để kiểm tra môi trường.
+On Windows, you can run `powershell -NoProfile -File .\scripts\check-env.ps1` from the repository directory after installing pnpm to check your environment.
 
-Mở [trang giới thiệu](http://localhost:3000) hoặc kiểm tra tiến trình ứng dụng tại [`/api/health`](http://localhost:3000/api/health). Điểm kiểm tra này chỉ xác nhận ứng dụng đang chạy. Dừng máy chủ bằng `Ctrl+C`.
+Open the [local landing page](http://localhost:3000). The [`/api/health`](http://localhost:3000/api/health) endpoint confirms that the application process is running. Press `Ctrl+C` to stop the server.
 
 ```sh
 pnpm audit --audit-level high
 pnpm check
 ```
 
-`pnpm check` chạy lint, kiểm tra kiểu, kiểm thử, build và kiểm tra HTTP trên máy chủ production cục bộ. Giữ cổng `3100` trống để bước kiểm tra HTTP chạy được. CI chạy trên Linux và Windows. [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions)
+`pnpm check` runs linting, type checks, tests, a production build, and HTTP smoke tests. Keep port `3100` free for the temporary local server used by the smoke tests. CI runs on Linux and Windows. [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions)
 
-## Nội dung và quyền riêng tư
+## Content and privacy
 
-Mã nguồn công khai trên GitHub. Thư viện, nội dung chương và dữ liệu đọc được thiết kế cho truy cập riêng. Phạm vi nội dung chương chỉ gồm bản dịch tiếng Việt. URL nguồn hoặc mã chương gốc có thể được giữ dưới dạng thông tin tham chiếu.
+The source code is public on GitHub. The library is designed for private access to chapters and reading data. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
 
-Kiến trúc dự kiến dùng **Supabase PostgreSQL** cho danh mục, lịch sử phiên bản và tiến độ đọc, **Cloudflare R2** riêng tư cho nội dung chương và **Vercel** cho ứng dụng web. Bản xem trước chỉ dành cho nội dung minh họa. Dữ liệu thật chỉ được đưa vào sau khi xác minh xác thực, phân quyền, mã hóa và khôi phục. [Tài liệu Foundation](docs/phase-01-foundation.md)
+The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phase-01-foundation.md)
