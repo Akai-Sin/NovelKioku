@@ -1,6 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import type { ChapterHead, ChapterMetadataPort, PublishRequest, RevisionRef } from "../../src/modules/storage/contracts.ts";
 import { isRevisionId, isRevisionRef } from "../../src/modules/storage/revision-validation.ts";
+import { parseRecoveryManifest } from "../../src/modules/storage/recovery-manifest.ts";
+import type { RecoveryManifest } from "../../src/modules/storage/recovery-manifest.ts";
 
 function decodeRevision(value: unknown): RevisionRef {
   if (typeof value !== "string") throw new Error("INVALID_STORAGE_METADATA");
@@ -161,6 +163,38 @@ export class DurableMetadata implements ChapterMetadataPort {
     // Fault after successful COMMIT models a lost response, not a crash.
     if (committedNow && this.failAfterCommit) throw new Error("RESPONSE_LOST");
     return result;
+  }
+
+  /**
+   * Capture a consistent committed-only metadata snapshot for one fixture owner.
+   * Both queries run in the same transaction; this is not a production export API.
+   */
+  snapshot(ownerId: string): RecoveryManifest {
+    return this.transaction(() => {
+      const heads = this.db.prepare(
+        "SELECT chapter_id, current_revision_id FROM chapter_heads WHERE owner_id = ? ORDER BY chapter_id",
+      ).all(ownerId);
+      const requests = this.db.prepare(
+        "SELECT chapter_id, revision_id, revision_json FROM publish_requests WHERE owner_id = ? AND state = 'committed' ORDER BY chapter_id, revision_id",
+      ).all(ownerId);
+      const byChapter = new Map<string, RevisionRef[]>();
+      for (const row of requests) {
+        if (typeof row.chapter_id !== "string") throw new Error("INVALID_STORAGE_METADATA");
+        const revision = decodeRevision(row.revision_json);
+        if (row.revision_id !== revision.id) throw new Error("INVALID_STORAGE_METADATA");
+        const refs = byChapter.get(row.chapter_id) ?? [];
+        refs.push(revision);
+        byChapter.set(row.chapter_id, refs);
+      }
+      const chapters = heads.map((head) => {
+        if (typeof head.chapter_id !== "string") throw new Error("INVALID_STORAGE_METADATA");
+        const revisions = byChapter.get(head.chapter_id) ?? [];
+        byChapter.delete(head.chapter_id);
+        return { chapterId: head.chapter_id, currentRevisionId: head.current_revision_id, revisions };
+      });
+      if (byChapter.size !== 0) throw new Error("INVALID_STORAGE_METADATA");
+      return parseRecoveryManifest({ version: 1, chapters });
+    });
   }
 
   committedCount(ownerId: string, chapterId: string): number {

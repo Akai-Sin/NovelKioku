@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (bounded stream reader verified; on-disk publication durability tests pending CI)
+- Current software phase: 02 — System Architecture (local durable publication verified; consistent recovery snapshot pending CI)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -9,7 +9,7 @@
 
 ## Phase 01 acceptance — 2026-12-12
 
-- Foundation is **10/10 (100%)**. The protected preview and cloud account readiness checks are complete. Foundation accounts for 5% of the full roadmap. With Phase 02 at 4/6, weighted checklist progress is 9.67%.
+- Foundation is **10/10 (100%)**. The protected preview and cloud account readiness checks are complete. Foundation accounts for 5% of the full roadmap. At Foundation acceptance, Phase 02 was 4/6 and weighted checklist progress was 9.67%. Current Phase 02 checklist is 5/6 (83.3%); weighted checklist progress is 10.83%.
 - [CI 48947397047](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947397047) at `3dbde32` passed frozen install, lint, strict typecheck, all 44 tests, synthetic benchmark, high-severity audit gate, production build and HTTP smoke on Windows and Linux. The Windows-only environment check passed on its runner and was skipped on Linux by design. No quality gate failed. The audit reported one low `minimatch` advisory on both runners.
 - This Windows PC independently passed environment verification, frozen install, lint, strict typecheck, 44/44 tests, synthetic benchmark, high-severity audit gate, production build and loopback HTTP smoke using Node 24.24.0 and the pinned pnpm 11.29.0. npm and the pinned pnpm were supplied per command because the default shell exposes pnpm 11.25.0 and has no npm on PATH.
 - Vercel preview `21ce2d6` and the apex deployment at `3dbde32` both returned authenticated HTTP 200 for the demo and health. Unauthenticated health requests redirected to Vercel SSO. Authenticated `www` returned HTTP 308. The Vercel usage dashboard confirmed Hobby and usage within its included limits. Supabase confirmed Free and a healthy Singapore project.
@@ -64,7 +64,7 @@ DNSSEC is pending. Supabase and R2 production runtime integration and applicatio
 
 ## Next action
 
-Continue Phase 02 with the durable provider retry and full recovery review items.
+Continue Phase 02 with the consistent recovery snapshot and full portable format/recovery design review. Preserve mandatory live-provider transaction and conditional write verification in Phase 03.
 
 ## Foundation research update
 
@@ -76,12 +76,12 @@ Continue Phase 02 with the durable provider retry and full recovery review items
 - Prior [CI 48921468934](https://github.com/Akai-Sin/NovelKioku/actions/runs/48921468934) for 8de3267: Linux and Windows all checks passed.
 - [x] Review architecture ADR and module/data boundaries (ADR-001–006 reviewed; CI 48946236377 passed architecture tests)
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
-- [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
+- [x] Verify failure handling, concurrent saves and durable idempotent retry semantics at architecture/prototype scope (CI 48930379717 and 48952157400; local SQLite transactions and reopen verified; live PostgreSQL/R2 gates remain mandatory in Phase 03)
 - [x] Finalize authorization and private content delivery design (ADR-003: authenticated server delivery; implementation pending)
 - [x] Record synthetic latency, request counts and capacity estimates (CI 48936920526; see architecture report)
 - [ ] Review recovery, portable format and acceptance evidence (committed-revision manifest tests passed; complete format and restore review remain open)
 
-Phase 02 checklist: 4/6 verified or documented (66.7%). The prototype remains isolated from app routes. Durable provider retry and full recovery review are open.
+Phase 02 checklist: 5/6 verified or documented (83.3%). Weighted checklist progress: 10.83%; formal accepted progress: 5%. The prototype remains isolated from app routes. Full recovery review remains open; live provider verification is mandatory later, not credited here.
 
 ### Historical Phase 02 and cloud updates
 
@@ -173,3 +173,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 - [CI 48951500780](https://github.com/Akai-Sin/NovelKioku/actions/runs/48951500780), 2eabd5e, succeeded on Windows and Linux. Both logs: 55/55 tests passed, zero failed/skipped, frozen install, lint, strict typecheck, benchmark, audit at low (No known vulnerabilities found), production build and HTTP smoke passed. Windows environment check passed on Windows and was skipped on Linux by design. ADR-010 verified at synthetic scope. No active CI at the start of the next change.
 - ADR-011: add a test-only on-disk SQLite metadata adapter using Node 24 built-in node:sqlite; six tests cover pending reservation reopen, rollback after both SQL updates, committed replay after reopen and later publication, overlapping service calls from two connections, persisted terminal conflict and scoped request identity. Uses temporary synthetic databases removed by test cleanup, existing in-memory content adapter, no production imports, no new dependency or provider calls. 61 tests expected, pending CI; no local execution claimed.
 - Foundation 10/10 accepted; Phase 02 remains 4/6 (66.7%); overall checklist 9.67%, formal acceptance 1/12 (5%). This is local database durability evidence only if CI passes, not evidence of PostgreSQL concurrency, crash/power-loss recovery, R2 persistence or production authorization. Next: verify the new CI, reconcile the durable-publication design checklist and complete recovery format/review and provider acceptance handoff. No cloud or billing changes.
+
+## Durable publication verification and consistent recovery snapshot — 2026-12-12
+
+- [CI 48952157400](https://github.com/Akai-Sin/NovelKioku/actions/runs/48952157400), 3bbbb5b, succeeded on Windows and Linux. Both logs: 61/61 tests, zero failed/skipped, frozen install, lint, strict typecheck, benchmark, low-severity audit (No known vulnerabilities found), build and HTTP smoke passed. Windows environment check passed on Windows and was skipped on Linux by design. No active CI before the next push.
+- ADR-011 is verified at architecture/prototype scope. Checklist item 3 is satisfied by local on-disk transaction, rollback, reopen, replay and scope evidence plus prior failure/concurrency tests. Actual PostgreSQL locking, authorization, real R2 conditional writes, and process-crash/network fault behavior remain mandatory Phase 03/04 gates; this is not live-provider verification. Phase 01 accepted 10/10, Phase 02 5/6 (83.3%), weighted checklist 10.83%, accepted 1/12 (5%). No formal Phase 02 acceptance yet. Synchronize demo progress and smoke expectation to 5/6.
+- ADR-012: add consistent committed-only snapshot capture to test-only SQLite adapter, bounded portable JSON encoder and five synthetic tests. 66 tests expected, pending CI. No real export/restore route or provider, dependencies or billing changes. Full recovery review remains the final Phase 02 checklist item. Next: verify CI, finalize recovery format and restore acceptance design; retain all mandatory later-phase live-provider/security/recovery checks. No real content.

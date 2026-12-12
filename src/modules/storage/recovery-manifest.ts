@@ -75,6 +75,17 @@ export function parseRecoveryManifest(value: unknown): RecoveryManifest {
   return { version: 1, chapters };
 }
 
+/** Serialize a validated metadata-only snapshot to portable UTF-8 JSON. No I/O.
+ * Entry-count bounds apply before serialization; the byte cap applies to the output.
+ * This plaintext prototype is not an authenticated or encrypted backup.
+ */
+export function encodeRecoveryManifest(value: unknown): Uint8Array {
+  const manifest = parseRecoveryManifest(value);
+  const bytes = new TextEncoder().encode(JSON.stringify(manifest));
+  if (bytes.byteLength > MAX_MANIFEST_BYTES) throw new Error("RECOVERY_MANIFEST_TOO_LARGE");
+  return bytes;
+}
+
 /** Decode portable metadata JSON only after bounding the serialized input. No I/O. */
 export function decodeRecoveryManifest(bytes: Uint8Array): RecoveryManifest {
   if (bytes.byteLength > MAX_MANIFEST_BYTES) throw new Error("RECOVERY_MANIFEST_TOO_LARGE");
