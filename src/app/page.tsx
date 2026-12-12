@@ -1,7 +1,7 @@
 import { developmentProgress, project } from "@/lib/project";
 
 export default function Home() {
-  const { foundation, current, detailsUrl } = developmentProgress;
+  const { foundation, architecture, current, detailsUrl } = developmentProgress;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16 sm:px-12">
@@ -14,6 +14,10 @@ export default function Home() {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-3">
             <dt>{`Phase ${foundation.phase} · ${foundation.name}`}</dt>
             <dd className="text-sm text-emerald-300">{`Đã nghiệm thu · ${foundation.verified}/${foundation.total}`}</dd>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+            <dt>{`Phase ${architecture.phase} · ${architecture.name}`}</dt>
+            <dd className="text-sm text-emerald-300">{`Đã nghiệm thu · ${architecture.verified}/${architecture.total}`}</dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
             <dt>{`Phase ${current.phase} · ${current.name}`}</dt>

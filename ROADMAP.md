@@ -93,3 +93,7 @@ Searchable encryption, CRDT/collaborative editing, offline SQLite synchronizatio
 - [Cloudflare R2 documentation](https://developers.cloudflare.com/r2/), [Restic documentation](https://restic.readthedocs.io/)
 
 Research basis: NovelKioku Data & Security Research, latest recorded completed run 2026-11-29; supplementary architecture prioritization from the Research project. Earlier reports were not fully retrievable. No benchmarks or provider quota verification are implied by this roadmap update.
+
+## Phase 02 acceptance and Phase 03 execution — 2026-12-12
+
+Phase 01 (5%) and Phase 02 (7%) are accepted; total accepted roadmap progress is 12%. Phase 02 acceptance is design/prototype evidence, not implementation of later provider, security or recovery gates. See [Phase 02 acceptance](docs/phase-02-acceptance.md) and the [Phase 03 implementation checklist](docs/phase-03-database-storage.md). Phase 03 opens at 0/8; no phase weights, release scope or real-data gates change.

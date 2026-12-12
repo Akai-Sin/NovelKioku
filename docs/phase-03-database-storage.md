@@ -1,0 +1,24 @@
+# Phase 03 — Database & Storage
+
+Status: opened after Phase 02 architecture acceptance; 0/8 implementation criteria verified. This is the next implementation plan, not deployed schema or provider integration. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
+
+## Execution and acceptance checklist
+
+| Step | Deliverable | Required evidence |
+| --- | --- | --- |
+| 03.1 | Review PostgreSQL metadata model: owner, novel/catalog, volume/chapter ordering, revision lineage, current/draft pointers, cover references, bookmarks/progress and optional provenance; define publication request records and constraints | Schema review, migration files, typed contracts and documented compatibility/rollback strategy; no chapter bodies in SQL |
+| 03.2 | Reproducible migrations, relational constraints and ownership rules in an isolated test database | Fresh migration and rollback/reapply tests; duplicate/foreign-key/pointer/invalid-state rejection; verify RLS and grants, no unauthorized direct table/RPC access |
+| 03.3 | Durable publication transactions and idempotency | Real concurrent PostgreSQL requests from the same base, duplicate replay, changed payload rejection, rollback after updates, ambiguous commit response; scoped request identity and immutable history |
+| 03.4 | Private object adapter | Real conditional create/readback, same-key different-byte rejection, bounded streaming, cancellation and deadlines, retry budgets, missing/tampered/truncated object and transport error tests; synthetic data only |
+| 03.5 | Strict TypeScript server-only provider integration | Generated database types, runtime validation, scoped query contracts, secret isolation, no provider dependencies in domain modules; update boundary rules in the same reviewed change when genuine composition is needed |
+| 03.6 | End-to-end synthetic storage workflow | Authorized test identity through metadata and private content ports; verified publish/read, exact Vietnamese UTF-8 round trip, stale updates/conflicts and failure recovery; no mock fallback in deployed app |
+| 03.7 | Storage and quota measurement | Actual metadata/index growth and R2 bytes/operation counts, p50/p95 and retry overhead; account-specific free allowances/headroom, documented stop/defer behavior and no automatic paid upgrade |
+| 03.8 | Recovery compatibility and final verification | Consistent snapshot/reference tests against actual schema; review portable format fields and isolated staging/rollback plan; both OS CI green, provider integration evidence documented, no real data; full encrypted clean restore still mandatory before real content |
+
+## Order and restrictions
+
+Start with the metadata model and constraints; derive migrations and generated TypeScript types after reviewing provider documentation and current versions. Keep owner-scoped keys and foreign references; compare-and-swap, history and request outcomes must commit atomically. Use explicit least-privilege grants and deny-by-default RLS on exposed tables; no user-editable ownership claims, no browser secrets, no privilege escalation to bypass policy errors. Review actual Data API exposure and function grants before using any RPC. Do not expose private object keys as authorization credentials. Separate metadata and content, and retain immutable references until safe cleanup can be proven.
+
+Use only synthetic fixtures, a local or explicitly approved isolated test environment, and reviewed provider credentials. No production resource/schema changes, billable features or real data without explicit approval. CI remains read-only and secret-free. Provider-specific version/CLI commands, migration implementation, security policies, performance measurements and integration results must be verified before crediting the corresponding steps. Do not adopt SQLite as an application database; the prior adapter was test-only. Do not start real content import before Phase 04 security and the minimal independent encrypted recovery drill are verified.
+
+Next: 03.1 metadata schema review and migration/constraint design. No implementation checklist item is credited by opening this plan.
