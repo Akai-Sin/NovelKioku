@@ -596,3 +596,7 @@ Local timings in ms, 30 samples, excluding network. Each envelope adds 82 bytes.
 | 64 | 0.466 / 1.047 | 0.356 / 0.532 |
 | 256 | 1.021 / 1.334 | 0.744 / 1.365 |
 | 2048 | 7.403 / 8.175 | 4.458 / 7.937 |
+
+## Phase 04.6 — [CI 49002543880](https://github.com/Akai-Sin/NovelKioku/actions/runs/49002543880) on de43c7a failed
+
+Both platforms passed frozen install, lint, strict types, 101/101 tests each (zero cancelled or skipped), benchmark and clean low audit. Windows environment, build and Chrome 158.0.8127.108 smoke passed, with Linux DB stages skipped. Ubuntu passed two PostgreSQL 17.12 cycles including cipher ACL checks and rollback. Isolated Supabase passed historical replay, types, authorization, workflow, measurement, recovery and lifecycle, then failed the new privilege assertion after migration three. Final replay, generated cipher types, encrypted workflow, advisors, cache/build/smoke and setup-node post were not completed. Windows setup was skipped on Ubuntu. The probe rejected every incoming membership including the existing PG17 matrix exception for the schema creator with ADMIN only and neither SET nor INHERIT. Align with that exact exception, explicitly deny executor membership in other roles and rerun. No production grant changes. Pending evidence, 5/8 and 29.5%.

@@ -8,7 +8,12 @@ BEGIN
     OR NOT has_function_privilege('nk_publisher',f,'execute')
     OR has_function_privilege('nk_publisher','novelkioku_private.publication(text,uuid,text,uuid,text,integer,text)','execute')
     OR EXISTS (SELECT FROM pg_roles WHERE rolname='nk_cipher_executor' AND (rolcanlogin OR rolbypassrls OR rolsuper))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE roleid='nk_cipher_executor'::regrole)
+    OR EXISTS (SELECT FROM pg_auth_members WHERE member='nk_cipher_executor'::regrole)
+    -- Match the existing PG17 role matrix. A non-superuser role creator
+    -- keeps ADMIN only, without the ability to inherit or SET the role.
+    OR EXISTS (SELECT FROM pg_auth_members WHERE roleid='nk_cipher_executor'::regrole
+      AND NOT (member=(SELECT nspowner FROM pg_namespace WHERE nspname='nk_cipher')
+        AND admin_option AND NOT inherit_option AND NOT set_option))
     OR (SELECT count(*) FROM pg_class WHERE relnamespace='nk_cipher'::regnamespace AND relkind='r'
       AND relrowsecurity AND relforcerowsecurity AND relowner<>'nk_cipher_executor'::regrole)<>2
     OR has_table_privilege('nk_cipher_executor','nk_cipher.commits','UPDATE,DELETE,TRUNCATE')
