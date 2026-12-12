@@ -42,3 +42,7 @@ The check is lexical path classification, not full TypeScript module resolution 
 ## Dependency security gate
 
 CI runs pnpm audit --audit-level low on both Windows and Linux. CI 48949650648 confirmed the scoped minimatch update (11.0.12) with frozen install, 44 tests and no known vulnerabilities reported. Do not suppress audit findings, weaken this gate or widen an override without reviewed evidence. This is a dependency advisory check, not a complete application security audit.
+
+## Repository progress and rule synchronization
+
+After every completed CI (success, failure or cancellation), record verified evidence and project progress in PROJECT_STATUS.md, including failures, skips, blockers and next action, before another implementation push. Reconcile unrecorded runs. Combine with the next substantive commit when possible; for a standalone PROJECT_STATUS.md-only report, a [skip ci] commit prevents recursive reporting CI. Never skip CI for implementation, rules, dependencies or workflow changes. Update AGENTS.md and affected canonical project documents whenever the user adds, changes or removes a rule. This policy applies across all projects, using their own canonical status and rule files. Preserve read-only CI and the no-overlap rule.

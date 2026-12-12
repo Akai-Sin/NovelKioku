@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (bounded recovery preflight and bounded object reads verified in CI)
+- Current software phase: 02 — System Architecture (bounded object reads verified; bounded stream reader pending CI)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -161,3 +161,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - CI [48949650648](https://github.com/Akai-Sin/NovelKioku/actions/runs/48949650648), 4e5f59e, completed successfully on Windows and Linux. Both logs: 44/44 tests passed, zero failed/skipped, frozen install and all other quality gates passed, pnpm audit --audit-level low returned No known vulnerabilities found. The prior minimatch warning is resolved in the inspected dependency audit. Record verified evidence without claiming a comprehensive security audit.
 - ADR-009: require the validated byte limit at every content adapter read, including publish readback and recovery. Reject oversized memory-adapter results before copying, retain exact content integrity verification, and add five synthetic tests. Document required streaming cancellation and provider acceptance cases for Phase 03. No runtime dependencies, real provider calls or cloud changes. 49 tests expected; new CI pending. Phase 01 remains accepted 10/10; Phase 02 4/6 (66.7%); weighted checklist progress 9.67%; accepted phases 1/12 (5%). Real durable provider retries and full recovery review remain open.
+
+## CI reconciliation, repository rules and bounded stream prototype — 2026-12-12
+
+- Latest completed [CI 48950653448](https://github.com/Akai-Sin/NovelKioku/actions/runs/48950653448), 5a15c99 (docs: verify website progress rollout), succeeded on Windows and Linux: 49/49 tests per OS, zero failed/skipped, frozen install, lint, strict typecheck, benchmark, low-severity audit (No known vulnerabilities found), build and HTTP smoke passed. Windows environment check passed on Windows and was skipped on Linux by design. CI 48950050268 and 48950496433 are already recorded in the current status section. No active CI before this change.
+- User established two global rules: update the project's GitHub status file after each completed CI, regardless of outcome; synchronize the project's canonical rule file on every rule addition/change/removal. Updated AGENTS.md and architecture standard; status-only report commits may use [skip ci] solely to prevent a recursive reporting loop. All substantive changes require CI. No write permissions added to CI.
+- ADR-010: added provider-neutral bounded Web Streams reader and six synthetic tests. No production integration, dependency or cloud changes. 55 tests expected; new CI pending. Foundation 10/10 accepted; Phase 02 4/6 (66.7%); weighted checklist 9.67%; accepted phases 1/12 (5%). Next: verify CI and continue durable publication/recovery acceptance work. No increase in progress solely from code awaiting CI.
