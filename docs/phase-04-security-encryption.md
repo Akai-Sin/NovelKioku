@@ -46,3 +46,7 @@ Review versioned envelope fields (algorithm, key version/wrapped DEK, nonce, tag
 ## Phase 04.3 implementation
 
 See the [effective privilege matrix, trust limitations and credential plan](phase-04-authorization.md) and actual CI evidence in PROJECT_STATUS.md. No new catalog operations or hosted privileges.
+
+## Phase 04.4 acceptance and Phase 04.5 design
+
+Browser and HTTP checks accepted at isolated scope; see [browser protocol](phase-04-browser.md) and PROJECT_STATUS.md. The [proposed encryption ADR](phase-04-encryption-design.md) is the current 04.5 review target. Server-side envelope encryption is recommended for first release, not E2EE; no implementation or acceptance yet. Review the design and CI before 04.6. Hosted session custody and independent encrypted recovery remain open.

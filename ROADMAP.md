@@ -107,3 +107,7 @@ Phase weights remain unchanged. Phase 03 development checklist is 7/8 (87.5%), w
 ## Phase 03 closure and Phase 04 opening — 2026-12-12
 
 Phase 03 accepted at synthetic development scope, 8/8, based on [CI 48994296248](https://github.com/Akai-Sin/NovelKioku/actions/runs/48994296248). Accepted development phases 3/12, weighted progress 22%. Open Phase 04 with [security and encryption execution plan](docs/phase-04-security-encryption.md) and initial threat-model review. Proposed eight checkpoints retain the existing 12% weight. No Phase 04 checklist credit yet. Live authorization, hosted integration, authenticated encryption and independent clean restore remain open. The R2 telemetry exception remains binding; no manual billing verification prerequisite.
+
+## Phase 04.4 acceptance and 04.5 opening — 2026-12-12
+
+Phase 04.1–04.4 accepted within design/isolated scope; 4/8, weighted development 28%, fully accepted phases 3/12 (22% weight). [CI 48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) passed. [Proposed 04.5 encryption ADR](docs/phase-04-encryption-design.md) recommends server-side application envelope encryption using reviewed built-in cryptography, not E2EE. No 04.5 credit until review and CI; no real content or hosted implementation yet. Phase weights unchanged.

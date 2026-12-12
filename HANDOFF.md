@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-12
 
-- Baseline HEAD: [5756d11](https://github.com/Akai-Sin/NovelKioku/commit/5756d117b491d34daeb4ed7377301fe84bf61663).
-- Latest verified CI: [48994296248](https://github.com/Akai-Sin/NovelKioku/actions/runs/48994296248) on 20e1c87, 99/99 tests both OSes, clean audit, full Ubuntu PostgreSQL/Supabase and all three recovery markers. Recheck the new documentation CI before work.
-- Phase 03 accepted 8/8 (100%), 3/12 accepted development phases, weighted 22%. Phase 04 opened; initial threat-model draft and proposed execution checklist prepared, no checkpoint credited yet. R2 manual quota verification is not a prerequisite. Actual live billing usage is not established.
-- Current milestone: **04.1 — Threat model and security design review**; see [Phase 04 plan](docs/phase-04-security-encryption.md). Review and reconcile the draft and source evidence; after verified 04.1 acceptance and appropriate scope, 04.2 is private admission and session lifecycle. Do not treat a valid Auth account as authorization for the private application.
+- Baseline HEAD: [30f1e98](https://github.com/Akai-Sin/NovelKioku/commit/30f1e98dc4cde859b2fef322b44c75614541472e).
+- Latest verified CI: [48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) on 8a77acb, 100/100 tests per OS, clean audit, full Ubuntu integration and actual Chrome security smoke on both OSes. Previous Windows icon smoke failure resolved. Recheck new documentation CI before work.
+- Phase 04 is 4/8 (50%), weighted development 28%, fully accepted phases 3/12 (22% weight). R2 billing verification not required. Hosted custody, live integration, encryption and independent restore remain open.
+- Current milestone: **04.5 — Encryption & key custody design**. Review [proposed ADR](docs/phase-04-encryption-design.md), current contracts, migration limits and provider adapter. No design acceptance or code yet.
 
-## Next CLI milestone: Phase 04.2 (after 04.1 acceptance)
+## Next CLI milestone: Phase 04.6 (after 04.5 acceptance)
 
-Read the Phase 04 plan, ADR-003 in docs/phase-02-system-architecture.md, docs/phase-03-providers.md, src/infrastructure/postgres/session.ts and src/infrastructure/server.ts, existing session tests and scripts/check-local-api.ts. Confirm private-owner admission, signup/session storage/expiry/revocation design and provider semantics before implementation. Use disposable local Auth and synthetic users. Establish explicit server-configured admission; deny valid but unapproved accounts, anonymous or malformed identities, provider failure and editable metadata impersonation before DB/R2 access. Add expiry/logout/revocation tests that distinguish access-token lifetime from refresh/session invalidation; do not claim immediate revocation unless demonstrated. No production login, private data route, hosted auth change or production credential. Review dependency/boundary changes before adopting them. Preserve strict TypeScript and existing narrow roles. Run TESTING.md checks; PostgreSQL/Supabase integration on Ubuntu only. Record results and stop at 04.2 acceptance; no encryption implementation or later milestone without review/scope. Follow AGENTS.md CLI handoff and no-overlapping-CI rules.
+Implement only the reviewed encryption ADR after design acceptance. Use strict TypeScript and built-in reviewed Node 24 crypto, exact bounded envelope, owner-bound AAD, pinned key versions, separate request fingerprint, durable conditional-create/readback/finalize protocol. Preserve accepted migration bytes, owner isolation, browser and recovery regression evidence. Review new CLI-generated migrations and typed contracts, prove exact Unicode, authenticated failures, concurrent retry/restart/key rotation and immutable history in disposable Supabase and signed loopback. No real keys, real content, hosted writes or plaintext production fallback. Run existing TESTING.md checks and stop at 04.6 acceptance. Independent recovery remains 04.7. Follow AGENTS.md CLI boundary; no overlapping CI.
 
 ## Handoff report template
 
