@@ -10,7 +10,11 @@ cli() {
   env -i PATH="$PATH" HOME="$work/home" CI=true "$work/supabase" "$@" </dev/null
 }
 cleanup() {
-  if [[ -f supabase/config.jsonc ]]; then cli stop --no-backup >/dev/null; fi
+  for project in nkrestore nkverify; do
+    if [[ -f "$work/$project/supabase/config.jsonc" ]]; then
+      (cd "$work/$project" && cli stop --no-backup >/dev/null) || true
+    fi
+  done
   rm -rf -- "$work"
 }
 trap cleanup EXIT
@@ -114,6 +118,30 @@ TS
   pnpm exec tsc --noEmit --incremental false
 )
 echo CIPHER_GENERATED_TYPES_OK
-NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-encrypted.ts"
+# A fresh single-generation key stays in the supervising shell, outside the artifacts.
+offline="$(openssl rand -base64 32)"
+printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts"
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK
+
+# Keep the fenced source volumes offline during the independent drill.
+cli stop > "$work/source-stop.log"
+unset key
+mkdir "$work/nkrestore"
+cd "$work/nkrestore"
+cli init
+cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/restore-start.log"
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
+  -v baseline="$(cat "$root/.postgres-version")" < "$root/tests/sql/postgres-version.sql"
+mkdir -p supabase/migrations
+cp "$root"/supabase/migrations/*.sql supabase/migrations/
+cli migration up
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/cipher-checks.sql"
+cli status -o env > "$work/restore-status"
+anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
+admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
+[[ -n "$anon" && -n "$admin" ]]
+cp "$work/nkverify/"{checkpoint.json,keys.nkr,generation.nkr} .
+printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+  timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
+unset offline anon admin

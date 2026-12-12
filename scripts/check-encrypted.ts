@@ -1,3 +1,4 @@
+import { backup } from "./recovery/fixture.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { inspect } from "../tests/support/composed-storage.ts";
@@ -40,7 +41,7 @@ function open(active: number, retain = true) {
 }
 const bucket = await loopback();
 const a = open(old), b = open(next), fresh = open(next, false);
-const text = "Đêm trên biển.\r\nChữ ắ và a\u0306\u0301.\n";
+const text = "\ufeffĐêm trên biển.\r\nChữ ắ và a\u0306\u0301.\n";
 const history = () => inspect(`SELECT revision FROM nk_cipher.commits WHERE chapter_id='${chapter}' ORDER BY seq`);
 const request = (id: string) => inspect(`SELECT 'revisions/'||object_id FROM nk_cipher.requests WHERE
   owner_id='${owner}' AND chapter_id='${chapter}' AND request_id='${id}'`);
@@ -49,6 +50,8 @@ inspect(`BEGIN;
   INSERT INTO volumes(owner_id,novel_id,volume_id,position,title) VALUES ('${owner}','${owner}','${owner}',1,'Tập');
   INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title) VALUES
     ('${owner}','${owner}','${owner}','${chapter}',1,'Một'), ('${owner}','${owner}','${owner}','${sibling}',2,'Hai');
+  INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title,source_ref) VALUES
+    ('${owner}','${owner}','${owner}','${randomUUID()}',3,'Trống','fixture-03');
   CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
   GRANT nk_publisher TO nk_server;
   COMMIT;`);
@@ -75,7 +78,7 @@ try {
   assert.ok(bytes && bytes.length === Buffer.byteLength(text) + 82 && !bytes.includes(Buffer.from(text)));
   await assert.rejects(fresh.publish(token, chapter, null, text, "initial"), /KEY_UNAVAILABLE/);
   await assert.rejects(b.publish(token, chapter, null, text.replace("Đêm","Đèn"), "initial"), /IDEMPOTENCY_MISMATCH/);
-  const other = await b.publish(token, sibling, null, text, "initial");
+  const other = await a.publish(token, sibling, null, text, "initial");
   const swapped = bucket.objects.get(other.objectKey);
   assert.ok(swapped);
   for (const invalid of [swapped, Buffer.alloc(bytes.length)]) {
@@ -133,12 +136,21 @@ try {
     assert.equal(b.usage().putAttempts - before.putAttempts, 1);
     assert.equal(b.usage().getAttempts - before.getAttempts, 1);
     assert.equal(await fresh.read(token, chapter), "");
+    bucket.state.fault = "denied";
+    await assert.rejects(b.publish(token,chapter,last.id,text,"absent"), /R2_DENIED/);
+    bucket.state.fault = "missing";
+    await assert.rejects(b.publish(token,chapter,last.id,text,"uploaded"), /CONTENT_MISSING/);
+    bucket.state.fault = "";
     console.log("CIPHER_CONCURRENCY_CONFLICT_HISTORY_OK", JSON.stringify([a.usage(),b.usage()]));
   } finally {
     await restart.close();
   }
 } finally {
   await Promise.all([a.close(),b.close(),fresh.close()]);
-  bucket.close();
   inspect("DROP ROLE nk_server;");
+}
+try {
+  await backup(owner,{wrapping:{active:next,keys:wrapping},fingerprints:{active:next,keys:fingerprints}},inspect,bucket);
+} finally {
+  bucket.close();
 }

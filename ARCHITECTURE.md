@@ -60,3 +60,7 @@ See [browser and HTTP isolation](docs/phase-04-browser.md) for dynamic nonce ren
 ## Phase 04.6
 
 The [encrypted server](docs/phase-04-encrypted-publication.md) replaces plaintext publication in the application composition. Historical workflow and recovery probes use a separate test-only server before the cutover migration.
+
+## Phase 04.7
+
+[Independent encrypted recovery](docs/phase-04-independent-recovery.md) is an offline operator boundary under scripts/recovery. It adds no route, migration or runtime privilege.

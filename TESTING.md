@@ -88,3 +88,7 @@ Run `pnpm smoke` after `pnpm build` with Google Chrome installed in its standard
 ## Phase 04.6
 
 The existing benchmark includes envelope timings. Ubuntu runs the historical workflow at migration two, then verifies three-entry replay, rollback, generated types, restricted access and [encrypted publication](docs/phase-04-encrypted-publication.md). Legacy recovery evidence does not establish encrypted restore.
+
+## Phase 04.7
+
+The existing Supabase gate stops the source stack after INDEPENDENT_CAPTURE_OK, creates a separate clean local project and requires INDEPENDENT_QUARANTINE_ROLLBACK_OK and INDEPENDENT_CLEAN_RESTORE_OK. See [procedure and limits](docs/phase-04-independent-recovery.md).

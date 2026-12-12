@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { createChapterServer } from "../../src/infrastructure/server.ts";
+import { digest } from "../../src/infrastructure/postgres/envelope.ts";
+import { verifyOwner } from "../../src/infrastructure/postgres/session.ts";
+import { loopback, synthetic } from "../../tests/support/r2-loopback.ts";
+import { canonical, recover } from "./archive.ts";
+import { check } from "./catalog.ts";
+import { files, offline } from "./fixture.ts";
+import { empty, snapshot, stage, target } from "./operator.ts";
+
+const start = performance.now();
+const {ticket,artifacts} = files();
+const recoveryKey = offline();
+const {owner} = ticket;
+const {catalog,config,objects} = await recover(ticket,artifacts,recoveryKey,new Set());
+empty();
+check(target("SELECT count(*) FROM auth.users") === "0");
+const admin = process.env.NK_TARGET_ADMIN, apikey = process.env.NK_TEST_KEY;
+check(admin && apikey);
+const auth = {origin:"http://127.0.0.1:54321",apiKey:apikey};
+const account = {email:"nk-restored@example.com",password:randomBytes(32).toString("hex")};
+async function post(path: string, key: string, data: object) {
+  const response = await fetch(auth.origin + "/auth/v1/" + path,{
+    method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+    body:JSON.stringify(data),redirect:"error",signal:AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("RESTORE_AUTH_" + response.status);
+  const value: unknown = await response.json();
+  check(value && typeof value === "object");
+  return value;
+}
+const user = await post("admin/users",admin,{...account,id:owner,email_confirm:true});
+check("id" in user && user.id === owner);
+const session = await post("token?grant_type=password",apikey,account);
+check("access_token" in session && typeof session.access_token === "string");
+const token = session.access_token;
+check(await verifyOwner(auth,token) === owner);
+
+async function upload(bucket: Awaited<ReturnType<typeof loopback>>, fail: boolean) {
+  check(bucket.objects.size === 0);
+  for (const [path,bytes] of objects) {
+    if (fail && bucket.calls.length >= 2) bucket.state.fault = "denied";
+    check(await bucket.content.createEnvelope(path,bytes) === "created");
+    const read = await bucket.content.getEnvelope(path,bytes.length);
+    check(read && bytes.equals(read));
+  }
+  check(bucket.objects.size === objects.size);
+  for (const r of catalog.requests) {
+    const path = "revisions/"+r.object_id;
+    if (!objects.has(path)) check(await bucket.content.getEnvelope(path,r.bytes) === null);
+  }
+}
+const partial = await loopback();
+try {
+  await assert.rejects(upload(partial,true),/R2_DENIED/);
+  check(partial.objects.size === 1);
+  empty();
+} finally {
+  partial.close();
+}
+const failed = await loopback();
+try {
+  await upload(failed,false);
+  assert.throws(() => stage(owner,catalog,true),/TARGET_SQL_FAILED/);
+  empty();
+  console.log("INDEPENDENT_QUARANTINE_ROLLBACK_OK",JSON.stringify([partial.content.usage(),failed.content.usage()]));
+} finally {
+  failed.close();
+}
+
+const bucket = await loopback();
+try {
+  const retry = performance.now();
+  await upload(bucket,false);
+  stage(owner,catalog);
+  check(canonical(snapshot(target,owner)) === canonical(catalog));
+  const usage = bucket.content.usage();
+  check(usage.getAttempts === catalog.requests.length && usage.putAttempts === objects.size);
+  const password = randomBytes(32).toString("hex");
+  target(`BEGIN; CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
+    GRANT nk_publisher TO nk_server; COMMIT;`);
+  const server = createChapterServer({admittedOwner:owner,encryption:config,auth,bucket:synthetic,
+    database:{host:"127.0.0.1",port:54322,database:"postgres",password}});
+  try {
+    const id = (position: number) => {
+      const chapter = catalog.chapters.find(row => row.position === position);
+      check(chapter);
+      return chapter.chapter_id;
+    };
+    const chapter = id(1);
+    await assert.rejects(server.read(token+"bad",chapter),/SESSION_REQUIRED/);
+    check(server.usage().getAttempts === 0);
+    check(await server.read(token,id(3)) === null);
+    check(await server.read(token,chapter) === "");
+    const text = await server.read(token,id(2));
+    check(text && text.startsWith("\ufeff") && text.includes("\r\n") &&
+      digest(Buffer.from(text)) === "6ca34b1370524aa053d48751ed75a53d4e3f15efdd1786a7122df78e541a56e8");
+    const first = await server.publish(token,chapter,null,text,"initial");
+    check(first.id === catalog.commits.find(c => c.chapter_id === chapter && c.seq === 1)?.revision);
+    await assert.rejects(server.publish(token,chapter,null,text+"!","initial"),/IDEMPOTENCY_MISMATCH/);
+    await assert.rejects(server.publish(token,chapter,first.id,text,"pending"),/REVISION_CONFLICT/);
+    check(server.usage().putAttempts === 0 && server.usage().getAttempts === 2);
+    console.log("INDEPENDENT_CLEAN_RESTORE_OK",JSON.stringify({stagingMs:Math.round(performance.now()-retry),
+      totalMs:Math.round(performance.now()-start),objects:objects.size,usage,server:server.usage(),
+      rssMaxKiB:process.resourceUsage().maxRSS}));
+  } finally {
+    await server.close();
+    target("DROP ROLE nk_server;");
+  }
+} finally {
+  bucket.close();
+}
