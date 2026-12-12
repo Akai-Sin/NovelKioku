@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (5/8 verified, 03.5 server-only provider integration accepted for synthetic data)
+- Current software phase: 03 — Database & Storage (6/8 verified, 03.6 end-to-end synthetic storage workflow accepted)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -398,3 +398,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - Resumed from 4a30ce8. User-supplied task handoffs to Codex now start the scoped work directly. Updated AGENTS.md and HANDOFF.md. Extended the existing isolated Supabase probe with a [two-session server workflow](tests/support/composed-storage.ts) and closed the R2 client during server shutdown. No migration, dependency, route or cloud resource changes.
 - Local Windows Node 24 and pnpm 11.29.0 passed frozen install, lint, typecheck, 94/94 tests, benchmark, low audit (clean), build and HTTP smoke. Docker unavailable locally. The composed workflow runs separately in the existing Ubuntu gate. Await full CI before advancing from 5/8.
+
+## Phase 03.6 acceptance — 2026-12-12
+
+- [CI 48989283804](https://github.com/Akai-Sin/NovelKioku/actions/runs/48989283804) at [c9bcc40](https://github.com/Akai-Sin/NovelKioku/commit/c9bcc40fb7c46c454d632fba6280c61d92fae278) passed on Windows and Ubuntu. Both passed frozen install, lint, strict typecheck, 94/94 tests (zero failures, cancellations or skips), storage benchmark, clean low audit, build and HTTP smoke. Windows verified its environment and skipped Linux-only database steps. Ubuntu skipped Windows setup and passed both PostgreSQL 17.12 rollback cycles, isolated migration history and replay, private types, publication rollback, contention, pool isolation, service and readback checks, Auth and access checks and security advisor error threshold. No failed gates.
+- The separate Ubuntu workflow probe passed WORKFLOW_AUTH_SCOPE_UTF8_REPLAY_OK, WORKFLOW_PENDING_RECOVERY_OK and WORKFLOW_TERMINAL_CONFLICT_OK. Two real disposable Auth sessions exercised the restricted metadata adapter through createChapterServer. Verified exact Vietnamese bytes and line endings, invalid token and cross-owner rejection before object I/O, stable replay, changed payload and stale update rejection, pending state with unchanged history after corrupt readback, one committed revision on retry, and a durable conflict after missing readback and a competing commit. The R2 SDK used signed loopback transport only. No hosted R2 end-to-end claim.
+- Accept 03.6 for synthetic fixtures. Phase 03 is 6/8 (75%), weighted checklist 19.5%, formal acceptance 2/12 (12%). Stop here. Phase 03.7 quota measurement awaits separate scope. Recovery, security, encryption and verified restore remain open.
