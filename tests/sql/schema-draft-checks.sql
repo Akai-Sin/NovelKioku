@@ -108,6 +108,24 @@ END $lineage$;
 UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000052'
  WHERE owner_id='00000000-0000-4000-8000-000000000001';
 
+-- This baseline intentionally exposes no RPCs, views or foreign tables.
+-- Later migrations adding any of these require an explicit reviewed access model.
+DO $rpc_boundary$
+BEGIN
+  IF EXISTS (
+    SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='novelkioku_private'
+  ) THEN
+    RAISE EXCEPTION 'Unexpected routine in initial metadata schema';
+  END IF;
+  IF EXISTS (
+    SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='novelkioku_private' AND c.relkind IN ('v','m','f')
+  ) THEN
+    RAISE EXCEPTION 'Unexpected view or foreign table in initial metadata schema';
+  END IF;
+END $rpc_boundary$;
+
 -- All eleven tables must be protected; API roles have neither schema nor table access.
 DO $$
 DECLARE tbl record; role_name text; privilege_name text; checked integer := 0;
