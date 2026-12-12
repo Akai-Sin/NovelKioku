@@ -41,6 +41,7 @@ async function preview(browser: Browser) {
       }))), [
       { region: "development-progress", background: "rgb(30, 41, 59)" },
       { region: "reading-typography", background: "rgb(30, 41, 59)" },
+      { region: "component-preview", background: "rgb(30, 41, 59)" },
     ]);
     const image = page.locator('img[src^="/icon.png"]').first();
     await image.scrollIntoViewIfNeeded();
@@ -59,7 +60,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 1/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 2/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -85,7 +86,7 @@ async function preview(browser: Browser) {
       style.maxInlineSize !== "none";
   }), "Reading typography must have comfortable line height and a bounded measure");
   assert.ok(await page.locator(".nk-touch-link").evaluateAll(elements =>
-    elements.length === 3 && elements.every(element => element.getBoundingClientRect().height >= 44)));
+    elements.length === 6 && elements.every(element => element.getBoundingClientRect().height >= 44)));
   // Exercise text resizing independently of browser zoom; no CSP exceptions.
   await page.setViewportSize({ width: 320, height: 900 });
   const resize = await page.evaluate(() => {
@@ -118,6 +119,45 @@ async function preview(browser: Browser) {
     return active instanceof HTMLAnchorElement && getComputedStyle(active).outlineStyle === "solid";
   }), "Keyboard link focus must be visible");
   console.log("MIDNIGHT_MEMORY_PREVIEW_OK");
+  const field = page.getByRole("textbox", { name: "Tiêu đề mẫu" });
+  const clear = page.getByRole("button", { name: "Xóa nội dung mẫu" });
+  const opener = page.getByRole("button", { name: "Mở hộp thoại mẫu" });
+  const dialog = page.getByRole("dialog", { name: "Hộp thoại mẫu" });
+  assert.equal(await field.getAttribute("aria-describedby"), "preview-title-description");
+  assert.ok(await clear.isDisabled());
+  assert.ok(await page.getByRole("button", { name: "Chưa khả dụng" }).isDisabled());
+  await field.fill("Tiếng Việt — mẫu");
+  assert.equal(await field.inputValue(), "Tiếng Việt — mẫu");
+  await clear.click();
+  await page.waitForFunction(() => {
+    const input = document.getElementById("preview-title");
+    return input instanceof HTMLInputElement && input.value === "";
+  });
+  assert.ok(await clear.isDisabled());
+  assert.ok(await page.getByRole("navigation", { name: "Điều hướng mẫu" }).isVisible());
+  assert.equal(await page.getByRole("link", { name: "Components", exact: true }).getAttribute("href"), "#component-preview");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await opener.focus();
+  await opener.press("Enter");
+  await dialog.waitFor({ state: "visible" });
+  assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)));
+  assert.ok(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth));
+  await page.keyboard.press("Tab");
+  assert.ok(await dialog.evaluate(element => element.contains(document.activeElement)));
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await opener.evaluate(element => document.activeElement === element));
+  await opener.click();
+  await dialog.waitFor({ state: "visible" });
+  await dialog.getByRole("button", { name: "Đóng hộp thoại" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await opener.evaluate(element => document.activeElement === element));
+  assert.ok(await page.locator(".nk-component-stack .nk-button, .nk-input").evaluateAll(elements =>
+    elements.length === 4 && elements.every(element => element.getBoundingClientRect().height >= 44)));
+  assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
+  assert.deepEqual(errors, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("REUSABLE_UI_COMPONENTS_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
   await page.route(site + "/", async route => {
     const response = await route.fetch();

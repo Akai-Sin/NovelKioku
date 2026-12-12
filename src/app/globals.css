@@ -113,3 +113,35 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .nk-shell { padding-block: var(--nk-space-12); }
   .nk-brand { gap: var(--nk-space-4); }
 }
+
+/* Reusable presentation primitives. Native controls retain their semantics. */
+.nk-component-stack, .nk-field { display: grid; gap: var(--nk-space-3); min-width: 0; }
+.nk-component-stack { margin-block-start: var(--nk-space-4); }
+.nk-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nk-space-2); }
+.nk-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; max-width: 100%;
+  padding: var(--nk-space-2) var(--nk-space-3);
+  border: 1px solid var(--nk-control-border); border-radius: 0.5rem;
+  font-weight: 600; text-align: center; overflow-wrap: anywhere; cursor: pointer;
+}
+.nk-button-primary { background: var(--nk-primary); color: var(--nk-background); border-color: var(--nk-primary); }
+.nk-button-primary:hover:not(:disabled) { background: var(--nk-secondary); }
+.nk-button-secondary { background: var(--nk-background); color: var(--nk-text); }
+.nk-button-secondary:hover:not(:disabled) { border-color: var(--nk-primary); }
+.nk-button:disabled { background: var(--nk-background); color: var(--nk-muted); border-color: var(--nk-control-border); cursor: not-allowed; }
+.nk-badge { display: inline-flex; align-items: center; padding: var(--nk-space-1) var(--nk-space-2); border: 1px solid currentColor; border-radius: 0.5rem; font-size: var(--nk-type-small); max-width: 100%; }
+.nk-badge-neutral { color: var(--nk-muted); }
+.nk-badge-success { color: var(--nk-success); }
+.nk-badge-warning { color: var(--nk-warning); }
+.nk-badge-danger { color: var(--nk-danger); }
+.nk-field label { font-weight: 600; }
+.nk-input { min-height: 44px; min-width: 0; width: 100%; padding: var(--nk-space-2) var(--nk-space-3); color: var(--nk-text); background: var(--nk-background); border: 1px solid var(--nk-control-border); border-radius: 0.5rem; }
+.nk-dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+  overflow: auto; overflow-wrap: anywhere; padding: var(--nk-space-4);
+  border: 1px solid var(--nk-control-border); border-radius: 1rem;
+  color: var(--nk-text); background: var(--nk-surface);
+}
+.nk-dialog::backdrop { background: rgb(0 0 0 / 65%); }

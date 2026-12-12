@@ -100,3 +100,7 @@ Use the [readiness matrix](docs/phase-04-readiness.md) with the normal gates. Re
 ## Phase 05.1–05.2
 
 The existing Chrome smoke verifies MIDNIGHT_MEMORY_PREVIEW_OK against visible DOM phase rows, computed colors, reflow and keyboard focus. For 05.2 require RESPONSIVE_TYPOGRAPHY_OK: exact Vietnamese text including combining marks, bounded reading width/line height, touch target height, 320/768/1440 px layout, and 200% root text-size simulation with a long unbroken token. This simulation is not an actual browser zoom or assistive-technology audit. Preserve all earlier security and provider gates. No new CI workflow.
+
+## Phase 05.3
+
+Require REUSABLE_UI_COMPONENTS_OK on both OSes in existing Chrome smoke, alongside earlier typography, palette and security markers. Verify labeled field and description, local clear and disabled state, anchor navigation, native modal entry/Tab/Escape/close and focus return, 320px modal reflow and minimum control height. These checks cover DOM semantics and browser interaction, not full screen-reader conformance. No new workflow or provider access.

@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline HEAD and tested commit: [cbd5818](https://github.com/Akai-Sin/NovelKioku/commit/cbd58188cf4d20532cd3d0b8dbddde5f02d4c800).
-- Latest verified CI: [49009156545](https://github.com/Akai-Sin/NovelKioku/actions/runs/49009156545), 104/104 tests each OS, full Ubuntu integration, Chrome Midnight Memory and security smoke. Previous raw HTML count error corrected. Check new CI before work.
-- Phase 05.1 accepted; Phase 05 1/8 (12.5%), weighted development 35%, four phases accepted (34% weight). [Hosted readiness matrix](docs/phase-04-readiness.md) remains binding.
-- Current milestone: **05.2 — Typography, spacing and responsive layout**. Review [Phase 05 plan](docs/phase-05-ui-design-system.md), CSS, synthetic Vietnamese typography and browser checks. No 05.2 credit until evidence is reviewed.
+- Baseline tested commit: [9460d98](https://github.com/Akai-Sin/NovelKioku/commit/9460d98a8c30d10c7a981711622191783fb2e525).
+- Latest verified CI: [49011734979](https://github.com/Akai-Sin/NovelKioku/actions/runs/49011734979), 104/104 tests on both OSes, full Ubuntu integration, Chrome responsive typography and security smoke. Check new CI.
+- Phase 05.2 accepted, Phase 05 2/8 (25%), weighted 36%, four development phases accepted (34% weight). Hosted readiness remains blocked.
+- Current milestone: **05.3 — Reusable accessible UI components**. Review src/app/_ui, [Phase 05 plan](docs/phase-05-ui-design-system.md), native modal, local-only input and browser regression. No credit before CI and review.
 
-## Next milestone: Phase 05.3 after 05.2 acceptance
+## Next milestone: Phase 05.4 after 05.3 acceptance
 
-Develop accessible reusable components at presentation scope. Preserve semantic colors, typography, keyboard/focus and strict TypeScript. No new private routes, real data, provider access or pretend persistence. Review any new dependency first. Run TESTING.md and follow AGENTS.md CLI handoff for hands-on execution. Stop at scoped acceptance.
+Design responsive application shell and navigation prototypes using reviewed primitives and synthetic Vietnamese data. No private routes, provider integration or fake persistence. Preserve security and UI checks. Follow AGENTS.md CLI handoff if hands-on execution required; stop at scoped acceptance.
 
 ## Handoff report template
 

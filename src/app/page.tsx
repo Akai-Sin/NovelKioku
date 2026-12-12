@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { Panel, UiLink } from "./_ui/primitives";
+import { ComponentPreview } from "./_ui/component-preview";
 import { developmentProgress, project, projectIcon } from "@/lib/project";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +26,7 @@ export default function Home() {
         </div>
         <p className="nk-muted mt-4 text-lg leading-relaxed">Không gian lưu giữ những câu chuyện.</p>
       </header>
-      <section aria-labelledby="development-progress" className="nk-panel nk-section">
-        <h2 id="development-progress" className="nk-heading">Tiến độ phát triển</h2>
+      <Panel id="development-progress" title="Tiến độ phát triển">
         <dl className="mt-4">
           {accepted.map(phase => (
             <div key={phase.phase} className="nk-progress-row">
@@ -39,19 +40,24 @@ export default function Home() {
           </div>
         </dl>
         <p className="nk-muted nk-small mt-4">Bản demo dùng dữ liệu mẫu. Nghiệm thu ở phạm vi phát triển, chưa mở dữ liệu thật.</p>
-        <a href={detailsUrl} className="nk-link nk-touch-link nk-small">Xem tiến độ trên GitHub</a>
-      </section>
-      <section aria-labelledby="reading-typography" className="nk-panel nk-section">
-        <h2 id="reading-typography" className="nk-heading">Mẫu chữ tiếng Việt</h2>
+        <UiLink href={detailsUrl}>Xem tiến độ trên GitHub</UiLink>
+      </Panel>
+      <Panel id="reading-typography" title="Mẫu chữ tiếng Việt">
         <p className="nk-muted nk-small mt-2">Đoạn văn tự tạo để kiểm tra phông chữ, dấu tiếng Việt và khoảng cách dòng. Không phải dữ liệu thư viện.</p>
         <div className="nk-reading-text mt-4" lang="vi">
           <p>Chiều yên ả, ánh nắng cuối ngày rơi xuống hiên nhà. Những trang sách còn mở, bên cạnh là một tách trà ấm. Gió khẽ lướt qua ô cửa, mang theo hương thơm của cây cỏ sau cơn mưa.</p>
           <p>{"Thử dấu tiếng Việt: ă â ê ô ơ ư đ, ắ ằ ẵ ẳ ặ, ế ề ễ ể ệ, ớ ờ ỡ ở ợ, ứ ừ ữ ử ự; a\u0306\u0301."}</p>
         </div>
-      </section>
+      </Panel>
+      <ComponentPreview />
+      <nav aria-label="Điều hướng mẫu" className="nk-footer">
+        <UiLink href="#development-progress">Tiến độ</UiLink>
+        <UiLink href="#reading-typography">Typography</UiLink>
+        <UiLink href="#component-preview">Components</UiLink>
+      </nav>
       <footer className="nk-footer nk-small">
-        <a href="https://github.com/Akai-Sin/NovelKioku" className="nk-link nk-touch-link">Mã nguồn</a>
-        <a href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE" className="nk-link nk-touch-link">AGPL-3.0</a>
+        <UiLink href="https://github.com/Akai-Sin/NovelKioku">Mã nguồn</UiLink>
+        <UiLink href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE">AGPL-3.0</UiLink>
       </footer>
     </main>
   );
