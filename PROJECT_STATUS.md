@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (4/8 verified, 50% of Phase 06, 48% weighted development overall). Hosted readiness remains open.
+- Current software phase: 06 — Novel Library (5/8 verified, 62.5% of Phase 06, 49.5% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 48% by roadmap weight at development scope
+- Verified overall milestone progress: 49.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -809,3 +809,11 @@ Resumed from 28a58a7 and successful CI 49024331815 above. CLI 3.6.0 generated mi
 ## Phase 06.5 implementation — 2026-12-13 ICT
 
 From 809eaa9 and successful CI 49027130741. CLI 3.6.0 generated migration 20261212214340. Added a separate organizer, empty-state default creation and exact bounded sibling order changes. Existing inserts share a transaction lock through triggers. No cross-volume transfer or stored marker. Public demo shows accepted 4/8. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict types, 116/116 tests, storage and envelope benchmarks, clean low audit, build and Chrome 159.0.8154.59 smoke after removing a duplicate new checksum entry in the local test. All five earlier checksums retained. Await normal CI including isolated PostgreSQL/Supabase concurrency, plans and clean recovery. Hold 48%. No hosted changes or real content.
+
+## Phase 06.5 accepted — 2026-12-13 ICT
+
+- [CI 49030445619](https://github.com/Akai-Sin/NovelKioku/actions/runs/49030445619) on [f9ae16b](https://github.com/Akai-Sin/NovelKioku/commit/f9ae16b2c1dcfa0785cc242a32cf531c850c8413) completed successfully. Windows 150812913848 (1m50s) and Ubuntu 150812914099 (3m39s) passed frozen install, lint, strict types, 116/116 tests each with zero failed, cancelled or skipped, benchmarks, clean low audit, build, HTTP smoke, accessibility, design system and Chrome CSP/session/CSRF/input/cache/XSS. Only platform-specific skips (Windows environment on Ubuntu and PostgreSQL/Supabase checks and selection on Windows).
+- Both PostgreSQL 17.12 cycles passed including rollback and role cleanup. Both disposable Supabase stacks matched 17.12. Six-entry history, unchanged replay, generated types, rollback rehearsal, historical gates, five organizer ACL/reset checks and live denial with zero attempts passed. Verified owner-scoped default creation and exact replay, deterministic sparse sibling ordering through 2147483647, concurrent competing requests, stale conflict, no-op, lost acknowledgement reconciliation, old writer coordination, lock timeouts and pool reuse. Organizer pools made 18+2 calls in 2208 ms including setup and deliberate waits. Sample three-chapter request 365 bytes. Cipher history unchanged and zero additional R2 calls.
+- Rollback-only 4096-row fixtures per child relation used volume and chapter scope/position indexes for 64 locked rows (Supabase 0.103 and 0.089 ms). Injected failure during the second pass rolled back. A full 64-chapter reversal and stale rejection took 6.372 ms combined in Supabase SQL, entries 5294 bytes, success status 7 bytes. Synthetic timings only.
+- Independent capture 136 ms with counts [2,3,3,8,5], 802 ciphertext bytes. Quarantine rollback and exact clean restore passed including default volume, positions, ancestry and encrypted history (seven objects, 694 ms staging with verification, 1256 ms total). Restricted publisher reads two GETs/209 bytes/zero PUTs. Restored reader 22 calls in 330 ms, 514591 maximum payload bytes.
+- Accept 06.5 at isolated synthetic scope. Phase 06 is 5/8 (62.5%), weighted development 49.5%, five completed phases. Demo remains at requested 4/8 snapshot until the next substantive change. No cross-volume transfers, persistent default marker, deletion or production access. Refresh cursors after changes. Value comparisons cannot detect ABA. Recovery caps remain unchanged. Stop before 06.6.
