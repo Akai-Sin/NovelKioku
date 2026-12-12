@@ -1,6 +1,7 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (8/8 verified, accepted for synthetic development on 2026-12-12)
+- Current software phase: 04 — Security & Encryption (2/8 verified, 25% of Phase 04, 25% weighted development overall)
+- Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -511,3 +512,10 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - Resumed at 72e8b7d after the documented 04.1 acceptance. Added [single-owner admission and session policy](docs/phase-04-admission.md), negative provider doubles and isolated Auth lifecycle checks. Review covered CLI 3.6.0 help and release, Auth 2.199.0 release and session lookup, getUser, refresh and sign-out semantics. Two separate configured servers retain the original owner isolation probes. No changes to migrations, privileges, dependencies, public routes, hosted Auth or real R2.
 - Windows frozen install, lint, typecheck, 100/100 tests, benchmark, clean low audit, build and smoke passed. PostgreSQL and Supabase integration run only on Ubuntu per the updated rules. Await CI for actual anonymous denial, expiry, renewal, logout and private I/O assertions. Phase 04 remains 1/8.
+
+## Phase 04.2 acceptance — 2026-12-12
+
+- [CI 48996132403](https://github.com/Akai-Sin/NovelKioku/actions/runs/48996132403) at [1e7e563](https://github.com/Akai-Sin/NovelKioku/commit/1e7e563999053afb7ec1990c98bc1ddb3ce9cc52) succeeded. Both Windows and Ubuntu passed frozen install, lint, strict typecheck, 100/100 tests (zero failed, cancelled or skipped), storage benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Windows verified its environment and skipped Linux database steps. Ubuntu skipped Windows setup, passed both PostgreSQL 17.12 cycles and the full isolated Supabase gate including migration replay, private types, publication, pool isolation, Auth and private access, two-owner workflow, measurements, recovery and advisors. No failed gates.
+- AUTH_ADMISSION_NO_PRIVATE_IO_OK verified denial of a valid unapproved owner on their seeded chapter, an actual anonymous account and an invalid bearer. Cold application pools remained disconnected, with no signed content requests or observed changes to heads or history. Separate configured instances preserved cross-owner coverage. Mocked provider failures, malformed claims and absent or invalid configuration passed the application checks.
+- AUTH_EXPIRY_ROTATION_OK verified real expiry under a disposable 60-second TTL, changed refresh credentials and successful renewed access. AUTH_LOGOUT_REVOKED_OK on GoTrue 2.199.0 returned HTTP 403 on the first online user lookup after local logout. Logout plus lookup took 6 ms in this run. The server denied both operations and Auth rejected both refresh values. No residual online access was observed at that sample. This does not prove instant revocation, prevent in-flight work or invalidate an offline JWT before expiry. See [session policy and limitations](docs/phase-04-admission.md).
+- Accept 04.2 for synthetic development. Phase 04 is 2/8 (25%), weighted development 25%, formally accepted phases 3/12 (22% weight). No hosted changes, public authentication route, live R2 test or manual R2 quota prerequisite. Browser custody, application deadlines, production access, encryption and independent restore remain open. Stop here. 04.3 authorization and least privilege awaits separate scope.
