@@ -29,17 +29,6 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-env.ps1
-      # Temporary security remediation; remove after committing the generated lockfile.
-      - name: Regenerate security-patched lockfile
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: bash
-        run: |
-          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            echo LOCKFILE_BEGIN
-            base64 -w 120 pnpm-lock.yaml
-            echo LOCKFILE_END
-          fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck

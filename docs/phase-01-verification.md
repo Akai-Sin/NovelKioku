@@ -31,3 +31,8 @@ Pending local install with Node 24, lockfile generation, dependency review, qual
 - Run [48915329362](https://github.com/Akai-Sin/NovelKioku/actions/runs/48915329362): both platforms passed install, lint, typecheck and all four unit tests; Windows tooling passed. Audit failed (1 critical, 2 high, 1 low total). Build and smoke were skipped.
 - Audit identifies cross-spawn and recommends at least 7.1.1 for the high/critical findings (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f). Targeted pnpm override added, remediation not yet verified. npm registry unavailable in authoring environment, so a temporary main-only lockfile regeneration step is used. Remove it after committing the generated lockfile. No audit exemptions.
 - Source repository is now public; package remains private to prevent accidental npm publication. App data and credentials remain private. No cloud provisioning.
+
+## Remediation and approved identity — 2026-12-12
+
+- Run [48915893594](https://github.com/Akai-Sin/NovelKioku/actions/runs/48915893594) succeeded on Linux and Windows, including high-severity audit, build and HTTP smoke checks. The generated lockfile is now committed and temporary regeneration removed. A subsequent frozen-only run is required.
+- User-approved book-and-stars artwork integrated as a web-optimized 192x192 transparent PNG with browser and Apple touch metadata. HTTP smoke checks extended to verify metadata, PNG response and dimensions. New CI results pending. No PWA installability or deployed preview is claimed.

@@ -48,6 +48,15 @@ try {
   assert.match(html, /NovelKioku/);
   assert.match(html, /DEVELOPMENT PREVIEW/);
   assert.match(html, /Foundation/);
+  assert.match(html, /rel="icon"[^>]*href="\/icon\.png"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png"/);
+  const icon = await fetch(origin + "/icon.png", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.equal(icon.status, 200);
+  assert.match(icon.headers.get("content-type") ?? "", /image\/png/);
+  const iconBytes = Buffer.from(await icon.arrayBuffer());
+  assert.deepEqual(iconBytes.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.equal(iconBytes.readUInt32BE(16), 192);
+  assert.equal(iconBytes.readUInt32BE(20), 192);
 
   const health = await fetch(origin + "/api/health", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(health.status, 200);
