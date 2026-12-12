@@ -53,6 +53,10 @@ The test process redirects signed SDK requests to its loopback listener. It simu
 
 See [measurement procedure and quota policy](docs/phase-03-measurement.md) for the isolated batch probe, output columns and limitations.
 
+## Phase 03.8 recovery compatibility
+
+The existing isolated gate checks PostgreSQL snapshot concurrency, preflight rejection without object reads and retained immutable content through signed loopback. Expect RECOVERY_POSTGRES_SNAPSHOT_OK, RECOVERY_PREFLIGHT_NO_IO_OK and RECOVERY_IMMUTABLE_CONTENT_OK. See the [recovery procedure](docs/phase-03-recovery.md) for scope and limitations.
+
 ## Regression and acceptance checklist
 
 - Use synthetic Vietnamese UTF-8 fixtures and exact byte comparisons. Add positive, negative and boundary tests for changes.
