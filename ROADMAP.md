@@ -43,10 +43,10 @@ Translation Studio is a Vietnamese-only editor for existing translations, drafts
 
 ## Storage decision — private R2 for content, Supabase for metadata
 
-Cloudflare R2 is the primary store for every Vietnamese chapter body from the first import. Use a private bucket for current translations, draft bodies, committed revision bodies and covers. Supabase PostgreSQL holds the catalog, chapter order, revision lineage, current and draft pointers, object keys, byte lengths, integrity metadata, bookmarks and reading progress. A source URL or episode ID is optional provenance metadata. Chapter bodies, rendered copies, excerpts and normalized full text do not belong in PostgreSQL.
+Cloudflare R2 is the primary store for every Vietnamese chapter body from the first import. Use a private bucket for current translations, draft bodies, committed revision bodies and covers. Supabase PostgreSQL holds the catalog, chapter order, encrypted commit sequences, reserved request identities and planned draft references, object keys, byte lengths, integrity metadata, bookmarks and reading progress. A source URL or episode ID is optional provenance metadata. Chapter bodies, rendered copies, excerpts and normalized full text do not belong in PostgreSQL.
 
-- **Read a chapter.** Authorize access to the chapter and resolve its current revision in Supabase, then serve the referenced private R2 object through an authorized server path or a short-lived signed URL. A library or contents page reads metadata only.
-- **Save and publish.** Skip unchanged draft autosaves. Write changed content under a new opaque object key and verify the upload before updating the pointer in a database transaction. Check the expected base revision or draft version to prevent stale saves from replacing newer work. Preserve conflicting drafts. Make retries idempotent and clean up unreferenced objects only after a grace period and a reference check. Restoring a committed revision creates a history entry referencing the existing immutable object.
+- **Read a chapter.** Authorize the owner and select the greatest committed sequence in nk_cipher.commits for that chapter. The trusted server must verify the exact NKCE bytes, authenticate and decrypt with the pinned keys, and check the request HMAC before delivering text. R2 links expose ciphertext only. A library or contents page reads metadata only.
+- **Save and publish.** Skip unchanged draft autosaves. Write changed content under a new opaque object key and verify the upload before updating the pointer in a database transaction. Check the expected base revision or draft version to prevent stale saves from replacing newer work. Preserve conflicting drafts. Make retries idempotent and clean up unreferenced objects only after a grace period and a reference check. A future restore-as-new operation needs reviewed re-encryption because NKCE binds the revision and object UUIDs. Independent recovery preserves both original identities.
 - **Measure and recover.** Track Supabase bytes per chapter and revision (including indexes) separately from R2 bytes, object counts and monthly read/write requests. Test Vietnamese Unicode round trips, failed uploads, failed pointer updates, concurrent saves and clean restores of metadata and referenced objects. Measure opening a chapter on mobile before setting the Reader latency target.
 
 ## Research integration — 2026-11-29
@@ -70,7 +70,7 @@ These additions preserve the existing 12 phases, phase weights, release target a
 
 ### Adopt as baseline
 
-- Use Supabase PostgreSQL for relational metadata and transactional revision pointers, and private Cloudflare R2 for all chapter content and covers.
+- Use Supabase PostgreSQL for relational metadata and transactional commit history, and private Cloudflare R2 for all chapter content and covers.
 - Private authentication and least-privilege access control; RLS where PostgreSQL policies are used, with independent object-level authorization.
 - Immutable committed content revisions and optimistic concurrency; drafts must not generate permanent history on every keystroke.
 - Portable exports, independently encrypted backups and demonstrated restore capability.
@@ -111,3 +111,7 @@ Phase 03 accepted at synthetic development scope, 8/8, based on [CI 48994296248]
 ## Phase 04.4 acceptance and 04.5 opening — 2026-12-12
 
 Phase 04.1–04.4 accepted within design/isolated scope; 4/8, weighted development 28%, fully accepted phases 3/12 (22% weight). [CI 48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) passed. [Proposed 04.5 encryption ADR](docs/phase-04-encryption-design.md) recommends server-side application envelope encryption using reviewed built-in cryptography, not E2EE. No 04.5 credit until review and CI; no real content or hosted implementation yet. Phase weights unchanged.
+
+## Phase 04.8 security review — 2026-12-13
+
+The [current readiness matrix](docs/phase-04-readiness.md) and [verified results](PROJECT_STATUS.md) supersede dated snapshots above. The server-side envelope ADR was accepted for isolated implementation. Encrypted publication and clean recovery are exercised with synthetic data. Hosted admission, private delivery, key custody and provider readiness remain separately gated.

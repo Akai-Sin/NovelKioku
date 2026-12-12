@@ -44,13 +44,13 @@ function token(fields: object) {
 }
 const valid = token(base);
 const profile = { id: owner, role: "authenticated", is_anonymous: false, user_metadata: { owner_id: randomUUID() } };
-let respond = () => Response.json(profile);
+let respond: (signal: AbortSignal) => Response | Promise<Response> = () => Response.json(profile);
 const requests = mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
   assert.equal(url, auth.origin + "/auth/v1/user");
   assert.equal(init.redirect, "error");
   assert.equal(init.cache, "no-store");
   assert.ok(init.signal);
-  return respond();
+  return respond(init.signal);
 });
 const admit = createAdmission(auth, owner);
 const server = createChapterServer({ encryption, auth, database, bucket: synthetic, admittedOwner: owner });
@@ -71,6 +71,11 @@ try {
     () => Response.json({ ...profile, id: "bad" }),
     () => Response.json({ id: owner }),
     () => new Response("{"),
+    () => new Response(JSON.stringify(profile), { headers: { "Content-Type": "text/plain" } }),
+    () => Response.json(profile,{headers:{"Content-Length":"65537"}}),
+    () => Response.json({ ...profile, padding: "x".repeat(65536) }),
+    () => new Response(Buffer.concat([Buffer.from(JSON.stringify(profile).slice(0,-1)+',"extra":"'),
+      Buffer.from([255]),Buffer.from('"}')]),{headers:{"Content-Type":"application/json"}}),
     () => new Response("SENSITIVE_MARKER", { status: 503 }),
     () => { throw new Error("SENSITIVE_MARKER"); },
   ]) {
@@ -78,6 +83,23 @@ try {
     await assert.rejects(server.read(valid, randomUUID()), { message: "SESSION_REQUIRED" });
     await assert.rejects(server.publish(valid, randomUUID(), null, "Thử", "key"), { message: "SESSION_REQUIRED" });
   }
+  let cancelled = false;
+  respond = () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(65537)); },
+    cancel() { cancelled = true; },
+  }),{headers:{"Content-Type":"application/json"}});
+  await assert.rejects(server.read(valid,randomUUID()),{message:"SESSION_REQUIRED"});
+  assert.ok(cancelled);
+  respond = signal => new Promise<Response>((_,reject) => {
+    const guard = setTimeout(() => reject(new Error("Deadline missing")),8000);
+    signal.addEventListener("abort",() => {
+      clearTimeout(guard);
+      reject(signal.reason);
+    },{once:true});
+  });
+  const started = performance.now();
+  await assert.rejects(server.read(valid,randomUUID()),{message:"SESSION_REQUIRED"});
+  assert.ok(performance.now()-started < 7500);
   assert.equal(server.usage().getAttempts + server.usage().putAttempts, 0);
 } finally {
   requests.mock.restore();

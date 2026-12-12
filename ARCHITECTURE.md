@@ -10,7 +10,7 @@ NovelKioku is a private Vietnamese web-novel translation library, reader and tra
 | --- | --- |
 | Presentation | Next.js App Router, React, TypeScript/TSX, CSS/Tailwind; thin pages and route handlers |
 | Application/domain | Strict TypeScript modules and provider-neutral storage ports |
-| Metadata | Supabase PostgreSQL 17.12 baseline; owner-scoped catalog, revision history, pointers, requests and reading metadata |
+| Metadata | Supabase PostgreSQL 17.12 baseline; owner-scoped catalog, encrypted requests and ordered commits, with reading metadata reserved for future use |
 | Content | Private Cloudflare R2; immutable chapter/revision objects and planned covers |
 | Hosting | Vercel; Cloudflare DNS for novelkioku.com; GitHub for source and CI |
 | Authentication | Server-verified Supabase identity; authorization before accessing metadata or objects |
@@ -20,7 +20,7 @@ The target is a feature-based modular monolith, not microservices. Library, Read
 ## Source map and dependency direction
 
 - [src/app/](src/app/): presentation and demo/health endpoints; no private data API yet.
-- [src/modules/storage/](src/modules/storage/): domain contracts, ChapterService, validation, bounded reads and recovery contracts.
+- [src/modules/storage/](src/modules/storage/): domain contracts, historical test-only ChapterService path, validation, bounded reads and recovery contracts.
 - [src/infrastructure/postgres/](src/infrastructure/postgres/): generated private-schema types, runtime validation, restricted database adapter, pool and Auth session verification.
 - [src/infrastructure/r2/](src/infrastructure/r2/): conditional immutable object writes and bounded reads.
 - [src/infrastructure/server.ts](src/infrastructure/server.ts): designated server-only composition boundary.
@@ -32,8 +32,8 @@ Domain modules must not import infrastructure, UI, other feature internals or un
 ## Data flow and trust boundaries
 
 1. Verify the server-side identity and require the [configured owner](docs/phase-04-admission.md) on every read and publication before private data access. Ignore editable claims.
-2. Resolve the owner-scoped chapter and revision through the metadata port. For publication, reserve a durable request with an immutable fingerprint and expected base revision.
-3. Commit the reservation before object I/O. Use conditional R2 creation, bounded readback and exact digest/length/UTF-8 validation. Never overwrite differing bytes.
+2. Resolve the owner-scoped NKCE head through nk_cipher.publish from the greatest committed sequence. The historical chapters.current_revision_id must remain null. For publication, reserve a durable request with an immutable fingerprint and expected base revision.
+3. Commit the reservation before object I/O. Use conditional R2 creation, bounded readback and exact length and digest verification. Authenticate the stored envelope against all scoped IDs, decrypt on the trusted server, decode strict UTF-8 and verify the pinned request HMAC before use. Never overwrite differing bytes.
 4. In a separate short transaction, finalize only after verified readback; atomically append history, advance the head and record the outcome. Reuse the same request identity on ambiguous outcomes. Do not hold database locks during object I/O.
 5. Keep private delivery authenticated and fail closed; never expose object keys as credentials, browser secrets or private RPC. Test-only providers must never become production fallbacks.
 
@@ -64,3 +64,5 @@ The [encrypted server](docs/phase-04-encrypted-publication.md) replaces plaintex
 ## Phase 04.7
 
 [Independent encrypted recovery](docs/phase-04-independent-recovery.md) is an offline operator boundary under scripts/recovery. It adds no route, migration or runtime privilege.
+
+See the [security and readiness matrix](docs/phase-04-readiness.md) for verified boundaries and outstanding hosted checks.

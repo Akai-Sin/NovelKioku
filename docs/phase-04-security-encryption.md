@@ -1,6 +1,8 @@
 # Phase 04 — Security & Encryption
 
-Status: opened 2026-12-12 after Phase 03 synthetic development acceptance. This is a proposed execution breakdown and initial threat-model review, not a claim that security gates have passed. See [roadmap](../ROADMAP.md), [rules](../AGENTS.md), [architecture](architecture-standard.md), [provider integration](phase-03-providers.md), [recovery](phase-03-recovery.md), and [verified status](../PROJECT_STATUS.md). No real content before security and independent encrypted recovery readiness. The owner-approved R2 telemetry exception remains in force.
+Current evidence is in the [04.8 readiness matrix](phase-04-readiness.md) and [verified status](../PROJECT_STATUS.md). Remaining sections preserve the original planning context.
+
+Historical status: opened 2026-12-12 after Phase 03 synthetic development acceptance. This is a proposed execution breakdown and initial threat-model review, not a claim that security gates have passed. See [roadmap](../ROADMAP.md), [rules](../AGENTS.md), [architecture](architecture-standard.md), [provider integration](phase-03-providers.md), [recovery](phase-03-recovery.md), and [verified status](../PROJECT_STATUS.md). No real content before security and independent encrypted recovery readiness. The owner-approved R2 telemetry exception remains in force.
 
 ## Execution checklist (proposed equal checkpoints within the existing 12% phase weight)
 
@@ -33,7 +35,7 @@ Private single-owner archive is the product goal; an arbitrary valid Supabase ac
 
 A compromised trusted application runtime with access to decryption keys can read server-decrypted content. Server-side encryption is not E2EE; disk/provider encryption alone does not protect against all storage/operator threats. Decide explicitly whether the owner requires protection against runtime/operator compromise and whether a client-held key model is compatible with reader, editing, search, recovery and usability. Do not promise protection not afforded by the selected design.
 
-## Encryption design review requirements (not yet selected)
+## Original encryption design review requirements
 
 Compare server-side application envelope encryption versus client-held keys using the roadmap references ([OWASP Cryptographic Storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html), [Key Management](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html), [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106)). Review current official Node crypto documentation before selecting APIs. AES-256-GCM and random per-object DEKs with a separate KEK are candidates, not approved implementation. Argon2id is a candidate only for passphrase-derived keys; separate user login from encryption key recovery. Avoid custom cryptography and do not put master keys or production secrets in Git, DB or browser bundles. Key material must not be lost with the primary provider account; document backup/rotation/revocation and disaster recovery. A password reset must not silently destroy access to historical content.
 
@@ -49,4 +51,4 @@ See the [effective privilege matrix, trust limitations and credential plan](phas
 
 ## Phase 04.4 acceptance and Phase 04.5 design
 
-Browser and HTTP checks accepted at isolated scope; see [browser protocol](phase-04-browser.md) and PROJECT_STATUS.md. The [proposed encryption ADR](phase-04-encryption-design.md) is the current 04.5 review target. Server-side envelope encryption is recommended for first release, not E2EE; no implementation or acceptance yet. Review the design and CI before 04.6. Hosted session custody and independent encrypted recovery remain open.
+Browser and HTTP checks accepted at isolated scope; see [browser protocol](phase-04-browser.md) and PROJECT_STATUS.md. The [encryption ADR](phase-04-encryption-design.md) was accepted for isolated server-side implementation. See [04.6 publication](phase-04-encrypted-publication.md) and [04.7 independent recovery](phase-04-independent-recovery.md). Hosted session custody and owner-controlled backup remain open.

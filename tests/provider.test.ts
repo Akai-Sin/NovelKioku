@@ -41,6 +41,8 @@ test("driver and composition imports stay outside app, shared, domain and unrela
       "@/infrastructure/http/browser", "@/infrastructure/server", "@/infrastructure/server.ts"]) assert.ok(boundaryRule(file, spec));
   }
   assert.ok(boundaryRule("src/app/page.tsx", "../infrastructure/postgres/pool.ts"));
+  assert.ok(boundaryRule("src/infrastructure/server.ts", "./postgres/metadata.ts"));
+  assert.ok(boundaryRule("src/infrastructure/server.ts", "../modules/storage/chapter-service.ts"));
   assert.ok(boundaryRule("src/infrastructure/postgres/pool.ts", "@/modules/storage/chapter-service.ts"));
 });
 

@@ -133,7 +133,14 @@ export function browserSessions(store: Custody, clock = Date.now) {
           await revoke(entry.tokens).catch(() => undefined);
           return { cookie: set(sessionName, "", 0) };
         }
-        const tokens = await verify(entry.tokens);
+        // An indeterminate refresh may already have consumed the old credential.
+        let tokens: string | undefined;
+        try {
+          tokens = await verify(entry.tokens);
+        } catch {
+          records.delete(key);
+          return;
+        }
         if (!tokens || entry.expires <= clock()) {
           records.delete(key);
           return;
@@ -149,6 +156,10 @@ export function browserSessions(store: Custody, clock = Date.now) {
         }
         if (action === "csrf") return { csrf: entry.csrf };
         const text = await read();
+        if (entry.expires <= clock()) {
+          records.delete(key);
+          return;
+        }
         return text === undefined ? undefined : { text };
       });
     },

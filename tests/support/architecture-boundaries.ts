@@ -54,7 +54,9 @@ export function boundaryRule(file: string, specifier: string): string | undefine
     return "HTTP custody is isolated";
   }
   if (!server && !db && inDirectory(target, "src/infrastructure/postgres")) return "Database is server-only";
-  if (server && target === "src/modules/storage/chapter-service.ts") return undefined;
+  if (server && /^src\/infrastructure\/postgres\/metadata(?:\.|$)/.test(target)) {
+    return "Historical publication adapter is fixture-only";
+  }
   if (!server && !adapter && inDirectory(target, "src/infrastructure/r2")) return "R2 is server-only";
   if ((adapter || db) && (target === "src/modules/storage/contracts.ts" ||
       target === "src/modules/storage/revision-validation.ts")) return undefined;

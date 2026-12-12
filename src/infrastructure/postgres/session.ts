@@ -28,16 +28,44 @@ function liveClaims(token: string, subject: string) {
     claims.iat <= now + 30 && claims.exp > now && claims.exp > claims.iat && claims.exp - claims.iat <= 3600;
 }
 
+// Bound decoded bytes even when the response is compressed or chunked.
+async function profile(response: Response, signal: AbortSignal): Promise<unknown> {
+  const limit = 64 * 1024;
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error();
+  const bytes = new Uint8Array(limit);
+  let offset = 0;
+  let complete = false;
+  try {
+    if (response.status !== 200 || response.redirected ||
+        response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json" ||
+        Number(response.headers.get("content-length")) > limit) throw new Error();
+    while (true) {
+      const chunk = await reader.read();
+      signal.throwIfAborted();
+      if (chunk.done) break;
+      if (chunk.value.length > limit - offset) throw new Error();
+      bytes.set(chunk.value,offset);
+      offset += chunk.value.length;
+    }
+    complete = true;
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes.subarray(0,offset)));
+  } finally {
+    if (!complete) void reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 export async function verifyOwner(config: AuthConfig, accessToken: string): Promise<string> {
   try {
     if (!validOrigin(config.origin) || typeof accessToken !== "string" ||
         accessToken.length > 16384 || !tokenPattern.test(accessToken)) throw new Error();
+    const signal = AbortSignal.timeout(5000);
     const response = await fetch(config.origin + "/auth/v1/user", {
       headers: { apikey: config.apiKey, Authorization: "Bearer " + accessToken },
-      signal: AbortSignal.timeout(5000), redirect: "error", cache: "no-store",
+      signal, redirect: "error", cache: "no-store",
     });
-    if (response.status !== 200) throw new Error();
-    const user: unknown = await response.json();
+    const user = await profile(response, signal);
     if (user && typeof user === "object" &&
         "id" in user && isRevisionId(user.id) &&
         "role" in user && user.role === "authenticated" &&

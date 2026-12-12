@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+
+test("the three reviewed migration contents remain unchanged", () => {
+  const files = readdirSync("supabase/migrations").filter(path => path.endsWith(".sql")).sort();
+  assert.deepEqual(files.map(path => createHash("sha256")
+    .update(readFileSync("supabase/migrations/"+path,"utf8").replaceAll("\r\n","\n")).digest("hex")), [
+    "b684e4b288be1c7119bcdc2646596073eed19b79e61ffaf535b06032fef363ef",
+    "13a6914c8467ce26ce7c5745905be9ab66aff9eb74ad110c85867d8c21ee4102",
+    "42892afb79cd9df99ac608ec2b5ac8061782b2acc510db619f7dd64ff7941020",
+  ]);
+});
+
+test("tracked files avoid credential material and CI stays read-only", () => {
+  const paths = execFileSync("git",["ls-files","-z"],{encoding:"utf8"}).split("\0").filter(Boolean);
+  assert.ok(paths.includes("pnpm-lock.yaml"));
+  const credential = /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|sb_secret_[\w-]{24,}|(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|postgres(?:ql)?:\/\/[^\s/:]+:[^\s@]{8,}@|eyJ[\w-]{16,}\.eyJ[\w-]{16,}\.[\w-]{20,}/;
+  for (const path of paths) {
+    assert.ok(!/(?:^|\/)\.env(?!\.example$)(?:\.|$)|\.(?:nkr|pem|key)$/.test(path),"Restricted file tracked");
+    const source = readFileSync(path,"utf8");
+    assert.ok(!credential.test(source),"Credential signature detected (redacted)");
+    if (path.startsWith("src/")) {
+      assert.ok(!/console\.|NEXT_PUBLIC_/.test(source),"Review client environment and runtime logging");
+    }
+  }
+  const ci = readFileSync(".github/workflows/ci.yml","utf8").replaceAll("\r\n","\n");
+  assert.ok(ci.includes("permissions:\n  contents: read\n") && ci.includes("persist-credentials: false"));
+  assert.ok(!/secrets\s*[.[]|pull_request_target|contents:\s*write/.test(ci));
+  for (const line of ci.split("\n").filter(line => line.includes("uses:"))) {
+    assert.ok(/uses: actions\/[a-z-]+@[0-9a-f]{40}(?: |$)/.test(line));
+  }
+});

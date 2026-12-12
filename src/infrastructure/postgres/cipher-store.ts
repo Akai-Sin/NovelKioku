@@ -16,12 +16,13 @@ export type Commit = { owner_id: string; chapter_id: string; revision: string; s
 type RecordState = Reservation & { digest: string | null };
 type Input = Pick<Reservation, "request_id" | "parent" | "bytes" | "kek" | "mac" | "fingerprint">;
 
-function valid(row: unknown, owner: string, chapter: string): row is RecordState {
+export function validCipherRecord(row: unknown, owner: string, chapter: string): row is RecordState {
   if (!row || typeof row !== "object" || Array.isArray(row)) return false;
   const r: Record<string, unknown> = Object.fromEntries(Object.entries(row));
   const hex = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
   return Object.keys(r).length === 13 && r.owner_id === owner && r.chapter_id === chapter &&
-    isRevisionId(r.revision) && isRevisionId(r.object_id) && (r.parent === null || isRevisionId(r.parent)) &&
+    isRevisionId(r.revision) && isRevisionId(r.object_id) && r.object_id !== r.revision &&
+    r.parent !== r.revision && (r.parent === null || isRevisionId(r.parent)) &&
     typeof r.request_id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(r.request_id) &&
     version(r.kek) && version(r.mac) && r.format === 1 && hex(r.fingerprint) &&
     typeof r.bytes === "number" && Number.isInteger(r.bytes) && r.bytes >= overhead &&
@@ -46,7 +47,7 @@ export function cipherStore(sql: ReturnType<typeof createPool>, owner: string, c
           ${item?.mac ?? null}::bigint,${item?.fingerprint ?? null}::text,${checksum ?? null}::text) as value`;
         const row: unknown = rows[0]?.value;
         if (op === "head" && row === null) return { row: null };
-        if (rows.length !== 1 || !valid(row, owner, chapter) || (op === "head" && !row.digest) ||
+        if (rows.length !== 1 || !validCipherRecord(row, owner, chapter) || (op === "head" && !row.digest) ||
             (item && (row.request_id !== item.request_id || row.parent !== item.parent || row.bytes !== item.bytes)))
           throw new Error("INVALID_STORAGE_METADATA");
         return { row };

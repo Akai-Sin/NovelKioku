@@ -5,7 +5,7 @@ import { createServer, request, type Server } from "node:http";
 import { chromium, type Browser } from "playwright-core";
 import { documentPolicy } from "../../src/lib/csp.ts";
 import {
-  allowed, browserSessions, callbackState, flowName, input, privateHeaders, sessionName, type Entry,
+  allowed, browserSessions, callbackState, flowName, input, privateHeaders, sessionName, type Entry, type Custody,
 } from "../../src/infrastructure/http/browser.ts";
 
 async function preview(browser: Browser) {
@@ -76,13 +76,17 @@ const records: Map<string, Entry> = new Map();
 let queue = Promise.resolve();
 let now = Date.now(), reads = 0, checks = 0;
 let admitted = true;
-const sessions = browserSessions({
+const shared: Custody = {
   exclusive(work) {
     const result = queue.then(() => work(records));
     queue = result.then(() => undefined, () => undefined);
     return result;
   },
-}, () => now);
+};
+const firstWorker = browserSessions(shared, () => now);
+const secondWorker = browserSessions(shared, () => now);
+let alternate = false;
+let unavailable = false;
 const tokens = "synthetic-provider-secret";
 const payload = '<img src=x onerror="document.title=1"><script>document.title=2</script>javascript:alert(1)';
 const canonical = JSON.stringify({ id: "12345678-1234-4123-8123-123456789abc" });
@@ -90,6 +94,8 @@ const challenges = new Map<string, string>();
 let origin = "";
 
 const fixture = createServer(async (req, res) => {
+  alternate = !alternate;
+  const sessions = alternate ? firstWorker : secondWorker;
   const headers = privateHeaders();
   const send = (status: number, body = "{}") => {
     res.writeHead(status, Object.fromEntries(headers));
@@ -137,6 +143,7 @@ const fixture = createServer(async (req, res) => {
     const action = path === "/csrf" ? "csrf" : path === "/rotate" ? "rotate" : path === "/logout" ? "logout" : "read";
     const result = await sessions.operate(incoming, action, async value => {
       checks++;
+      if (unavailable) throw new Error("offline");
       return admitted && value === tokens ? tokens : undefined;
     }, async () => {
       reads++;
@@ -276,6 +283,11 @@ async function exercise(browser: Browser, sibling: string) {
     assert.equal((await post("/csrf")).status, i === 35 ? 403 : 200);
   }
   assert.equal((await post("/read", active)).status, 403);
+  const uncertain = await login();
+  unavailable = true;
+  assert.equal((await post("/rotate", uncertain)).status, 403);
+  unavailable = false;
+  assert.equal((await post("/read", uncertain)).status, 403);
   const revoked = await login();
   admitted = false;
   assert.equal((await post("/read", revoked)).status, 403);

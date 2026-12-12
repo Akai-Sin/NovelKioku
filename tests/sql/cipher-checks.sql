@@ -33,6 +33,25 @@ BEGIN
 END $$;
 BEGIN;
 SET LOCAL ROLE nk_publisher;
+DO $$ BEGIN
+  BEGIN
+    PERFORM novelkioku_private.publication('head',gen_random_uuid());
+    RAISE EXCEPTION 'Historical function callable';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM nk_cipher.requests LIMIT 1;
+    RAISE EXCEPTION 'Direct metadata access';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM nk_cipher.publish('head',gen_random_uuid(),NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+    RAISE EXCEPTION 'Unexpected access';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'CHAPTER_NOT_FOUND' THEN RAISE; END IF;
+  END;
+END $$;
+SELECT 'FINAL_CAPABILITY_DENIALS_OK';
 SELECT set_config('novelkioku.verified_owner','00000000-0000-4000-8000-000000000001',true);
 COMMIT;
 DO $$ BEGIN

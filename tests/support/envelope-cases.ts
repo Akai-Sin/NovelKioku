@@ -1,3 +1,4 @@
+import { validCipherRecord } from "../../src/infrastructure/postgres/cipher-store.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { keyring, digest, encode, version } from "../../src/infrastructure/postgres/envelope.ts";
@@ -38,6 +39,20 @@ assert.notEqual(proof, await keys.fingerprint(1, scope.owner, scope.chapter, "y"
 assert.notEqual(proof, await keys.fingerprint(1, scope.owner, scope.chapter, "x", uuid(5), "Đêm"));
 const open = (body: Buffer, target = scope) => keys.open(1, target, body, body.length, digest(body));
 assert.equal(await open(sample), "Đêm");
+const record = { owner_id: scope.owner, chapter_id: scope.chapter, revision: scope.revision, object_id: scope.object,
+  parent: null, request_id: "x", kek: 1, mac: 1, format: 1, bytes: sample.length, fingerprint: proof,
+  conflict: false, digest: digest(sample) };
+assert.ok(validCipherRecord(record, scope.owner, scope.chapter));
+for (const change of [{ owner_id: uuid(5) }, { chapter_id: uuid(5) }, { object_id: record.revision },
+  { parent: record.revision }, { revision: "invalid" }, { object_id: "../" }, { digest: "" }, { format: 2 },
+  { kek: 0 }, { mac: 4294967296 }, { bytes: 81 }, { bytes: 2097235 }, { request_id: "" },
+  { conflict: true }, { fingerprint: "bad" }, { extra: true }]) {
+  assert.ok(!validCipherRecord({ ...record, ...change }, scope.owner, scope.chapter));
+}
+const candidate = await keys.seal(1,scope,"Đêm");
+const retry = await keys.seal(1,scope,"Đêm");
+assert.ok(!candidate.subarray(14,26).equals(retry.subarray(14,26)));
+assert.ok(!candidate.subarray(26,66).equals(retry.subarray(26,66)));
 // Valid tag over 0xff. The authenticated result is still invalid UTF-8.
 await assert.rejects(open(hex("4e4b434501010000000100000001070707070707070707070707e97b9fa31c9b89cd2c5faeefac047a30304e2c29a8c02aba7e68a6c8eedda838a9a38406cdacdd6a5d6194d6eabeaa75f7b6f7f399537a39c5")));
 for (const field of Object.keys(scope)) await assert.rejects(open(sample, { ...scope, [field]: randomUUID() }));

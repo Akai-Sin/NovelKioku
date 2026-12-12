@@ -6,11 +6,14 @@ import { readFileSync, readdirSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
 // No private provider wiring or secret-bearing config in browser chunks.
-const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => path.endsWith(".js"));
+const routes: unknown = JSON.parse(readFileSync(".next/server/app-paths-manifest.json","utf8"));
+assert.ok(routes && typeof routes === "object");
+assert.deepEqual(Object.keys(routes).sort(), ["/_global-error/page","/_not-found/page","/api/health/route","/page"]);
+const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => /\.(js|map|css|json)$/.test(path));
 assert.ok(assets.length);
 for (const asset of assets) {
   const js = readFileSync(".next/static/" + asset, "utf8");
-  assert.ok(!/__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+  assert.ok(!/INDEPENDENT_CAPTURE_OK|NK_TARGET_ADMIN|SENSITIVE_MARKER|Đêm trên biển|NKCE\/v1|KEY_CONFIG|__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
     "Server provider found in a browser chunk");
 }
 
@@ -97,6 +100,13 @@ try {
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }
+  for (const path of ["/login", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {
+    const missing = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });
+    assert.equal(missing.status, 404);
+    assert.ok(!missing.headers.has("set-cookie"));
+    await missing.arrayBuffer();
+  }
+  console.log("PUBLIC_ROUTE_AND_CHUNK_CHECK_OK");
   const browser = spawnSync(process.execPath,
     ["--conditions=react-server", "tests/support/browser-security.ts", origin],
     { stdio: "inherit", timeout: 90000 });

@@ -92,3 +92,7 @@ The existing benchmark includes envelope timings. Ubuntu runs the historical wor
 ## Phase 04.7
 
 The existing Supabase gate stops the source stack after INDEPENDENT_CAPTURE_OK, creates a separate clean local project and requires INDEPENDENT_QUARANTINE_ROLLBACK_OK and INDEPENDENT_CLEAN_RESTORE_OK. See [procedure and limits](docs/phase-04-independent-recovery.md).
+
+## Phase 04.8
+
+Use the [readiness matrix](docs/phase-04-readiness.md) with the normal gates. Require FINAL_CAPABILITY_DENIALS_OK in the isolated SQL checks and PUBLIC_ROUTE_AND_CHUNK_CHECK_OK in both smoke runs. Review pnpm licenses list --json and the redacted repository scan separately from dependency audit.
