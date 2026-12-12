@@ -68,6 +68,8 @@ try {
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     assert.equal(response.headers.get("x-frame-options"), "DENY");
     assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("content-security-policy"), "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+    assert.equal(response.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }

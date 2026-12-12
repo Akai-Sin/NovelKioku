@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (initial prototype verified, retry extension pending CI)
+- Current software phase: 02 — System Architecture (synthetic retry tests verified)
 - Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
 - Status: In progress; no phase accepted
 - Target milestone: v0.1.0 (not released)
@@ -33,17 +33,17 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 - Git whitespace check passed.
 - Run [48917932210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48917932210), commit 21ce2d6: frozen-only install, lint, typecheck, tests, audit, build and HTTP smoke including icon passed on Linux and Windows.
 - Vercel project novelkioku: Next.js / Node 24.x; production and protected preview READY for commit 21ce2d6. Preview homepage and health returned HTTP 200, including icon metadata and expected health JSON.
-- Official domain novelkioku.com is attached and verified in Vercel. Cloudflare zone is Active / Free Website. Added two DNS-only apex A records using Vercel's rank-1 recommended values. Vercel DNS configuration now reports misconfigured=false, no conflicts. Custom-domain HTTPS/HTTP response has not yet been independently verified.
-- Supabase organization plan Free, no projects. Cloudflare R2 list returned code 10042: enable R2 in dashboard. No bucket, billing activation or Supabase project created. Vercel account plan not confirmed by connector.
+- Official domain novelkioku.com is attached and verified in Vercel. Cloudflare zone is Active / Free Website. Added two DNS-only apex A records using Vercel's rank-1 recommended values. Vercel DNS configuration now reports misconfigured=false, no conflicts. Custom-domain HTTPS health check returned HTTP 200; see current cloud evidence below.
+- Supabase organization plan Free, no projects. R2 now accessible with two existing private empty buckets in APAC Standard storage; prior code 10042 is superseded. Vercel account plan and Cloudflare billing entitlements remain unverified.
 - See `docs/phase-01-verification.md`.
 
 ## Blockers
 
-Both frozen-only CI jobs and Vercel preview checks passed. Remaining Foundation gate: verify custom-domain HTTPS and Vercel free-plan eligibility, confirm R2 readiness and cost controls without activating billing automatically. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
+Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project selection/provisioning remains pending. DNSSEC pending; www TLS/redirect HTTP check pending. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
 
 ## Next action
 
-Verify new architecture prototype CI, continue Phase 02 design and synthetic workload measurements, and independently resolve custom-domain HTTPS, provider entitlements and cost controls. No real content, paid provisioning or production integration.
+Verify new header CI, continue Phase 02 design and synthetic workload measurements, and resolve remaining provider entitlements, cost controls and deployment checks. No real content, paid provisioning or production integration.
 
 ## Foundation research update
 
@@ -57,7 +57,7 @@ Verify new architecture prototype CI, continue Phase 02 design and synthetic wor
 - Software and cloud tracks proceed in parallel; Phase 01 remains at 9/10 until remaining evidence is available.
 - [ ] Review architecture ADR and module/data boundaries (draft committed)
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
-- [ ] Verify failure handling, concurrent saves and idempotent retries (initial cases passed; eight retry tests pending CI; real provider durability unverified)
+- [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
 - [ ] Finalize authorization and private content delivery design
 - [ ] Record synthetic latency, request counts and capacity estimates
 - [ ] Review recovery, portable format and acceptance evidence
@@ -67,4 +67,13 @@ Phase 02 checklist: 1/6 verified (16.7%; weighted overall checklist progress app
 ### Publication retry update
 
 - CI [48927363371](https://github.com/Akai-Sin/NovelKioku/actions/runs/48927363371): Linux and Windows passed frozen install, lint, typecheck, tests, audit, build and smoke for e5c50dd.
-- Added reservation/finalization protocol and eight synthetic tests for idempotent retries and ambiguous upload/commit outcomes. New CI pending. No cloud changes; cleanup worker, real DB transactions, conditional R2 writes, auth, encryption and recovery remain pending.
+- Added reservation/finalization protocol and eight synthetic tests for idempotent retries and ambiguous upload/commit outcomes. CI 48930379717 succeeded on Windows and Linux; cleanup worker, real DB transactions, conditional R2 writes, auth, encryption and recovery remain pending.
+
+## Cloud recheck and baseline hardening — 2026-12-12
+
+- Apex HTTPS health returned HTTP 200. Vercel SSO deployment protection remains enabled except custom domains; the demo is not application-authenticated. No Vercel project environment variables reported, including hidden production count. Latest observed deployment READY for 04417f5.
+- Cloudflare zone Active/Free; minimum TLS 1.2, TLS 1.3 enabled, Always Use HTTPS enabled and Full (strict) verified. These settings apply to proxied traffic, not the current DNS-only Vercel route. DNSSEC remains pending.
+- Added verified Vercel www.novelkioku.com redirect (308 to novelkioku.com) and DNS-only CNAME using the rank-1 Vercel target. Vercel reports no DNS conflict and misconfigured=false. HTTPS redirect request not yet verified; apex remains healthy.
+- Existing R2 buckets novelkioku-storage and novelkioku-backups: APAC, Standard, empty, r2.dev disabled, no custom domains or CORS policy, no retention lock, default multipart abort after seven days. Do not configure destructive expiry or public access. Both buckets share one provider/account; not an independent disaster recovery copy. No new buckets, credentials or billing changes.
+- Supabase organization Free, no database project yet. Vercel plan unavailable through team read; Cloudflare billing endpoint denied with missing billing scope. Account-specific entitlements remain unresolved.
+- Added a limited baseline CSP and Permissions-Policy with matching HTTP smoke assertions. Not a complete script/style XSS policy. New CI and live header verification pending.
