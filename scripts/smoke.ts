@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createRequire } from "node:module";
 import { readFileSync, readdirSync } from "node:fs";
@@ -10,7 +10,7 @@ const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }
 assert.ok(assets.length);
 for (const asset of assets) {
   const js = readFileSync(".next/static/" + asset, "utf8");
-  assert.ok(!/novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+  assert.ok(!/__Host-nk|synthetic-provider-secret|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
     "Server provider found in a browser chunk");
 }
 
@@ -86,11 +86,21 @@ try {
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     assert.equal(response.headers.get("x-frame-options"), "DENY");
     assert.equal(response.headers.get("referrer-policy"), "no-referrer");
-    assert.equal(response.headers.get("content-security-policy"), "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+    const policy = response.headers.get("content-security-policy") ?? "";
+    for (const directive of ["frame-ancestors 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'self'"]) {
+      assert.ok(policy.includes(directive));
+    }
+    assert.match(policy, /script-src 'nonce-[a-zA-Z0-9+/]{32}' 'strict-dynamic'/);
+    assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
+    assert.equal(response.headers.has("strict-transport-security"), false);
     assert.equal(response.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }
+  const browser = spawnSync(process.execPath,
+    ["--conditions=react-server", "tests/support/browser-security.ts", origin],
+    { stdio: "inherit", timeout: 90000 });
+  assert.equal(browser.status, 0);
   console.log("Foundation HTTP smoke checks passed.");
 } finally {
   if (server.exitCode === null && server.signalCode === null) {

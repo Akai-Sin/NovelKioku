@@ -80,3 +80,7 @@ Develop on main before official release. Check all current CI runs before a push
 After every completed run (including failure or cancellation), reconcile PROJECT_STATUS.md with the tested commit and run link, each OS and relevant gate, test counts, audit, skipped steps, failures, limitations, verified progress and next action. Combine the update with the next substantive change when appropriate. A strictly status-only report may use [skip ci]; substantive documentation, rule, source, dependency and workflow changes must use normal CI. If checks fail, diagnose and fix the failure before advancing; record what actually ran.
 
 See [architecture](ARCHITECTURE.md), [handoff](HANDOFF.md), and [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions).
+
+## Phase 04.4
+
+Run `pnpm smoke` after `pnpm build` with Google Chrome installed in its standard location. Both OS jobs must emit BROWSER_CSP_NEXT_OK with the browser version and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. See [isolated browser evidence](docs/phase-04-browser.md).

@@ -1,0 +1,293 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
+import { createServer, request, type Server } from "node:http";
+import { chromium, type Browser } from "playwright-core";
+import { documentPolicy } from "../../src/lib/csp.ts";
+import {
+  allowed, browserSessions, callbackState, flowName, input, privateHeaders, sessionName, type Entry,
+} from "../../src/infrastructure/http/browser.ts";
+
+async function preview(browser: Browser) {
+  const site = process.argv[2];
+  assert.equal(site, "http://127.0.0.1:3100");
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.name));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", event => {
+      document.documentElement.dataset[event.effectiveDirective.startsWith("script") ? "script" : "other"] =
+        event.effectiveDirective;
+    });
+  });
+  let previous = "";
+  for (let i = 0; i < 2; i++) {
+    const response = await page.goto(site);
+    assert.ok(response && response.ok());
+    assert.match(response.headers()["cache-control"] ?? "", /no-store/);
+    const nonce = response.headers()["content-security-policy"]?.match(/nonce-([^']+)/)?.[1];
+    assert.ok(nonce && nonce !== previous);
+    previous = nonce;
+    await page.waitForFunction(() => Boolean(Reflect.get(window, "next")), undefined, { timeout: 8000 });
+    assert.ok(await page.evaluate(expected => Array.from(document.scripts)
+      .some(script => script.src && script.nonce === expected), nonce));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(16, 19, 27)");
+    assert.ok(await page.evaluate(() => document.images[0]?.naturalWidth));
+    assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
+    assert.deepEqual(errors, []);
+  }
+  // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
+  await page.route(site + "/", async route => {
+    const response = await route.fetch();
+    const attack = "<script>document.title='injected'</script><style>body{display:none!important}</style>";
+    await route.fulfill({ response, body: (await response.text()).replace("</body>", attack + "</body>") });
+  });
+  await page.goto(site);
+  await page.waitForFunction(() => document.documentElement.dataset.script === "script-src-elem" &&
+    document.documentElement.dataset.other === "style-src-elem", undefined, { timeout: 3000 });
+  assert.notEqual(await page.title(), "injected");
+  assert.ok(await page.locator("body").isVisible());
+  await page.close();
+  for (const headers of [{ RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }]) {
+    const response = await fetch(site, { headers });
+    assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+    await response.arrayBuffer();
+  }
+  console.log("BROWSER_CSP_NEXT_OK", browser.version());
+}
+
+async function listen(server: Server) {
+  server.requestTimeout = 5000;
+  server.headersTimeout = 5000;
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  return "http://127.0.0.1:" + address.port;
+}
+
+const records: Map<string, Entry> = new Map();
+let queue = Promise.resolve();
+let now = Date.now(), reads = 0, checks = 0;
+let admitted = true;
+const sessions = browserSessions({
+  exclusive(work) {
+    const result = queue.then(() => work(records));
+    queue = result.then(() => undefined, () => undefined);
+    return result;
+  },
+}, () => now);
+const tokens = "synthetic-provider-secret";
+const payload = '<img src=x onerror="document.title=1"><script>document.title=2</script>javascript:alert(1)';
+const canonical = JSON.stringify({ id: "12345678-1234-4123-8123-123456789abc" });
+const challenges = new Map<string, string>();
+let origin = "";
+
+const fixture = createServer(async (req, res) => {
+  const headers = privateHeaders();
+  const send = (status: number, body = "{}") => {
+    res.writeHead(status, Object.fromEntries(headers));
+    res.end(body);
+  };
+  const incoming = new Headers();
+  for (let i = 0; i < req.rawHeaders.length; i += 2) {
+    incoming.append(req.rawHeaders[i] ?? "", req.rawHeaders[i + 1] ?? "");
+  }
+  try {
+    const path = req.url;
+    if (path === "/" && req.method === "GET") {
+      const { nonce, policy } = documentPolicy();
+      headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Content-Security-Policy", policy);
+      return send(200, '<!doctype html><title>fixture</title><pre></pre><script nonce="' +
+        nonce + '">window.renderText = text => document.querySelector("pre").textContent = text</script>');
+    }
+    const state = callbackState(req.method, path, incoming);
+    if (state) {
+      const cookies = await sessions.finish(incoming, state, async verifier => {
+        const challenge = challenges.get(state);
+        challenges.delete(state);
+        if (challenge === createHash("sha256").update(verifier).digest("base64url")) return tokens;
+        return undefined;
+      });
+      if (!cookies) return send(403);
+      res.setHeader("Set-Cookie", cookies);
+      headers.set("Location", "/");
+      return send(303, "");
+    }
+    if (!allowed(req.method, incoming, origin)) return send(403);
+    const id = await input(incoming, req.iterator({ destroyOnReturn: false }));
+    if (!id) {
+      headers.set("Connection", "close");
+      return send(400);
+    }
+    if (path === "/begin") {
+      const flow = await sessions.begin();
+      challenges.set(flow.state, flow.challenge);
+      res.setHeader("Set-Cookie", flow.cookie);
+      return send(200, JSON.stringify({ callback: "/callback?state=" + flow.state + "&code=fixture" }));
+    }
+    if (path !== "/csrf" && path !== "/read" && path !== "/logout" && path !== "/rotate") return send(403);
+    const action = path === "/csrf" ? "csrf" : path === "/rotate" ? "rotate" : path === "/logout" ? "logout" : "read";
+    const result = await sessions.operate(incoming, action, async value => {
+      checks++;
+      return admitted && value === tokens ? tokens : undefined;
+    }, async () => {
+      reads++;
+      return JSON.stringify({ id }) === canonical ? payload : undefined;
+    }, async () => { throw new Error("offline"); });
+    if (!result) return send(403);
+    if (result.cookie) res.setHeader("Set-Cookie", result.cookie);
+    return send(200, JSON.stringify({ csrf: result.csrf, text: result.text }));
+  } catch {
+    send(500);
+  }
+});
+
+async function exercise(browser: Browser, sibling: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(origin);
+  const post = async (path: string, csrf = "", body = canonical, method = "POST", type = "application/json") => {
+    const result = await page.evaluate(async args => {
+      const response = await fetch(args.path, { method: args.method, body: args.body,
+        headers: { "Content-Type": args.type, "X-CSRF-Token": args.csrf } });
+      return { status: response.status, cache: response.headers.get("cache-control"), body: await response.text() };
+    }, { path, csrf, body, method, type });
+    assert.match(result.cache ?? "", /private, no-store/);
+    assert.ok(!result.body.includes(tokens));
+    if (result.status !== 200) assert.equal(result.body, "{}");
+    return result;
+  };
+  const getCookie = async (name: string) => {
+    const value = (await context.cookies()).find(item => item.name === name);
+    assert.ok(value?.secure && value.httpOnly && value.path === "/" && value.domain === "127.0.0.1");
+    assert.equal(value.sameSite, name === flowName ? "Lax" : "Strict");
+    assert.match(value.value, /^[\w-]{43}$/);
+    return value.value;
+  };
+  async function login() {
+    const callback: unknown = JSON.parse((await post("/begin")).body).callback;
+    assert.ok(typeof callback === "string" && callback.startsWith("/callback?"));
+    const flow = await getCookie(flowName);
+    const options = { headers: { Cookie: flowName + "=" + flow }, redirect: "manual" } as const;
+    for (const url of [callback + "&next=https://invalid.example", callback.replace(/state=.{43}/, "state=" + "a".repeat(43))]) {
+      assert.equal((await fetch(origin + url, options)).status, 403);
+    }
+    assert.equal((await fetch(origin + callback, {
+      ...options, headers: { ...options.headers, "Sec-Purpose": "prefetch" },
+    })).status, 403);
+    const response = await page.goto(origin + callback);
+    assert.equal(response?.url(), origin + "/");
+    const redirect = await response?.request().redirectedFrom()?.response();
+    assert.equal(redirect?.status(), 303);
+    assert.match(redirect.headers()["cache-control"] ?? "", /no-store/);
+    assert.equal((await fetch(origin + callback, options)).status, 403);
+    assert.equal(await page.evaluate(() => document.cookie), "");
+    const csrf: unknown = JSON.parse((await post("/csrf")).body).csrf;
+    assert.ok(typeof csrf === "string");
+    return csrf;
+  }
+  const fixed = "b".repeat(43);
+  await context.addCookies([{ url: origin.replace("http:", "https:") + "/", name: sessionName, value: fixed, secure: true, httpOnly: true, sameSite: "Strict" }]);
+  assert.equal(await getCookie(sessionName), fixed);
+  assert.equal((await post("/csrf")).status, 403);
+  const csrf = await login();
+  const handle = await getCookie(sessionName);
+  assert.notEqual(handle, fixed);
+  const base = { Origin: origin, Cookie: sessionName + "=" + handle, "Content-Type": "application/json", "X-CSRF-Token": csrf };
+  const http = async (headers: Record<string, string>, status = 403) => {
+    const response = await fetch(origin + "/read", { method: "POST", headers, body: canonical });
+    assert.equal(response.status, status);
+    assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+    assert.equal(await response.text(), "{}");
+  };
+  const initial = checks;
+  for (const value of ["null", sibling, "https://other.example"]) {
+    await http({ ...base, Origin: value, "X-Forwarded-Host": new URL(value === "null" ? origin : value).host });
+  }
+  await http({ Cookie: base.Cookie, "Content-Type": "application/json", "X-CSRF-Token": csrf });
+  for (const name of ["RSC", "Next-Router-Prefetch", "Sec-Purpose", "X-HTTP-Method-Override"]) {
+    await http({ ...base, [name]: "1" });
+  }
+  await http({ ...base, Cookie: base.Cookie + "; " + base.Cookie });
+  for (const invalid of ["", fixed]) assert.equal((await post("/read", invalid)).status, 403);
+  assert.equal((await post("/read", csrf, canonical, "PUT")).status, 403);
+  assert.equal((await post("/read", csrf, canonical, "POST", "text/plain")).status, 403);
+  for (const body of ["{", "[]", '{"owner":1}', '{"id":"\\ud800"}', canonical.replace("}", ',"provider":"x"}'),
+    canonical + " ".repeat(1100)]) assert.equal((await post("/read", csrf, body)).status, 400);
+  const hostile = await context.newPage();
+  await hostile.goto(sibling);
+  const denied = page.context().waitForEvent("response", response => response.url() === origin + "/read");
+  await hostile.evaluate(async url => {
+    await fetch(url + "/read", { mode: "no-cors", credentials: "include", method: "POST", body: "{}" });
+  }, origin);
+  assert.equal((await denied).status(), 403);
+  await hostile.close();
+  for (const part of [Buffer.alloc(2000), Buffer.from([255])]) {
+    const req = request(origin + "/read", { method: "POST", headers: base });
+    const received = once(req, "response");
+    req.write(canonical);
+    req.end(part);
+    const [response] = await received;
+    assert.equal(response.statusCode, 400);
+    response.resume();
+  }
+  assert.equal(await input(new Headers({ "content-length": "1" }), (async function* () {
+    yield Buffer.from(canonical);
+  })()), undefined);
+  assert.equal(await input(new Headers(), (async function* () {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    yield Buffer.from(canonical);
+  })(), 5), undefined);
+  assert.equal(reads, 0);
+  assert.equal(checks, initial);
+  const result = await post("/read", csrf);
+  assert.equal(result.status, 200);
+  await page.evaluate(body => Reflect.get(window, "renderText")(JSON.parse(body).text), result.body);
+  assert.equal(await page.locator("pre").textContent(), payload);
+  assert.equal(await page.locator("pre *").count(), 0);
+  assert.equal(await page.title(), "fixture");
+  assert.equal((await post("/read", csrf, canonical.replace("1234", "2234"))).status, 403);
+  assert.equal((await post("/read", csrf, canonical.replace("1234", "3234"))).status, 403);
+  const rotations = await Promise.all([post("/rotate", csrf), post("/rotate", csrf)]);
+  assert.deepEqual(rotations.map(item => item.status).sort(), [200, 403]);
+  assert.notEqual(await getCookie(sessionName), handle);
+  await http(base);
+  assert.equal((await post("/read", csrf)).status, 403);
+  const renewed: unknown = JSON.parse((await post("/csrf")).body).csrf;
+  assert.ok(typeof renewed === "string");
+  const current = await getCookie(sessionName);
+  assert.equal((await post("/logout", renewed)).status, 200);
+  assert.ok(!(await context.cookies()).some(item => item.name === sessionName));
+  await http({ ...base, Cookie: sessionName + "=" + current, "X-CSRF-Token": renewed });
+  const idle = await login();
+  now += 900_000;
+  assert.equal((await post("/read", idle)).status, 403);
+  const active = await login();
+  for (let i = 0; i < 36; i++) {
+    now += 800_000;
+    assert.equal((await post("/csrf")).status, i === 35 ? 403 : 200);
+  }
+  assert.equal((await post("/read", active)).status, 403);
+  const revoked = await login();
+  admitted = false;
+  assert.equal((await post("/read", revoked)).status, 403);
+  assert.equal(reads, 3);
+  await context.close();
+  console.log("HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK");
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+const other = createServer((_, res) => res.end("sibling"));
+try {
+  await preview(browser);
+  origin = await listen(fixture);
+  await exercise(browser, await listen(other));
+} finally {
+  for (const server of [fixture, other]) {
+    server.close();
+    server.closeAllConnections();
+  }
+  await browser.close();
+}

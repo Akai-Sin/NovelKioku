@@ -38,7 +38,7 @@ test("driver and composition imports stay outside app, shared, domain and unrela
   for (const file of ["src/app/page.tsx", "src/lib/a.ts", "src/modules/storage/contracts.ts",
     "src/infrastructure/other.ts"]) {
     for (const spec of ["postgres", "postgres/src/index.js", "@/infrastructure/postgres/metadata",
-      "@/infrastructure/server", "@/infrastructure/server.ts"]) assert.ok(boundaryRule(file, spec));
+      "@/infrastructure/http/browser", "@/infrastructure/server", "@/infrastructure/server.ts"]) assert.ok(boundaryRule(file, spec));
   }
   assert.ok(boundaryRule("src/app/page.tsx", "../infrastructure/postgres/pool.ts"));
   assert.ok(boundaryRule("src/infrastructure/postgres/pool.ts", "@/modules/storage/chapter-service.ts"));

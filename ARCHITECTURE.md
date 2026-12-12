@@ -52,3 +52,7 @@ Target zero recurring service charges excluding the registered domain; use publi
 - [Testing](TESTING.md) and [Codex handoff](HANDOFF.md)
 
 Update the relevant detailed architecture policy and tests when changing a boundary; record evidence in PROJECT_STATUS.md. Do not treat planned features as implemented.
+
+## Phase 04.4
+
+See [browser and HTTP isolation](docs/phase-04-browser.md) for dynamic nonce rendering, the server-only custody contract, isolated test boundaries and outstanding hosted gates.

@@ -50,6 +50,9 @@ export function boundaryRule(file: string, specifier: string): string | undefine
   }
   if (!inDirectory(target, "src")) return "Application source cannot import outside src";
   if (/^src\/infrastructure\/server(?:\.|$)/.test(target)) return "Server entry is isolated";
+  if (!inDirectory(source, "src/infrastructure/http") && inDirectory(target, "src/infrastructure/http")) {
+    return "HTTP custody is isolated";
+  }
   if (!server && !db && inDirectory(target, "src/infrastructure/postgres")) return "Database is server-only";
   if (server && target === "src/modules/storage/chapter-service.ts") return undefined;
   if (!server && !adapter && inDirectory(target, "src/infrastructure/r2")) return "R2 is server-only";

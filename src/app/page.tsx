@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { developmentProgress, project, projectIcon } from "@/lib/project";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   const { foundation, architecture, current, detailsUrl } = developmentProgress;
 
