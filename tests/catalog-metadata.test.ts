@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { parseChapterCatalogMetadata } from "../src/modules/storage/catalog-metadata.ts";
 
 const ownerId = "00000000-0000-4000-8000-000000000001";
-const fixture = {
+const metadataWithoutSourceRef = {
   ownerId,
   novelId: "00000000-0000-4000-8000-000000000002",
   volumeId: "00000000-0000-4000-8000-000000000003",
   chapterId: "00000000-0000-4000-8000-000000000004",
   position: 1,
   title: "Ký ức — dấu tổ hợp: a\u0301",
-  sourceRef: null,
 };
+const fixture = { ...metadataWithoutSourceRef, sourceRef: null };
 
 test("catalog metadata preserves exact Vietnamese titles and opaque optional provenance", () => {
   assert.deepEqual(parseChapterCatalogMetadata(fixture, ownerId), fixture);
@@ -48,6 +48,5 @@ test("metadata text respects Unicode scalar limits and rejects invalid input", (
 test("catalog metadata rejects content fields and incomplete projections", () => {
   assert.throws(() => parseChapterCatalogMetadata({ ...fixture, body: "Bản dịch giả lập" }, ownerId), /INVALID_CATALOG_METADATA/);
   assert.throws(() => parseChapterCatalogMetadata({ ...fixture, originalText: "Dữ liệu giả lập" }, ownerId), /INVALID_CATALOG_METADATA/);
-  const { sourceRef: _sourceRef, ...incomplete } = fixture;
-  assert.throws(() => parseChapterCatalogMetadata(incomplete, ownerId), /INVALID_CATALOG_METADATA/);
+  assert.throws(() => parseChapterCatalogMetadata(metadataWithoutSourceRef, ownerId), /INVALID_CATALOG_METADATA/);
 });
