@@ -40,7 +40,14 @@ export interface ChapterMetadataPort {
 /** Immutable object keys. Create conditionally; existing identical bytes are a successful retry. */
 export interface ChapterContentPort {
   putImmutable(key: string, bytes: Uint8Array): Promise<void>;
-  get(key: string): Promise<Uint8Array | null>;
+  /**
+   * Return null for a missing object. maxBytes is the validated reference length,
+   * never an untrusted response header. Reject oversized bodies with CONTENT_READ_LIMIT.
+   * Production adapters must enforce the limit during streaming, abort/cancel the
+   * response on overflow, and never buffer an unlimited provider response.
+   * The caller still verifies the exact length and digest after a successful read.
+   */
+  get(key: string, maxBytes: number): Promise<Uint8Array | null>;
 }
 
 // Returned metadata must satisfy the canonical prototype reference shape. The service validates

@@ -73,8 +73,12 @@ export class MemoryContent implements ChapterContentPort {
     if (this.failAfterWrite) throw new Error("UPLOAD_RESPONSE_LOST");
   }
 
-  async get(key: string): Promise<Uint8Array | null> {
+  async get(key: string, maxBytes: number): Promise<Uint8Array | null> {
+    if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new Error("INVALID_CONTENT_READ_LIMIT");
     this.reads++;
-    return this.objects.get(key)?.slice() ?? null;
+    const bytes = this.objects.get(key);
+    if (!bytes) return null;
+    if (bytes.byteLength > maxBytes) throw new Error("CONTENT_READ_LIMIT");
+    return bytes.slice();
   }
 }

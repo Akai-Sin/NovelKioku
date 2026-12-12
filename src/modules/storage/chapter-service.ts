@@ -38,7 +38,7 @@ export class ChapterService {
       throw new Error("CHAPTER_NOT_FOUND");
     }
     if (!isRevisionRef(head.current)) throw new Error("INVALID_STORAGE_METADATA");
-    return decoder.decode(verify(await this.content.get(head.current.objectKey), head.current));
+    return decoder.decode(verify(await this.content.get(head.current.objectKey, head.current.byteLength), head.current));
   }
 
   async publish(ownerId: string, chapterId: string, expected: string | null, vietnameseText: string, requestId: string = randomUUID()): Promise<RevisionRef> {
@@ -69,7 +69,7 @@ export class ChapterService {
     // Replaying a pending request always uses the originally reserved key.
     // Conditional creation must never overwrite different bytes.
     await this.content.putImmutable(reserved.revision.objectKey, bytes);
-    verify(await this.content.get(reserved.revision.objectKey), reserved.revision);
+    verify(await this.content.get(reserved.revision.objectKey, reserved.revision.byteLength), reserved.revision);
     const result = validatePublishResult(
       await this.metadata.finishPublish(ownerId, chapterId, requestId), reserved, true,
     );

@@ -133,7 +133,7 @@ export async function verifyRecoveryManifest(
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   for (const chapter of manifest.chapters) {
     for (const ref of chapter.revisions) {
-      const body = await content.get(ref.objectKey);
+      const body = await content.get(ref.objectKey, ref.byteLength);
       if (!body || body.byteLength !== ref.byteLength ||
           createHash("sha256").update(body).digest("hex") !== ref.sha256) {
         throw new Error("RECOVERY_CONTENT_INTEGRITY");
