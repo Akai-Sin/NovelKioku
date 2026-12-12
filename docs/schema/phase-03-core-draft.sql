@@ -10,7 +10,7 @@ CREATE TABLE novelkioku_private.novels (
   owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   novel_id uuid NOT NULL,
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 512 AND btrim(title) <> ''),
-  source_ref text CHECK (char_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
+  source_ref text CHECK (octet_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (owner_id, novel_id),
   UNIQUE (owner_id, source_ref)
@@ -36,7 +36,7 @@ CREATE TABLE novelkioku_private.chapters (
   chapter_id uuid NOT NULL,
   position integer NOT NULL CHECK (position > 0),
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 512 AND btrim(title) <> ''),
-  source_ref text CHECK (char_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
+  source_ref text CHECK (octet_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
   current_revision_id uuid,
   PRIMARY KEY (owner_id, chapter_id),
   UNIQUE (owner_id, novel_id, volume_id, position),
@@ -72,18 +72,22 @@ CREATE TABLE novelkioku_private.chapter_revisions (
   object_id uuid NOT NULL,
   parent_revision_id uuid,
   sequence_number integer NOT NULL CHECK (sequence_number > 0),
+  -- Generated predecessor ordinal prevents a gap, backward edge or wrong parent.
+  parent_sequence_number integer GENERATED ALWAYS AS
+    (CASE WHEN sequence_number > 1 THEN sequence_number - 1 ELSE NULL END) STORED,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (owner_id, chapter_id, revision_id),
   UNIQUE (revision_id),
   UNIQUE (owner_id, chapter_id, sequence_number),
+  UNIQUE (owner_id, chapter_id, revision_id, sequence_number),
   UNIQUE (owner_id, chapter_id, revision_id, object_id),
   CHECK (parent_revision_id IS NULL OR parent_revision_id <> revision_id),
   CHECK ((sequence_number = 1 AND parent_revision_id IS NULL) OR
          (sequence_number > 1 AND parent_revision_id IS NOT NULL)),
   FOREIGN KEY (owner_id, chapter_id, object_id)
     REFERENCES novelkioku_private.chapter_objects(owner_id, chapter_id, object_id) ON DELETE RESTRICT,
-  FOREIGN KEY (owner_id, chapter_id, parent_revision_id)
-    REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id) ON DELETE RESTRICT
+  FOREIGN KEY (owner_id, chapter_id, parent_revision_id, parent_sequence_number)
+    REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id, sequence_number) ON DELETE RESTRICT
 );
 
 ALTER TABLE novelkioku_private.chapters

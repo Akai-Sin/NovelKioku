@@ -30,3 +30,7 @@ Catalog tests verified in CI 48956876564. Expanded eleven-relation design uses t
 ## Isolated PostgreSQL draft validation gate
 
 The existing Linux quality job now invokes scripts/check-postgres-drafts.sh against a fresh runner-local PostgreSQL cluster. Minimal test-only auth.users and role fixtures are defined in tests/sql/schema-test-bootstrap.sql. Core and extension drafts are applied, checked using tests/sql/schema-draft-checks.sql, and explicitly reversed using tests/sql/schema-draft-rollback.sql; repeat twice. The runner has no remote project credentials. No changes to real auth, provider resources or data. SQLSTATE, default-deny grants/RLS and rollback assertions are pending CI. This is draft validation only, not a generated Supabase migration or full 03.2 acceptance. See PROJECT_STATUS.md for verified evidence.
+
+## Verified draft baseline and constraint refinement — 2026-12-12
+
+CI 48958687829 verified both isolated PostgreSQL 18.7 draft apply/check/rollback cycles. Refine the indexed provenance UTF-8 byte limit and linear revision predecessor FK; add one TypeScript test and four negative SQLSTATE assertions (20 expected per cycle), positive boundary writes and valid history fixtures. New CI pending. The migration generation and provider-specific acceptance gates remain open. 0/8 verified; no production data, provider calls or schema deployment.

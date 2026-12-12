@@ -76,6 +76,36 @@ SELECT pg_temp.expect_error($q$UPDATE bookmarks SET locator_version=2$q$,'23514'
 SELECT pg_temp.expect_error($q$INSERT INTO bookmarks(owner_id,chapter_id,bookmark_id,revision_id,locator_version,byte_offset)
  SELECT '00000000-0000-4000-8000-000000000002',chapter_id,bookmark_id,revision_id,locator_version,byte_offset FROM bookmarks$q$,'23503');
 
+-- UTF-8 byte budget for indexed provenance. A 2048-byte value is accepted.
+UPDATE novels SET source_ref=repeat('ệ',682)||'ab';
+UPDATE chapters SET source_ref=repeat('ệ',682)||'ab';
+SELECT pg_temp.expect_error($q$UPDATE novels SET source_ref=repeat('ệ',683)$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE chapters SET source_ref=repeat('ệ',683)$q$,'23514');
+
+-- Valid linear revision history, including a restore-as-new reference.
+-- Object identity remains independent of revision identity.
+SELECT pg_temp.expect_error($q$INSERT INTO chapter_revisions
+ (owner_id,chapter_id,revision_id,object_id,parent_revision_id,sequence_number)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000051',object_id,revision_id,3
+ FROM chapter_revisions WHERE sequence_number=1$q$,'23503');
+
+INSERT INTO chapter_revisions(owner_id,chapter_id,revision_id,object_id,parent_revision_id,sequence_number)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000051',object_id,revision_id,2
+ FROM chapter_revisions WHERE sequence_number=1;
+SELECT pg_temp.expect_error($q$INSERT INTO chapter_revisions
+ (owner_id,chapter_id,revision_id,object_id,parent_revision_id,sequence_number)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000052',object_id,revision_id,3
+ FROM chapter_revisions WHERE sequence_number=1$q$,'23503');
+INSERT INTO chapter_revisions(owner_id,chapter_id,revision_id,object_id,parent_revision_id,sequence_number)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000052',object_id,revision_id,3
+ FROM chapter_revisions WHERE sequence_number=2;
+DO $ BEGIN
+  IF (SELECT count(*) FROM chapter_revisions WHERE parent_sequence_number = sequence_number - 1) <> 2
+  THEN RAISE EXCEPTION 'Invalid generated predecessor ordinal'; END IF;
+END $;
+UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000052'
+ WHERE owner_id='00000000-0000-4000-8000-000000000001';
+
 -- All eleven tables must be protected; API roles have neither schema nor table access.
 DO $$
 DECLARE tbl record; role_name text; privilege_name text; checked integer := 0;

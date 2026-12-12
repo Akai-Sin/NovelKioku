@@ -10,6 +10,7 @@ export interface ChapterCatalogMetadata {
 }
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const MAX_SOURCE_REF_BYTES = 2048;
 const fields = ["ownerId", "novelId", "volumeId", "chapterId", "position", "title", "sourceRef"];
 
 export function isUuid(value: unknown): value is string {
@@ -37,7 +38,9 @@ export function parseChapterCatalogMetadata(value: unknown, expectedOwnerId: str
   if (!isUuid(ownerId) || ownerId !== expectedOwnerId ||
       !isUuid(novelId) || !isUuid(volumeId) || !isUuid(chapterId) ||
       typeof position !== "number" || !Number.isInteger(position) || position < 1 || position > 2147483647 ||
-      !isMetadataText(title, 512) || (sourceRef !== null && !isMetadataText(sourceRef, 2048))) {
+      !isMetadataText(title, 512) || (sourceRef !== null &&
+        (!isMetadataText(sourceRef, MAX_SOURCE_REF_BYTES) ||
+          Buffer.byteLength(sourceRef, "utf8") > MAX_SOURCE_REF_BYTES))) {
     throw new Error("INVALID_CATALOG_METADATA");
   }
   return { ownerId, novelId, volumeId, chapterId, position, title, sourceRef };

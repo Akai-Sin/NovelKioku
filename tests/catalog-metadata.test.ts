@@ -50,3 +50,14 @@ test("catalog metadata rejects content fields and incomplete projections", () =>
   assert.throws(() => parseChapterCatalogMetadata({ ...fixture, originalText: "Dữ liệu giả lập" }, ownerId), /INVALID_CATALOG_METADATA/);
   assert.throws(() => parseChapterCatalogMetadata(metadataWithoutSourceRef, ownerId), /INVALID_CATALOG_METADATA/);
 });
+
+
+test("indexed provenance uses UTF-8 bytes, not Unicode character count", () => {
+  for (const sourceRef of ["a".repeat(2048), "ệ".repeat(682) + "ab", "😀".repeat(512)]) {
+    assert.equal(Buffer.byteLength(sourceRef, "utf8"), 2048);
+    assert.equal(parseChapterCatalogMetadata({ ...fixture, sourceRef }, ownerId).sourceRef, sourceRef);
+  }
+  for (const sourceRef of ["ệ".repeat(683), "😀".repeat(512) + "a", "a".repeat(2049)]) {
+    assert.throws(() => parseChapterCatalogMetadata({ ...fixture, sourceRef }, ownerId), /INVALID_CATALOG_METADATA/);
+  }
+});
