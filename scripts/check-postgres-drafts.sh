@@ -4,7 +4,11 @@ set -euo pipefail
 export LC_ALL=C
 unset PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSERVICE PGSERVICEFILE PGOPTIONS PGHOSTADDR PGSSLMODE PGCLIENTENCODING
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-bin="$(pg_config --bindir)"
+if command -v initdb >/dev/null; then
+  bin="$(dirname "$(command -v initdb)")"
+else
+  bin="$(pg_config --bindir)"
+fi
 for cmd in initdb pg_ctl psql createdb; do
   test -x "$bin/$cmd" || { echo "Missing PostgreSQL tool: $cmd" >&2; exit 1; }
 done
@@ -26,12 +30,7 @@ psql_test() {
   "$bin/psql" -X "${conn[@]}" -d novelkioku_schema_test -v ON_ERROR_STOP=1 "$@"
 }
 psql_test -f "$root/tests/sql/schema-test-bootstrap.sql"
-required="$(cat "$root/.postgres-version")"
-actual="$(psql_test -At -c 'SHOW server_version_num')"
-[[ "$actual" -ge $(( ${required%.*} * 10000 + ${required#*.} )) && "$actual" -lt 190000 ]] || {
-  echo "Expected PostgreSQL $required or a later 18.x patch, got $actual" >&2
-  exit 1
-}
+psql_test -v baseline="$(cat "$root/.postgres-version")" -f "$root/tests/sql/postgres-version.sql"
 
 # Test the exact committed initial migration directly before the CLI history check.
 migration="$root/supabase/migrations/20261212100105_initial_metadata.sql"

@@ -25,16 +25,16 @@ cli start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-run
 sql() {
   docker exec -i supabase_db_nkverify psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 "$@"
 }
+sql -v baseline="$(cat "$root/.postgres-version")" < "$root/tests/sql/postgres-version.sql"
 sql <<'SQL'
 SELECT version();
 DO $$ BEGIN
-  IF current_setting('server_version_num')::int / 10000 <> 17
-    OR current_setting('server_encoding') <> 'UTF8'
+  IF current_setting('server_encoding') <> 'UTF8'
     OR current_setting('block_size') <> '8192'
     OR to_regnamespace('novelkioku_private') IS NOT NULL
     OR to_regclass('auth.users') IS NULL OR to_regprocedure('auth.uid()') IS NULL
     OR EXISTS (SELECT FROM auth.users) THEN
-    RAISE EXCEPTION 'Expected a clean local Supabase 17 stack';
+    RAISE EXCEPTION 'Expected a clean local Supabase stack';
   END IF;
 END $$;
 CREATE ROLE novelkioku_rls_probe NOLOGIN;

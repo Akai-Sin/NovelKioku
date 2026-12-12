@@ -7,7 +7,7 @@ Status: ready for local CLI implementation; not implemented or verified. Phase 0
 - Read AGENTS.md, PROJECT_STATUS.md, docs/phase-03-database-storage.md, docs/phase-03-metadata-model.md and the initial migration.
 - Reconcile the latest HEAD, CI and any local uncommitted work; do not overwrite concurrent changes. Wait for the existing CI to finish before another push. Work on main before official release.
 - Preserve initial migration 20261212100105_initial_metadata.sql and its SHA-256 b684e4b288be1c7119bcdc2646596073eed19b79e61ffaf535b06032fef363ef. Use the CLI to generate a new migration if needed. Never invent a migration timestamp.
-- Use PostgreSQL 18.7 development baseline and isolated Supabase PostgreSQL 17.12 compatibility tests. Check actual local versions and CLI help. Only disposable, unlinked test databases and synthetic Vietnamese data; do not connect to hosted production or change billing.
+- Use PostgreSQL 17.12 for development and isolated Supabase compatibility tests, matching .postgres-version. Check actual local versions and CLI help. Only disposable, unlinked test databases and synthetic Vietnamese data; do not connect to hosted production or change billing.
 
 ## Implementation target
 
