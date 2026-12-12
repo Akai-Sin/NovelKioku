@@ -31,7 +31,7 @@ Domain modules must not import infrastructure, UI, other feature internals or un
 
 ## Data flow and trust boundaries
 
-1. Verify the server-side user identity; never trust a client-supplied owner ID or editable metadata.
+1. Verify the server-side identity and require the [configured owner](docs/phase-04-admission.md) on every read and publication before private data access. Ignore editable claims.
 2. Resolve the owner-scoped chapter and revision through the metadata port. For publication, reserve a durable request with an immutable fingerprint and expected base revision.
 3. Commit the reservation before object I/O. Use conditional R2 creation, bounded readback and exact digest/length/UTF-8 validation. Never overwrite differing bytes.
 4. In a separate short transaction, finalize only after verified readback; atomically append history, advance the head and record the outcome. Reuse the same request identity on ambiguous outcomes. Do not hold database locks during object I/O.

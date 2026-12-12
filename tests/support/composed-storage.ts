@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
+import { checkLifecycle } from "./auth-lifecycle.ts";
 import { checkRecovery } from "./postgres-recovery.ts";
 import { measureStorage } from "./measure-storage.ts";
 import { loopback, synthetic } from "./r2-loopback.ts";
@@ -29,7 +30,7 @@ function inspect(statement: string) {
   }
 }
 
-export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity) {
+export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, guest: string, refresh: string) {
   assert.equal(auth.origin, "http://127.0.0.1:54321");
   assert.ok(isRevisionId(a.id) && isRevisionId(b.id) && a.id !== b.id);
   const chapter = randomUUID();
@@ -58,7 +59,34 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity) 
   try {
     const bucket = await loopback();
     try {
-      const server = createChapterServer({ auth, database, bucket: synthetic });
+      const open = (admittedOwner: string) => createChapterServer({ auth, database, bucket: synthetic, admittedOwner });
+      const connections = () => inspect("SELECT count(*) FROM pg_stat_activity WHERE usename='nk_server';");
+      const snapshot = () => inspect(`SELECT chapter_id,current_revision_id FROM chapters
+        WHERE chapter_id IN ('${chapter}','${other}') ORDER BY chapter_id;
+        SELECT count(*) FROM chapter_revisions; SELECT count(*) FROM publish_requests;
+        SELECT count(*) FROM chapter_objects;`);
+      async function deny(token: string, target = chapter) {
+        const before = snapshot();
+        const calls = bucket.calls.length;
+        // A new lazy pool with no connections must remain unused on both operations.
+        const cold = open(a.id);
+        try {
+          assert.equal(connections(), "0");
+          await assert.rejects(cold.read(token, target), /SESSION_REQUIRED/);
+          await assert.rejects(cold.publish(token, target, null, "Thử", "deny"), /SESSION_REQUIRED/);
+          assert.equal(connections(), "0");
+          assert.equal(bucket.calls.length, calls);
+          assert.equal(snapshot(), before);
+        } finally {
+          await cold.close();
+        }
+      }
+      await deny(b.token, other);
+      await deny(guest);
+      await deny(a.token + "bad");
+      console.log("AUTH_ADMISSION_NO_PRIVATE_IO_OK");
+      const server = open(a.id);
+      const peerServer = open(b.id);
       try {
         const text = "Đêm ở Đà Nẵng\r\n\nChữ ắ và a\u0306\u0301.\n";
         const publish = () => server.publish(a.token, chapter, null, text, "first");
@@ -73,18 +101,20 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity) 
         assert.deepEqual(await publish(), first);
         await assert.rejects(server.publish(a.token, chapter, null, text + "!", "first"), /IDEMPOTENCY_MISMATCH/);
         await assert.rejects(server.publish(a.token, chapter, null, text, "stale"), /REVISION_CONFLICT/);
-        for (const [token, error] of [[a.token + "bad", /SESSION_REQUIRED/], [b.token, /CHAPTER_NOT_FOUND/]] as const) {
+        for (const [token, error] of [[a.token + "bad", /SESSION_REQUIRED/], [b.token, /SESSION_REQUIRED/]] as const) {
           await assert.rejects(server.read(token, chapter), error);
           await assert.rejects(server.publish(token, chapter, first.id, text, "blocked"), error);
         }
+        await assert.rejects(peerServer.read(b.token, chapter), /CHAPTER_NOT_FOUND/);
+        await assert.rejects(peerServer.publish(b.token, chapter, first.id, text, "blocked"), /CHAPTER_NOT_FOUND/);
         assert.equal(bucket.calls.length, calls);
         assert.equal(bucket.objects.size, 1);
         assert.equal(history(), before);
         assert.equal(inspect(`SELECT count(*) FROM publish_requests WHERE ${scope};`), "1");
         const peerText = "Dữ liệu riêng.\n";
-        const peer = await server.publish(b.token, other, null, peerText, "first");
+        const peer = await peerServer.publish(b.token, other, null, peerText, "first");
         assert.notEqual(peer.objectKey, first.objectKey);
-        assert.equal(await server.read(b.token, other), peerText);
+        assert.equal(await peerServer.read(b.token, other), peerText);
         assert.equal(await server.read(a.token, chapter), text);
         console.log("WORKFLOW_AUTH_SCOPE_UTF8_REPLAY_OK");
 
@@ -125,13 +155,22 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity) 
         assert.equal(bucket.calls.length, terminal);
         assert.equal(history(), [winner.id, first.id, reserved, winner.id].join("\n"));
         assert.equal(await server.read(a.token, chapter), peerText);
-        assert.equal(inspect("SELECT count(*) FROM pg_stat_activity WHERE usename='nk_server' AND state='idle';"), "1");
+        assert.equal(inspect("SELECT count(*) FROM pg_stat_activity WHERE usename='nk_server' AND state='idle';"), "2");
         console.log("WORKFLOW_TERMINAL_CONFLICT_OK");
         await measureStorage(inspect, server, bucket, a);
-        await checkRecovery(inspect, server, bucket, b, other, peer, peerText, first);
+        await checkRecovery(inspect, peerServer, bucket, b, other, peer, peerText, first);
       } finally {
-        await server.close();
+        await Promise.all([server.close(), peerServer.close()]);
       }
+      await deny(b.token, other);
+      await checkLifecycle(auth, a.token, refresh, deny, async token => {
+        const renewed = open(a.id);
+        try {
+          assert.equal(await renewed.read(token, chapter), "Dữ liệu riêng.\n");
+        } finally {
+          await renewed.close();
+        }
+      });
     } finally {
       bucket.close();
     }

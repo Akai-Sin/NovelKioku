@@ -45,7 +45,7 @@ Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 
 
 ## Phase 03.6 synthetic workflow
 
-The existing Ubuntu Supabase gate runs scripts/check-local-api.ts with the react-server condition. After private API denial checks, it signs up a second local Auth user with the first user's ID in editable metadata. The [workflow probe](tests/support/composed-storage.ts) uses both sessions through createChapterServer and a dedicated restricted login. Administrative SQL seeds and inspects the disposable database only. Compare the current head, ordered history, request state and immutable bytes independently of service responses.
+The existing Ubuntu Supabase gate runs scripts/check-local-api.ts with the react-server condition. After private API denial checks, it signs up a second local Auth user with the first user's ID in editable metadata. The [workflow probe](tests/support/composed-storage.ts) uses separate single-owner createChapterServer instances and a dedicated restricted login. Administrative SQL seeds and inspects the disposable database only. Compare the current head, ordered history, request state and immutable bytes independently of service responses.
 
 The test process redirects signed SDK requests to its loopback listener. It simulates corrupt and missing readback, retries the original reservation and tests a competing commit. Server shutdown closes both clients before restoring the transport. The CLI cleanup trap destroys the synthetic users and database. This gate provides no evidence about hosted R2 availability, credentials or production deployment.
 
@@ -56,6 +56,10 @@ See [measurement procedure and quota policy](docs/phase-03-measurement.md) for t
 ## Phase 03.8 recovery compatibility
 
 The existing isolated gate checks PostgreSQL snapshot concurrency, preflight rejection without object reads and retained immutable content through signed loopback. Expect RECOVERY_POSTGRES_SNAPSHOT_OK, RECOVERY_PREFLIGHT_NO_IO_OK and RECOVERY_IMMUTABLE_CONTENT_OK. See the [recovery procedure](docs/phase-03-recovery.md) for scope and limitations.
+
+## Phase 04.2 private admission
+
+PostgreSQL and Supabase integration runs on Ubuntu only. Windows runs the synthetic provider doubles with no actual database or Auth connection. The [session probe](tests/support/auth-lifecycle.ts) waits out a real disposable token lifetime. Check AUTH_ADMISSION_NO_PRIVATE_IO_OK, AUTH_EXPIRY_ROTATION_OK and AUTH_LOGOUT_REVOKED_OK alongside all earlier checks. See [session policy](docs/phase-04-admission.md).
 
 ## Regression and acceptance checklist
 

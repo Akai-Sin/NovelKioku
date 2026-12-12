@@ -20,6 +20,12 @@ curl -fsSL --retry 2 --max-time 180 \
 echo "cbba6a39960ff3b4ca8c8052c0ae41dd150d15f0fa50fe1d86e29e2e96890327  $work/cli.tar.gz" | sha256sum -c -
 tar -xzf "$work/cli.tar.gz" -C "$work" supabase
 cli init
+# Disposable Auth only. Exercise actual expiry and anonymous-session rejection.
+sed -i -e 's/"jwt_expiry": 3600/"jwt_expiry": 60/' \
+  -e 's/"enable_anonymous_sign_ins": false/"enable_anonymous_sign_ins": true/' supabase/config.jsonc
+grep -q '"jwt_expiry": 60,' supabase/config.jsonc
+grep -q '"enable_anonymous_sign_ins": true' supabase/config.jsonc
+grep -q '"enable_refresh_token_rotation": true' supabase/config.jsonc
 # Keep Auth, gateway and PostgREST. Never print local credentials.
 cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
 sql() {

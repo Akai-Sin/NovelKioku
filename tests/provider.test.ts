@@ -49,3 +49,9 @@ test("server entry cannot load without the server condition", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /cannot be imported from a Client Component/);
 });
+
+test("single-owner admission fails closed on bad configuration, claims and provider failures", () => {
+  const result = spawnSync(process.execPath, ["--conditions=react-server", "tests/support/admission-cases.ts"],
+    { encoding: "utf8", timeout: 15000 });
+  assert.equal(result.status, 0, result.stderr);
+});

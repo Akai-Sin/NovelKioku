@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mock } from "node:test";
+import { createChapterServer } from "../../src/infrastructure/server.ts";
+import { createAdmission } from "../../src/infrastructure/postgres/session.ts";
+import { synthetic } from "./r2-loopback.ts";
+
+const owner = randomUUID();
+const auth = { origin: "http://127.0.0.1:54321", apiKey: "synthetic" };
+const database = { host: "127.0.0.1", port: 1, database: "unused", password: "synthetic" };
+for (const value of ["", "*", " ", "not-an-id", owner + " ", "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
+  "00000000-0000-0000-0000-000000000000"]) {
+  assert.throws(() => createChapterServer({ auth, database, bucket: synthetic, admittedOwner: value }), /ADMISSION_CONFIG/);
+}
+assert.throws(() => Reflect.apply(createChapterServer, undefined, [{ auth, database, bucket: synthetic }]), /ADMISSION_CONFIG/);
+assert.throws(() => createAdmission({ ...auth, origin: "https://example.invalid" }, owner), /ADMISSION_CONFIG/);
+
+const now = Math.floor(Date.now() / 1000);
+const base = { sub: owner, session_id: randomUUID(), iat: now, exp: now + 600 };
+function token(fields: object) {
+  return "test." + Buffer.from(JSON.stringify(fields)).toString("base64url") + ".signature";
+}
+const valid = token(base);
+const profile = { id: owner, role: "authenticated", is_anonymous: false, user_metadata: { owner_id: randomUUID() } };
+let respond = () => Response.json(profile);
+const requests = mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+  assert.equal(url, auth.origin + "/auth/v1/user");
+  assert.equal(init.redirect, "error");
+  assert.equal(init.cache, "no-store");
+  assert.ok(init.signal);
+  return respond();
+});
+const admit = createAdmission(auth, owner);
+const server = createChapterServer({ auth, database, bucket: synthetic, admittedOwner: owner });
+try {
+  for (const malformed of ["", "invalid", "a.b.c\n", "x".repeat(16385)]) {
+    await assert.rejects(admit(malformed), /SESSION_REQUIRED/);
+  }
+  assert.equal(requests.mock.callCount(), 0);
+  assert.equal(await admit(valid), owner);
+  for (const fields of [{ ...base, sub: randomUUID() }, { ...base, exp: now }, { ...base, exp: now + 3601 },
+    { ...base, session_id: undefined }, { ...base, session_id: "bad" }, { ...base, iat: now + 120 }]) {
+    await assert.rejects(admit(token(fields)), /SESSION_REQUIRED/);
+  }
+  for (const reply of [
+    () => Response.json({ ...profile, id: randomUUID(), user_metadata: { owner_id: owner } }),
+    () => Response.json({ ...profile, is_anonymous: true }),
+    () => Response.json({ ...profile, role: "service_role" }),
+    () => Response.json({ ...profile, id: "bad" }),
+    () => Response.json({ id: owner }),
+    () => new Response("{"),
+    () => new Response("SENSITIVE_MARKER", { status: 503 }),
+    () => { throw new Error("SENSITIVE_MARKER"); },
+  ]) {
+    respond = reply;
+    await assert.rejects(server.read(valid, randomUUID()), { message: "SESSION_REQUIRED" });
+    await assert.rejects(server.publish(valid, randomUUID(), null, "Thử", "key"), { message: "SESSION_REQUIRED" });
+  }
+  assert.equal(server.usage().getAttempts + server.usage().putAttempts, 0);
+} finally {
+  requests.mock.restore();
+  await server.close();
+}

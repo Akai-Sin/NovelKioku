@@ -93,4 +93,15 @@ const peer: unknown = await second.json();
 assert.ok(peer && typeof peer === "object" && "access_token" in peer && typeof peer.access_token === "string");
 const peerId = await verifyOwner(auth, peer.access_token);
 assert.notEqual(peerId, user.id);
-await checkWorkflow(auth, { id: user.id, token: session.access_token }, { id: peerId, token: peer.access_token });
+assert.ok("refresh_token" in session && typeof session.refresh_token === "string" && session.refresh_token);
+assert.ok("expires_in" in session && session.expires_in === 60);
+const anonymous = await localFetch("/auth/v1/signup", {
+  method: "POST", headers: { apikey, "Content-Type": "application/json" }, body: "{}",
+});
+assert.equal(anonymous.status, 200);
+const guest: unknown = await anonymous.json();
+assert.ok(guest && typeof guest === "object" && "access_token" in guest && typeof guest.access_token === "string" &&
+  "user" in guest && guest.user && typeof guest.user === "object" && "is_anonymous" in guest.user &&
+  guest.user.is_anonymous === true);
+await checkWorkflow(auth, { id: user.id, token: session.access_token }, { id: peerId, token: peer.access_token },
+  guest.access_token, session.refresh_token);
