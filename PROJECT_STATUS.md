@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 05 — UI/UX & Design System (6/8 verified, 75% of Phase 05, 40% weighted development overall). Hosted readiness remains open.
+- Current software phase: 05 — UI/UX & Design System (7/8 verified, 87.5% of Phase 05, 41% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -728,3 +728,10 @@ Windows local Node 24.24.0, pnpm 11.29.0 passed frozen install, lint, typecheck,
 ## Phase 05.7 — implementation and manual review awaiting CI
 
 From 1cdb68b after successful CI 49016308708 on f21166b recorded above. [Criterion matrix and reproduction](docs/phase-05-accessibility.md) include Windows 10 Chrome 159.0.8154.59 native 200%/400% zoom, actual NVDA 2026.3.2 Speech Viewer review, state changes, announcements and modal focus fixes. No audio device, so pronunciation untested. Frozen install, lint, strict types, 104/104 tests (zero cancelled/skipped), benchmarks, clean low audit, build and local HTTP/Chrome smoke passed. No dependency, hosted release, backend, credential or persistence change. Await normal CI before credit. Remain at 6/8 and 40%.
+
+## Phase 05.7 — Accessibility results
+
+- [CI 49019152281](https://github.com/Akai-Sin/NovelKioku/actions/runs/49019152281) succeeded on [7ffddc999dc6d9bfe41b5fcb30b14bba1a4bf5f0](https://github.com/Akai-Sin/NovelKioku/commit/7ffddc999dc6d9bfe41b5fcb30b14bba1a4bf5f0). Windows and Ubuntu each passed frozen install, lint, strict types, 104/104 tests (zero failures, cancellations or skips), benchmarks, clean low audit, build, HTTP, public routes/chunks, responsive typography, Midnight Memory, components, shell, Library/Reader, Studio, CSP, session/CSRF/input/cache/XSS and ACCESSIBILITY_UI_OK. Chrome 158.0.8127.108 on Windows and 158.0.8127.88 on Ubuntu. Minimum sampled text 4.904:1, control border 3.074:1 and focus 4.904:1. Windows environment passed. Only platform skips were Linux database steps on Windows and Windows setup on Ubuntu.
+- Ubuntu passed both PostgreSQL 17.12 cycles, full disposable Supabase history, replay, types, access, cipher regression and independent clean restore with failed staging quarantine and rollback (151 ms capture, 360 ms successful staging and verification, 1047 ms total target drill).
+- [Manual review and criterion matrix](docs/phase-05-accessibility.md). Windows 10 Pro 22H2, Chrome 159.0.8154.59 and real NVDA 2026.3.2 portable Speech Viewer. Confirmed native zoom 200% and 400% at 640 and 320 CSS px after 1280 px baseline, including spaced text, Reader, editor and scrollable modal. Observed NVDA landmarks, reading order, labels, counts, unavailable controls, chapter focus, draft invalidity, recovery and read-only cues, save completion, dialog and return. Retested the duplicated blank/save announcements and both ends of modal focus wrapping after fixes. No active audio device, so pronunciation and voice switching remain untested. Forced colors and motion preference used browser emulation. No claim of universal WCAG conformance, physical device testing or hosted readiness.
+- Accept 05.7 at scoped synthetic UI review. Phase 05 at 7/8 (87.5%), weighted development 41%, fully accepted phases 4/12 (34% weight). The preview shows the previous 6/8 milestone at build time. No production promotion. Stop before 05.8.
