@@ -13,7 +13,9 @@ export const projectIcon = {
 export const developmentProgress = {
   foundation: { phase: "01", name: "Foundation", verified: 10, total: 10 },
   architecture: { phase: "02", name: "System Architecture", verified: 6, total: 6 },
-  current: { phase: "03", name: "Database & Storage", verified: 4, total: 8 },
+  database: { phase: "03", name: "Database & Storage", verified: 8, total: 8 },
+  security: { phase: "04", name: "Security & Encryption", verified: 8, total: 8 },
+  current: { phase: "05", name: "UI/UX & Design System", verified: 0, total: 8 },
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 

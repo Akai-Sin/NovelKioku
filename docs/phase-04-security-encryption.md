@@ -52,3 +52,7 @@ See the [effective privilege matrix, trust limitations and credential plan](phas
 ## Phase 04.4 acceptance and Phase 04.5 design
 
 Browser and HTTP checks accepted at isolated scope; see [browser protocol](phase-04-browser.md) and PROJECT_STATUS.md. The [encryption ADR](phase-04-encryption-design.md) was accepted for isolated server-side implementation. See [04.6 publication](phase-04-encrypted-publication.md) and [04.7 independent recovery](phase-04-independent-recovery.md). Hosted session custody and owner-controlled backup remain open.
+
+## Phase 04 acceptance — 2026-12-13 ICT
+
+04.1–04.8 accepted for isolated development based on [CI 49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185) and [readiness matrix](phase-04-readiness.md). No hosted readiness or real-data authorization. Phase 05 opens only at presentation scope; all live gates remain binding.

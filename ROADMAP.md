@@ -115,3 +115,7 @@ Phase 04.1–04.4 accepted within design/isolated scope; 4/8, weighted developme
 ## Phase 04.8 security review — 2026-12-13
 
 The [current readiness matrix](docs/phase-04-readiness.md) and [verified results](PROJECT_STATUS.md) supersede dated snapshots above. The server-side envelope ADR was accepted for isolated implementation. Encrypted publication and clean recovery are exercised with synthetic data. Hosted admission, private delivery, key custody and provider readiness remain separately gated.
+
+## Phase 04 closure and Phase 05 opening — 2026-12-13 ICT
+
+Phase 04 accepted at isolated development scope, 8/8, on [CI 49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185). Four of twelve phases accepted, weighted development 34%. Hosted security and real-data readiness remain blocked per [readiness matrix](docs/phase-04-readiness.md). Open Phase 05 with [UI/UX and Design System plan](docs/phase-05-ui-design-system.md), proposed eight equal checkpoints within the existing 8% weight. Midnight Memory token and preview update pending CI; no Phase 05 credit yet. Phase count, weights and release requirements unchanged.

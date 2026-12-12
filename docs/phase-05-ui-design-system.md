@@ -1,0 +1,49 @@
+# Phase 05 — UI/UX & Design System
+
+Opened 2026-12-13 ICT following Phase 04 isolated development acceptance. This phase is presentation-only using synthetic Vietnamese content. It does not authorize hosted private delivery, real data, provider changes, session activation, library CRUD or encryption redesign. Preserve the [security readiness matrix](phase-04-readiness.md), AGENTS.md and all existing regression gates. Canonical progress is PROJECT_STATUS.md.
+
+## Proposed execution checkpoints
+
+Eight equally weighted checkpoints inside the existing 8% Phase 05 roadmap weight (1 percentage point each); credit only on verified acceptance.
+
+| Step | Scope | Acceptance evidence |
+| --- | --- | --- |
+| 05.1 | Visual direction and semantic tokens | Owner-selected Midnight Memory palette, CSS token baseline on preview, contrast checks, both OS quality gates |
+| 05.2 | Typography, spacing, responsive layout | Vietnamese diacritics and long text, 320 CSS px reflow, desktop/tablet/mobile layout and reading-width review |
+| 05.3 | Reusable accessible components | Buttons, links, inputs, dialogs, badges, cards, navigation primitives; keyboard, focus and screen reader names, no new dependency without review |
+| 05.4 | Application shell and navigation | Responsive library/reader/studio navigation prototypes; clear private/demo separation, keyboard and touch navigation |
+| 05.5 | Library and reader presentation | Synthetic catalog, chapter list and reader layouts, empty/loading/error states and reading controls; no actual provider wiring |
+| 05.6 | Translation Studio presentation | Vietnamese-only synthetic editor, revision/conflict/save states and recovery prompts; no actual persistence |
+| 05.7 | Accessibility and UI regression | WCAG 2.2 AA target, keyboard, zoom/reflow, reduced motion, contrast, focus, responsive actual Chrome checks and manual assistive-technology review; no claim of compliance without evidence |
+| 05.8 | Design system integration and final review | Document component usage, visual consistency, performance and tested states; both OS CI green, preserve security boundary; identify open implementation and release gates |
+
+## Midnight Memory
+
+Retain the originally selected identity, not a muted alternative. Dark, calm, reading-first, minimal visual noise. The approved core palette is applied via semantic CSS custom properties in globals.css; avoid scattered one-off hex values in components. Supporting control and status colors are proposed accessibility extensions rather than replacements for core identity.
+
+| Token | Hex | Purpose |
+| --- | --- | --- |
+| background | #0F172A | Page |
+| surface | #1E293B | Cards and elevated regions |
+| border | #334155 | Decorative separators |
+| primary | #818CF8 | Main action, links, focus |
+| secondary | #A78BFA | Secondary accent |
+| text | #E2E8F0 | Main text |
+| muted | #94A3B8 | Supporting text |
+| control-border | #64748B | Visible control outlines |
+| success | #86EFAC | Success text |
+| warning | #FCD34D | Warning text |
+| danger | #FCA5A5 | Error text |
+| gradient | #6366F1 → #A78BFA | Brand decoration, not essential text |
+
+Computed WCAG relative-luminance ratios on background/surface respectively: text 14.48/11.87, muted 6.96/5.71, primary 5.98/4.90, secondary 6.56/5.38, control-border 3.75/3.07. Use #0F172A text on solid primary (5.98:1), not white. Decorative border is not the only focus or interactive boundary. Do not use hue alone to indicate locked, saving, conflict, error or success. Recheck actual contrast on composited/translucent states. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) is the target; these ratios are calculations, not full accessibility certification.
+
+## Presentation constraints
+
+Use CSS/Tailwind and strict TSX, existing system-font fallback with Vietnamese support; no remote fonts, UI framework, analytics or animation package by default. Use a 4 px spacing foundation, minimum 44 px preferred touch targets, visible focus and semantic headings/landmarks. Plan reader line length around 60–75 characters, adjustable font size and line spacing, generous mobile margins, responsive content rather than desktop shrinkage. Preserve UTF-8 display and inert text rendering; no unsafe markup. Respect reduced motion, forced colors, zoom, touch and keyboard. Prefer CSS for visual styling; do not introduce inline scripts/styles requiring broader CSP exceptions. No private data in client fixtures, static assets, caches or build artifacts. No new public private-data routes.
+
+Required synthetic states: locked, unlocking, unavailable, empty, loading, ready, saving, saved, conflict, stale session, failed and recovery-required. Label state honestly, preserve unsaved text only within approved future session/offline policy, never imply a fake action persisted. Library/Reader/Studio prototypes are presentation-only; functional capabilities remain in their roadmap phases.
+
+## Immediate scope
+
+05.1 adds token baseline, applies it to existing public preview, replaces stale preview progress with Phase 01–04 accepted at development scope and Phase 05 opened, and updates existing smoke assertions. Keep health endpoint contract, icon, route inventory, CSP and no-store unchanged. Add actual browser checks for applied colors and reflow at narrow/desktop sizes. Run normal CI; review 05.1 before acceptance. Do not start 05.2 until 05.1 evidence is reconciled. Follow AGENTS.md CLI handoff if hands-on browser or design validation is required.

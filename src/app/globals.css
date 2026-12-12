@@ -1,10 +1,45 @@
 @import "tailwindcss";
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  --nk-background: #0F172A;
+  --nk-surface: #1E293B;
+  --nk-border: #334155;
+  --nk-primary: #818CF8;
+  --nk-secondary: #A78BFA;
+  --nk-text: #E2E8F0;
+  --nk-muted: #94A3B8;
+  --nk-control-border: #64748B;
+  --nk-success: #86EFAC;
+  --nk-warning: #FCD34D;
+  --nk-danger: #FCA5A5;
+  --nk-gradient: linear-gradient(135deg, #6366F1, #A78BFA);
+}
 body {
   margin: 0;
-  background: #10131b;
-  color: #e8eaf0;
+  background: var(--nk-background);
+  color: var(--nk-text);
   font-family: system-ui, sans-serif;
   min-height: 100vh;
+}
+.nk-panel {
+  border: 1px solid var(--nk-border);
+  background: var(--nk-surface);
+}
+.nk-muted { color: var(--nk-muted); }
+.nk-success { color: var(--nk-success); }
+.nk-link {
+  color: var(--nk-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nk-link:hover { color: var(--nk-secondary); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--nk-primary);
+  outline-offset: 4px;
+}
+@media (forced-colors: active) {
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline-color: Highlight;
+  }
 }

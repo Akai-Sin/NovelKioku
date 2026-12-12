@@ -31,7 +31,9 @@ async function preview(browser: Browser) {
     await page.waitForFunction(() => Boolean(Reflect.get(window, "next")), undefined, { timeout: 8000 });
     assert.ok(await page.evaluate(expected => Array.from(document.scripts)
       .some(script => script.src && script.nonce === expected), nonce));
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(16, 19, 27)");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(15, 23, 42)");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), "rgb(226, 232, 240)");
+    assert.equal(await page.locator(".nk-panel").evaluate(element => getComputedStyle(element).backgroundColor), "rgb(30, 41, 59)");
     const image = page.locator('img[src^="/icon.png"]').first();
     await image.scrollIntoViewIfNeeded();
     assert.deepEqual(await image.evaluate(async element => {
@@ -42,6 +44,16 @@ async function preview(browser: Browser) {
     assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
     assert.deepEqual(errors, []);
   }
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Preview must reflow without horizontal scrolling");
+  }
+  await page.keyboard.press("Tab");
+  assert.ok(await page.evaluate(() => {
+    const active = document.activeElement;
+    return active instanceof HTMLAnchorElement && getComputedStyle(active).outlineStyle === "solid";
+  }), "Keyboard link focus must be visible");
+  console.log("MIDNIGHT_MEMORY_PREVIEW_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
   await page.route(site + "/", async route => {
     const response = await route.fetch();

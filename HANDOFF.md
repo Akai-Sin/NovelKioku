@@ -10,16 +10,16 @@ This root document is the durable entry point for resuming work. It complements 
 4. Treat a task document sent to Codex as the user's instruction to begin that milestone immediately. Do not ask again to start. Work only within that scope. If the next step is CLI-dependent, the chat-side agent must stop and prepare a concrete handoff; the user chooses when Codex takes over. Do not bypass that boundary with remote terminal or new CI jobs.
 5. Implement small, verifiable changes, follow the TypeScript-first rule, review necessary dependency/boundary exceptions and update corresponding documentation. Run the applicable checks, record evidence and stop at the agreed acceptance boundary.
 
-## Resume snapshot — 2026-12-12
+## Resume snapshot — 2026-12-13 ICT
 
-- Baseline HEAD: [30f1e98](https://github.com/Akai-Sin/NovelKioku/commit/30f1e98dc4cde859b2fef322b44c75614541472e).
-- Latest verified CI: [48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) on 8a77acb, 100/100 tests per OS, clean audit, full Ubuntu integration and actual Chrome security smoke on both OSes. Previous Windows icon smoke failure resolved. Recheck new documentation CI before work.
-- Phase 04 is 4/8 (50%), weighted development 28%, fully accepted phases 3/12 (22% weight). R2 billing verification not required. Hosted custody, live integration, encryption and independent restore remain open.
-- Current milestone: **04.5 — Encryption & key custody design**. Review [proposed ADR](docs/phase-04-encryption-design.md), current contracts, migration limits and provider adapter. No design acceptance or code yet.
+- Baseline HEAD: [97f4384](https://github.com/Akai-Sin/NovelKioku/commit/97f4384d29abdd8a3efb0e23f467680faedebe99).
+- Latest verified CI: [49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185) on 5d8c3a2, 104/104 tests per OS, clean audit, full Ubuntu integration and independent recovery, actual Chrome security smoke both OSes. Check new CI for Phase 05.1 changes.
+- Phases 01–04 accepted for development only (Phase 04 isolated scope), 4/12 and 34% weighted. [Hosted readiness matrix](docs/phase-04-readiness.md) remains binding; no real data or hosted private delivery.
+- Current milestone: **05.1 — Visual direction and semantic tokens**. Review [Phase 05 plan](docs/phase-05-ui-design-system.md), Midnight Memory variables, preview and browser assertions. No 05.1 acceptance until actual CI and design review.
 
-## Next CLI milestone: Phase 04.6 (after 04.5 acceptance)
+## Next milestone: Phase 05.2 after 05.1 acceptance
 
-Implement only the reviewed encryption ADR after design acceptance. Use strict TypeScript and built-in reviewed Node 24 crypto, exact bounded envelope, owner-bound AAD, pinned key versions, separate request fingerprint, durable conditional-create/readback/finalize protocol. Preserve accepted migration bytes, owner isolation, browser and recovery regression evidence. Review new CLI-generated migrations and typed contracts, prove exact Unicode, authenticated failures, concurrent retry/restart/key rotation and immutable history in disposable Supabase and signed loopback. No real keys, real content, hosted writes or plaintext production fallback. Run existing TESTING.md checks and stop at 04.6 acceptance. Independent recovery remains 04.7. Follow AGENTS.md CLI boundary; no overlapping CI.
+Typography, spacing and responsive layout for synthetic Vietnamese UI. Preserve Midnight Memory, semantic landmarks, accessible contrast/focus, CSP and no-store. Test Vietnamese diacritics and long content, reflow, mobile/tablet/desktop, keyboard and zoom. No real data, production provider changes, private routes or fake persistence. Follow AGENTS.md CLI handoff if hands-on browser testing is required. Run TESTING.md and stop at scoped acceptance.
 
 ## Handoff report template
 
