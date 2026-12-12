@@ -23,6 +23,7 @@ export function createChapterServer(config: {
       const owner = await verifyOwner(auth, token);
       return new ChapterService(metadata(sql, owner), content).publish(owner, chapter, expected, text, requestId);
     },
+    usage: () => content.usage(),
     async close() {
       content.close();
       await sql.end({ timeout: 5 });

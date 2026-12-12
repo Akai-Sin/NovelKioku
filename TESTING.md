@@ -49,6 +49,10 @@ The existing Ubuntu Supabase gate runs scripts/check-local-api.ts with the react
 
 The test process redirects signed SDK requests to its loopback listener. It simulates corrupt and missing readback, retries the original reservation and tests a competing commit. Server shutdown closes both clients before restoring the transport. The CLI cleanup trap destroys the synthetic users and database. This gate provides no evidence about hosted R2 availability, credentials or production deployment.
 
+## Phase 03.7 measurement
+
+See [measurement procedure and quota policy](docs/phase-03-measurement.md) for the isolated batch probe, output columns and limitations.
+
 ## Regression and acceptance checklist
 
 - Use synthetic Vietnamese UTF-8 fixtures and exact byte comparisons. Add positive, negative and boundary tests for changes.

@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
+import { measureStorage } from "./measure-storage.ts";
 import { loopback, synthetic } from "./r2-loopback.ts";
 
 interface Identity {
@@ -125,6 +126,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity) 
         assert.equal(await server.read(a.token, chapter), peerText);
         assert.equal(inspect("SELECT count(*) FROM pg_stat_activity WHERE usename='nk_server' AND state='idle';"), "1");
         console.log("WORKFLOW_TERMINAL_CONFLICT_OK");
+        await measureStorage(inspect, server, bucket, a);
       } finally {
         await server.close();
       }
