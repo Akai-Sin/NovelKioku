@@ -97,3 +97,9 @@ Research basis: NovelKioku Data & Security Research, latest recorded completed r
 ## Phase 02 acceptance and Phase 03 execution — 2026-12-12
 
 Phase 01 (5%) and Phase 02 (7%) are accepted; total accepted roadmap progress is 12%. Phase 02 acceptance is design/prototype evidence, not implementation of later provider, security or recovery gates. See [Phase 02 acceptance](docs/phase-02-acceptance.md) and the [Phase 03 implementation checklist](docs/phase-03-database-storage.md). Phase 03 opens at 0/8; no phase weights, release scope or real-data gates change.
+
+## Phase 03.7 scoped acceptance — 2026-12-12
+
+By explicit owner decision on 2026-12-12, Phase 03.7 is accepted for software development with a documented operational exception: local measurements and advisory quota behavior passed CI 48991036125; actual account-wide R2 billing-period storage consumption/headroom remains unverified. This exception permits subsequent synthetic, isolated software work only. It does not waive the zero-recurring-cost requirement or count the deferred live quota gate as passed. Before any new live R2 write or real-data import/release, obtain reliable current-period usage or an auditable conservative upper bound, refresh all relevant headroom/reservations, and enforce fail-closed admission. No new live R2 write while capacity is unknown; no paid upgrade, no production resource changes without explicit approval.
+
+Phase weights and release requirements remain unchanged. Phase 03 development checklist is 7/8 (87.5%), weighted development progress 20.75% including this conditional milestone; fully evidenced checklist excluding the exception remains 19.5%. Formal phase acceptance remains 2/12 (12% weight). See PROJECT_STATUS.md. Phase 03.8 can proceed in isolated synthetic scope after the current documentation CI completes successfully and Codex receives the handoff.

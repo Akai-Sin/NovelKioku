@@ -12,21 +12,19 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-12
 
-This snapshot records the state before the root documentation addition. Refresh from PROJECT_STATUS.md and Actions on every resumption.
+- Baseline HEAD before this documentation update: [4acc044](https://github.com/Akai-Sin/NovelKioku/commit/4acc044788e50e0830f91305987955b71b815c32).
+- Last verified source CI: [48991036125](https://github.com/Akai-Sin/NovelKioku/actions/runs/48991036125) on 79a0288, both OSes 97/97 tests, clean low audit, full isolated Supabase measurement gate on Ubuntu. Recheck the new documentation CI and current HEAD before work.
+- Phase 03.7 accepted for software development by owner decision with an unresolved live R2 quota exception. Development checklist 7/8 (87.5%), weighted development 20.75% including the conditional step, fully evidenced 19.5%, formal phase acceptance 2/12 (12%).
+- Next milestone: **03.8 — Recovery compatibility and final verification**. No actual cloud write, real-data import, or production change is authorized. The deferred operational gate in AGENTS.md remains binding.
 
-- Previous HEAD: [0c9366a](https://github.com/Akai-Sin/NovelKioku/commit/0c9366acbd2be2944b935dd2901b0f52de92ba58), a status-only commit after the tested source.
-- Latest verified CI at preparation: [48986603472](https://github.com/Akai-Sin/NovelKioku/actions/runs/48986603472) on 9cf3468. Windows and Ubuntu passed 94/94 tests each, quality gates, build and smoke; Ubuntu passed the full isolated Supabase stack. OS-specific skips are documented in PROJECT_STATUS.md.
-- Phase 01 and Phase 02 accepted. Phase 03 is 5/8 (62.5%); weighted checklist 18.25%; formally accepted roadmap weight 12% (2/12 phases). Phase 03.5 accepted for synthetic data.
-- Next milestone, only when requested: **03.6 — End-to-end synthetic storage workflow**. No additional acceptance credit from this documentation change.
+## Next milestone: Phase 03.8
 
-## Next milestone: Phase 03.6
+Read [Phase 03 checklist](docs/phase-03-database-storage.md), [measurement and quota](docs/phase-03-measurement.md), [server integration](docs/phase-03-providers.md), [publication](docs/phase-03-publication.md), and existing src/modules/storage/recovery-manifest.ts plus tests/recovery-snapshot.test.ts, tests/recovery-budget.test.ts and tests/recovery-manifest.test.ts. Existing snapshots use a SQLite test fixture, not actual PostgreSQL snapshot evidence.
 
-Read [Phase 03 execution checklist](docs/phase-03-database-storage.md), [server integration](docs/phase-03-providers.md), [publication protocol](docs/phase-03-publication.md) and [R2 adapter](docs/phase-03-r2.md). Review the existing server composition and tests first; do not assume a new public route or hosted migration is required.
-
-- Exercise an authorized synthetic identity through the actual metadata and private content ports, verifying publish/read and exact Vietnamese UTF-8 round trip.
-- Demonstrate stale updates/conflicts, same-key retries, failure recovery, unchanged history/head on failed verification and cross-owner rejection. Distinguish real isolated provider behavior from synthetic fault injection.
-- Use disposable local resources and synthetic data. If actual cloud operations are required for acceptance, stop before writes until explicit authorization, isolated private resources and quota headroom are verified. No production credential access, hosted schema changes, paid services, real data or public route without approval.
-- Keep provider contracts, accepted migrations, server-only boundary, generated types, scoped login and pool isolation intact. No production mock fallback. Run the applicable checks in TESTING.md, record actual evidence and stop after 03.6 acceptance. Quota measurement (03.7), recovery compatibility (03.8), later security and encrypted restore remain separate gates.
+- In a disposable PostgreSQL/Supabase 17.12 environment with synthetic Vietnamese fixtures, verify owner-scoped consistent snapshot extraction against the actual accepted schema; use one coherent transaction snapshot, including empty chapters, current pointers and ordered committed revision references. Test concurrent publication from a second connection; a captured snapshot must not mix old/new pointers and history. Exclude pending/conflict objects from the committed manifest while documenting the separate need to preserve/reconcile request state for full backup.
+- Validate portable format fields, version, stable IDs, object keys, exact lengths, hashes, UTF-8, lineage and metadata/reference completeness. Check against independent database assertions and actual adapter bytes over signed loopback. Test missing/corrupt/foreign references, duplicate IDs, oversized manifests, read/byte budgets and owner isolation before content reads. Preserve immutable objects and do not delete history. No administrative runtime export or public endpoint.
+- Document isolated staging, compatibility and rollback plan for a future restore; distinguish the existing plaintext metadata-only prototype from a full authenticated encrypted backup. No real import, encryption design implementation, cloud write, hosted credentials, or production schema changes. Keep both accepted migration bytes unchanged; review narrowly needed boundaries and add tests if changed.
+- Run all applicable TESTING.md checks with pinned Node 24/pnpm 11.29.0 and the existing isolated integration gate. Do not start overlapping CI. Record actual evidence and limitations, update PROJECT_STATUS.md, and stop at 03.8 acceptance. Full Phase 03 software closure must explicitly retain the deferred quota gate; formal release/real-data gates and later Phase 04/10 work are separate. No advance without a separate request.
 
 ## Handoff report template
 

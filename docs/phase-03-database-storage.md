@@ -89,3 +89,9 @@ The [private adapter and verification plan](phase-03-r2.md) cover conditional wr
 ## 03.6 synthetic workflow
 
 See the [test procedure](../TESTING.md#phase-036-synthetic-workflow) and [current results](../PROJECT_STATUS.md). The composed check uses real disposable Supabase Auth and PostgreSQL with the private R2 adapter over a signed loopback transport. Actual cloud operations and later quotas and recovery gates remain separate.
+
+## 03.7 conditional acceptance — 2026-12-12
+
+By explicit owner decision on 2026-12-12, Phase 03.7 is accepted for software development with a documented operational exception: local measurements and advisory quota behavior passed CI 48991036125; actual account-wide R2 billing-period storage consumption/headroom remains unverified. This exception permits subsequent synthetic, isolated software work only. It does not waive the zero-recurring-cost requirement or count the deferred live quota gate as passed. Before any new live R2 write or real-data import/release, obtain reliable current-period usage or an auditable conservative upper bound, refresh all relevant headroom/reservations, and enforce fail-closed admission. No new live R2 write while capacity is unknown; no paid upgrade, no production resource changes without explicit approval.
+
+See [measurement evidence](phase-03-measurement.md) and PROJECT_STATUS.md. Development checklist 7/8, 87.5%; weighted development 20.75% including the exception; fully evidenced 19.5%. Next: 03.8 isolated recovery compatibility. The deferred quota gate remains mandatory for live operations and release; full encrypted clean restore remains a separate real-data gate.
