@@ -96,3 +96,7 @@ The existing Supabase gate stops the source stack after INDEPENDENT_CAPTURE_OK, 
 ## Phase 04.8
 
 Use the [readiness matrix](docs/phase-04-readiness.md) with the normal gates. Require FINAL_CAPABILITY_DENIALS_OK in the isolated SQL checks and PUBLIC_ROUTE_AND_CHUNK_CHECK_OK in both smoke runs. Review pnpm licenses list --json and the redacted repository scan separately from dependency audit.
+
+## Phase 05.1–05.2
+
+The existing Chrome smoke verifies MIDNIGHT_MEMORY_PREVIEW_OK against visible DOM phase rows, computed colors, reflow and keyboard focus. For 05.2 require RESPONSIVE_TYPOGRAPHY_OK: exact Vietnamese text including combining marks, bounded reading width/line height, touch target height, 320/768/1440 px layout, and 200% root text-size simulation with a long unbroken token. This simulation is not an actual browser zoom or assistive-technology audit. Preserve all earlier security and provider gates. No new CI workflow.

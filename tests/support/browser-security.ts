@@ -51,7 +51,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 0/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 1/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -67,6 +67,43 @@ async function preview(browser: Browser) {
     await page.setViewportSize({ width, height: 900 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Preview must reflow without horizontal scrolling");
   }
+  const reading = page.locator(".nk-reading-text");
+  const sample = "Thử dấu tiếng Việt: ă â ê ô ơ ư đ, ắ ằ ẵ ẳ ặ, ế ề ễ ể ệ, ớ ờ ỡ ở ợ, ứ ừ ữ ử ự; a\u0306\u0301.";
+  assert.equal(await reading.locator("p").nth(1).textContent(), sample);
+  assert.ok(await reading.evaluate(element => {
+    const style = getComputedStyle(element);
+    return parseFloat(style.fontSize) >= 18 &&
+      parseFloat(style.lineHeight) / parseFloat(style.fontSize) >= 1.79 &&
+      style.maxInlineSize !== "none";
+  }), "Reading typography must have comfortable line height and a bounded measure");
+  assert.ok(await page.locator(".nk-touch-link").evaluateAll(elements =>
+    elements.length === 3 && elements.every(element => element.getBoundingClientRect().height >= 44)));
+  // Exercise text resizing independently of browser zoom; no CSP exceptions.
+  await page.setViewportSize({ width: 320, height: 900 });
+  const resize = await page.evaluate(() => {
+    const root = document.documentElement;
+    const paragraph = document.querySelector(".nk-reading-text p");
+    if (!(paragraph instanceof HTMLElement)) throw new Error("Reading sample missing");
+    const original = paragraph.textContent;
+    const prior = root.style.fontSize;
+    try {
+      const before = parseFloat(getComputedStyle(paragraph).fontSize);
+      root.style.fontSize = "200%";
+      paragraph.textContent = "TiếngViệt".repeat(48);
+      const after = parseFloat(getComputedStyle(paragraph).fontSize);
+      return {
+        scale: after / before,
+        reflows: root.scrollWidth <= window.innerWidth && paragraph.scrollWidth <= paragraph.clientWidth,
+      };
+    } finally {
+      paragraph.textContent = original;
+      root.style.fontSize = prior;
+    }
+  });
+  assert.ok(resize.scale >= 1.99 && resize.reflows, "Long text must reflow at 200% text size");
+  assert.equal(await reading.locator("p").nth(1).textContent(), sample);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("RESPONSIVE_TYPOGRAPHY_OK");
   await page.keyboard.press("Tab");
   assert.ok(await page.evaluate(() => {
     const active = document.activeElement;

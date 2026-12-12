@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline HEAD: [97f4384](https://github.com/Akai-Sin/NovelKioku/commit/97f4384d29abdd8a3efb0e23f467680faedebe99).
-- Latest verified CI: [49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185) on 5d8c3a2, 104/104 tests per OS, clean audit, full Ubuntu integration and independent recovery, actual Chrome security smoke both OSes. Check new CI for Phase 05.1 changes.
-- Phases 01–04 accepted for development only (Phase 04 isolated scope), 4/12 and 34% weighted. [Hosted readiness matrix](docs/phase-04-readiness.md) remains binding; no real data or hosted private delivery.
-- Current milestone: **05.1 — Visual direction and semantic tokens**. Review [Phase 05 plan](docs/phase-05-ui-design-system.md), Midnight Memory variables, preview and browser assertions. No 05.1 acceptance until actual CI and design review.
+- Baseline HEAD and tested commit: [cbd5818](https://github.com/Akai-Sin/NovelKioku/commit/cbd58188cf4d20532cd3d0b8dbddde5f02d4c800).
+- Latest verified CI: [49009156545](https://github.com/Akai-Sin/NovelKioku/actions/runs/49009156545), 104/104 tests each OS, full Ubuntu integration, Chrome Midnight Memory and security smoke. Previous raw HTML count error corrected. Check new CI before work.
+- Phase 05.1 accepted; Phase 05 1/8 (12.5%), weighted development 35%, four phases accepted (34% weight). [Hosted readiness matrix](docs/phase-04-readiness.md) remains binding.
+- Current milestone: **05.2 — Typography, spacing and responsive layout**. Review [Phase 05 plan](docs/phase-05-ui-design-system.md), CSS, synthetic Vietnamese typography and browser checks. No 05.2 credit until evidence is reviewed.
 
-## Next milestone: Phase 05.2 after 05.1 acceptance
+## Next milestone: Phase 05.3 after 05.2 acceptance
 
-Typography, spacing and responsive layout for synthetic Vietnamese UI. Preserve Midnight Memory, semantic landmarks, accessible contrast/focus, CSP and no-store. Test Vietnamese diacritics and long content, reflow, mobile/tablet/desktop, keyboard and zoom. No real data, production provider changes, private routes or fake persistence. Follow AGENTS.md CLI handoff if hands-on browser testing is required. Run TESTING.md and stop at scoped acceptance.
+Develop accessible reusable components at presentation scope. Preserve semantic colors, typography, keyboard/focus and strict TypeScript. No new private routes, real data, provider access or pretend persistence. Review any new dependency first. Run TESTING.md and follow AGENTS.md CLI handoff for hands-on execution. Stop at scoped acceptance.
 
 ## Handoff report template
 
