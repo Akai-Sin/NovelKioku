@@ -4,6 +4,12 @@ export const project = Object.freeze({
   demoOnly: true,
 });
 
+// Update the version whenever the public icon bytes change, so browsers refresh it.
+export const projectIcon = {
+  url: "/icon.png?v=7cae2551",
+  size: 192,
+} as const;
+
 export const developmentProgress = {
   foundation: { phase: "01", name: "Foundation", verified: 10, total: 10 },
   architecture: { phase: "02", name: "System Architecture", verified: 6, total: 6 },

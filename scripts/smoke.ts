@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const require = createRequire(import.meta.url);
@@ -54,15 +55,17 @@ try {
   assert.match(html, /Database (?:&amp;|&) Storage/);
   assert.match(html, /Đang thực hiện · 4\/8 mục/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
-  assert.match(html, /rel="icon"[^>]*href="\/icon\.png"/);
-  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png"/);
-  const icon = await fetch(origin + "/icon.png", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
+  assert.match(html, /<img\b[^>]*src="\/icon\.png\?v=7cae2551"/);
+  const icon = await fetch(origin + "/icon.png?v=7cae2551", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(icon.status, 200);
   assert.match(icon.headers.get("content-type") ?? "", /image\/png/);
   const iconBytes = Buffer.from(await icon.arrayBuffer());
   assert.deepEqual(iconBytes.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   assert.equal(iconBytes.readUInt32BE(16), 192);
   assert.equal(iconBytes.readUInt32BE(20), 192);
+  assert.deepEqual(iconBytes, readFileSync(new URL("../public/icon.png", import.meta.url)));
 
   const health = await fetch(origin + "/api/health", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(health.status, 200);

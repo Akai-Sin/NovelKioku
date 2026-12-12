@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { projectIcon } from "@/lib/project";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,8 +8,8 @@ export const metadata: Metadata = {
   description: "Không gian lưu giữ những câu chuyện.",
   robots: { index: false, follow: false },
   icons: {
-    icon: { url: "/icon.png", type: "image/png", sizes: "192x192" },
-    apple: { url: "/icon.png", sizes: "192x192" },
+    icon: { url: projectIcon.url, type: "image/png", sizes: `${projectIcon.size}x${projectIcon.size}` },
+    apple: { url: projectIcon.url, sizes: `${projectIcon.size}x${projectIcon.size}` },
   },
 };
 

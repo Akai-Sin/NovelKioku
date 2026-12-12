@@ -1,4 +1,5 @@
-import { developmentProgress, project } from "@/lib/project";
+import Image from "next/image";
+import { developmentProgress, project, projectIcon } from "@/lib/project";
 
 export default function Home() {
   const { foundation, architecture, current, detailsUrl } = developmentProgress;
@@ -6,7 +7,17 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16 sm:px-12">
       <p className="mb-5 text-xs font-semibold tracking-[0.25em] text-slate-400">DEVELOPMENT PREVIEW</p>
-      <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">{project.name}</h1>
+      <div className="flex items-center gap-3 sm:gap-5">
+        <Image
+          src={projectIcon.url}
+          width={projectIcon.size}
+          height={projectIcon.size}
+          alt=""
+          unoptimized
+          className="size-14 shrink-0 sm:size-20"
+        />
+        <h1 className="min-w-0 text-4xl font-semibold tracking-tight sm:text-6xl">{project.name}</h1>
+      </div>
       <p className="mt-5 text-lg leading-relaxed text-slate-300">Không gian lưu giữ những câu chuyện.</p>
       <section aria-labelledby="development-progress" className="mt-12 rounded-2xl border border-slate-700 bg-slate-900/60 p-6">
         <h2 id="development-progress" className="text-xl font-medium">Tiến độ phát triển</h2>
