@@ -20,3 +20,8 @@ Pending local install with Node 24, lockfile generation, dependency review, qual
 - Run 46199420748: failed because the lockfile was missing.
 - Run 46200090956: lockfile generated and frozen installation succeeded; lint failed on postcss.config.mjs anonymous default export. Later gates skipped.
 - The generated lockfile is committed; restored mandatory frozen install and fixed PostCSS export. New CI result pending.
+
+## Follow-up — 2026-12-12
+
+- Run [46282238552](https://github.com/Akai-Sin/NovelKioku/actions/runs/46282238552), commit `9e52347`: confirmed success for frozen install, lint, typecheck, tests, dependency audit and production build on Node 24/Linux.
+- The next change extends CI to Linux and Windows, verifies Windows tooling, and adds production HTTP smoke checks on a loopback port. These checks are not credited until a completed workflow reports success. Developer PC and cloud preview are still unverified.

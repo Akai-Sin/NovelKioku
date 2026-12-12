@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createRequire } from "node:module";
+import { setTimeout as delay } from "node:timers/promises";
+
+const require = createRequire(import.meta.url);
+const port = 3100;
+const origin = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, [
+  require.resolve("next/dist/bin/next"),
+  "start", "--hostname", "127.0.0.1", "--port", String(port),
+], {
+  stdio: ["ignore", "inherit", "inherit"],
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+});
+
+let spawnError;
+server.on("error", (error) => { spawnError = error; });
+const closed = once(server, "close").catch(() => []);
+try {
+  const deadline = Date.now() + 45000;
+  let ready = false;
+  while (Date.now() < deadline) {
+    if (spawnError) throw spawnError;
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error("Next.js exited before becoming ready");
+    }
+    try {
+      const response = await fetch(origin + "/api/health", {
+        signal: AbortSignal.timeout(2000),
+        redirect: "manual",
+      });
+      ready = response.status === 200;
+      await response.arrayBuffer();
+      if (ready) break;
+    } catch {
+      // Startup can briefly refuse connections.
+    }
+    await delay(500);
+  }
+  assert.ok(ready, "Next.js health endpoint did not become ready");
+
+  const home = await fetch(origin + "/", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.equal(home.status, 200);
+  assert.match(home.headers.get("content-type") ?? "", /text\/html/);
+  const html = await home.text();
+  assert.match(html, /NovelKioku/);
+  assert.match(html, /DEVELOPMENT PREVIEW/);
+  assert.match(html, /Foundation/);
+
+  const health = await fetch(origin + "/api/health", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.equal(health.status, 200);
+  assert.match(health.headers.get("content-type") ?? "", /application\/json/);
+  assert.deepEqual(await health.json(), { status: "ok", stage: "foundation" });
+  assert.match(health.headers.get("cache-control") ?? "", /no-store/i);
+
+  for (const response of [home, health]) {
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-frame-options"), "DENY");
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
+    assert.equal(response.headers.has("x-powered-by"), false);
+  }
+  console.log("Foundation HTTP smoke checks passed.");
+} finally {
+  if (server.exitCode === null && server.signalCode === null) {
+    server.kill();
+  }
+  const exited = await Promise.race([
+    closed.then(() => true),
+    delay(5000, false, { ref: false }),
+  ]);
+  if (!exited) {
+    server.kill("SIGKILL");
+    await closed;
+  }
+}

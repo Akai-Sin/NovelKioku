@@ -8,7 +8,7 @@ Prepare tooling, source repository, demo shell, documentation and automated qual
 
 | Step | Work | Evidence |
 | --- | --- | --- |
-| 01.1 | Verify Node 24, pnpm, Git on Windows | Tool versions and exit code |
+| 01.1 | Verify Node 24, pnpm, Git on Windows | Tool versions and exit code from Windows CI; developer PC verification separately if needed |
 | 01.2 | Create private repository | Visibility and access verified |
 | 01.3 | Initialize scaffold and lock dependencies | Committed package and lockfile |
 | 01.4 | Validate source and run smoke checks | Lint, typecheck, tests, audit, build; local URLs |
@@ -18,13 +18,14 @@ Prepare tooling, source repository, demo shell, documentation and automated qual
 
 ## Acceptance
 
-- Local app starts on Windows with documented commands.
-- Home and health endpoint return expected results.
+- App builds and starts on Windows with documented commands, verified on a Windows runner; record developer-PC testing separately.
+- Home and health endpoint return expected results in production-mode HTTP smoke checks on Linux and Windows.
 - Lint, typecheck, unit tests, dependency audit (high/critical findings resolved) and production build pass.
 - Frozen lockfile install is reproducible; private repository and CI verified.
 - No real content, secrets, or unnecessary privileges; preview uses demo data only.
 - Cloud account eligibility and free-tier quotas checked. No billing enabled or paid resources created without approval.
 - Preview verified; deployment rollback path documented.
+- Foundation research baseline records data classes, threat-model outline, architecture and research decisions.
 - PROJECT_STATUS.md updated with evidence, blockers and phase closure.
 
 ## Cloud readiness

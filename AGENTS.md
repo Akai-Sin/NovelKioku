@@ -7,6 +7,8 @@
 - Use strict TypeScript; validate external input; keep server-only secrets out of browser code.
 - Use pnpm and commit the lockfile. Review dependencies and security advisories before installation or updates.
 - Use fake fixtures until authentication, authorization, encryption and recovery are verified.
-- Run lint, typecheck, tests and build; report actual results. Do not mark unrun checks as passed.
+- Run lint, typecheck, tests, audit, build and HTTP smoke checks; report actual results. Do not mark unrun checks as passed.
+- Develop on main before the official release. Check that prior CI is complete before pushing another change; do not cancel or overlap active CI runs.
+- Consult the selected research findings in ROADMAP.md and docs/research/foundation-baseline.md; distinguish decisions from hypotheses and record evidence before adoption.
 - Update PROJECT_STATUS.md after each verified milestone. Do not advance phases until acceptance criteria pass.
 - Do not change production resources or deploy real data without explicit approval.

@@ -18,22 +18,27 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 - [x] Prepare roadmap, agent instructions, and acceptance checklist
 - [ ] Verify Windows environment and dependency installation
 - [x] Generate and commit pnpm lockfile
-- [ ] Pass lint, typecheck, audit and production build
+- [x] Pass lint, typecheck, audit and production build
 - [x] Create/access private GitHub repository and push source
-- [ ] Verify GitHub Actions run
+- [x] Verify GitHub Actions run
 - [ ] Verify Vercel preview and cloud account readiness
 
 ## Verification
 
-- Four dependency-free Node tests passed on Node 22 (not the target Node 24).
+- CI run 46282238552 at commit 9e52347 completed successfully: Node 24, frozen install, lint, typecheck, unit tests, audit and build (Linux).
 - Git whitespace check passed.
 - Vercel and Supabase read-only discovery succeeded; Cloudflare identity lookup succeeded. Account plans, quotas and deployment not verified.
 - See `docs/phase-01-verification.md`.
 
 ## Blockers
 
-npm registry DNS inaccessible in authoring environment. GitHub Actions generated and installed the lockfile successfully; ESLint flagged an anonymous default export. Fix committed; complete CI, Windows execution and preview still pending.
+Previous lockfile and ESLint issues are resolved. Windows runner verification and HTTP smoke checks are added in this change but their results are pending. Developer PC has not been inspected. Cloud eligibility, quotas and preview remain unverified.
 
 ## Next action
 
-Verify CI on the new commit, then clone the private repository, run README setup on Windows, and verify all remaining gates.
+Verify both Linux and Windows CI with the new smoke checks, then verify cloud eligibility and a demo-only preview. No production data or paid resources.
+
+## Foundation research update
+
+- Research baseline prepared in `docs/research/foundation-baseline.md`; design decisions and open questions are documented, not implemented.
+- Estimated checklist progress on previously verified evidence: 8/10 (80% of Foundation; 4% weighted project progress). No phase is formally accepted yet.

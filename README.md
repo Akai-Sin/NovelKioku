@@ -11,30 +11,19 @@ Install Node.js 24 LTS and Git from their official sites. Open PowerShell in thi
 ```powershell
 npm install --global pnpm@11.29.0
 powershell -NoProfile -File .\scripts\check-env.ps1
-pnpm install --no-frozen-lockfile
+pnpm install --frozen-lockfile
 pnpm audit --audit-level high
-pnpm format
 pnpm check
 pnpm dev
 ```
 
-Open http://localhost:3000 and http://localhost:3000/api/health. The health endpoint only verifies the app process, not cloud services. Stop with Ctrl+C. Commit the generated `pnpm-lock.yaml` before enabling CI. Subsequent installs use `pnpm install --frozen-lockfile`.
+Open http://localhost:3000 and http://localhost:3000/api/health. The health endpoint only verifies the app process, not cloud services. Stop with Ctrl+C. The committed `pnpm-lock.yaml` is required for reproducible installation. `pnpm check` builds the app and starts a temporary local production server on port 3100 for HTTP smoke checks; leave this port free. The smoke script stops its server after testing.
 
 If PowerShell blocks the script, inspect it and run the checks manually (`node -v`, `npm -v`, `pnpm -v`, `git --version`). Do not change machine-wide policy.
 
 ## GitHub
 
-Create a private, empty repository named NovelKioku (no README/license/gitignore). Then after local checks pass:
-
-```powershell
-git init -b main
-git add .
-git commit -m "Initialize NovelKioku foundation"
-git remote add origin https://github.com/Akai-Sin/NovelKioku.git
-git push -u origin main
-```
-
-Only do this for a new empty repository; if it already exists, clone and inspect it first. Never commit secret values. Enable branch checks after first green CI.
+The private repository already exists. Clone it with `git clone https://github.com/Akai-Sin/NovelKioku.git`. Develop on `main` while there is no official release, and verify the previous CI run has finished before pushing another change. GitHub Actions checks Linux and Windows. Never commit secret values.
 
 ## Preview
 
