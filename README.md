@@ -9,11 +9,13 @@
     <a href="https://novelkioku.com"><img src="https://img.shields.io/badge/Website-novelkioku.com-6D588F?style=flat-square" alt="Official website"></a>
     <a href="PROJECT_STATUS.md"><img src="https://img.shields.io/badge/Status-Development%20Preview-42465E?style=flat-square" alt="Development preview status"></a>
     <img src="https://img.shields.io/badge/Stack-Next.js%20%C2%B7%20TypeScript-565377?style=flat-square" alt="Next.js and TypeScript">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-6D588F?style=flat-square" alt="GNU AGPL v3.0 license"></a>
   </p>
   <p>
     <a href="#the-novelkioku-workspace">Explore</a> ·
     <a href="#run-from-source">Run from source</a> ·
-    <a href="ROADMAP.md">Roadmap</a>
+    <a href="ROADMAP.md">Roadmap</a> ·
+    <a href="#license">License</a>
   </p>
 </div>
 
@@ -61,3 +63,9 @@ pnpm check
 The source code is public on GitHub. The library is designed for private access to chapters and reading data. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
 
 The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phase-01-foundation.md)
+
+## License
+
+NovelKioku's project-owned software is licensed under the **GNU Affero General Public License, version 3 only (AGPL-3.0-only)**. See [LICENSE](LICENSE) for the complete terms. You may use, study, modify, and redistribute the software subject to the license, including its corresponding-source obligations for modified versions made available over a network.
+
+This license applies to the software, not to private library data, novel translations, personal information, credentials, or third-party materials governed by their own licenses. The public [source repository](https://github.com/Akai-Sin/NovelKioku) does not make private library content public.

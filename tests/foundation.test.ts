@@ -17,6 +17,8 @@ test("package is private and strict TypeScript is enabled", () => {
   assert.equal(pkg.private, true);
   assert.ok("type" in pkg);
   assert.equal(pkg.type, "module");
+  assert.ok("license" in pkg);
+  assert.equal(pkg.license, "AGPL-3.0-only");
   assert.ok(typeof ts === "object" && ts !== null && "compilerOptions" in ts);
   const options = ts.compilerOptions;
   assert.ok(typeof options === "object" && options !== null && "strict" in options && "allowJs" in options);
@@ -49,4 +51,14 @@ test("TypeScript is the primary language in application, test and script directo
       }
     }
   }
+});
+
+
+test("project license includes the complete AGPL v3 text and network-source provision", () => {
+  const license = readFileSync(new URL("../LICENSE", import.meta.url), "utf8");
+  assert.match(license, /GNU AFFERO GENERAL PUBLIC LICENSE/);
+  assert.match(license, /Version 3, 19 November 2007/);
+  assert.match(license, /13\. Remote Network Interaction/);
+  assert.match(license, /END OF TERMS AND CONDITIONS/);
+  assert.ok(license.length > 33000);
 });

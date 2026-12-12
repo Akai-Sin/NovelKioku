@@ -27,6 +27,11 @@ export default function Home() {
         <p className="mt-5 text-sm text-slate-300">Bản demo dùng dữ liệu mẫu.</p>
         <a href={detailsUrl} className="mt-2 inline-block text-sm text-indigo-300 underline underline-offset-4">Xem tiến độ trên GitHub</a>
       </section>
+      <footer className="mt-8 text-xs text-slate-400">
+        <a href="https://github.com/Akai-Sin/NovelKioku" className="underline underline-offset-4">Mã nguồn</a>
+        {" · "}
+        <a href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE" className="underline underline-offset-4">AGPL-3.0</a>
+      </footer>
     </main>
   );
 }

@@ -99,10 +99,10 @@ SELECT pg_temp.expect_error($q$INSERT INTO chapter_revisions
 INSERT INTO chapter_revisions(owner_id,chapter_id,revision_id,object_id,parent_revision_id,sequence_number)
  SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000052',object_id,revision_id,3
  FROM chapter_revisions WHERE sequence_number=2;
-DO $ BEGIN
+DO $lineage$ BEGIN
   IF (SELECT count(*) FROM chapter_revisions WHERE parent_sequence_number = sequence_number - 1) <> 2
   THEN RAISE EXCEPTION 'Invalid generated predecessor ordinal'; END IF;
-END $;
+END $lineage$;
 UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000052'
  WHERE owner_id='00000000-0000-4000-8000-000000000001';
 
