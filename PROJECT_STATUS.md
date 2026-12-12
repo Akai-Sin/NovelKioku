@@ -286,3 +286,8 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - Lower the development and CI baseline to PostgreSQL 17.12 to match hosted build 17.12.0.002. Use a digest-pinned official 17.12 Bookworm container with no network and a read-only checkout for rollback testing. Both SQL gates now compare the running server release against .postgres-version. No hosted change, migration edit or conversion of existing data directories.
 - Next, verify both reported releases and the existing migration, replay, authorization and quality checks in CI. Phase 03 remains 2/8, weighted checklist 14.5%, formal acceptance 2/12 (12%).
+
+## PostgreSQL 17.12 alignment verified — 2026-12-12
+
+- [CI 48964628558](https://github.com/Akai-Sin/NovelKioku/actions/runs/48964628558) on c520e1e passed Ubuntu and Windows. Both passed frozen install, lint, strict typecheck, 79/79 tests, benchmark, low audit (no known vulnerabilities), build and smoke. Windows skipped Linux-only database checks and Ubuntu skipped Windows environment verification. Cache misses were non-fatal.
+- Both servers reported baseline 17.12 / actual 17.12. The standalone container passed both rollback cycles. Isolated Supabase verified a single matching 20261212100105 migration, idempotent replay, roles, RLS, private schema and RPC denial for anonymous and authenticated clients. Local security advisors reported no issues. Hosted build 17.12.0.002 was unchanged. Phase 03 stays at 2/8 (25%), weighted checklist 14.5%, formal acceptance 2/12 (12%). Next, use the existing 03.3 handoff with a fresh 17.12 test cluster.
