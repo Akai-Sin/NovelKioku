@@ -116,3 +116,7 @@ Require LIBRARY_READER_PREVIEW_OK on both OSes: synthetic catalog filtering and 
 ## Phase 05.6
 
 Require TRANSLATION_STUDIO_PREVIEW_OK on both OSes: Vietnamese local-only draft and inert literal markup, simulated save and complete, blocked scenarios retaining draft and disabling save, explicit history-to-draft replacement without altering fixed revisions, blank save denial, 320/768/1440px reflow, 44px controls, reset on reload, no browser errors or CSP violations. Keep prior smoke and full applicable integration gates. This is synthetic UI, not live authentication, publishing or recovery evidence.
+
+## Phase 05.7
+
+Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](docs/phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.

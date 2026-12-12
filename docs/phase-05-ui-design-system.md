@@ -67,3 +67,7 @@ Required synthetic states: locked, unlocking, unavailable, empty, loading, ready
 ## Phase 05.5 accepted; Phase 05.6 implementation
 
 CI 49013849472 verified the synthetic Library/Reader interface and full isolated backend regression; subsequent CI 49014487715 verified the favicon fix and presentation regression (full Supabase gate skipped by change selection). The new Vietnamese-only Studio specimen uses a bounded in-memory draft, fixed sample revisions, local save simulation, explicit draft replacement and blocked-state/recovery prompts. No backend, storage, actual login, automatic translation, or original Japanese content. User actions do not publish revisions. 12000 UTF-16 code units is a specimen limit only. Desktop history/editor layout at 80rem and stacked narrow layout are proposed defaults. Require actual Chrome state, text safety and reflow evidence before 05.6 credit. Manual assistive-technology review and actual zoom remain 05.7.
+
+## Phase 05.7
+
+Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.

@@ -199,3 +199,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (min-width: 80rem) {
   .nk-studio-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
+
+.nk-skip:not(:focus) { position: absolute; clip-path: inset(50%); pointer-events: none; }
+.nk-heading:focus-visible { outline: 2px solid var(--nk-primary); outline-offset: 3px; }
+:focus { scroll-margin-block: 0.75rem; }
+@media (forced-colors: active) {
+  .nk-heading:focus-visible { outline-color: Highlight; }
+  .nk-button:disabled { color: GrayText; border-color: GrayText; }
+}

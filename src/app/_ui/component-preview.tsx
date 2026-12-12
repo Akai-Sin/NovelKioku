@@ -26,11 +26,20 @@ export function ComponentPreview() {
           value={value} onChange={setValue} />
         <div className="nk-action-row">
           <Button onClick={openDialog}>Mở hộp thoại mẫu</Button>
-          <Button variant="secondary" onClick={() => setValue("")} disabled={!value}>Xóa nội dung mẫu</Button>
+          <Button variant="secondary" onClick={() => { setValue(""); document.getElementById("preview-title")?.focus(); }} disabled={!value}>Xóa nội dung mẫu</Button>
           <Button disabled>Chưa khả dụng</Button>
         </div>
       </div>
-      <dialog ref={dialog} className="nk-dialog" aria-labelledby="preview-dialog-title" aria-describedby="preview-dialog-description">
+      <dialog ref={dialog} className="nk-dialog" onKeyDown={event => {
+        if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+        const actions = event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled");
+        const first = actions[0];
+        const last = actions[actions.length - 1];
+        if (first && last && event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }} aria-labelledby="preview-dialog-title" aria-describedby="preview-dialog-description">
         <h3 id="preview-dialog-title" className="nk-heading">Hộp thoại mẫu</h3>
         <p id="preview-dialog-description" className="nk-muted mt-2">Thao tác này không thay đổi thư viện hoặc dữ liệu trên máy chủ.</p>
         <div className="nk-action-row mt-4">

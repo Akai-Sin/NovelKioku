@@ -7,7 +7,7 @@ export function Panel({ id, title, children }: {
 }) {
   return (
     <section aria-labelledby={id} className="nk-panel nk-section">
-      <h2 id={id} className="nk-heading">{title}</h2>
+      <h2 tabIndex={-1} id={id} className="nk-heading">{title}</h2>
       {children}
     </section>
   );
@@ -24,10 +24,10 @@ export function UiLink({ href, children }: { href: string; children: ReactNode }
   return <a href={href} className="nk-link nk-touch-link nk-small">{children}</a>;
 }
 
-export function Button({ children, onClick, disabled = false, variant = "primary" }: {
-  children: ReactNode; onClick?: () => void; disabled?: boolean; variant?: "primary" | "secondary";
+export function Button({ id, children, onClick, disabled = false, variant = "primary" }: {
+  id?: string; children: ReactNode; onClick?: () => void; disabled?: boolean; variant?: "primary" | "secondary";
 }) {
-  return <button type="button" className={`nk-button nk-button-${variant}`} disabled={disabled} onClick={onClick}>{children}</button>;
+  return <button id={id} type="button" className={`nk-button nk-button-${variant}`} disabled={disabled} onClick={onClick}>{children}</button>;
 }
 
 export function TextField({ id, label, description, value, onChange }: {

@@ -27,7 +27,7 @@ export function WorkspacePreview() {
         <div className="nk-workspace-content">
           {areas.map(area => (
             <section key={area.id} id={area.id} tabIndex={-1} aria-labelledby={area.id + "-title"} className="nk-workspace-area">
-              <p className="nk-muted nk-small">{area.subtitle}</p>
+              <p lang="en" className="nk-muted nk-small">{area.subtitle}</p>
               <h3 id={area.id + "-title"} className="nk-heading">{area.name}</h3>
               <p className="mt-2">{area.description}</p>
               <p className="nk-muted nk-small mt-2">Chưa khả dụng với dữ liệu thật.</p>

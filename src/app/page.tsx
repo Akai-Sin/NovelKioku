@@ -11,9 +11,10 @@ export default function Home() {
   const accepted = [foundation, architecture, database, security];
 
   return (
-    <main className="nk-shell nk-app-shell">
+    <main aria-label="NovelKioku" className="nk-shell nk-app-shell">
+      <a className="nk-skip nk-link nk-touch-link" href="#library-preview">Bỏ qua điều hướng, đến thư viện</a>
       <header>
-        <p className="nk-muted nk-small mb-5 font-semibold tracking-[0.15em]">DEVELOPMENT PREVIEW</p>
+        <p lang="en" className="nk-muted nk-small mb-5 font-semibold tracking-[0.15em]">DEVELOPMENT PREVIEW</p>
         <div className="nk-brand">
           <Image
             src={projectIcon.url}

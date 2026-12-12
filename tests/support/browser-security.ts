@@ -1,3 +1,4 @@
+import { accessibility } from "./accessibility.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
@@ -60,7 +61,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 5/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 6/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -86,7 +87,7 @@ async function preview(browser: Browser) {
       style.maxInlineSize !== "none";
   }), "Reading typography must have comfortable line height and a bounded measure");
   assert.ok(await page.locator(".nk-touch-link").evaluateAll(elements =>
-    elements.length === 9 && elements.every(element => element.getBoundingClientRect().height >= 44)));
+    elements.length === 10 && elements.every(element => element.getBoundingClientRect().height >= 44)));
   // Exercise text resizing independently of browser zoom; no CSP exceptions.
   await page.setViewportSize({ width: 320, height: 900 });
   const resize = await page.evaluate(() => {
@@ -129,6 +130,7 @@ async function preview(browser: Browser) {
   await field.fill("Tiếng Việt — mẫu");
   assert.equal(await field.inputValue(), "Tiếng Việt — mẫu");
   await clear.click();
+  assert.ok(await field.evaluate(el=>el===document.activeElement));
   await page.waitForFunction(() => {
     const input = document.getElementById("preview-title");
     return input instanceof HTMLInputElement && input.value === "";
@@ -215,6 +217,7 @@ async function preview(browser: Browser) {
       await state.selectOption(value);
       await region.getByText(message, { exact: true }).waitFor();
       await region.getByRole("button", { name: "Trở về dữ liệu mẫu" }).click();
+      assert.ok(await state.evaluate(el=>document.activeElement===el));
       assert.equal(await state.inputValue(), "ready");
     }
   }
@@ -223,6 +226,7 @@ async function preview(browser: Browser) {
   assert.ok(await prev.isDisabled());
   await next.click();
   await reader.getByRole("heading", { name: "Chương 2 — Một tách trà" }).waitFor();
+  await page.waitForSelector("#reader-demo-chapter:focus");
   assert.ok(await next.isDisabled());
   await prev.click();
   await reader.getByRole("heading", { name: "Chương 1 — Hiên nhà" }).waitFor();
@@ -271,6 +275,7 @@ async function preview(browser: Browser) {
     assert.ok(await save.isDisabled());
     assert.equal(await draft.getAttribute("readonly"), "");
     await studio.getByRole("button", { name: "Tiếp tục bản nháp mẫu" }).click();
+    await page.waitForSelector("#studio-demo-draft:focus");
     assert.equal(await scenario.inputValue(), "ready");
     assert.equal(await draft.inputValue(), changed);
     assert.equal(await draft.getAttribute("readonly"), null);
@@ -280,6 +285,7 @@ async function preview(browser: Browser) {
   assert.ok(oldRevision);
   assert.equal(await draft.inputValue(), changed);
   await studio.getByRole("button", { name: "Thay bản nháp bằng phiên bản mẫu" }).click();
+  await page.waitForSelector("#studio-demo-draft:focus");
   assert.equal(await draft.inputValue(), oldRevision);
   await revision.selectOption("r2");
   assert.equal(await studio.getByTestId("studio-revision-text").textContent(), originalDraft);
@@ -561,6 +567,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const other = createServer((_, res) => res.end("sibling"));
 try {
   await preview(browser);
+  await accessibility(browser, "http://127.0.0.1:3100");
   origin = await listen(fixture);
   await exercise(browser, await listen(other));
 } finally {
