@@ -128,3 +128,7 @@ Require DESIGN_SYSTEM_INTEGRATION_OK and DESIGN_SYSTEM_ASSET_BASELINE alongside 
 ## Phase 06.2
 
 Run tests/library-catalog.test.ts with existing test suite on both OSes. Verify default/min/max page sizes, exact operation/cursor scope, no owner field, canonical UUIDs, metadata-only projection, foreign/parent/order/duplicate and lookahead rejection, exact Unicode/provenance bounds, UTF-8 serialized cap, and old catalog metadata regression. Preserve all existing UI/security/integration gates; these tests are pure contract checks, not SQL authorization or transport evidence.
+
+## Catalog read acceptance
+
+Run the existing two disposable PostgreSQL cycles and isolated Supabase CI. Require CATALOG_ACL_SCOPE_RESET_OK, CATALOG_PLAN_BOUNDS_OK, CATALOG_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_GENERATED_TYPES_OK. The rollback-only plan fixture measures projected keyset queries under the definer with 4096 rows per table. Preserve historical checks before the fourth migration. Require live session denials with zero catalog attempts, both login denials, CATALOG_LOGIN_RESTORED_OK, CATALOG_PAGING_RESET_OK and CATALOG_RESTORED_ZERO_R2_OK after independent recovery. Post-restore fixtures stay on the disposable target and outside the archive. See [06.3 boundaries](docs/phase-06-novel-library.md).

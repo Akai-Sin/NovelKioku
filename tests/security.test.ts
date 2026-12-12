@@ -4,13 +4,14 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
-test("the three reviewed migration contents remain unchanged", () => {
+test("the four reviewed migration contents remain unchanged", () => {
   const files = readdirSync("supabase/migrations").filter(path => path.endsWith(".sql")).sort();
   assert.deepEqual(files.map(path => createHash("sha256")
     .update(readFileSync("supabase/migrations/"+path,"utf8").replaceAll("\r\n","\n")).digest("hex")), [
     "b684e4b288be1c7119bcdc2646596073eed19b79e61ffaf535b06032fef363ef",
     "13a6914c8467ce26ce7c5745905be9ab66aff9eb74ad110c85867d8c21ee4102",
     "42892afb79cd9df99ac608ec2b5ac8061782b2acc510db619f7dd64ff7941020",
+    "292bc202cf50ab68396ae89115dfe71b0a425e171b55d29ff159a5da76eef44f",
   ]);
 });
 

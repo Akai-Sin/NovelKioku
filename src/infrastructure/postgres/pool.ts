@@ -9,6 +9,15 @@ export interface DatabaseConfig {
 }
 
 export function createPool(config: DatabaseConfig) {
+  return connect(config, "nk_server");
+}
+
+export function createCatalogPool(config: DatabaseConfig) {
+  if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
+  return connect(config, "nk_reader");
+}
+
+function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader") {
   const local = config.host === "127.0.0.1";
   if (
     typeof config.password !== "string" || !config.password.trim() ||
@@ -23,7 +32,9 @@ export function createPool(config: DatabaseConfig) {
     host: config.host,
     port: config.port,
     database: config.database,
-    user: "nk_server",
+    user,
+    ...(user === "nk_reader" ? { queue_timeout: 5, query_timeout: 5, cancel_timeout: 1,
+      connection: { statement_timeout: 4000, idle_in_transaction_session_timeout: 5000 } } : {}),
     password: config.password,
     ssl: local ? false : { rejectUnauthorized: true, servername: config.host },
     max: 1,

@@ -1,3 +1,4 @@
+import { verifyCatalog } from "./verify-catalog.ts";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
@@ -101,6 +102,10 @@ try {
     await assert.rejects(server.publish(token,chapter,null,text+"!","initial"),/IDEMPOTENCY_MISMATCH/);
     await assert.rejects(server.publish(token,chapter,first.id,text,"pending"),/REVISION_CONFLICT/);
     check(server.usage().putAttempts === 0 && server.usage().getAttempts === 2);
+    const calls = bucket.calls.length;
+    await verifyCatalog(auth, token, owner, catalog, password);
+    check(bucket.calls.length === calls);
+    console.log("CATALOG_RESTORED_ZERO_R2_OK");
     console.log("INDEPENDENT_CLEAN_RESTORE_OK",JSON.stringify({stagingMs:Math.round(performance.now()-retry),
       totalMs:Math.round(performance.now()-start),objects:objects.size,usage,server:server.usage(),
       rssMaxKiB:process.resourceUsage().maxRSS}));

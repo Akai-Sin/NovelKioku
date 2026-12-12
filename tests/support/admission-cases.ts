@@ -4,8 +4,9 @@ const encryption = { wrapping: ring(), fingerprints: ring() };
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
-import { createChapterServer } from "../../src/infrastructure/server.ts";
-import { createPool } from "../../src/infrastructure/postgres/pool.ts";
+import { createCatalogServer, createChapterServer } from "../../src/infrastructure/server.ts";
+import { decodeCatalog } from "../../src/infrastructure/postgres/catalog.ts";
+import { createCatalogPool, createPool } from "../../src/infrastructure/postgres/pool.ts";
 import { createAdmission } from "../../src/infrastructure/postgres/session.ts";
 import { synthetic } from "./r2-loopback.ts";
 
@@ -29,6 +30,12 @@ assert.throws(() => createPool({ ...database, password: " " }), /DATABASE_CONFIG
 assert.throws(() => createAdmission({ origin, apiKey: "sb_secret_fixture" }, owner), /ADMISSION_CONFIG/);
 assert.throws(() => createChapterServer({ encryption, admittedOwner: owner, bucket: synthetic, database,
   auth: { origin, apiKey: "sb_publishable_fixture" } }), /DATABASE_CONFIG/);
+const reader = createCatalogPool({ ...database, host, port: 5432 });
+assert.equal(reader.options.user, "nk_reader");
+assert.deepEqual(reader.options.ssl, { rejectUnauthorized: true, servername: host });
+await reader.end();
+assert.throws(() => createCatalogPool({ ...database, host, port: 6543 }), /DATABASE_CONFIG/);
+assert.throws(() => createCatalogServer({ auth, admittedOwner: owner, reader: { ...database, host, port: 5432 } }), /DATABASE_CONFIG/);
 const remote = createPool({ ...database, host, port: 5432 });
 try {
   assert.deepEqual(remote.options.ssl, { rejectUnauthorized: true, servername: host });
@@ -53,15 +60,25 @@ const requests = mock.method(globalThis, "fetch", async (url: string, init: Requ
   return respond(init.signal);
 });
 const admit = createAdmission(auth, owner);
+const catalog = createCatalogServer({ auth, admittedOwner: owner, reader: database });
+const query = { operation: "listNovels", pageSize: 1, cursor: null } as const;
+for (const frame of [[], [[]], [[null]], [["[]"]], [[Buffer.from([255])]], [[Buffer.from("null")]],
+  [[Buffer.from("[]"), 1]], [[Buffer.from("[]")], []], [[Buffer.from("[]".padEnd(524289))]]]) {
+  assert.throws(() => decodeCatalog(frame, query, owner));
+}
+assert.equal(decodeCatalog([[Buffer.from("[]".padEnd(524288))]], query, owner).bytes, 524288);
+await assert.rejects(catalog.read(valid, { ...query, owner }), /INVALID_CATALOG_REQUEST/);
 const server = createChapterServer({ encryption, auth, database, bucket: synthetic, admittedOwner: owner });
 try {
   for (const malformed of ["", "invalid", "a.b.c\n", "x".repeat(16385)]) {
+    await assert.rejects(catalog.read(malformed, query), /SESSION_REQUIRED/);
     await assert.rejects(admit(malformed), /SESSION_REQUIRED/);
   }
   assert.equal(requests.mock.callCount(), 0);
   assert.equal(await admit(valid), owner);
   for (const fields of [{ ...base, sub: randomUUID() }, { ...base, exp: now }, { ...base, exp: now + 3601 },
     { ...base, session_id: undefined }, { ...base, session_id: "bad" }, { ...base, iat: now + 120 }]) {
+    await assert.rejects(catalog.read(token(fields), query), /SESSION_REQUIRED/);
     await assert.rejects(admit(token(fields)), /SESSION_REQUIRED/);
   }
   for (const reply of [
@@ -76,10 +93,12 @@ try {
     () => Response.json({ ...profile, padding: "x".repeat(65536) }),
     () => new Response(Buffer.concat([Buffer.from(JSON.stringify(profile).slice(0,-1)+',"extra":"'),
       Buffer.from([255]),Buffer.from('"}')]),{headers:{"Content-Type":"application/json"}}),
+    () => new Response(null, { status: 401 }),
     () => new Response("SENSITIVE_MARKER", { status: 503 }),
     () => { throw new Error("SENSITIVE_MARKER"); },
   ]) {
     respond = reply;
+    await assert.rejects(catalog.read(valid, query), { message: "SESSION_REQUIRED" });
     await assert.rejects(server.read(valid, randomUUID()), { message: "SESSION_REQUIRED" });
     await assert.rejects(server.publish(valid, randomUUID(), null, "Thử", "key"), { message: "SESSION_REQUIRED" });
   }
@@ -102,6 +121,8 @@ try {
   assert.ok(performance.now()-started < 7500);
   assert.equal(server.usage().getAttempts + server.usage().putAttempts, 0);
 } finally {
+  assert.deepEqual(catalog.usage(), { attempts: 0, calls: 0, maxBytes: 0 });
+  await catalog.close();
   requests.mock.restore();
   await server.close();
 }

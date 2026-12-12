@@ -80,3 +80,13 @@ test("computed imports fail and comments and ordinary strings do not trigger imp
   const violations = inspectSource("src/modules/storage/example.ts", source);
   assert.deepEqual(violations.map((v) => [v.line, v.specifier]), [[3, "<computed>"], [4, "<computed>"]]);
 });
+
+test("catalog composition uses the existing private entry and pool boundary", () => {
+  assert.equal(boundaryRule("src/infrastructure/server.ts", "./postgres/catalog.ts"), undefined);
+  assert.equal(boundaryRule("src/infrastructure/postgres/catalog.ts", "./pool.ts"), undefined);
+  assert.ok(boundaryRule("src/infrastructure/postgres/catalog.ts", "postgres"));
+  for (const source of ["src/app/page.tsx", "src/modules/library/a.ts", "src/lib/project.ts"]) {
+    for (const target of ["server.ts", "postgres/catalog.ts", "postgres/pool.ts"])
+      assert.ok(boundaryRule(source, "@/infrastructure/" + target));
+  }
+});

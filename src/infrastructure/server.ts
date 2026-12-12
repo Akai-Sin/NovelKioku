@@ -69,3 +69,5 @@ export function createChapterServer(config: {
     },
   };
 }
+
+export { createCatalogServer } from "./postgres/catalog.ts";
