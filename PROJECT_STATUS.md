@@ -1,12 +1,12 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (7/8 verified, 03.7 accepted under revised R2 policy)
+- Current software phase: 03 — Database & Storage (8/8 verified, accepted for synthetic development on 2026-12-12)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 2/12
-- Verified overall milestone progress: 12% by roadmap weight
+- Accepted phases: 3/12
+- Verified overall milestone progress: 22% by roadmap weight
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -484,3 +484,10 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - Resumed from 4edb7d2. Added [owner snapshot and content compatibility checks](docs/phase-03-recovery.md) to the existing isolated probe with no runtime export, schema, role, route, dependency or workflow changes. The test-only reader uses the disposable administrator. The concurrent writer uses the authenticated server and restricted login.
 - Local Windows frozen install, lint, strict types, 99/99 tests, benchmark, low audit (clean), build and HTTP smoke passed. Docker unavailable locally. Await both CI jobs and the isolated PostgreSQL snapshot, preflight and content assertions. Phase 03 remains at 7/8 pending evidence. No manual R2 quota requirement or live operation.
+
+## Phase 03.8 acceptance and Phase 03 development closure — 2026-12-12
+
+- [CI 48994296248](https://github.com/Akai-Sin/NovelKioku/actions/runs/48994296248) at [20e1c87](https://github.com/Akai-Sin/NovelKioku/commit/20e1c87e570c70d12e111f530220dcb24e0af20a) passed on Windows and Ubuntu. Both passed frozen install, lint, strict typecheck, 99/99 tests with zero failures, cancellations or skips, storage benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Windows verified its environment and skipped Linux database gates. Ubuntu skipped Windows setup and passed both PostgreSQL 17.12 cycles, isolated migration history and replay, private types, publication concurrency, rollback, pool isolation, Auth, all three workflow probes, storage measurements, access controls and advisor checks. No failed gates.
+- RECOVERY_POSTGRES_SNAPSHOT_OK confirmed stable ordered history and heads across a concurrent authenticated server commit and fresh visibility afterward. Empty chapters were retained. Other owners and pending/conflicting objects were excluded. RECOVERY_PREFLIGHT_NO_IO_OK confirmed foreign, invalid, oversized and over-budget inputs failed before object reads. RECOVERY_IMMUTABLE_CONTENT_OK confirmed missing, tampered and truncated data rejection and retained old/new objects through signed loopback. No application privileges changed. See [compatibility, staging and rollback](docs/phase-03-recovery.md).
+- Accept 03.8 and close Phase 03 for synthetic development. All eight checklist items and roadmap migration, rollback, uniqueness, integrity, concurrency and Vietnamese storage benchmark gates have evidence. Prior isolated R2 evidence covers the adapter only. See [03.4](docs/phase-03-r2.md), [03.5](docs/phase-03-providers.md), [03.6 CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/48989283804) and [03.7 CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/48991036125). Account-wide R2 billing-period usage remains unverified under the approved telemetry exception. This run performed no live R2 operation.
+- Phase 03 is 8/8 (100%). Accepted development phases 3/12, weighted total 22%. Stop here. Phase 04 has not started. V1 is plaintext metadata only. Production authorization, hosted integration, encryption, independent clean restore and real-content readiness remain separate requirements.
