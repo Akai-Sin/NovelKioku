@@ -65,3 +65,19 @@ Illustrative workload (not provider entitlement): 10,000 chapters × 64 KiB × 3
 ## Orphan safety boundary
 
 No delete worker in Phase 02. Retain every pending reservation and committed object; a terminal conflicting reservation is only a candidate after a grace period, a durable reference check across current/draft/history/backup references, and exclusion of in-flight operations. Production must use a fenced state transition before deletion and must not allow the old request to recreate the object. Final retention and recovery rules require Phase 03/04/10 evidence. Never apply bucket-wide expiry to revisions.
+
+## Recorded benchmark evidence — CI 48936920526
+
+Both OSes passed; 30 samples per size, 5 warmup cycles; 30 object writes and 60 reads per size. Node 24.22.3 Linux, 24.23.0 Windows. Milliseconds, synthetic in-memory only.
+
+| Target | Linux publish p50/p95 | Linux read p50/p95 | Windows publish p50/p95 | Windows read p50/p95 |
+| --- | --- | --- | --- | --- |
+| 16 KiB | 0.090 / 0.124 | 0.029 / 0.037 | 0.142 / 0.203 | 0.044 / 0.057 |
+| 64 KiB | 0.264 / 0.425 | 0.087 / 0.125 | 0.392 / 0.879 | 0.150 / 0.457 |
+| 256 KiB | 1.164 / 1.565 | 0.425 / 0.857 | 1.612 / 2.722 | 0.659 / 1.282 |
+
+Audit gate passed with one low-severity advisory remaining. No provider performance inference.
+
+## ADR-004: recovery manifest prototype
+
+Version 1 is a metadata-only synthetic snapshot of committed revision references per chapter. Validate exact field sets, known version, unique chapter/revision IDs, bounded counts and byte lengths, canonical opaque object keys, hashes, current pointer membership and UTF-8 format. Verify each historical and current object sequentially by byte length and digest, rejecting missing, tampered or invalid UTF-8 data. No writes or deletion; no production routes. Single-owner restoration would bind a separately authenticated owner, never trust a supplied owner ID. Prototype limits are 10,000 chapters, 100,000 revisions and the existing 2 MiB per-body limit, not production caps. Validate input size before JSON parsing in any future endpoint. SHA-256 alone does not authenticate an untrusted manifest; real backup needs a reviewed authenticated encryption/integrity format, encrypted manifest, versioned keys and independent backup credentials. The full format must also cover catalog, ordering, revision lineage, drafts, covers, bookmarks, reading progress and consistent snapshot watermarks. Restore into an isolated target; verify all references and authorization before atomic publication. Test interruption, wrong key, tamper, missing historical object and rollback on a clean target. No claim of complete backup, data portability, or disaster recovery. Seven new synthetic tests pending CI.

@@ -7,6 +7,12 @@
 - Accepted phases: 0/12
 - Verified overall milestone progress: 0%
 
+## Latest consolidated status — 2026-12-12
+
+This section supersedes older cloud snapshots below. CI 48936920526 (747925a) passed on both OSes, including all 19 existing tests and benchmark. Supabase project NovelKioku now ACTIVE_HEALTHY in Singapore (ap-southeast-1), Free organization, no public tables. Vercel reports seven production-only variables (two Supabase public configuration names, five sensitive R2 variables), READY deployment, SSO enabled with deploymentType=all, and authenticated apex health HTTP 200. Both domains have valid DNS. R2 storage and backups remain private, APAC Standard, empty. Provider API access is not proof that production runtime credentials work. Prior project-chat reports record Vercel Hobby, 2FA, cache excess billing disabled, R2 budget alert and synthetic provider-level write/read/delete; those dashboard details are not independently reproduced here. Cloudflare billing scope is still missing and DNSSEC pending. No real content.
+
+Security remediation: Supabase Security Advisor initially returned two warnings on public.rls_auto_enable(). Verified it is the SECURITY DEFINER event trigger function backing ensure_rls; applied migration restrict_rls_auto_enable_execute to revoke EXECUTE from PUBLIC, anon and authenticated. Rechecked both role privileges=false, event trigger enabled, and advisor lints empty. No table/data changes or trigger removal. Runtime trigger execution and application RLS policies still require testing.
+
 ## Scope update — 2026-11-29
 
 Vietnamese translations only; Japanese original chapter content and bilingual editing/storage are excluded. Optional source provenance identifiers remain metadata. No existing content or schema migration is required at the Foundation stage. See ROADMAP.md for revised downstream deliverables. Phase weights and acceptance status are unchanged.
@@ -39,11 +45,11 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 
 ## Blockers
 
-Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project selection/provisioning remains pending. DNSSEC pending; www TLS/redirect verified HTTP 308. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
+Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project provisioning is complete; production runtime integration remains pending. DNSSEC pending; www TLS/redirect verified HTTP 308. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
 
 ## Next action
 
-Collect storage benchmark CI evidence, review architecture and recovery format, and resolve remaining provider entitlements and cost controls. No real content, paid provisioning or production integration.
+Verify recovery manifest tests, review architecture and remaining recovery requirements, and resolve provider entitlement/cost checks and safe runtime integration. No real content, paid provisioning or production integration.
 
 ## Foundation research update
 
@@ -59,10 +65,10 @@ Collect storage benchmark CI evidence, review architecture and recovery format, 
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
 - [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
 - [x] Finalize authorization and private content delivery design (ADR-003: authenticated server delivery; implementation pending)
-- [ ] Record synthetic latency, request counts and capacity estimates
-- [ ] Review recovery, portable format and acceptance evidence
+- [x] Record synthetic latency, request counts and capacity estimates (CI 48936920526; see architecture report)
+- [ ] Review recovery, portable format and acceptance evidence (committed-revision manifest prototype and tests added, CI pending; complete format and restore not implemented)
 
-Phase 02 checklist: 2/6 verified or documented (33.3%; weighted overall checklist progress approximately 6.8%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+Phase 02 checklist: 3/6 verified or documented (50%; weighted overall checklist progress 8.0%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
 
 ### Publication retry update
 
@@ -84,3 +90,9 @@ Phase 02 checklist: 2/6 verified or documented (33.3%; weighted overall checklis
 - R2 storage and backup buckets remain private, empty, APAC Standard, managed public URLs disabled and no custom domains. Five R2 environment variable names reported by Vercel, all sensitive and production-only; values not retrieved, changed, or tested. Credentials' scope and live S3 data-plane access not established. Cloudflare TLS settings unchanged; DNSSEC pending; billing read denied for missing scope. No new cloud resources or billing changes.
 - Supabase organization Free, project list empty. Vercel plan not returned by team API. No backend credentials or production data added.
 - ADR-003 selects authenticated server delivery. Added synthetic storage benchmark and CI step, plus illustrative capacity/request model and orphan safety boundary. Benchmark output pending new CI; no live latency or actual database storage measurement claimed.
+
+## Cross-thread consolidation and recovery prototype
+
+- User-approved Midnight Memory palette: background #0F172A, surface #1E293B, border #334155, primary #818CF8, secondary #A78BFA, text #E2E8F0, muted #94A3B8, identity gradient #6366F1 to #A78BFA. Design decision only, implementation belongs to Phase 05.
+- Research chat reports seven skill updates (novelkioku-chapter-import, codebase-design, novelkioku-storage-integrity, novelkioku-data-protection, threat-model, tdd, novelkioku-reader-quality); not a repository feature completion or independent installation verification.
+- Benchmark results recorded in architecture report. Versioned metadata-only recovery manifest validator and seven tests added. No live restore, encryption or cleanup worker. New CI pending. Foundation remains 9/10; no formal phase acceptance.
