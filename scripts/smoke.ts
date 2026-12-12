@@ -82,6 +82,16 @@ try {
   assert.equal(iconBytes.readUInt32BE(16), 192);
   assert.equal(iconBytes.readUInt32BE(20), 192);
   assert.deepEqual(iconBytes, readFileSync(new URL("../public/icon.png", import.meta.url)));
+  assert.match(html, /rel="icon"[^>]*href="\/favicon\.ico"/);
+  const favicon = await fetch(origin + "/favicon.ico", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.equal(favicon.status, 200);
+  assert.match(favicon.headers.get("content-type") ?? "", /image\/(?:x-icon|vnd\.microsoft\.icon)/i);
+  const icoBytes = Buffer.from(await favicon.arrayBuffer());
+  assert.deepEqual(icoBytes.subarray(0, 14), Buffer.from([0, 0, 1, 0, 1, 0, 192, 192, 0, 0, 1, 0, 32, 0]));
+  assert.equal(icoBytes.readUInt32LE(14), iconBytes.length);
+  assert.equal(icoBytes.readUInt32LE(18), 22);
+  assert.deepEqual(icoBytes.subarray(22), iconBytes);
+  assert.deepEqual(icoBytes, readFileSync(new URL("../public/favicon.ico", import.meta.url)));
 
   const health = await fetch(origin + "/api/health", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(health.status, 200);
