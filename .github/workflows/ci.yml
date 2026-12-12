@@ -38,6 +38,9 @@ jobs:
       - run: pnpm test
       - run: pnpm benchmark:storage
       - run: pnpm audit --audit-level low
+      - name: Verify isolated PostgreSQL schema drafts
+        if: runner.os == 'Linux'
+        run: bash scripts/check-postgres-drafts.sh
       # Synthetic, secret-free build inputs only; do not cache private runtime data.
       # PRs and non-main branches deliberately build without a persisted cache.
       - name: Cache Next.js build

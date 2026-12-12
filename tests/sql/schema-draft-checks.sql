@@ -1,0 +1,129 @@
+-- All fixtures and temporary grants roll back. No provider connection.
+BEGIN;
+DO $$ BEGIN
+  IF current_database() <> 'novelkioku_schema_test' THEN RAISE EXCEPTION 'Wrong database'; END IF;
+END $$;
+SET LOCAL search_path = novelkioku_private, pg_catalog;
+
+CREATE FUNCTION pg_temp.expect_error(statement text, expected_state text)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER AS $$
+DECLARE actual_state text;
+BEGIN
+  BEGIN
+    EXECUTE statement;
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS actual_state = RETURNED_SQLSTATE;
+    IF actual_state = expected_state THEN RETURN; END IF;
+    RAISE;
+  END;
+  RAISE EXCEPTION 'Expected SQLSTATE % but statement succeeded: %', expected_state, statement;
+END $$;
+
+-- Test IDs are fixed, synthetic UUIDs; no actual story text.
+INSERT INTO novels(owner_id, novel_id, title, source_ref) VALUES
+ ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000010','Dữ liệu mẫu','fixture-novel'),
+ ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000010','Dữ liệu mẫu','fixture-novel');
+INSERT INTO volumes(owner_id,novel_id,volume_id,position,title)
+ SELECT owner_id,novel_id,'00000000-0000-4000-8000-000000000020',1,'Tập mẫu' FROM novels;
+INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title)
+ SELECT owner_id,novel_id,volume_id,'00000000-0000-4000-8000-000000000030',1,'Chương mẫu' FROM volumes;
+INSERT INTO chapter_objects(owner_id,chapter_id,object_id,object_key,byte_length,sha256,format)
+ VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000030',
+ '00000000-0000-4000-8000-000000000040','revisions/00000000-0000-4000-8000-000000000040',0,repeat('a',64),'text/plain; charset=utf-8');
+INSERT INTO chapter_revisions(owner_id,chapter_id,revision_id,object_id,sequence_number)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000050',object_id,1 FROM chapter_objects;
+UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000050'
+ WHERE owner_id='00000000-0000-4000-8000-000000000001';
+INSERT INTO publish_requests(owner_id,chapter_id,request_id,reserved_revision_id,object_id,committed_revision_id,state)
+ SELECT owner_id,chapter_id,'request-1',revision_id,object_id,revision_id,'committed' FROM chapter_revisions;
+INSERT INTO draft_objects(owner_id,chapter_id,object_id,object_key,byte_length,sha256,format)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000060',
+ 'drafts/00000000-0000-4000-8000-000000000060',0,repeat('b',64),'text/plain; charset=utf-8' FROM chapter_revisions;
+INSERT INTO drafts(owner_id,chapter_id,draft_id,base_revision_id,object_id,version,state)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000070',
+ '00000000-0000-4000-8000-000000000050',object_id,1,'active' FROM draft_objects;
+INSERT INTO cover_objects(owner_id,novel_id,object_id,object_key,byte_length,sha256,media_type,width_px,height_px)
+ SELECT owner_id,novel_id,'00000000-0000-4000-8000-000000000080',
+ 'covers/00000000-0000-4000-8000-000000000080',1,repeat('c',64),'image/png',1,1
+ FROM novels WHERE owner_id='00000000-0000-4000-8000-000000000001';
+UPDATE novels SET cover_object_id='00000000-0000-4000-8000-000000000080'
+ WHERE owner_id='00000000-0000-4000-8000-000000000001';
+INSERT INTO reading_progress(owner_id,chapter_id,revision_id,locator_version,byte_offset,version)
+ SELECT owner_id,chapter_id,revision_id,1,0,1 FROM chapter_revisions;
+INSERT INTO bookmarks(owner_id,chapter_id,bookmark_id,revision_id,locator_version,byte_offset)
+ SELECT owner_id,chapter_id,'00000000-0000-4000-8000-000000000090',revision_id,1,0 FROM chapter_revisions;
+
+-- Exact SQLSTATE assertions: fail if an invalid write succeeds or fails for the wrong reason.
+SELECT pg_temp.expect_error($q$INSERT INTO novels(owner_id,novel_id,title,source_ref)
+ SELECT owner_id,'00000000-0000-4000-8000-000000000011',title,source_ref
+ FROM novels WHERE owner_id='00000000-0000-4000-8000-000000000001'$q$,'23505');
+SELECT pg_temp.expect_error($q$UPDATE volumes SET position=0$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000050'
+ WHERE owner_id='00000000-0000-4000-8000-000000000002'$q$,'23503');
+SELECT pg_temp.expect_error($q$UPDATE chapter_objects SET object_key='invalid'$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE chapter_objects SET byte_length=2097153$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE chapter_revisions SET parent_revision_id=revision_id$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE publish_requests SET state='pending'$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE publish_requests SET committed_revision_id=NULL$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE draft_objects SET object_key='invalid'$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE drafts SET version=0$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE drafts SET state='invalid'$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE novels SET cover_object_id='00000000-0000-4000-8000-000000000080'
+ WHERE owner_id='00000000-0000-4000-8000-000000000002'$q$,'23503');
+SELECT pg_temp.expect_error($q$UPDATE cover_objects SET width_px=4096,height_px=4096$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE reading_progress SET byte_offset=-1$q$,'23514');
+SELECT pg_temp.expect_error($q$UPDATE bookmarks SET locator_version=2$q$,'23514');
+SELECT pg_temp.expect_error($q$INSERT INTO bookmarks(owner_id,chapter_id,bookmark_id,revision_id,locator_version,byte_offset)
+ SELECT '00000000-0000-4000-8000-000000000002',chapter_id,bookmark_id,revision_id,locator_version,byte_offset FROM bookmarks$q$,'23503');
+
+-- All eleven tables must be protected; API roles have neither schema nor table access.
+DO $$
+DECLARE tbl record; role_name text; privilege_name text; checked integer := 0;
+BEGIN
+  FOR tbl IN SELECT c.oid,c.relname,c.relrowsecurity FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='novelkioku_private' AND c.relkind='r'
+  LOOP
+    checked := checked + 1;
+    IF NOT tbl.relrowsecurity THEN RAISE EXCEPTION 'RLS disabled: %',tbl.relname; END IF;
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+      IF has_schema_privilege(role_name,'novelkioku_private','USAGE') THEN
+        RAISE EXCEPTION 'Unexpected schema usage: %',role_name;
+      END IF;
+      FOREACH privilege_name IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] LOOP
+        IF has_table_privilege(role_name,tbl.oid,privilege_name) THEN
+          RAISE EXCEPTION 'Unexpected privilege: % % %',role_name,tbl.relname,privilege_name;
+        END IF;
+      END LOOP;
+    END LOOP;
+  END LOOP;
+  IF checked <> 11 THEN RAISE EXCEPTION 'Expected 11 tables, got %',checked; END IF;
+END $$;
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN
+  BEGIN
+    PERFORM 1 FROM novelkioku_private.novels;
+    RAISE EXCEPTION 'Unexpected direct access';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
+-- Isolate RLS from grants: even a probe with SELECT/INSERT grants sees no
+-- rows and cannot insert without policies. These temporary grants roll back.
+GRANT USAGE ON SCHEMA novelkioku_private TO novelkioku_rls_probe;
+GRANT SELECT, INSERT ON novelkioku_private.novels TO novelkioku_rls_probe;
+SET LOCAL ROLE novelkioku_rls_probe;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM novelkioku_private.novels) THEN
+    RAISE EXCEPTION 'Default-deny RLS leaked rows';
+  END IF;
+  BEGIN
+    INSERT INTO novelkioku_private.novels(owner_id,novel_id,title)
+    VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000099','Mẫu');
+    RAISE EXCEPTION 'Default-deny RLS allowed insert';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+ROLLBACK;

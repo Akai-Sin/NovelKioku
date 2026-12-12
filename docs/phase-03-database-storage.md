@@ -26,3 +26,7 @@ Current: 03.1 metadata schema review and migration/constraint design. See [initi
 ## 03.1 increment — 2026-12-12
 
 Catalog tests verified in CI 48956876564. Expanded eleven-relation design uses the core SQL draft followed by the [extension draft](schema/phase-03-extension-draft.sql). Added revision-bound locator contract and six synthetic tests; see [metadata model](phase-03-metadata-model.md). No generated migration, SQL execution or live provider integration yet. Next: verify CI and prepare isolated PostgreSQL migration, constraint and rollback/reapply checks. 0/8 verified.
+
+## Isolated PostgreSQL draft validation gate
+
+The existing Linux quality job now invokes scripts/check-postgres-drafts.sh against a fresh runner-local PostgreSQL cluster. Minimal test-only auth.users and role fixtures are defined in tests/sql/schema-test-bootstrap.sql. Core and extension drafts are applied, checked using tests/sql/schema-draft-checks.sql, and explicitly reversed using tests/sql/schema-draft-rollback.sql; repeat twice. The runner has no remote project credentials. No changes to real auth, provider resources or data. SQLSTATE, default-deny grants/RLS and rollback assertions are pending CI. This is draft validation only, not a generated Supabase migration or full 03.2 acceptance. See PROJECT_STATUS.md for verified evidence.
