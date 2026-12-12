@@ -60,11 +60,12 @@ cli migration list
 echo SUPABASE_HISTORY_REPLAY_OK
 # Only schema definitions from this disposable migrated database. No data or connection settings.
 cli gen types --lang typescript --schema novelkioku_private > "$work/private.ts"
-grep -q 'novelkioku_private:' "$work/private.ts"
-grep -q 'publication:' "$work/private.ts"
 echo NK_TYPES_BEGIN
 cat "$work/private.ts"
+echo
 echo NK_TYPES_END
+grep -q novelkioku_private "$work/private.ts"
+grep -q publication "$work/private.ts"
 {
   echo "CREATE TEMP TABLE nk_isolated_stack (id int);"
   cat "$root/tests/sql/publication-rollback.sql" "$root/tests/sql/migration-history-checks.sql"

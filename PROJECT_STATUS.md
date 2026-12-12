@@ -360,3 +360,5 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 ## Phase 03.5 — private schema type generation
 
 - Codex resumed from 2da58c0. Generate TypeScript definitions for review in the existing isolated Supabase check after migration history and replay. CLI 3.6.0 targets local by default. No hosted database or Data API exposure. No phase credit pending review, adapter implementation and verification.
+
+- [CI 48985963745](https://github.com/Akai-Sin/NovelKioku/actions/runs/48985963745) at `5a66fb0` failed on Ubuntu. Both OS passed frozen install, lint, typecheck, 90 tests, benchmark and low audit (clean). Windows build and smoke passed, Linux-only checks skipped. Ubuntu skipped Windows setup, passed PostgreSQL 17.12 twice and isolated history/replay. CLI reported unformatted TypeScript, then the formatting-sensitive grep gate failed before schema review, publication, access, advisors, cache, build and smoke. Check names independent of formatting and review actual output before accepting. Phase 03 remains 4/8.
