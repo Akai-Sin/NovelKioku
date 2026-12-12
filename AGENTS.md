@@ -1,5 +1,7 @@
 # NovelKioku engineering instructions
 
+Read [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [HANDOFF.md](HANDOFF.md) alongside [ROADMAP.md](ROADMAP.md) and the latest [PROJECT_STATUS.md](PROJECT_STATUS.md) when starting or resuming work. The root guides are entry points to existing detailed policies; AGENTS.md remains the canonical rule file and actual CI/PROJECT_STATUS.md remain the source of verified progress.
+
 - Follow NovelKioku Development Plan. Work on the current software phase and its documented parallel infrastructure track only; do not silently expand scope.
 - Store Vietnamese translations only. Do not persist Japanese original chapter text, bilingual documents or source revisions in any storage, cache, search index, backup, log or export. Translation Studio edits Vietnamese text only. Optional source URLs or external identifiers may be retained as provenance metadata; never fetch or retain source text as part of this workflow.
 - Privacy, security, data portability, and performance are requirements. Cloud infrastructure must target zero recurring service charges throughout development and long-term operation (registered domain fees excluded). Design within legitimate free quotas; monitor usage, reserve headroom, and stop or defer nonessential work before exhaustion. Do not activate paid services or automatic upgrades. If a free plan becomes inadequate, report the blocker and evaluate compliant free alternatives before proceeding.

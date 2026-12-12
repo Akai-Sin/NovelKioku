@@ -52,11 +52,17 @@ On Windows, you can run `powershell -NoProfile -File .\scripts\check-env.ps1` fr
 Open the [local landing page](http://localhost:3000). The [`/api/health`](http://localhost:3000/api/health) endpoint confirms that the application process is running. Press `Ctrl+C` to stop the server.
 
 ```sh
-pnpm audit --audit-level high
+pnpm audit --audit-level low
 pnpm check
 ```
 
 `pnpm check` runs linting, type checks, tests, a production build, and HTTP smoke tests. Keep port `3100` free for the temporary local server used by the smoke tests. CI runs on Linux and Windows. [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions)
+
+## Developer documentation
+
+[Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Codex handoff](HANDOFF.md) · [Engineering rules](AGENTS.md)
+
+These root guides link to the detailed architecture, test gates and current project status.
 
 ## Content and privacy
 

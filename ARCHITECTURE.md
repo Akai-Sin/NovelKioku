@@ -1,0 +1,54 @@
+# NovelKioku — Architecture
+
+This is the root architecture entry point for contributors and Codex. Read [AGENTS.md](AGENTS.md) first; the [architecture standard](docs/architecture-standard.md) is the detailed engineering policy. [ROADMAP.md](ROADMAP.md) defines planned scope and [PROJECT_STATUS.md](PROJECT_STATUS.md) records verified implementation status. Historical design documents are not proof of current deployment.
+
+## System overview
+
+NovelKioku is a private Vietnamese web-novel translation library, reader and translation editor. The source repository is public; library data and access remain private. Store Vietnamese translations only, with optional source provenance metadata, never Japanese chapter bodies or bilingual content.
+
+| Layer | Technology and responsibility |
+| --- | --- |
+| Presentation | Next.js App Router, React, TypeScript/TSX, CSS/Tailwind; thin pages and route handlers |
+| Application/domain | Strict TypeScript modules and provider-neutral storage ports |
+| Metadata | Supabase PostgreSQL 17.12 baseline; owner-scoped catalog, revision history, pointers, requests and reading metadata |
+| Content | Private Cloudflare R2; immutable chapter/revision objects and planned covers |
+| Hosting | Vercel; Cloudflare DNS for novelkioku.com; GitHub for source and CI |
+| Authentication | Server-verified Supabase identity; authorization before accessing metadata or objects |
+
+The target is a feature-based modular monolith, not microservices. Library, Reader, Translation Studio, search/offline and recovery capabilities are introduced in roadmap order. Current source is a development preview with server-side provider components, not a released data-serving application.
+
+## Source map and dependency direction
+
+- [src/app/](src/app/): presentation and demo/health endpoints; no private data API yet.
+- [src/modules/storage/](src/modules/storage/): domain contracts, ChapterService, validation, bounded reads and recovery contracts.
+- [src/infrastructure/postgres/](src/infrastructure/postgres/): generated private-schema types, runtime validation, restricted database adapter, pool and Auth session verification.
+- [src/infrastructure/r2/](src/infrastructure/r2/): conditional immutable object writes and bounded reads.
+- [src/infrastructure/server.ts](src/infrastructure/server.ts): designated server-only composition boundary.
+- [supabase/migrations/](supabase/migrations/): reviewed PostgreSQL migrations.
+- [tests/](tests/) and [scripts/](scripts/): synthetic fixtures and verification tooling; never production dependencies.
+
+Domain modules must not import infrastructure, UI, other feature internals or unreviewed external packages. Infrastructure must not import app code; shared code cannot depend on higher layers. Only the documented server composition may wire storage, database and R2 together. App code must not import these providers until a reviewed boundary change permits the required integration. Follow [architecture boundary tests](tests/architecture-boundaries.test.ts) and the Phase 03.5 boundary in the detailed standard.
+
+## Data flow and trust boundaries
+
+1. Verify the server-side user identity; never trust a client-supplied owner ID or editable metadata.
+2. Resolve the owner-scoped chapter and revision through the metadata port. For publication, reserve a durable request with an immutable fingerprint and expected base revision.
+3. Commit the reservation before object I/O. Use conditional R2 creation, bounded readback and exact digest/length/UTF-8 validation. Never overwrite differing bytes.
+4. In a separate short transaction, finalize only after verified readback; atomically append history, advance the head and record the outcome. Reuse the same request identity on ambiguous outcomes. Do not hold database locks during object I/O.
+5. Keep private delivery authenticated and fail closed; never expose object keys as credentials, browser secrets or private RPC. Test-only providers must never become production fallbacks.
+
+The current restricted database adapter uses a server-verified UUID, transaction-local role and owner settings, parameter binding and bounded retries. The owner setting is not itself authentication. Maintain pool isolation, least privilege and deny-by-default policies. See [publication protocol](docs/phase-03-publication.md), [R2 adapter](docs/phase-03-r2.md) and [server integration](docs/phase-03-providers.md).
+
+## Language, security and operational constraints
+
+Use strict TypeScript by default for application code, API, domain logic, providers, tests and Node tooling. SQL, CSS, JSON/YAML, platform shell tooling and required JavaScript tool configuration are valid exceptions. Document necessary or measured alternatives; do not rewrite accepted migrations for language statistics. Use the pinned Node/pnpm baselines, reviewed dependencies and committed lockfile. Preserve AGPL-3.0-only and third-party license requirements.
+
+Target zero recurring service charges excluding the registered domain; verify actual free allowances and retain headroom. R2 is metered, and alerts are not hard spending caps. No paid changes or production resources without approval. No secrets or real translations in public source, logs, previews, artifacts or fixtures. Do not import real data before authentication, authorization, encryption and independent recovery are verified. Integrity hashes are not encryption. Portable exports and verified restore remain required.
+
+## Design and implementation references
+
+- [Phase 02 architecture decisions](docs/phase-02-system-architecture.md) and [acceptance scope](docs/phase-02-acceptance.md)
+- [Phase 03 execution checklist](docs/phase-03-database-storage.md) and [metadata model](docs/phase-03-metadata-model.md)
+- [Testing](TESTING.md) and [Codex handoff](HANDOFF.md)
+
+Update the relevant detailed architecture policy and tests when changing a boundary; record evidence in PROJECT_STATUS.md. Do not treat planned features as implemented.

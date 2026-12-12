@@ -1,0 +1,60 @@
+# NovelKioku — Testing
+
+This is the root testing guide. [AGENTS.md](AGENTS.md) defines mandatory rules; [.github/workflows/ci.yml](.github/workflows/ci.yml) is the executable CI definition. [PROJECT_STATUS.md](PROJECT_STATUS.md) records actual results. Never report an unrun or skipped gate as passing.
+
+## Local quality checks
+
+Use Git, Node 24 and pnpm 11.29.0 (see package.json, .node-version and .nvmrc). On Windows verify the environment with PowerShell after installing pnpm:
+
+```powershell
+./scripts/check-env.ps1
+```
+
+From the repository root, run the same common gates used by CI:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm benchmark:storage
+pnpm audit --audit-level low
+pnpm build
+pnpm smoke
+```
+
+Use a clean, synthetic environment. Keep local port 3100 available for smoke checks. The package shortcut `pnpm check` does not include frozen install, storage benchmark, dependency audit or database integration checks. A green shortcut is not full acceptance.
+
+| Gate | Scope |
+| --- | --- |
+| Lint/typecheck | ESLint with zero warnings; strict TypeScript and generated Next.js types |
+| Unit and contract tests | Node test runner, storage, metadata, read budgets, revisions, architecture boundaries, provider validation and recovery contracts |
+| Benchmark | Synthetic storage timings and counts; not live cloud performance |
+| Audit | Low-severity dependency advisory gate; not a complete security audit |
+| Build and smoke | Production build, loopback health and homepage, headers, icon and client chunk checks |
+| Database baseline | Disposable PostgreSQL 17.12, checksum/constraints, scoped privileges and rollback/reapply |
+| Full isolated stack | Supabase history/replay, generated private-type drift, publication concurrency/rollback, identity/pool reuse, Auth, access and security advisors |
+
+## Database and provider checks
+
+Linux CI always runs the pinned PostgreSQL baseline container without networking. The full disposable Supabase gate runs on manual workflow dispatch or relevant database/provider/test/dependency changes; see the actual workflow path filter. Windows skips Linux database steps by design. Ubuntu skips Windows environment verification.
+
+[scripts/check-supabase.sh](scripts/check-supabase.sh) is CI-only and creates an unlinked disposable stack with CLI 3.6.0; do not spoof GITHUB_ACTIONS to run it locally. Codex may prepare explicitly isolated local tests following [publication](docs/phase-03-publication.md), [provider integration](docs/phase-03-providers.md) and the current [Phase 03 checklist](docs/phase-03-database-storage.md). Read the actual script and CLI help before executing. Never target a hosted database, run destructive reset/rollback against existing data, or expose a private schema just to generate types. Keep both accepted migrations unchanged unless a new reviewed migration is required.
+
+Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 transport and separately authorized actual R2 tests. Live R2 work needs explicit isolated test/cleanup authorization, scoped private credentials and verified free-quota headroom. Do not use production buckets or real content. The prior live adapter test is not evidence for a newly changed end-to-end workflow.
+
+## Regression and acceptance checklist
+
+- Use synthetic Vietnamese UTF-8 fixtures and exact byte comparisons. Add positive, negative and boundary tests for changes.
+- Verify identity, owner scoping, cross-owner denial, immutable history, idempotent replay, conflicting payloads, concurrent writes, ambiguous outcomes, rollback and connection reuse.
+- Verify bounded streams and retries, missing versus denied objects, integrity failure, timeout and no pointer advance on failed readback.
+- Preserve server-only boundaries, no browser credentials or test fallback, and no public private-data routes. Verify generated types against reviewed schema and runtime validation.
+- Measure quota, latency, recovery and encrypted restore separately when their roadmap acceptance requires them. Never credit a later milestone on unit tests alone.
+
+## CI discipline and reporting
+
+Develop on main before official release. Check all current CI runs before a push; do not start another while one is active, and do not cancel active runs to bypass this rule. Use existing read-only CI; no privileged untrusted PR execution. A manual dispatch is appropriate only when required and no run is active. Do not add CI jobs to bypass the CLI handoff rule.
+
+After every completed run (including failure or cancellation), reconcile PROJECT_STATUS.md with the tested commit and run link, each OS and relevant gate, test counts, audit, skipped steps, failures, limitations, verified progress and next action. Combine the update with the next substantive change when appropriate. A strictly status-only report may use [skip ci]; substantive documentation, rule, source, dependency and workflow changes must use normal CI. If checks fail, diagnose and fix the failure before advancing; record what actually ran.
+
+See [architecture](ARCHITECTURE.md), [handoff](HANDOFF.md), and [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions).
