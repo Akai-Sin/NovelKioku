@@ -30,3 +30,7 @@ The public source repository already exists. The deployed library and its data r
 Import the public repository into Vercel Hobby, choose Next.js, Node 24 and pnpm, use the committed lockfile. Deploy demo-only content. Test `/` and `/api/health`. Production data and credentials are prohibited until the security and recovery gates pass. Repository visibility and noindex do not secure a deployed URL. Do not expose real data, credentials or private metadata in source, issues, CI logs or artifacts.
 
 See `ROADMAP.md`, `PROJECT_STATUS.md`, and `docs/phase-01-foundation.md`.
+
+## Official domain
+
+`novelkioku.com` is the official domain, managed through Cloudflare DNS and attached to the Vercel project `novelkioku`. Only the Foundation demo may be exposed until application authentication and recovery gates pass. Do not publish private content on any deployment. Verify DNS and HTTPS independently before declaring the custom domain operational.

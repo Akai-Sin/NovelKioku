@@ -36,3 +36,11 @@ Pending local install with Node 24, lockfile generation, dependency review, qual
 
 - Run [48915893594](https://github.com/Akai-Sin/NovelKioku/actions/runs/48915893594) succeeded on Linux and Windows, including high-severity audit, build and HTTP smoke checks. The generated lockfile is now committed and temporary regeneration removed. A subsequent frozen-only run is required.
 - User-approved book-and-stars artwork integrated as a web-optimized 192x192 transparent PNG with browser and Apple touch metadata. HTTP smoke checks extended to verify metadata, PNG response and dimensions. New CI results pending. No PWA installability or deployed preview is claimed.
+
+## Frozen CI and cloud verification — 2026-12-12
+
+- [Run 48917932210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48917932210), commit `21ce2d6`: both Linux and Windows passed frozen install, lint, typecheck, unit tests, high-severity audit, build and HTTP smoke including approved icon checks.
+- Vercel project `novelkioku` has READY production and protected preview deployments of the same commit. Authenticated preview requests returned HTTP 200 for `/` (NovelKioku, DEVELOPMENT PREVIEW and icon metadata present) and `/api/health` (`{"status":"ok","stage":"foundation"}`). No deployment protection was disabled.
+- Cloudflare zone `novelkioku.com` Active / Free Website. Vercel domain was attached and verified but DNS was misconfigured with no apex records. Added DNS-only apex A records `216.198.79.1` and `64.29.17.1` (Vercel rank-1 recommendations); reread both and confirmed Vercel `misconfigured=false`, no conflicts. Custom-domain HTTPS requests not verified yet. No www record created. Rollback: remove only these two added records if a DNS rollback is required.
+- Supabase organization Free, no projects; R2 not activated (Cloudflare API code 10042). Vercel plan unavailable from connector. No billing or persistent data resources created. No real content or application authentication claimed.
+- Keep Phase 01 open until the remaining cloud-readiness checks are resolved; do not silently advance to Phase 02.

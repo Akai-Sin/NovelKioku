@@ -17,6 +17,10 @@
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
+## Official domain — 2026-12-12
+
+Use `novelkioku.com` as the official domain with Cloudflare DNS and Vercel hosting. Foundation verifies the demo deployment, DNS and HTTPS; application-level authentication remains a later security gate. No real content before security and recovery verification. Do not activate paid services automatically.
+
 ## Repository visibility — 2026-12-12
 
 The source repository is public; the deployed personal library, user metadata, chapter content, credentials and backups remain private. Keep public CI secret-free and read-only for untrusted contributions. Public source does not imply a public app or an open-source license.
