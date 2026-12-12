@@ -72,3 +72,7 @@ CI 48962893681 passed the PostgreSQL 18.7 baseline, real local Supabase 17.12 mi
 - A pre-commit exception preserved the previous pointer, history and pending request. A discarded commit response was recovered by request ID. The same request key remained independent across owners and chapters. Direct API-role access and private RPC routing were denied. The test server identity exercised the positive path. Hosted authentication, actual R2 readback and later security and recovery gates remain open.
 
 Current checklist 3/8 (37.5%), weighted roadmap checklist 15.75%, formally accepted phases 2/12 (12%). No hosted apply or production upgrade. Retain the existing advisor gate until a verified replacement is reviewed.
+
+## 03.4 private R2 adapter handoff — 2026-12-12
+
+03.3 acceptance confirmed by CI 48965776210 and follow-up CI 48966027293. Current PostgreSQL baseline is 17.12. Continue with [03.4 Codex handoff](phase-03-04-codex-handoff.md); review the private S3 adapter design and execute implementation/testing in the CLI environment only after user handoff. No provider write, dependency installation or adapter implementation in this increment. Actual R2 test requires approved isolated resources and quota headroom. Phase 03 remains 3/8 (37.5%), weighted checklist 15.75%, formally accepted 2/12 (12%).
