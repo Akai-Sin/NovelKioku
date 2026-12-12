@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (6/8 verified, 75% of Phase 04, 31% weighted development overall)
+- Current software phase: 04 — Security & Encryption (7/8 verified, 87.5% of Phase 04, 32.5% weighted development overall)
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -631,3 +631,11 @@ Ubuntu CI milliseconds, 30 samples, no network or billing estimate.
 ## Phase 04.7 — isolated implementation awaiting CI
 
 Started from 0176b1a after successful CI 49002926279 recorded above. Added the [bounded recovery drill](docs/phase-04-independent-recovery.md), encrypted manifest, separate key packet, independent target project, negative tests and staging rollback. No migrations or production permissions changed. Windows local Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict types, 102/102 tests (zero skipped or cancelled), storage and crypto benchmarks, clean low audit, build, HTTP and Chrome 159.0.8154.59 smoke. No Windows database run. Await Ubuntu clean restore and both OS jobs. No credit yet, Phase 04 at 6/8 and weighted development 31%.
+
+## Phase 04.7 — Independent Encrypted Recovery accepted at isolated scope
+
+- [CI 49004874168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49004874168) passed on 3da0fc4a47f65205d5d1e9feaf27b1d6a65ab442. Both OSes passed frozen install, lint, strict types, 102/102 tests each (zero failed, cancelled or skipped), storage and envelope benchmarks, clean low audit, build, HTTP and actual Chrome smoke (Ubuntu 158.0.8127.88, Windows 158.0.8127.108). Windows environment passed. Only expected platform skips were Windows setup on Ubuntu and Linux database steps on Windows.
+- Ubuntu passed both PostgreSQL 17.12 cycles, isolated Supabase history, replay, rollback, generated types, effective grants, RLS and reset checks, authorization, workflow, historical recovery, encrypted integrity, rotation, concurrency and conflict probes. CIPHER_ACL_RLS_RESET_OK appeared five times including the new empty target.
+- INDEPENDENT_CAPTURE_OK verified a fenced synthetic owner with one novel, one volume, three chapters including an empty chapter, eight requests, five commits, seven present encrypted objects and one absent pending upload. Capture took 109 ms and eight GETs for 802 NKCE bytes. The encrypted manifest was 8,233 bytes and encrypted packet 617 bytes (8,850 combined, 8,048 overhead excluding checkpoint). Source process peak RSS was 144,952 KiB including earlier probes. Source projection and inventory remained unchanged.
+- Source process exited and the source stack stopped before the separate empty project applied the same three migrations. INDEPENDENT_QUARANTINE_ROLLBACK_OK covered a denied second PUT after one readback and forced SQL rollback after seven PUTs and eight GETs. INDEPENDENT_CLEAN_RESTORE_OK confirmed fresh successful staging with seven PUTs and eight GETs, 802 bytes each way. The restricted server made two additional GETs (209 bytes) and zero PUTs. The successful retry through server verification took 265 ms, total target process drill 751 ms including failed attempts and fresh Auth, excluding stack startup. Peak RSS 138,512 KiB. Matching UUID with new credentials, prior key versions, BOM/CRLF, lineage, absent/present pending decisions, conflict and idempotent replay verified. Signed SDK loopback only. Small fixture measurements are not a hosted recovery objective.
+- [Procedure and limits](docs/phase-04-independent-recovery.md). Phase 04 is 7/8 (87.5%), weighted development 32.5%, fully accepted phases 3/12 (22% weight). Stop here pending separate scope for 04.8. Independent production location, owner-held offline keys, trusted freshness checkpoint, production operator identity, hosted security and Phase 10 automation remain open. No hosted changes, real data or live R2 operations.
