@@ -31,7 +31,7 @@ test("TypeScript is the primary language in application, test and script directo
   // A future justified JavaScript exception must be explicitly reviewed and allowlisted here.
   const exceptions = new Set<string>();
   for (const directory of ["src", "tests", "scripts"]) {
-    const files = readdirSync(new URL("../" + directory + "/", import.meta.url), { recursive: true });
+    const files = readdirSync(new URL("../" + directory + "/", import.meta.url), { encoding: "utf8", recursive: true });
     for (const file of files) {
       const path = directory + "/" + file.replaceAll("\\", "/");
       if (/\.(?:js|jsx|mjs|cjs)$/i.test(path)) {
