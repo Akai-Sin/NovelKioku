@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (3/8 verified, 37.5% of Phase 04, 26.5% weighted development overall)
+- Current software phase: 04 — Security & Encryption (4/8 verified, 50% of Phase 04, 28% weighted development overall)
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -561,3 +561,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 ## Phase 04.4 — [CI 48999505251](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999505251) on 450e805 failed
 
 Both jobs passed frozen install, lint, strict typecheck, 100/100 tests each (zero cancelled or skipped), storage benchmark, clean low audit and build. Ubuntu passed both PostgreSQL cycles, isolated Supabase history, replay, access, private types, owner and role checks, recovery and smoke with Chrome 158.0.8127.88. Windows environment passed but smoke failed at the immediate naturalWidth assertion before the session suite. Windows skipped Linux DB steps and cache/setup-node post steps, Ubuntu skipped Windows setup. Waited for completion. Scroll the lazy preview icon into view, await decode and require both 192px dimensions. Full Windows local gates passed again with Chrome 159.0.8154.59. Await both jobs on the fix. Phase 04 remains 3/8, weighted development 26.5%.
+
+## Phase 04.4 — Browser & HTTP Security accepted at isolated scope
+
+- [CI 48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) succeeded on 8a77acb2d9faec2de6cd7e463b118728654c8ab1. Windows and Ubuntu each passed frozen install, lint, strict typecheck, 100/100 tests (zero failed, cancelled or skipped), benchmark, clean low audit, production build, HTTP/icon and browser smoke including BROWSER_CSP_NEXT_OK and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. Chrome 158.0.8127.108 on Windows and 158.0.8127.88 on Ubuntu. Windows environment passed. Only expected platform skips (Linux database steps on Windows and Windows setup on Ubuntu).
+- Ubuntu passed both PostgreSQL 17.12 baseline/rollback cycles, isolated SUPABASE_HISTORY_REPLAY_OK, SUPABASE_PRIVATE_TYPES_OK, SUPABASE_ACCESS_OK, four role/RLS checks, login denials, pool/request isolation, verified owner, server scope and recovery snapshot/preflight/content checks.
+- Verified dynamic preview CSP and [synthetic browser protocol](docs/phase-04-browser.md). Hosted session custody, shared abuse limits, real provider callbacks, TLS and independent recovery readiness remain outstanding. No production private route, real data or cloud writes. Phase 04 at 4/8 (50%), weighted development 28%, fully accepted phases 3/12 (22% weight). Stop here. Phase 04.5 requires separate scope. Status-only synchronization.
