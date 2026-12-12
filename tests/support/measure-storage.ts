@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { createChapterServer } from "../../src/infrastructure/server.ts";
+import type { createChapterServer } from "./legacy-server.ts";
 import type { loopback } from "./r2-loopback.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
 

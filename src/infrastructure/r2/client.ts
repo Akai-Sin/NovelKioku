@@ -198,6 +198,24 @@ class PrivateContent implements ChapterContentPort {
   async putImmutable(key: string, bytes: Uint8Array, caller?: AbortSignal): Promise<void> {
     checkKey(key);
     if (!(bytes instanceof Uint8Array) || bytes.byteLength > MAX_CHAPTER_BYTES) throw new Error("CONTENT_TOO_LARGE");
+    return this.#write(key, bytes, false, caller).then(() => undefined);
+  }
+
+  async getEnvelope(key: string, length: number) {
+    checkKey(key);
+    if (!Number.isInteger(length) || length < 82 || length > MAX_CHAPTER_BYTES + 82)
+      throw new Error("INVALID_CONTENT_READ_LIMIT");
+    return this.#run(undefined, total => this.#read(key, length, total));
+  }
+
+  async createEnvelope(key: string, bytes: Uint8Array) {
+    checkKey(key);
+    if (!(bytes instanceof Uint8Array) || bytes.length < 82 || bytes.length > MAX_CHAPTER_BYTES + 82)
+      throw new Error("INVALID_ENVELOPE");
+    return this.#write(key, bytes, true);
+  }
+
+  async #write(key: string, bytes: Uint8Array, encrypted: boolean, caller?: AbortSignal) {
     return this.#run(caller, async total => {
       const snapshot = Buffer.from(bytes);
       const created = await retry(total, caller, this.#attemptMs, async signal => {
@@ -211,16 +229,18 @@ class PrivateContent implements ChapterContentPort {
           if (response.$metadata.httpStatusCode !== 200) throw new StorageError("R2_INVALID_RESPONSE");
           return true;
         } catch (error) {
-          if (status(error) !== 412) throw error;
+          if (status(error) !== 412 || (encrypted && (!(error instanceof Error) || error.name !== "PreconditionFailed"))) throw error;
           this.#usage.preconditions++;
           return false;
         }
       });
-      if (created) return;
+      if (encrypted) return created ? "created" : "exists";
+      if (created) return undefined;
       try {
         const existing = await this.#read(key, snapshot.length, total, caller);
         if (!existing) throw new StorageError("R2_UNVERIFIED");
         if (!snapshot.equals(existing)) throw new StorageError("OBJECT_EXISTS");
+        return undefined;
       } catch (error) {
         if (error instanceof StorageError && ["CONTENT_READ_LIMIT", "CONTENT_READ_TRUNCATED"].includes(error.message)) {
           throw new StorageError("OBJECT_EXISTS");

@@ -55,3 +55,10 @@ test("single-owner admission fails closed on bad configuration, claims and provi
     { encoding: "utf8", timeout: 15000 });
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("published crypto vectors, envelope boundaries, authentication and signed conditional transport", () => {
+  const result = spawnSync(process.execPath, ["--conditions=react-server", "tests/support/envelope-cases.ts"],
+    { encoding: "utf8", timeout: 30000 });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /ENVELOPE_VECTORS_BOUNDS_R2_OK/);
+});

@@ -50,7 +50,7 @@ INSERT INTO auth.users(id) VALUES
 SQL
 
 mkdir -p supabase/migrations
-cp "$root"/supabase/migrations/*.sql supabase/migrations/
+cp "$root"/supabase/migrations/2026121210*.sql supabase/migrations/
 for pass in 1 2; do
   cli migration up
   {
@@ -81,5 +81,39 @@ cli status -o env > "$work/status"
 key="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/status")"
 [[ -n "$key" ]] || { echo "Missing local anon key"; exit 1; }
 NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-local-api.ts"
+# Test the original plaintext fixtures only at their historical migration stage.
+cp "$root/supabase/migrations/20261212170803_encrypted_publication.sql" supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  sql < "$root/tests/sql/cipher-checks.sql"
+  [[ "$(sql -Atc "SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations")" == "20261212100105,20261212105132,20261212170803" ]]
+  ledger="$(sql -Atc "SELECT xmin, version, name, md5(statements::text), 'nk_cipher.requests'::regclass::oid,
+    'nk_cipher.commits'::regclass::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
+  if [[ "$pass" == 1 ]]; then first="$ledger"; else [[ "$first" == "$ledger" ]]; fi
+done
+cli migration list
+{ echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/cipher-rollback.sql"; } | sql
+echo CIPHER_HISTORY_REPLAY_ROLLBACK_OK
+cli gen types --lang typescript --schema nk_cipher > "$work/cipher.ts"
+(
+  cd "$root"
+  cp "$work/cipher.ts" cipher-generated.ts
+  trap 'rm -f cipher-generated.ts cipher-contract.ts' EXIT
+  cat > cipher-contract.ts <<'TS'
+import type { Database } from "./cipher-generated.ts";
+import type { Reservation, Commit, Arguments } from "./src/infrastructure/postgres/cipher-store.ts";
+type D = Database["nk_cipher"];
+type Exact<A,B> = [A,B] extends [B,A] ? true : false;
+const check: [
+  Exact<D["Tables"]["requests"]["Row"],Reservation>,
+  Exact<D["Tables"]["commits"]["Row"],Commit>,
+  Exact<D["Functions"]["publish"]["Args"],Arguments>
+] = [true,true,true];
+void check;
+TS
+  pnpm exec tsc --noEmit --incremental false
+)
+echo CIPHER_GENERATED_TYPES_OK
+NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-encrypted.ts"
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK

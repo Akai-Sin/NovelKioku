@@ -10,7 +10,7 @@ const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }
 assert.ok(assets.length);
 for (const asset of assets) {
   const js = readFileSync(".next/static/" + asset, "utf8");
-  assert.ok(!/__Host-nk|synthetic-provider-secret|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+  assert.ok(!/__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
     "Server provider found in a browser chunk");
 }
 

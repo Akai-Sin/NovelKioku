@@ -1,3 +1,6 @@
+import { randomBytes } from "node:crypto";
+const ring = () => ({ active: 1, keys: [{ id: 1, raw: randomBytes(32) }] });
+const encryption = { wrapping: ring(), fingerprints: ring() };
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
@@ -11,7 +14,7 @@ const auth = { origin: "http://127.0.0.1:54321", apiKey: "synthetic" };
 const database = { host: "127.0.0.1", port: 1, database: "unused", password: "synthetic" };
 for (const value of ["", "*", " ", "not-an-id", owner + " ", "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
   "00000000-0000-0000-0000-000000000000"]) {
-  assert.throws(() => createChapterServer({ auth, database, bucket: synthetic, admittedOwner: value }), /ADMISSION_CONFIG/);
+  assert.throws(() => createChapterServer({ encryption, auth, database, bucket: synthetic, admittedOwner: value }), /ADMISSION_CONFIG/);
 }
 assert.throws(() => Reflect.apply(createChapterServer, undefined, [{ auth, database, bucket: synthetic }]), /ADMISSION_CONFIG/);
 assert.throws(() => createAdmission({ ...auth, origin: "https://example.invalid" }, owner), /ADMISSION_CONFIG/);
@@ -24,7 +27,7 @@ for (const value of ["localhost", "127.0.0.1,other", "/tmp/socket", host + ".inv
 }
 assert.throws(() => createPool({ ...database, password: " " }), /DATABASE_CONFIG/);
 assert.throws(() => createAdmission({ origin, apiKey: "sb_secret_fixture" }, owner), /ADMISSION_CONFIG/);
-assert.throws(() => createChapterServer({ admittedOwner: owner, bucket: synthetic, database,
+assert.throws(() => createChapterServer({ encryption, admittedOwner: owner, bucket: synthetic, database,
   auth: { origin, apiKey: "sb_publishable_fixture" } }), /DATABASE_CONFIG/);
 const remote = createPool({ ...database, host, port: 5432 });
 try {
@@ -50,7 +53,7 @@ const requests = mock.method(globalThis, "fetch", async (url: string, init: Requ
   return respond();
 });
 const admit = createAdmission(auth, owner);
-const server = createChapterServer({ auth, database, bucket: synthetic, admittedOwner: owner });
+const server = createChapterServer({ encryption, auth, database, bucket: synthetic, admittedOwner: owner });
 try {
   for (const malformed of ["", "invalid", "a.b.c\n", "x".repeat(16385)]) {
     await assert.rejects(admit(malformed), /SESSION_REQUIRED/);

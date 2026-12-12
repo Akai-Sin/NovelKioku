@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { createChapterServer } from "../../src/infrastructure/server.ts";
+import { createChapterServer } from "./legacy-server.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
 import { checkLifecycle } from "./auth-lifecycle.ts";
@@ -16,7 +16,7 @@ interface Identity {
 
 // Independent fixture setup and inspection in the disposable CLI stack only.
 // No Auth tokens or content enter SQL. Suppress diagnostics containing login material.
-function inspect(statement: string) {
+export function inspect(statement: string) {
   try {
     return execFileSync("docker", [
       "exec", "-i", "supabase_db_nkverify", "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",

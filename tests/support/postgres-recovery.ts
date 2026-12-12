@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import type { createChapterServer } from "../../src/infrastructure/server.ts";
+import type { createChapterServer } from "./legacy-server.ts";
 import type { RevisionRef } from "../../src/modules/storage/contracts.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
 import { decodeRecoveryManifest, encodeRecoveryManifest, MAX_MANIFEST_BYTES } from "../../src/modules/storage/recovery-manifest.ts";

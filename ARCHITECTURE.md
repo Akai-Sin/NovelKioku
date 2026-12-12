@@ -56,3 +56,7 @@ Update the relevant detailed architecture policy and tests when changing a bound
 ## Phase 04.4
 
 See [browser and HTTP isolation](docs/phase-04-browser.md) for dynamic nonce rendering, the server-only custody contract, isolated test boundaries and outstanding hosted gates.
+
+## Phase 04.6
+
+The [encrypted server](docs/phase-04-encrypted-publication.md) replaces plaintext publication in the application composition. Historical workflow and recovery probes use a separate test-only server before the cutover migration.

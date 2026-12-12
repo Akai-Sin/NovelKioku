@@ -32,6 +32,7 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     res.on("close", () => { state.closed++; });
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk);
+    if (state.fault === "bad412") return failure(res, 412, "Unknown");
     if (state.fault === "denied") return failure(res, 403, "AccessDenied");
     if (state.fault === "bucket") return failure(res, 404, "NoSuchBucket");
     if (state.fault === "unknown") return failure(res, 404, "NotFound");

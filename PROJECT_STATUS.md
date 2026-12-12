@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (4/8 verified, 50% of Phase 04, 28% weighted development overall)
+- Current software phase: 04 — Security & Encryption (5/8 verified, 62.5% of Phase 04, 29.5% weighted development overall)
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -583,3 +583,16 @@ Both jobs passed frozen install, lint, strict typecheck, 100/100 tests each (zer
 - CLI-generate reviewed new migration(s), preserve both accepted files/checksums. Separate pending reservation state from complete committed reference; do not use a dummy digest or nullable committed ciphertext identity. Enforce state, scope, uniqueness, pinned key IDs, immutable references, expected base, request input identity and atomic finalization. Existing SQL allocates object/reference at reserve and only accepts plaintext length/format; change through explicit versioned contract. Require mandatory crypto configuration on the application server; no optional plaintext fallback. Legacy plaintext fixture tests can run against isolated historical migration stages, never grant the final production-capable runtime a callable plaintext publication bypass. Verify final effective ACL/RLS/function ownership, owner context reset, generated types and rollback/reapply; preserve prior semantic coverage and document revised matrix. Do not grant direct table mutation or broaden executor privileges beyond new narrowly reviewed capability.
 - R2 encrypted conditional-create capability must distinguish verified precondition conflict from denied/missing/unavailable results; bound actual streamed ciphertext, retries and deadlines, count all attempts. Authenticate the stored winner against expected context, pinned key and exact bytes/fingerprint before finalization even when a different randomized candidate loses; no overwrite/delete. Verify same-request concurrent/restarted clients, changed inputs and cross-chapter/owner/request substitutions, rotation race with different active versions, missing old keys, lost response before/after put and commit, terminal conflicts, corrupted existing object, no pointer advance on failure, retained immutable history, replay of committed outcomes and read integrity. Compare independent SQL and signed loopback bytes, including absence of plaintext bodies and unkeyed plaintext hashes from new encrypted metadata. Never trust provider metadata alone. Measure 16/64/256 KiB and max-size encryption/decryption p50/p95, bytes and operation overhead separately from network or cloud billing.
 - Follow AGENTS.md CLI handoff: Node 24, pnpm 11.29.0; run all applicable TESTING.md quality/browser checks on both OSes and full isolated PostgreSQL/Supabase 17.12 on Ubuntu. Review current Supabase docs/changelog/CLI help and R2 conditional semantics before implementation. No overlapping CI or new workflow to bypass CLI boundary. No hosted credentials, writes, migration application, billing change, actual content, private production route or manual R2 billing verification. Stop at 04.6 acceptance with actual evidence or specific open gate. Independent encrypted clean restore remains 04.7; production session custody, TLS/provider readiness and security regression remain open. On verified 04.6 acceptance only, Phase 04 becomes 6/8 and weighted development 31%. This is strictly PROJECT_STATUS.md-only [skip ci] synchronization, not a source or rule change.
+
+## Phase 04.6 — awaiting isolated integration
+
+Started from 42794e5 following the design CI recorded above. Added [authenticated publication](docs/phase-04-encrypted-publication.md), a CLI-generated third migration, a test-only historical composition, generated type checks and encrypted workflow probes. No hosted change or real key. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict types, 101/101 tests (zero cancelled or skipped), benchmark, clean low audit, build and smoke including Chrome 159.0.8154.59. No local Windows database run. Await both CI jobs, three-migration replay, final grants and signed loopback before credit. Phase 04 remains 5/8, weighted 29.5%.
+
+Local timings in ms, 30 samples, excluding network. Each envelope adds 82 bytes.
+
+| KiB | Seal p50 / p95 | Open p50 / p95 |
+| --- | --- | --- |
+| 16 | 0.370 / 0.447 | 0.276 / 0.356 |
+| 64 | 0.466 / 1.047 | 0.356 / 0.532 |
+| 256 | 1.021 / 1.334 | 0.744 / 1.365 |
+| 2048 | 7.403 / 8.175 | 4.458 / 7.937 |

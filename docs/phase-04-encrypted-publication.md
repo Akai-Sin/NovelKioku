@@ -1,0 +1,23 @@
+# Phase 04.6 — authenticated chapter publication
+
+This implements the [accepted design](phase-04-encryption-design.md) at isolated scope. Only synthetic fixtures run. No hosted migration, real key custody, E2EE, rollback detection or independent encrypted restore is claimed.
+
+## Wire format
+
+Offsets are zero-based. NKCE occupies 0–3, version and suite are each 01 at 4 and 5. Big-endian unsigned 32-bit KEK ID and plaintext byte count start at 6 and 10. Nonce begins at 14, wrapped DEK at 26, ciphertext at 66, then a 16-byte tag. Both key version spaces use SQL bigint restricted to 1 through 4294967295. Exact UTF-8 preserves BOM and line endings. Each candidate uses one fresh AES-256-GCM key and 12-byte random nonce. Only that new DEK is transiently extractable for AES-256-KW. JS cannot guarantee memory erasure.
+
+AAD concatenates ASCII NKCE/v1/chapter-utf8, one zero byte, the raw 16-byte UUIDv4 values for owner, chapter, revision and object in order, and the entire header. HMAC-SHA-256 input begins with ASCII NKFP/v1 and one zero byte. Prefix each following field separately with its four-byte unsigned big-endian length. Fields in order are raw owner UUID, raw chapter UUID, ASCII request, raw parent UUID (zero length for null), ASCII NKCE1-UTF8 and exact text bytes. The separate MAC key and wrapping key sets are mandatory. Stage retained versions before switching active IDs. Never reuse a version for different material.
+
+[Fixed vectors](../tests/support/envelope-cases.ts) include RFC 3394 §4.6, RFC 4231 case 1 and the zero-key, zero-IV empty AES-256-GCM tag. The independent Node createCipheriv/createHmac fixture uses repeated-byte synthetic KEK 01, DEK 02, nonce 03, fingerprint key 04, sequential UUID suffixes 1–4, request x and no parent. Invalid UTF-8 fixture uses DEK 06 and nonce 07. No such fixed keys are used in server composition.
+
+## Capability and retry
+
+The final schema revokes the historical function from nk_publisher. Old plaintext heads are ineligible. The application only calls nk_cipher.publish under transaction-local verified owner and role after online admission. No client gets table rights. A new non-login definer has scoped chapter SELECT, forced RLS on requests and commits, SELECT and INSERT on those tables and UPDATE only on the conflict flag. The original executor gets no new grants. The publisher can invoke the function, so protect the trusted server login against impersonation. The database cannot prove an external object was authenticated. A compromised publisher can corrupt availability.
+
+A transaction-scoped advisory lock on the owner/chapter pair serializes writers. A collision between lock hashes only adds contention. Requests pin the revision, object, parent, key versions, HMAC and envelope size. A reservation with a different active signing version returns the stored pins to the trusted service for constant-time recomputation before use. Pending means no commit and no terminal conflict. The greatest committed sequence is the head. Each immutable commit supplies the required ciphertext SHA-256 and joins the scoped reservation for its complete reference. No dummy digest, plaintext body or plaintext hash. No overwrite or automatic cleanup.
+
+The SDK uses private octet-stream conditional PUT, at most three attempts per operation with one immutable snapshot, followed by exact bounded GET and local authentication of the stored winner even on 412 PreconditionFailed. Other errors fail closed. After exhausted retries, restart with the same request. One normal new publication requires one PUT plus one GET, each carrying 82 extra bytes. A read uses one GET. A verified committed request replay requires zero object operations. CPU measurements use 3 warmups and 30 samples, nearest-rank p50/p95 milliseconds, including UTF-8 conversion and wrapping or digest verification and unwrapping. Network, HMAC, provider charges and backup overhead are excluded.
+
+## Verification references
+
+Reviewed [Node 24 Web Crypto](https://nodejs.org/download/release/v24.22.1/docs/api/webcrypto.html), [RFC 3394](https://www.rfc-editor.org/rfc/rfc3394), [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231), [R2 conditions](https://developers.cloudflare.com/r2/api/s3/conditional-operations/), [Supabase migrations](https://supabase.com/docs/guides/deployment/database-migrations) and [changelog](https://supabase.com/changelog). CLI generated migration 20261212170803. The two historical stages remain byte-identical. Run the normal gates in TESTING.md. Keep historical fixtures before the third migration and require the final schema contract to match CLI-generated TypeScript. Production readiness still requires separate independent encrypted recovery and security checks.

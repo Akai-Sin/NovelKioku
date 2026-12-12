@@ -1,12 +1,13 @@
 import "server-only";
-import { ChapterService } from "../modules/storage/chapter-service.ts";
+import { keyring, digest, equal, encode, overhead, type Configuration } from "./postgres/envelope.ts";
 import { createR2Content } from "./r2/client.ts";
 import { createPool, type DatabaseConfig } from "./postgres/pool.ts";
-import { metadata } from "./postgres/metadata.ts";
+import { cipherStore } from "./postgres/cipher-store.ts";
 import { createAdmission, type AuthConfig } from "./postgres/session.ts";
 
 // Server startup configuration only. No request selects a provider or supplies an owner.
 export function createChapterServer(config: {
+  encryption: Configuration;
   auth: AuthConfig;
   admittedOwner: string;
   database: DatabaseConfig;
@@ -16,16 +17,50 @@ export function createChapterServer(config: {
   const expectedHost = config.auth.origin === "http://127.0.0.1:54321"
     ? "127.0.0.1" : "db." + new URL(config.auth.origin).hostname;
   if (config.database.host !== expectedHost) throw new Error("DATABASE_CONFIG");
+  const keys = keyring(config.encryption);
   const content = createR2Content(config.bucket);
   const sql = createPool(config.database);
+  type Row = Awaited<ReturnType<ReturnType<typeof cipherStore>["reserve"]>>;
+  const scope = (row: Row) => ({ owner: row.owner_id, chapter: row.chapter_id,
+    revision: row.revision, object: row.object_id });
+  const path = (row: Row) => "revisions/" + row.object_id;
+  async function verify(row: Row, text: string) {
+    const proof = await keys.fingerprint(row.mac, row.owner_id, row.chapter_id, row.request_id, row.parent, text);
+    if (!equal(proof, row.fingerprint)) throw new Error("IDEMPOTENCY_MISMATCH");
+  }
+  async function load(row: Row) {
+    const bytes = await content.getEnvelope(path(row), row.bytes);
+    if (!bytes) throw new Error("CONTENT_MISSING");
+    const hash = digest(bytes);
+    const text = await keys.open(row.kek, scope(row), bytes, row.bytes, row.digest ?? hash);
+    await verify(row, text);
+    return { text, hash };
+  }
+  function reference(row: Row) {
+    if (row.conflict) throw new Error("REVISION_CONFLICT");
+    if (!row.digest) throw new Error("INVALID_STORAGE_METADATA");
+    return { id: row.revision, objectKey: path(row), byteLength: row.bytes, sha256: row.digest, format: "NKCE1" };
+  }
   return {
     async read(token: string, chapter: string) {
       const owner = await admit(token);
-      return new ChapterService(metadata(sql, owner), content).read(owner, chapter);
+      const row = await cipherStore(sql, owner, chapter).head();
+      return row ? (await load(row)).text : null;
     },
     async publish(token: string, chapter: string, expected: string | null, text: string, requestId: string) {
       const owner = await admit(token);
-      return new ChapterService(metadata(sql, owner), content).publish(owner, chapter, expected, text, requestId);
+      const store = cipherStore(sql, owner, chapter);
+      const fingerprint = await keys.fingerprint(keys.mac, owner, chapter, requestId, expected, text);
+      const row = await store.reserve({ request_id: requestId, parent: expected, bytes: encode(text).length + overhead,
+        kek: keys.kek, mac: keys.mac, fingerprint });
+      // A concurrent writer may have pinned either key before the active switch.
+      await verify(row, text);
+      if (row.conflict || row.digest) return reference(row);
+      const candidate = await keys.seal(row.kek, scope(row), text);
+      await content.createEnvelope(path(row), candidate);
+      const winner = await load(row);
+      if (winner.text !== text) throw new Error("CONTENT_MISMATCH");
+      return reference(await store.finish(row, winner.hash));
     },
     usage: () => content.usage(),
     async close() {

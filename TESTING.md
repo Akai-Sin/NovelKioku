@@ -84,3 +84,7 @@ See [architecture](ARCHITECTURE.md), [handoff](HANDOFF.md), and [GitHub Actions]
 ## Phase 04.4
 
 Run `pnpm smoke` after `pnpm build` with Google Chrome installed in its standard location. Both OS jobs must emit BROWSER_CSP_NEXT_OK with the browser version and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. See [isolated browser evidence](docs/phase-04-browser.md).
+
+## Phase 04.6
+
+The existing benchmark includes envelope timings. Ubuntu runs the historical workflow at migration two, then verifies three-entry replay, rollback, generated types, restricted access and [encrypted publication](docs/phase-04-encrypted-publication.md). Legacy recovery evidence does not establish encrypted restore.
