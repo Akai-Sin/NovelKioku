@@ -120,3 +120,7 @@ Require TRANSLATION_STUDIO_PREVIEW_OK on both OSes: Vietnamese local-only draft 
 ## Phase 05.7
 
 Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](docs/phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.
+
+## Phase 05.8
+
+Require DESIGN_SYSTEM_INTEGRATION_OK and DESIGN_SYSTEM_ASSET_BASELINE alongside all existing smoke markers on both OSes. Record raw static JS/CSS file counts and bytes, not network performance. Review component guide, prior manual AT/native zoom evidence and full Ubuntu isolated Supabase including independent restore before closing Phase 05. Repeat manual review if relevant UI behavior changes. No new workflow or bypass.

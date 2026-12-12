@@ -71,3 +71,7 @@ CI 49013849472 verified the synthetic Library/Reader interface and full isolated
 ## Phase 05.7
 
 Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.
+
+## Phase 05.7 accepted; Phase 05.8 final integration
+
+[CI 49019152281](https://github.com/Akai-Sin/NovelKioku/actions/runs/49019152281) and [manual review](phase-05-accessibility.md) establish scoped accessibility evidence. [Component usage and integration guide](phase-05-component-guide.md) describes the implemented system, tested states, reproducible static asset measurement and remaining gates. 05.8 pending normal full CI review; 7/8 accepted, 41% weighted overall. No new real feature or production readiness claim.

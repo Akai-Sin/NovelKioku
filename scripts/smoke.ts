@@ -17,6 +17,17 @@ for (const asset of assets) {
     "Server provider found in a browser chunk");
 }
 
+// Record reproducible raw build asset sizes; not network transfer or latency.
+const uiAssets = assets.filter(path => /\.(js|css)$/.test(path));
+const totals = { jsFiles: 0, jsBytes: 0, cssFiles: 0, cssBytes: 0 };
+for (const path of uiAssets) {
+  const bytes = readFileSync(".next/static/" + path).length;
+  if (path.endsWith(".js")) { totals.jsFiles++; totals.jsBytes += bytes; }
+  else { totals.cssFiles++; totals.cssBytes += bytes; }
+}
+assert.ok(totals.jsFiles > 0 && totals.jsBytes > 0 && totals.cssFiles > 0 && totals.cssBytes > 0);
+console.log("DESIGN_SYSTEM_ASSET_BASELINE", JSON.stringify(totals));
+
 const require = createRequire(import.meta.url);
 const port = 3100;
 const origin = `http://127.0.0.1:${port}`;
@@ -69,7 +80,7 @@ try {
   // App Router HTML also contains serialized RSC data. Count rendered rows in Chrome instead.
   assert.match(html, /Đã nghiệm thu · 8\/8/);
   assert.match(html, /UI\/UX (?:&amp;|&) Design System/);
-  assert.match(html, /Đang thực hiện · 6\/8 mục/);
+  assert.match(html, /Đang thực hiện · 7\/8 mục/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);

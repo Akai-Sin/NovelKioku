@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline tested commit: [fd08172](https://github.com/Akai-Sin/NovelKioku/commit/fd08172ded4d978149f3ac230e1a8bbdf0806cea).
-- Latest verified CI: [49014487715](https://github.com/Akai-Sin/NovelKioku/actions/runs/49014487715), 104/104 tests each OS, favicon and Chrome smoke, Ubuntu PostgreSQL both cycles. Full Supabase skipped by change selection; last complete gate CI 49013849472. Check new CI.
-- Phase 05.5 accepted, Phase 05 5/8 (62.5%), weighted 39%, four development phases accepted (34% weight). Vercel demo promoted to fd08172 and verified HTTP 200; actual project Avatar is separate and not verified. Hosted private-data readiness blocked.
-- Current milestone: **05.6 — Translation Studio UI**. Review src/app/_ui/studio-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and browser regression. No credit before reviewed CI.
+- Last tested commit: [7ffddc9](https://github.com/Akai-Sin/NovelKioku/commit/7ffddc999dc6d9bfe41b5fcb30b14bba1a4bf5f0); prior HEAD bed4f06 status-only.
+- Verified CI: [49019152281](https://github.com/Akai-Sin/NovelKioku/actions/runs/49019152281), 104/104 tests per OS, full Ubuntu integration, ACCESSIBILITY_UI_OK and documented native zoom/NVDA Speech Viewer evidence. Vercel demo on exact 7ffddc9 verified HTTP 200.
+- Phase 05.7 accepted; Phase 05 7/8 (87.5%), weighted 41%, four development phases completed (34% weight). Hosted private readiness blocked.
+- Current milestone: **05.8 — Design system integration and final review**. Read component guide, accessibility matrix, progress and CI. Record raw asset baseline and review full integration, no credit before verified CI.
 
-## Next milestone: Phase 05.7 after 05.6 acceptance
+## Next milestone: Phase 06 only after 05.8 acceptance
 
-Review WCAG 2.2 AA targets, actual browser zoom and reflow, keyboard navigation, focus, contrast, reduced motion, forced colors, manual assistive technology and synthetic states; preserve prior security boundaries. Follow AGENTS.md CLI handoff for hands-on validation; do not substitute a green automated test for manual evidence. No real content or provider changes. Stop at scoped acceptance.
+Novel Library. Design scoped catalog capability with least privilege, runtime validation and bounded metadata reads, then implement and verify in isolation according to the roadmap and readiness matrix. No real data, live provider modification, new private production routes or unapproved credential changes. Follow AGENTS.md CLI handoff where needed. Stop at scoped acceptance.
 
 ## Handoff report template
 

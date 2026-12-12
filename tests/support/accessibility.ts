@@ -144,5 +144,32 @@ export async function accessibility(browser: Browser, site: string) {
   assert.ok(await page.evaluate(async()=>!localStorage.length && !sessionStorage.length &&
     !document.cookie && !(await indexedDB.databases()).length && !(await caches.keys()).length));
   console.log("ACCESSIBILITY_UI_OK", JSON.stringify({normal,hovered}));
+  // Check approved identity and semantic wiring separately from contrast emulation.
+  await page.emulateMedia({ forcedColors: "none", reducedMotion: "no-preference" });
+  const identity = await page.evaluate(() => {
+    const names = ["background","surface","border","primary","secondary","text","muted","control-border","success","warning","danger"];
+    const style = getComputedStyle(document.documentElement);
+    const ids = Array.from(document.querySelectorAll("[id]"), element => element.id);
+    return {
+      lang: document.documentElement.lang,
+      colors: names.map(name => style.getPropertyValue("--nk-" + name).trim().toUpperCase()),
+      uniqueIds: new Set(ids).size === ids.length,
+      h1Count: document.querySelectorAll("h1").length,
+      areas: Array.from(document.querySelectorAll(".nk-workspace-area"), element => element.id),
+      missingLabelTargets: Array.from(document.querySelectorAll("[aria-labelledby], [aria-describedby], label[for]"))
+        .flatMap(element => ["aria-labelledby", "aria-describedby", "for"].flatMap(name =>
+          (element.getAttribute(name) ?? "").split(/\s+/).filter(Boolean)))
+        .filter(id => !document.getElementById(id)),
+    };
+  });
+  assert.deepEqual(identity, {
+    lang: "vi",
+    colors: ["#0F172A","#1E293B","#334155","#818CF8","#A78BFA","#E2E8F0","#94A3B8","#64748B","#86EFAC","#FCD34D","#FCA5A5"],
+    uniqueIds: true,
+    h1Count: 1,
+    areas: ["library-preview", "reader-preview", "studio-preview"],
+    missingLabelTargets: [],
+  });
+  console.log("DESIGN_SYSTEM_INTEGRATION_OK");
   await page.close();
 }
