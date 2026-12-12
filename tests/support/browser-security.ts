@@ -32,7 +32,13 @@ async function preview(browser: Browser) {
     assert.ok(await page.evaluate(expected => Array.from(document.scripts)
       .some(script => script.src && script.nonce === expected), nonce));
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(16, 19, 27)");
-    assert.ok(await page.evaluate(() => document.images[0]?.naturalWidth));
+    const image = page.locator('img[src^="/icon.png"]').first();
+    await image.scrollIntoViewIfNeeded();
+    assert.deepEqual(await image.evaluate(async element => {
+      if (!(element instanceof HTMLImageElement)) throw new Error("Expected preview icon");
+      await element.decode();
+      return [element.naturalWidth, element.naturalHeight];
+    }), [192, 192]);
     assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
     assert.deepEqual(errors, []);
   }
