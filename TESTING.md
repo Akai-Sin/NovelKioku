@@ -43,6 +43,12 @@ Linux CI always runs the pinned PostgreSQL baseline container without networking
 
 Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 transport and separately authorized actual R2 tests. Live R2 work needs explicit isolated test/cleanup authorization, scoped private credentials and verified free-quota headroom. Do not use production buckets or real content. The prior live adapter test is not evidence for a newly changed end-to-end workflow.
 
+## Phase 03.6 synthetic workflow
+
+The existing Ubuntu Supabase gate runs scripts/check-local-api.ts with the react-server condition. After private API denial checks, it signs up a second local Auth user with the first user's ID in editable metadata. The [workflow probe](tests/support/composed-storage.ts) uses both sessions through createChapterServer and a dedicated restricted login. Administrative SQL seeds and inspects the disposable database only. Compare the current head, ordered history, request state and immutable bytes independently of service responses.
+
+The test process redirects signed SDK requests to its loopback listener. It simulates corrupt and missing readback, retries the original reservation and tests a competing commit. Server shutdown closes both clients before restoring the transport. The CLI cleanup trap destroys the synthetic users and database. This gate provides no evidence about hosted R2 availability, credentials or production deployment.
+
 ## Regression and acceptance checklist
 
 - Use synthetic Vietnamese UTF-8 fixtures and exact byte comparisons. Add positive, negative and boundary tests for changes.

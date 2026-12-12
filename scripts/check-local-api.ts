@@ -1,3 +1,4 @@
+import { checkWorkflow } from "../tests/support/composed-storage.ts";
 import assert from "node:assert/strict";
 import { verifyOwner } from "../src/infrastructure/postgres/session.ts";
 import { randomUUID } from "node:crypto";
@@ -79,3 +80,17 @@ for (const [role, token] of [
   }), 406, "PGRST106");
   console.log(`${role} private schema and RPC routes denied by PostgREST`);
 }
+
+
+// Try to impersonate the first owner through editable metadata.
+const second = await localFetch("/auth/v1/signup", {
+  method: "POST",
+  headers: { apikey, "Content-Type": "application/json" },
+  body: JSON.stringify({ email: "nk-second@example.com", password: randomUUID(), data: { owner_id: user.id } }),
+});
+assert.equal(second.status, 200, "Second local signup failed");
+const peer: unknown = await second.json();
+assert.ok(peer && typeof peer === "object" && "access_token" in peer && typeof peer.access_token === "string");
+const peerId = await verifyOwner(auth, peer.access_token);
+assert.notEqual(peerId, user.id);
+await checkWorkflow(auth, { id: user.id, token: session.access_token }, { id: peerId, token: peer.access_token });

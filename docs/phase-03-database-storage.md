@@ -85,3 +85,7 @@ The [private adapter and verification plan](phase-03-r2.md) cover conditional wr
 
 - [x] 03.4. [CI 48967821348](https://github.com/Akai-Sin/NovelKioku/actions/runs/48967821348) verified fault handling and the PostgreSQL pending-state checks. A separately authorized private R2 test verified real conditional creation, empty and UTF-8 readback, competing writes, collision safety and retry after a discarded success response. All four created objects were removed and the temporary token revoked. See [live evidence](phase-03-r2.md#live-evidence--2026-12-12).
 - Phase 03 is 4/8 (50%), weighted roadmap checklist 17%, formal acceptance 2/12 (12%). Provider composition, complete workflow, operational quota enforcement, encryption and recovery remain open.
+
+## 03.6 synthetic workflow
+
+See the [test procedure](../TESTING.md#phase-036-synthetic-workflow) and [current results](../PROJECT_STATUS.md). The composed check uses real disposable Supabase Auth and PostgreSQL with the private R2 adapter over a signed loopback transport. Actual cloud operations and later quotas and recovery gates remain separate.
