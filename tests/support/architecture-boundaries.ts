@@ -31,8 +31,14 @@ export function boundaryRule(file: string, specifier: string): string | undefine
   const target = localTarget(source, specifier);
   const sourceFeature = feature(source);
   const adapter = source === "src/infrastructure/r2/client.ts";
+  const db = inDirectory(source, "src/infrastructure/postgres");
+  const server = source === "src/infrastructure/server.ts";
   const shared = inDirectory(source, "src/lib") || inDirectory(source, "src/shared");
   if (target === undefined) {
+    if (/^postgres(?:\/|$)/.test(specifier) &&
+        !["src/infrastructure/postgres/pool.ts", "src/infrastructure/postgres/metadata.ts"].includes(source)) {
+      return "Database driver is server-only";
+    }
     if (!adapter && /^@(aws-sdk|smithy)\//.test(specifier)) return "R2 dependencies are server infrastructure only";
     if (specifier.startsWith("/") || /^[A-Za-z]:/.test(specifier) || specifier.includes("\\")) {
       return "Use repository-relative imports or the configured @/ alias";
@@ -43,8 +49,11 @@ export function boundaryRule(file: string, specifier: string): string | undefine
     return undefined;
   }
   if (!inDirectory(target, "src")) return "Application source cannot import outside src";
-  if (!adapter && inDirectory(target, "src/infrastructure/r2")) return "R2 composition is deferred";
-  if (adapter && (target === "src/modules/storage/contracts.ts" ||
+  if (/^src\/infrastructure\/server(?:\.|$)/.test(target)) return "Server entry is isolated";
+  if (!server && !db && inDirectory(target, "src/infrastructure/postgres")) return "Database is server-only";
+  if (server && target === "src/modules/storage/chapter-service.ts") return undefined;
+  if (!server && !adapter && inDirectory(target, "src/infrastructure/r2")) return "R2 is server-only";
+  if ((adapter || db) && (target === "src/modules/storage/contracts.ts" ||
       target === "src/modules/storage/revision-validation.ts")) return undefined;
   const targetFeature = feature(target + "/");
   if (targetFeature === "storage" && sourceFeature !== "storage") {

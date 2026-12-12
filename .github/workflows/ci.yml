@@ -57,7 +57,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then BEFORE=HEAD^; fi
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
              ! git diff --quiet "$BEFORE" HEAD -- .postgres-version supabase tests/sql tests/support src/modules/storage \
-               src/infrastructure/r2 tests/r2-content.test.ts package.json pnpm-lock.yaml \
+               src/infrastructure tests/r2-content.test.ts tests/provider.test.ts package.json pnpm-lock.yaml \
                scripts/check-supabase.sh scripts/check-local-api.ts scripts/check-postgres-drafts.sh scripts/check-publication.ts .github/workflows/ci.yml; then
             echo "verify=true" >> "$GITHUB_OUTPUT"
           fi

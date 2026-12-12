@@ -58,22 +58,22 @@ for pass in 1 2; do
 done
 cli migration list
 echo SUPABASE_HISTORY_REPLAY_OK
-# Only schema definitions from this disposable migrated database. No data or connection settings.
+# Fail on private schema drift without printing the generated definitions.
 cli gen types --lang typescript --schema novelkioku_private > "$work/private.ts"
-echo NK_TYPES_BEGIN
-cat "$work/private.ts"
-echo
-echo NK_TYPES_END
-grep -q novelkioku_private "$work/private.ts"
-grep -q publication "$work/private.ts"
+(
+  cd "$root"
+  pnpm exec prettier --parser typescript < "$work/private.ts" > "$work/formatted.ts"
+  cmp "$work/formatted.ts" src/infrastructure/postgres/database.types.ts
+)
+echo SUPABASE_PRIVATE_TYPES_OK
 {
   echo "CREATE TEMP TABLE nk_isolated_stack (id int);"
   cat "$root/tests/sql/publication-rollback.sql" "$root/tests/sql/migration-history-checks.sql"
 } | sql
-node "$root/scripts/check-publication.ts" --stack
+node --conditions=react-server "$root/scripts/check-publication.ts" --stack
 cli status -o env > "$work/status"
 key="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/status")"
 [[ -n "$key" ]] || { echo "Missing local anon key"; exit 1; }
-NK_TEST_KEY="$key" node "$root/scripts/check-local-api.ts"
+NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-local-api.ts"
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK

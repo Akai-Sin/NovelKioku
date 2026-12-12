@@ -1,8 +1,11 @@
 // Integration probe only. No remote URL, linked workspace or external dependencies.
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { createPool } from "../src/infrastructure/postgres/pool.ts";
+import { metadata as bindMetadata } from "../src/infrastructure/postgres/metadata.ts";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import type { ChapterHead, ChapterMetadataPort, PublishRequest, RevisionRef } from "../src/modules/storage/contracts.ts";
+import type { PublishRequest, RevisionRef } from "../src/modules/storage/contracts.ts";
 import { ChapterService } from "../src/modules/storage/chapter-service.ts";
 import { isRevisionRef } from "../src/modules/storage/revision-validation.ts";
 import { MemoryContent } from "../tests/support/storage-prototype.ts";
@@ -176,73 +179,91 @@ assert.deepEqual(result(await run(reserve("fault", head))), recovered);
 assert.equal(await history(), [base,head,recovered.revision.id].join(","));
 console.log("PUBLICATION_ROLLBACK_REPLAY_OK");
 
-// Exercise the real service using a fixed verified test identity, never the input owner as proof.
-class TestSession implements ChapterMetadataPort {
-  async getHead(actor: string, id: string): Promise<ChapterHead | null> {
-    assert.equal(actor, owner);
-    const raw = await run(call("head", id));
-    if (!raw) return null;
-    const value: unknown = JSON.parse(raw);
-    assert.ok(value && typeof value === "object" && "ownerId" in value && value.ownerId === owner);
-    assert.ok("chapterId" in value && value.chapterId === id && "current" in value);
-    assert.ok(value.current === null || isRevisionRef(value.current));
-    return { ownerId: owner, chapterId: id, current: value.current };
-  }
-
-  async reservePublish(actor: string, id: string, request: PublishRequest) {
-    assert.equal(actor, owner);
-    const ref = request.revision;
-    return result(await run(call("reserve", id, request.requestId, request.expected, ref.sha256, ref.byteLength, ref.format)));
-  }
-
-  async finishPublish(actor: string, id: string, key: string) {
-    assert.equal(actor, owner);
-    return result(await run(call("finish", id, key)));
-  }
-}
-
-const metadata = new TestSession();
-const content = new MemoryContent();
-const service = new ChapterService(metadata, content);
-const text = "Dữ liệu thử nghiệm";
-content.failAfterWrite = true;
-await assert.rejects(service.publish(owner, second, null, text, "service"), /UPLOAD_RESPONSE_LOST/);
-content.failAfterWrite = false;
-const revision: RevisionRef = await service.publish(owner, second, null, text, "service");
-assert.equal(content.objects.size, 1);
-assert.equal(await service.read(owner, second), text);
-assert.deepEqual(await service.publish(owner, second, null, text, "service"), revision);
-assert.equal(content.writes, 2);
-assert.equal((await metadata.getHead(owner, chapter))?.current?.id, recovered.revision.id);
-assert.equal(await sql(`SELECT count(*) FROM novelkioku_private.chapter_objects
-  WHERE owner_id='${owner}' AND chapter_id='${chapter}';`), "4");
-console.log("PUBLICATION_SERVICE_OK");
-
-// A corrupt readback must leave PostgreSQL pending. A new service instance
-// can recover the same immutable object once readback is trustworthy again.
-const localBucket = await loopback();
+// Administrative fixture setup only. The application pool has no table grants.
+const password = randomBytes(32).toString("hex");
+await sql(`CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
+  GRANT nk_publisher TO nk_server;`).catch(() => { throw new Error("LOGIN_SETUP_FAILED"); });
+const pool = createPool({
+  host: "127.0.0.1", port: stack ? 54322 : Number(connection[3]),
+  database: stack ? "postgres" : "novelkioku_schema_test", password,
+});
 try {
-  const publish = () => new ChapterService(new TestSession(), localBucket.content)
-    .publish(owner, chapter, recovered.revision.id, text, "bounded-replay");
-  const before = await history();
-  const oldHead = await current();
-  localBucket.state.fault = "tamper";
-  await assert.rejects(publish(), /CONTENT_INTEGRITY/);
-  assert.equal(await history(), before);
-  assert.equal(await current(), oldHead);
-  const state = () => sql(`SELECT state FROM novelkioku_private.publish_requests
-    WHERE owner_id='${owner}' AND chapter_id='${chapter}' AND request_id='bounded-replay';`);
-  assert.equal(await state(), "pending");
-  const [reservedKey] = localBucket.objects.keys();
-  assert.ok(reservedKey);
-  localBucket.state.fault = "";
-  const committed = await publish();
-  assert.equal(committed.objectKey, reservedKey);
-  assert.equal(await state(), "committed");
-  assert.equal(await history(), before + "," + committed.id);
-  assert.deepEqual(await publish(), committed);
-  assert.deepEqual(localBucket.calls, ["PUT", "GET", "PUT", "GET", "GET"]);
-  console.log("PUBLICATION_LOOPBACK_READBACK_OK");
+  const metadata = bindMetadata(pool, owner);
+  const alternate = bindMetadata(pool, other);
+  async function clean() {
+    const [row] = await pool`select current_user as login, pg_backend_pid() as pid,
+      nullif(current_setting('novelkioku.verified_owner', true), '') as owner`;
+    assert.equal(row?.login, "nk_server");
+    assert.equal(row?.owner, null);
+    return row.pid;
+  }
+  const pid = await clean();
+  await assert.rejects(pool`select * from novelkioku_private.chapters`, { code: "42501" });
+  await assert.rejects(metadata.getHead(other, second), /ACCESS_DENIED/);
+  await assert.rejects(metadata.finishPublish(owner, second, "bad'key"), /INVALID_REQUEST_ID/);
+  await assert.rejects(metadata.finishPublish(owner, second, "missing"), /REQUEST_NOT_FOUND/);
+  assert.equal(await clean(), pid);
+  await assert.rejects(pool.begin(async tx => {
+    await tx`set local role nk_publisher`;
+    await tx`select set_config('novelkioku.verified_owner', ${owner}, true)`;
+    await tx`select novelkioku_private.publication('reserve', ${second}::uuid, 'abort',
+      null, ${digest}, 3, ${format})`;
+    throw new Error("ROLLBACK_PROBE");
+  }), /ROLLBACK_PROBE/);
+  assert.equal(await clean(), pid);
+  assert.equal(await sql("SELECT count(*) FROM novelkioku_private.publish_requests WHERE request_id='abort';"), "0");
+  assert.equal(await alternate.getHead(other, second), null);
+  assert.equal((await alternate.getHead(other, chapter))?.current, null);
+  assert.equal((await metadata.getHead(owner, chapter))?.current?.id, recovered.revision.id);
+  assert.equal(await clean(), pid);
+  console.log("PUBLICATION_POOL_ISOLATION_OK");
+
+  const content = new MemoryContent();
+  const service = new ChapterService(metadata, content);
+  const text = "Dữ liệu thử nghiệm";
+  content.failAfterWrite = true;
+  await assert.rejects(service.publish(owner, second, null, text, "service"), /UPLOAD_RESPONSE_LOST/);
+  content.failAfterWrite = false;
+  const revision: RevisionRef = await service.publish(owner, second, null, text, "service");
+  assert.equal(content.objects.size, 1);
+  assert.equal(await service.read(owner, second), text);
+  assert.deepEqual(await service.publish(owner, second, null, text, "service"), revision);
+  assert.equal(content.writes, 2);
+  assert.equal((await metadata.getHead(owner, chapter))?.current?.id, recovered.revision.id);
+  assert.equal(await sql(`SELECT count(*) FROM novelkioku_private.chapter_objects
+    WHERE owner_id='${owner}' AND chapter_id='${chapter}';`), "4");
+  console.log("PUBLICATION_SERVICE_OK");
+
+  // A corrupt readback must leave PostgreSQL pending. A new service instance
+  // can recover the same immutable object once readback is trustworthy again.
+  const localBucket = await loopback();
+  try {
+    const publish = () => new ChapterService(bindMetadata(pool, owner), localBucket.content)
+      .publish(owner, chapter, recovered.revision.id, text, "bounded-replay");
+    const before = await history();
+    const oldHead = await current();
+    localBucket.state.fault = "tamper";
+    await assert.rejects(publish(), /CONTENT_INTEGRITY/);
+    assert.equal(await history(), before);
+    assert.equal(await current(), oldHead);
+    const state = () => sql(`SELECT state FROM novelkioku_private.publish_requests
+      WHERE owner_id='${owner}' AND chapter_id='${chapter}' AND request_id='bounded-replay';`);
+    assert.equal(await state(), "pending");
+    const [reservedKey] = localBucket.objects.keys();
+    assert.ok(reservedKey);
+    localBucket.state.fault = "";
+    const committed = await publish();
+    assert.equal(committed.objectKey, reservedKey);
+    assert.equal(await state(), "committed");
+    assert.equal(await history(), before + "," + committed.id);
+    assert.deepEqual(await publish(), committed);
+    assert.deepEqual(localBucket.calls, ["PUT", "GET", "PUT", "GET", "GET"]);
+    console.log("PUBLICATION_LOOPBACK_READBACK_OK");
+  } finally {
+    localBucket.close();
+  }
+
 } finally {
-  localBucket.close();
+  await pool.end({ timeout: 5 });
+  await sql("DROP ROLE nk_server;");
 }

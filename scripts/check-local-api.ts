@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { verifyOwner } from "../src/infrastructure/postgres/session.ts";
 import { randomUUID } from "node:crypto";
 
 const api = "http://127.0.0.1:54321";
@@ -20,7 +21,7 @@ async function expectPostgrestError(response: Response, status: number, code: st
 const signup = await localFetch("/auth/v1/signup", {
   method: "POST",
   headers: { apikey, "Content-Type": "application/json" },
-  body: JSON.stringify({ email: "nk-probe@example.com", password: randomUUID() }),
+  body: JSON.stringify({ email: "nk-probe@example.com", password: randomUUID(), data: { owner_id: randomUUID() } }),
 });
 assert.equal(signup.status, 200, "Local Auth signup failed");
 const session: unknown = await signup.json();
@@ -35,6 +36,13 @@ assert.ok(user && typeof user === "object" && "id" in user && typeof user.id ===
   user.id.length > 0 && "email" in user && user.email === "nk-probe@example.com",
   "Unexpected synthetic session identity");
 
+
+const auth = { origin: api, apiKey: apikey };
+assert.equal(await verifyOwner(auth, session.access_token), user.id);
+await assert.rejects(verifyOwner(auth, session.access_token + "invalid"), /SESSION_REQUIRED/);
+assert.ok("user_metadata" in user && user.user_metadata && typeof user.user_metadata === "object" &&
+  "owner_id" in user.user_metadata && user.user_metadata.owner_id !== user.id);
+console.log("SUPABASE_VERIFIED_OWNER_OK");
 
 for (const [role, token] of [
   ["anon", apikey],

@@ -61,4 +61,8 @@ Repository review, documentation, and connector-supported updates may continue w
 
 ## Phase 03.4 private object boundary
 
-Only src/infrastructure/r2/client.ts may import the storage port types and revision validators from storage. It uses a Node streaming reader with explicit stream destruction and bounded error handling. The static boundary rejects S3/Smithy imports outside that file and application imports of the adapter. Composition and session binding remain deferred. AWS SDK v3 and its Node handler stay on the server. Tests inject loopback routing below the signed request using synthetic credentials. There is no production endpoint override, client delivery, shared cache, fallback adapter or public route.
+The R2 adapter src/infrastructure/r2/client.ts may import the storage port types and revision validators from storage. It uses a Node streaming reader with explicit stream destruction and bounded error handling. The static boundary rejects S3/Smithy imports outside that file and application imports of the adapter. Phase 03.5 limits composition to the server entry below. AWS SDK v3 and its Node handler stay on the server. Tests inject loopback routing below the signed request using synthetic credentials. There is no production endpoint override, client delivery, shared cache, fallback adapter or public route.
+
+### Phase 03.5 server boundary
+
+Only src/infrastructure/server.ts may compose ChapterService with R2 and authenticated private metadata. The postgres directory may use storage contracts and revision validation. Only pool.ts and metadata.ts there may import postgres. Keep server composition, database modules and R2 inaccessible to app, shared and feature code. No public route. Use server-only markers at the server and database entry points and test that ordinary Node imports fail closed. The existing R2 module remains directly testable. Test-only bindings are outside src.

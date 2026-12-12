@@ -1,6 +1,6 @@
 # Phase 03 — Database & Storage
 
-Status: 4/8 implementation criteria verified through 03.4 with synthetic fixtures. Hosted application deployment and provider integration remain open. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
+See [current acceptance evidence](../PROJECT_STATUS.md) for verified milestones and open gates. Hosted database integration remains open. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
 
 ## Execution and acceptance checklist
 
@@ -21,7 +21,7 @@ Start with the metadata model and constraints; derive migrations and generated T
 
 Use only synthetic fixtures, a local or explicitly approved isolated test environment, and reviewed provider credentials. No production resource/schema changes, billable features or real data without explicit approval. CI remains read-only and secret-free. Provider-specific version/CLI commands, migration implementation, security policies, performance measurements and integration results must be verified before crediting the corresponding steps. Do not adopt SQLite as an application database; the prior adapter was test-only. Do not start real content import before Phase 04 security and the minimal independent encrypted recovery drill are verified.
 
-The [publication protocol](phase-03-publication.md) and [private R2 adapter](phase-03-r2.md) are verified with synthetic fixtures. Work stops here before 03.5.
+The [publication protocol](phase-03-publication.md) and [private R2 adapter](phase-03-r2.md) are verified with synthetic fixtures. See the [server-only integration](phase-03-providers.md) and the latest verification in PROJECT_STATUS.md.
 
 ## 03.1 increment — 2026-12-12
 

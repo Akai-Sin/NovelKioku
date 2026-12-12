@@ -2,8 +2,17 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
+
+// No private provider wiring or secret-bearing config in browser chunks.
+const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => path.endsWith(".js"));
+assert.ok(assets.length);
+for (const asset of assets) {
+  const js = readFileSync(".next/static/" + asset, "utf8");
+  assert.ok(!/novelkioku_private|novelkioku\.verified_owner|nk_publisher|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+    "Server provider found in a browser chunk");
+}
 
 const require = createRequire(import.meta.url);
 const port = 3100;

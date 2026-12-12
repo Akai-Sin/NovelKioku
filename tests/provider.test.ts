@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { head, publication } from "../src/infrastructure/postgres/validation.ts";
+import { boundaryRule } from "./support/architecture-boundaries.ts";
+
+const owner = randomUUID();
+const chapter = randomUUID();
+const id = randomUUID();
+const revision = { id, objectKey: "revisions/" + id, sha256: "a".repeat(64),
+  byteLength: 3, format: "text/plain; charset=utf-8" } as const;
+const pending = { requestId: "probe", revision, expected: null, state: "pending" } as const;
+
+test("database heads reject cross-owner, cross-chapter, corrupt or unexpected data", () => {
+  const row = { ownerId: owner, chapterId: chapter, current: revision };
+  assert.deepEqual(head(row, owner, chapter), row);
+  assert.equal(head(null, owner, chapter), null);
+  for (const invalid of [undefined, [], {}, { ...row, ownerId: chapter }, { ...row, chapterId: owner },
+    { ...row, current: { ...revision, objectKey: "other" } }, { ...row, extra: true }]) {
+    assert.throws(() => head(invalid, owner, chapter), /INVALID_STORAGE_METADATA/);
+  }
+});
+
+test("reservation validates fingerprint and finalization requires a terminal matching key", () => {
+  assert.deepEqual(publication(pending, "probe", pending), pending);
+  assert.throws(() => publication({ ...pending, revision: { ...revision, byteLength: 8 } },
+    "probe", pending), /INVALID_STORAGE_METADATA/);
+  const done = { ...pending, state: "committed" };
+  assert.deepEqual(publication(done, "probe"), done);
+  for (const bad of [pending, null, { ...done, expected: "bad" }, { ...done, requestId: "other" },
+    { ...done, state: "unknown" }, { ...done, privateData: "" }, { ...done, revision: null }]) {
+    assert.throws(() => publication(bad, "probe"), /INVALID_STORAGE_METADATA/);
+  }
+});
+
+test("driver and composition imports stay outside app, shared, domain and unrelated adapters", () => {
+  for (const file of ["src/app/page.tsx", "src/lib/a.ts", "src/modules/storage/contracts.ts",
+    "src/infrastructure/other.ts"]) {
+    for (const spec of ["postgres", "postgres/src/index.js", "@/infrastructure/postgres/metadata",
+      "@/infrastructure/server", "@/infrastructure/server.ts"]) assert.ok(boundaryRule(file, spec));
+  }
+  assert.ok(boundaryRule("src/app/page.tsx", "../infrastructure/postgres/pool.ts"));
+  assert.ok(boundaryRule("src/infrastructure/postgres/pool.ts", "@/modules/storage/chapter-service.ts"));
+});
+
+test("server entry cannot load without the server condition", () => {
+  const result = spawnSync(process.execPath, ["src/infrastructure/server.ts"], { encoding: "utf8" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /cannot be imported from a Client Component/);
+});
