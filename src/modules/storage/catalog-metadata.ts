@@ -1,3 +1,6 @@
+import { isUuid, isMetadataText, isSourceRef, isPosition } from "../../shared/catalog-values.ts";
+export { isUuid, MAX_SOURCE_REF_BYTES } from "../../shared/catalog-values.ts";
+
 /** Draft provider-neutral chapter metadata contract. No provider calls or chapter text. */
 export interface ChapterCatalogMetadata {
   readonly ownerId: string;
@@ -9,19 +12,7 @@ export interface ChapterCatalogMetadata {
   readonly sourceRef: string | null;
 }
 
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const MAX_SOURCE_REF_BYTES = 2048;
 const fields = ["ownerId", "novelId", "volumeId", "chapterId", "position", "title", "sourceRef"];
-
-export function isUuid(value: unknown): value is string {
-  return typeof value === "string" && value.length === 36 && uuidPattern.test(value);
-}
-
-function isMetadataText(value: unknown, limit: number): value is string {
-  return typeof value === "string" && value.length <= limit * 2 &&
-    value.isWellFormed() && !value.includes("\u0000") && value.trim().length > 0 &&
-    [...value].length <= limit;
-}
 
 /** Decode a metadata projection from a trusted adapter, then check expected owner scope.
  * The expected owner must come from verified server identity. This is not authorization.
@@ -37,10 +28,7 @@ export function parseChapterCatalogMetadata(value: unknown, expectedOwnerId: str
   const { ownerId, novelId, volumeId, chapterId, position, title, sourceRef } = value;
   if (!isUuid(ownerId) || ownerId !== expectedOwnerId ||
       !isUuid(novelId) || !isUuid(volumeId) || !isUuid(chapterId) ||
-      typeof position !== "number" || !Number.isInteger(position) || position < 1 || position > 2147483647 ||
-      !isMetadataText(title, 512) || (sourceRef !== null &&
-        (!isMetadataText(sourceRef, MAX_SOURCE_REF_BYTES) ||
-          Buffer.byteLength(sourceRef, "utf8") > MAX_SOURCE_REF_BYTES))) {
+      !isPosition(position) || !isMetadataText(title, 512) || !isSourceRef(sourceRef)) {
     throw new Error("INVALID_CATALOG_METADATA");
   }
   return { ownerId, novelId, volumeId, chapterId, position, title, sourceRef };

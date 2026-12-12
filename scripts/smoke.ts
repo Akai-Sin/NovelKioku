@@ -81,7 +81,7 @@ try {
   assert.match(html, /Đã nghiệm thu · 8\/8/);
   assert.match(html, /UI\/UX (?:&amp;|&) Design System/);
   assert.match(html, /Novel Library/);
-  assert.match(html, /Đang thực hiện · 0\/8 mục/);
+  assert.match(html, /Đang thực hiện · 1\/8 mục/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);

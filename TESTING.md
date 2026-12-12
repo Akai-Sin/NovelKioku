@@ -124,3 +124,7 @@ Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [acces
 ## Phase 05.8
 
 Require DESIGN_SYSTEM_INTEGRATION_OK and DESIGN_SYSTEM_ASSET_BASELINE alongside all existing smoke markers on both OSes. Record raw static JS/CSS file counts and bytes, not network performance. Review component guide, prior manual AT/native zoom evidence and full Ubuntu isolated Supabase including independent restore before closing Phase 05. Repeat manual review if relevant UI behavior changes. No new workflow or bypass.
+
+## Phase 06.2
+
+Run tests/library-catalog.test.ts with existing test suite on both OSes. Verify default/min/max page sizes, exact operation/cursor scope, no owner field, canonical UUIDs, metadata-only projection, foreign/parent/order/duplicate and lookahead rejection, exact Unicode/provenance bounds, UTF-8 serialized cap, and old catalog metadata regression. Preserve all existing UI/security/integration gates; these tests are pure contract checks, not SQL authorization or transport evidence.
