@@ -52,7 +52,7 @@ try {
   assert.match(html, /System Architecture/);
   assert.match(html, /Đã nghiệm thu · 6\/6/);
   assert.match(html, /Database (?:&amp;|&) Storage/);
-  assert.match(html, /Đang thực hiện · 0\/8 mục/);
+  assert.match(html, /Đang thực hiện · 1\/8 mục/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png"/);

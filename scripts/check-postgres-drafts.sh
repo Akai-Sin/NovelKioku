@@ -27,17 +27,9 @@ psql_test() {
 }
 psql_test -f "$root/tests/sql/schema-test-bootstrap.sql"
 
-# One-time CLI generation proof, until the reviewed migration is committed.
-# Official v3.6.0 Linux x86-64 release archive, pinned by published SHA-256.
-[[ "$(uname -m)" = x86_64 ]] || { echo "Unsupported CLI runner architecture" >&2; exit 1; }
-archive="$work/supabase.tar.gz"
-curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 180 \
-  https://github.com/supabase/cli/releases/download/v3.6.0/supabase_3.6.0_linux_amd64.tar.gz \
-  --output "$archive"
-printf '%s  %s\n' 'cbba6a39960ff3b4ca8c8052c0ae41dd150d15f0fa50fe1d86e29e2e96890327' "$archive" | sha256sum --check -
-mkdir "$work/cli"
-tar -xzf "$archive" -C "$work/cli" supabase
-migration="$(bash "$root/scripts/prepare-initial-migration.sh" "$work/cli/supabase" "$work/migration-work")"
+# Test the exact committed initial migration; no CLI download or remote connection.
+migration="$root/supabase/migrations/20261212100105_initial_metadata.sql"
+printf '%s  %s\n' 'b684e4b288be1c7119bcdc2646596073eed19b79e61ffaf535b06032fef363ef' "$migration" | sha256sum --check -
 printf 'NOVELKIOKU_MIGRATION_FILENAME %s\n' "$(basename "$migration")"
 printf 'NOVELKIOKU_MIGRATION_SHA256 %s\n' "$(sha256sum "$migration" | cut -d ' ' -f 1)"
 for iteration in 1 2; do
