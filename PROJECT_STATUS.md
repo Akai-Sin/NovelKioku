@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (3/8 verified, 37.5% of Phase 06, 46.5% weighted development overall). Hosted readiness remains open.
+- Current software phase: 06 — Novel Library (4/8 verified, 50% of Phase 06, 48% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 46.5% by roadmap weight at development scope
+- Verified overall milestone progress: 48% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -787,3 +787,11 @@ Based on 91381a4 and verified CI 49022326791 above. Added CLI 3.6.0 migration 20
 ## Phase 06.4 implementation — 2026-12-13 ICT
 
 Resumed from 28a58a7 and successful CI 49024331815 above. CLI 3.6.0 generated migration 20261212211044. Added a separate writer, strict six-operation contracts, row-locked value comparisons, unique-create replay, rollback, grant inventory and clean-target tests. No durable receipts or ABA detection. Preserve the archive representation and 64-row limits. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, types, 114/114 tests, storage/envelope benchmark, clean low audit, build and smoke including Chrome 159.0.8154.59. Public demo reflects accepted 3/8. Await Ubuntu PostgreSQL 17.12, isolated Supabase Auth, concurrency, rollback and exact recovery plus full normal CI. Remain at 46.5%. No live provider or real data changes.
+
+## Phase 06.4 accepted — 2026-12-13 ICT
+
+- [CI 49027130741](https://github.com/Akai-Sin/NovelKioku/actions/runs/49027130741) verified [4419505](https://github.com/Akai-Sin/NovelKioku/commit/4419505f50c521fa75d0a94c9bd0a99a3c6c197f). Windows 150802208240 (1m18s) and Ubuntu 150802207963 (3m58s) passed frozen installation, lint, strict types, 114/114 tests each (zero failed, skipped or cancelled), storage/envelope benchmark, clean low audit, build, HTTP smoke, Chrome CSP/session/CSRF/input/cache/XSS, accessibility and design integration. Only OS-specific skips were Windows environment on Ubuntu and database checks/selection on Windows.
+- Ubuntu PostgreSQL 17.12 passed two complete apply/check/rollback cycles. Both disposable Supabase databases matched 17.12. All five migrations, historical checks, unchanged replay ledger, rollback rehearsal, generated types, five writer ACL/reset checks and prior reader/publisher denials passed. Verified live foreign, anonymous, invalid, expired and revoked admissions with zero writer attempts, simulated outage denial, isolated writer credentials, API denial and separate login capabilities.
+- Concurrent creates and edits, exact replay, changed intent, occupied positions/provenance, missing/foreign parity, lost acknowledgement reconciliation, row lock timeout, aborted edit rollback and pool reuse passed. Two writer pools made 27+3 calls through lock checks in 2609 ms including setup and deliberate timeout, 31+3 total including post-publication edits. Cipher request/commit digests unchanged. Zero catalog R2 operations. Value CAS cannot detect ABA. An ambiguous commit requires scoped reread and explicit reconciliation.
+- Capture 146 ms, counts [1,1,3,8,5], 804 ciphertext bytes. Independent quarantine rollback, exact edited metadata and encrypted history restoration passed on a clean target (seven objects, 784 ms staging including validation, 1433 ms total). Restricted publisher reads used two GETs/209 bytes and zero PUTs. Restored reader exercised 22 calls in 380 ms including probes, 514591 max payload bytes, 514602 calculated DataRow bytes. Recovery stays capped at 64 rows per relation.
+- Accept 06.4 at isolated synthetic development scope. Phase 06 is 4/8 (50%), weighted overall 48%, five completed phases. Public demo intentionally shows the requested prior 3/8 snapshot. No production resources, hosted changes, real content or new routes. Stop before 06.5 ordering and organization.
