@@ -66,7 +66,8 @@ try {
   assert.match(html, /Đã nghiệm thu · 6\/6/);
   assert.match(html, /Database (?:&amp;|&) Storage/);
   assert.match(html, /Security (?:&amp;|&) Encryption/);
-  assert.equal((html.match(/Đã nghiệm thu · 8\/8/g) ?? []).length, 2);
+  // App Router HTML also contains serialized RSC data. Count rendered rows in Chrome instead.
+  assert.match(html, /Đã nghiệm thu · 8\/8/);
   assert.match(html, /UI\/UX (?:&amp;|&) Design System/);
   assert.match(html, /Đang thực hiện · 0\/8 mục/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);

@@ -44,6 +44,25 @@ async function preview(browser: Browser) {
     assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
     assert.deepEqual(errors, []);
   }
+  // Verify actual visible DOM rows, not duplicate strings in serialized RSC payloads.
+  const rows = page.locator('section[aria-labelledby="development-progress"] dl > div');
+  const expected = [
+    ["Phase 01 · Foundation", "Đã nghiệm thu · 10/10"],
+    ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
+    ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
+    ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 0/8 mục"],
+  ];
+  assert.equal(await rows.count(), expected.length);
+  for (const [index, pair] of expected.entries()) {
+    const row = rows.nth(index);
+    const label = row.locator("dt");
+    const status = row.locator("dd");
+    assert.equal(await label.count(), 1);
+    assert.equal(await status.count(), 1);
+    assert.ok(await label.isVisible() && await status.isVisible());
+    assert.deepEqual([await label.textContent(), await status.textContent()], pair);
+  }
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Preview must reflow without horizontal scrolling");
