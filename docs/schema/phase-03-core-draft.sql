@@ -1,0 +1,136 @@
+-- DESIGN DRAFT ONLY. Not a Supabase migration; do not apply to a live project.
+-- Prerequisites for later isolated execution: Supabase auth.users and standard roles.
+-- No provider access grants, RPCs, seed data, or object I/O in this draft.
+BEGIN;
+
+CREATE SCHEMA novelkioku_private;
+REVOKE ALL ON SCHEMA novelkioku_private FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE TABLE novelkioku_private.novels (
+  owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  novel_id uuid NOT NULL,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 512 AND btrim(title) <> ''),
+  source_ref text CHECK (char_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, novel_id),
+  UNIQUE (owner_id, source_ref)
+);
+
+-- A novel without named volumes still has one logical default volume.
+CREATE TABLE novelkioku_private.volumes (
+  owner_id uuid NOT NULL,
+  novel_id uuid NOT NULL,
+  volume_id uuid NOT NULL,
+  position integer NOT NULL CHECK (position > 0),
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 512 AND btrim(title) <> ''),
+  PRIMARY KEY (owner_id, novel_id, volume_id),
+  UNIQUE (owner_id, novel_id, position),
+  FOREIGN KEY (owner_id, novel_id)
+    REFERENCES novelkioku_private.novels(owner_id, novel_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE novelkioku_private.chapters (
+  owner_id uuid NOT NULL,
+  novel_id uuid NOT NULL,
+  volume_id uuid NOT NULL,
+  chapter_id uuid NOT NULL,
+  position integer NOT NULL CHECK (position > 0),
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 512 AND btrim(title) <> ''),
+  source_ref text CHECK (char_length(source_ref) BETWEEN 1 AND 2048 AND btrim(source_ref) <> ''),
+  current_revision_id uuid,
+  PRIMARY KEY (owner_id, chapter_id),
+  UNIQUE (owner_id, novel_id, volume_id, position),
+  UNIQUE (owner_id, novel_id, source_ref),
+  FOREIGN KEY (owner_id, novel_id, volume_id)
+    REFERENCES novelkioku_private.volumes(owner_id, novel_id, volume_id) ON DELETE RESTRICT
+);
+
+-- Plaintext synthetic reference format only. Phase 04 must specify encrypted envelopes.
+-- Object identity is independent of revision identity to support future restore-as-new
+-- history entries that reuse a retained immutable object. Never store chapter bodies here.
+CREATE TABLE novelkioku_private.chapter_objects (
+  owner_id uuid NOT NULL,
+  chapter_id uuid NOT NULL,
+  object_id uuid NOT NULL,
+  object_key text NOT NULL CHECK (object_key = 'revisions/' || object_id::text),
+  byte_length integer NOT NULL CHECK (byte_length BETWEEN 0 AND 2097152),
+  sha256 text NOT NULL CHECK (char_length(sha256) = 64 AND sha256 ~ '^[0-9a-f]{64}$'),
+  format text NOT NULL CHECK (format = 'text/plain; charset=utf-8'),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, chapter_id, object_id),
+  UNIQUE (object_id),
+  UNIQUE (object_key),
+  FOREIGN KEY (owner_id, chapter_id)
+    REFERENCES novelkioku_private.chapters(owner_id, chapter_id) ON DELETE RESTRICT
+);
+
+-- Only successful publication transactions append committed revisions.
+CREATE TABLE novelkioku_private.chapter_revisions (
+  owner_id uuid NOT NULL,
+  chapter_id uuid NOT NULL,
+  revision_id uuid NOT NULL,
+  object_id uuid NOT NULL,
+  parent_revision_id uuid,
+  sequence_number integer NOT NULL CHECK (sequence_number > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, chapter_id, revision_id),
+  UNIQUE (revision_id),
+  UNIQUE (owner_id, chapter_id, sequence_number),
+  UNIQUE (owner_id, chapter_id, revision_id, object_id),
+  CHECK (parent_revision_id IS NULL OR parent_revision_id <> revision_id),
+  CHECK ((sequence_number = 1 AND parent_revision_id IS NULL) OR
+         (sequence_number > 1 AND parent_revision_id IS NOT NULL)),
+  FOREIGN KEY (owner_id, chapter_id, object_id)
+    REFERENCES novelkioku_private.chapter_objects(owner_id, chapter_id, object_id) ON DELETE RESTRICT,
+  FOREIGN KEY (owner_id, chapter_id, parent_revision_id)
+    REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id) ON DELETE RESTRICT
+);
+
+ALTER TABLE novelkioku_private.chapters
+  ADD CONSTRAINT chapter_current_revision_fk
+  FOREIGN KEY (owner_id, chapter_id, current_revision_id)
+  REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id) ON DELETE RESTRICT;
+
+CREATE TABLE novelkioku_private.publish_requests (
+  owner_id uuid NOT NULL,
+  chapter_id uuid NOT NULL,
+  request_id text NOT NULL CHECK (char_length(request_id) BETWEEN 1 AND 128 AND request_id ~ '^[A-Za-z0-9_-]+$'),
+  expected_revision_id uuid,
+  reserved_revision_id uuid NOT NULL,
+  object_id uuid NOT NULL,
+  committed_revision_id uuid,
+  state text NOT NULL CHECK (state IN ('pending', 'committed', 'conflict')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, chapter_id, request_id),
+  UNIQUE (reserved_revision_id),
+  CHECK (
+    (state = 'committed' AND committed_revision_id IS NOT NULL AND committed_revision_id = reserved_revision_id)
+    OR (state IN ('pending', 'conflict') AND committed_revision_id IS NULL)
+  ),
+  FOREIGN KEY (owner_id, chapter_id, object_id)
+    REFERENCES novelkioku_private.chapter_objects(owner_id, chapter_id, object_id) ON DELETE RESTRICT,
+  FOREIGN KEY (owner_id, chapter_id, expected_revision_id)
+    REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id) ON DELETE RESTRICT,
+  FOREIGN KEY (owner_id, chapter_id, committed_revision_id, object_id)
+    REFERENCES novelkioku_private.chapter_revisions(owner_id, chapter_id, revision_id, object_id) ON DELETE RESTRICT
+);
+
+-- Foreign-key lookup indexes for future retention/reconciliation checks.
+CREATE INDEX chapter_object_revision_lookup
+  ON novelkioku_private.chapter_revisions (owner_id, chapter_id, object_id);
+CREATE INDEX chapter_revision_parent_lookup
+  ON novelkioku_private.chapter_revisions (owner_id, chapter_id, parent_revision_id);
+CREATE INDEX publication_object_lookup
+  ON novelkioku_private.publish_requests (owner_id, chapter_id, object_id);
+
+-- Default-deny: no policies or role grants until reviewed migration/integration work.
+-- Table owners and BYPASSRLS roles are privileged; these settings alone are not auth.
+ALTER TABLE novelkioku_private.novels ENABLE ROW LEVEL SECURITY;
+ALTER TABLE novelkioku_private.volumes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE novelkioku_private.chapters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE novelkioku_private.chapter_objects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE novelkioku_private.chapter_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE novelkioku_private.publish_requests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON ALL TABLES IN SCHEMA novelkioku_private FROM PUBLIC, anon, authenticated, service_role;
+
+COMMIT;
