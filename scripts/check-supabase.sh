@@ -21,7 +21,7 @@ echo "cbba6a39960ff3b4ca8c8052c0ae41dd150d15f0fa50fe1d86e29e2e96890327  $work/cl
 tar -xzf "$work/cli.tar.gz" -C "$work" supabase
 cli init
 # Keep Auth, gateway and PostgREST. Never print local credentials.
-cli start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
+cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
 sql() {
   docker exec -i supabase_db_nkverify psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 "$@"
 }
@@ -58,6 +58,13 @@ for pass in 1 2; do
 done
 cli migration list
 echo SUPABASE_HISTORY_REPLAY_OK
+# Only schema definitions from this disposable migrated database. No data or connection settings.
+cli gen types --lang typescript --schema novelkioku_private > "$work/private.ts"
+grep -q 'novelkioku_private:' "$work/private.ts"
+grep -q 'publication:' "$work/private.ts"
+echo NK_TYPES_BEGIN
+cat "$work/private.ts"
+echo NK_TYPES_END
 {
   echo "CREATE TEMP TABLE nk_isolated_stack (id int);"
   cat "$root/tests/sql/publication-rollback.sql" "$root/tests/sql/migration-history-checks.sql"
