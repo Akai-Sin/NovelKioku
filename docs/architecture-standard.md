@@ -4,6 +4,7 @@ Adopted 2026-12-12. Applies to every phase of NovelKioku Development Plan and su
 
 ## Language and maintainability
 
+- Maximize practical TypeScript coverage over the entire lifecycle and every roadmap phase. Prefer TypeScript implementations for new capabilities and refactors, including automation, import/export, backup orchestration, provider integration, offline/sync and testing, whenever feasible. Evaluate existing exceptions when their tooling or requirements change, but do not churn stable files for a language statistic.
 - TypeScript is the primary development language. Default to strict TypeScript for frontend (TSX), API, application/domain logic, storage, auth, security orchestration, tests and Node tooling.
 - SQL for PostgreSQL schema, migrations, RLS and database operations; CSS/Tailwind for styles; JSON/YAML for configuration and CI; platform-specific shell scripts and compatible ESLint/PostCSS JavaScript configurations are legitimate exceptions.
 - Other languages (including Rust/Wasm) are permitted only for a technical requirement or a measured material improvement. Document why TypeScript is insufficient, benchmark the improvement where relevant, evaluate build/runtime cost, security, portability, test coverage and maintenance, and record the exception before adoption. Avoid extra runtimes or paid cloud dependencies without necessity.
