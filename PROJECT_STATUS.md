@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (2/8 verified, 25% of Phase 04, 25% weighted development overall)
+- Current software phase: 04 — Security & Encryption (3/8 verified, 37.5% of Phase 04, 26.5% weighted development overall)
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -534,3 +534,10 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - Resumed from 73423eb. Added [role, policy and credential checks](docs/phase-04-authorization.md), real-login rollback denials, concurrent request scope tests and independent server state checks. Restrict direct hosted database configuration to the matching Supabase project with explicit certificate verification and publishable Auth keys. No migration, grant, dependency, workflow, catalog endpoint, real data or cloud change.
 - Local Windows Node 24 and pnpm 11.29.0 passed frozen install, lint, typecheck, 100/100 tests, benchmark, clean low audit, build and smoke. Configuration tests inspect lazy pools without connecting. Await Ubuntu standalone and disposable Supabase results. Phase 04 remains 2/8.
+
+## Phase 04.3 acceptance — 2026-12-12
+
+- [CI 48997495904](https://github.com/Akai-Sin/NovelKioku/actions/runs/48997495904) at [734d008](https://github.com/Akai-Sin/NovelKioku/commit/734d00836d261155ae2719f8dd957655ae373a76) passed Windows and Ubuntu. Both passed frozen install, lint, strict typecheck, 100/100 tests (zero failures, cancellations or skips), storage benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Windows verified its environment and skipped Linux database steps. Ubuntu skipped Windows setup and passed both PostgreSQL 17.12 rollback/reapply cycles, full disposable Supabase history and replay, generated types, publication and pool isolation, Auth admission, expiry and rotation, logout (first online check 403), workflow, measurement, recovery and access gates. No failures.
+- AUTHZ_ROLE_MATRIX_RLS_OK passed twice on standalone PostgreSQL and twice on Supabase. All eleven relations, four owner policies and one publication function matched the [reviewed privilege matrix](docs/phase-04-authorization.md). API roles, authenticator and the unrelated login had no direct private access. The application login could assume only the publisher, with no direct tables. The non-login executor had only the expected columns and operations. Foreign reads, updates and inserts failed or affected no rows as designed. CONNECT and TEMPORARY remained effective for the three application roles in both databases. The default probe showed no table CRUD but EXECUTE on a newly created function for an unrelated role. The accepted publication function explicitly revokes that default. Preserve this review on future migrations.
+- AUTHZ_LOGIN_DENIALS_OK covered real login and publisher denials for direct CRUD, Auth sessions, executor assumption, privileged role and schema changes and permanent DDL. AUTHZ_POOL_REQUEST_SCOPE_OK and AUTHZ_SERVER_SCOPE_OK covered concurrent owner/chapter/request separation, malformed IDs and mismatched revisions with independent state and object call assertions. Existing session, replay and recovery checks remained green.
+- Accept 04.3 in the isolated scope. Phase 04 is 3/8 (37.5%), weighted development 26.5%, fully accepted phases 3/12 (22% weight). The trusted SQL login can still impersonate an owner if compromised. No hosted TLS or credential validation, catalog CRUD, public private-data routes, real data, encryption or independent production recovery claimed. Stop here. Phase 04.4 requires separate scope.
