@@ -40,7 +40,9 @@ printf 'NOVELKIOKU_MIGRATION_SHA256 %s\n' "$(sha256sum "$migration" | cut -d ' '
 for iteration in 1 2; do
   echo "POSTGRES_SCHEMA_DRAFT_PASS_BEGIN $iteration"
   psql_test -f "$migration"
+  psql_test -f "$root/supabase/migrations/20261212105132_durable_publication.sql"
   psql_test -f "$root/tests/sql/schema-draft-checks.sql"
+  psql_test -f "$root/tests/sql/publication-rollback.sql"
   psql_test -f "$root/tests/sql/schema-draft-rollback.sql"
   psql_test -c "DO \$\$ BEGIN IF to_regnamespace('novelkioku_private') IS NOT NULL THEN RAISE EXCEPTION 'Schema remains after rollback'; END IF; END \$\$;"
   echo "POSTGRES_SCHEMA_DRAFT_PASS_OK $iteration"

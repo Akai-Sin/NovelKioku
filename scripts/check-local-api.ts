@@ -50,10 +50,9 @@ for (const [role, token] of [
   });
   await expectPostgrestError(response, 406, "PGRST106");
 
-  // No RPC exists in the initial schema. Use a deliberately nonexistent name
-  // to distinguish an unexposed schema from ordinary missing-function routing.
+  // The real private function must be absent in public and unreachable by profile.
   // GET uses Accept-Profile; POST uses Content-Profile.
-  const rpc = rest + "rpc/nk_unimplemented_publication_probe";
+  const rpc = rest + "rpc/publication";
   await expectPostgrestError(await localFetch(rpc, {
     headers: { ...headers, "Accept-Profile": "public" },
   }), 404, "PGRST202");

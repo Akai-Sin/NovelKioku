@@ -50,8 +50,14 @@ jobs:
       - name: Select Supabase checks for database changes or manual runs
         id: database
         if: runner.os == 'Linux'
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet HEAD^ HEAD -- .postgres-version supabase tests/sql scripts/check-supabase.sh scripts/check-local-api.ts scripts/check-postgres-drafts.sh; then
+          # For multi-commit pushes outside the shallow checkout, run the gate.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then BEFORE=HEAD^; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
+             ! git diff --quiet "$BEFORE" HEAD -- .postgres-version supabase tests/sql tests/support src/modules/storage \
+               scripts/check-supabase.sh scripts/check-local-api.ts scripts/check-postgres-drafts.sh scripts/check-publication.ts .github/workflows/ci.yml; then
             echo "verify=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Verify isolated Supabase history, replay and access

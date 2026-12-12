@@ -53,11 +53,16 @@ for pass in 1 2; do
   } | sql
   # Detect even a drop/recreate or rewrite of the ledger row on replay.
   snapshot="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
-    'novelkioku_private.novels'::regclass::oid FROM supabase_migrations.schema_migrations")"
+    'novelkioku_private.novels'::regclass::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
   if [[ "$pass" == 1 ]]; then before="$snapshot"; else [[ "$before" == "$snapshot" ]]; fi
 done
 cli migration list
 echo SUPABASE_HISTORY_REPLAY_OK
+{
+  echo "CREATE TEMP TABLE nk_isolated_stack (id int);"
+  cat "$root/tests/sql/publication-rollback.sql" "$root/tests/sql/migration-history-checks.sql"
+} | sql
+node "$root/scripts/check-publication.ts" --stack
 cli status -o env > "$work/status"
 key="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/status")"
 [[ -n "$key" ]] || { echo "Missing local anon key"; exit 1; }

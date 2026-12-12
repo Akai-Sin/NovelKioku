@@ -108,16 +108,32 @@ END $lineage$;
 UPDATE chapters SET current_revision_id='00000000-0000-4000-8000-000000000052'
  WHERE owner_id='00000000-0000-4000-8000-000000000001';
 
--- This baseline intentionally exposes no RPCs, views or foreign tables.
--- Later migrations adding any of these require an explicit reviewed access model.
+-- Only the private, non-login publication capability is allowed.
 DO $rpc_boundary$
+DECLARE
+  routine oid := 'novelkioku_private.publication(text,uuid,text,uuid,text,integer,text)'::regprocedure;
+  client text;
 BEGIN
-  IF EXISTS (
-    SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-    WHERE n.nspname='novelkioku_private'
+  IF (SELECT count(*) FROM pg_proc WHERE pronamespace='novelkioku_private'::regnamespace) <> 1
+    OR NOT EXISTS (
+      SELECT FROM pg_proc WHERE oid=routine AND prosecdef
+        AND proowner='nk_publication_executor'::regrole
+        AND proconfig=ARRAY['search_path=pg_catalog, pg_temp']
+    ) OR NOT has_function_privilege('nk_publisher',routine,'EXECUTE')
+    OR EXISTS (
+      SELECT FROM pg_roles WHERE rolname IN ('nk_publisher','nk_publication_executor')
+        AND (rolcanlogin OR rolsuper OR rolbypassrls OR rolcreaterole
+             OR has_schema_privilege(rolname,'novelkioku_private','CREATE'))
   ) THEN
-    RAISE EXCEPTION 'Unexpected routine in initial metadata schema';
+    RAISE EXCEPTION 'Unexpected private routine or owner authority';
   END IF;
+  FOREACH client IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+    IF has_function_privilege(client,routine,'EXECUTE')
+      OR pg_has_role(client,'nk_publisher','MEMBER')
+      OR pg_has_role(client,'nk_publication_executor','MEMBER') THEN
+      RAISE EXCEPTION 'Publication capability leaked to %',client;
+    END IF;
+  END LOOP;
   IF EXISTS (
     SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='novelkioku_private' AND c.relkind IN ('v','m','f')
@@ -136,8 +152,8 @@ BEGIN
   LOOP
     checked := checked + 1;
     IF NOT tbl.relrowsecurity THEN RAISE EXCEPTION 'RLS disabled: %',tbl.relname; END IF;
-    FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
-      IF has_schema_privilege(role_name,'novelkioku_private','USAGE, CREATE') THEN
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','nk_publisher'] LOOP
+      IF role_name <> 'nk_publisher' AND has_schema_privilege(role_name,'novelkioku_private','USAGE, CREATE') THEN
         RAISE EXCEPTION 'Unexpected schema usage: %',role_name;
       END IF;
       IF has_any_column_privilege(role_name,tbl.oid,'SELECT, INSERT, UPDATE, REFERENCES') THEN
@@ -155,8 +171,12 @@ END $$;
 DO $access$
 DECLARE role_name text;
 BEGIN
-  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','nk_publisher'] LOOP
     EXECUTE format('SET LOCAL ROLE %I', role_name);
+    PERFORM set_config('novelkioku.verified_owner','00000000-0000-4000-8000-000000000001',true);
+    IF role_name <> 'nk_publisher' THEN
+      PERFORM pg_temp.expect_error($q$SELECT novelkioku_private.publication('head',NULL)$q$, '42501');
+    END IF;
     PERFORM pg_temp.expect_error('SELECT * FROM novelkioku_private.novels', '42501');
     PERFORM pg_temp.expect_error('INSERT INTO novelkioku_private.novels DEFAULT VALUES', '42501');
     PERFORM pg_temp.expect_error('UPDATE novelkioku_private.novels SET title=title', '42501');
@@ -165,6 +185,18 @@ BEGIN
     RAISE NOTICE 'Direct CRUD denied for %', role_name;
   END LOOP;
 END $access$;
+
+-- The existing fixture reuses an object for a different revision. V1 must fail closed.
+SET LOCAL ROLE nk_publisher;
+DO $$ BEGIN
+  BEGIN
+    PERFORM novelkioku_private.publication('head','00000000-0000-4000-8000-000000000030');
+    RAISE EXCEPTION 'Unexpected compatible reference';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'UNSUPPORTED_REVISION_REFERENCE' THEN RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
 
 -- Isolate RLS from grants: even a probe with SELECT/INSERT grants sees no
 -- rows and cannot insert without policies. These temporary grants roll back.

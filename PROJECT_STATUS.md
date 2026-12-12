@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (2/8 verified; 03.3 pending Codex CLI handoff)
+- Current software phase: 03 — Database & Storage (2/8 verified; 03.3 local evidence collected, Supabase CI pending)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -291,3 +291,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - [CI 48964628558](https://github.com/Akai-Sin/NovelKioku/actions/runs/48964628558) on c520e1e passed Ubuntu and Windows. Both passed frozen install, lint, strict typecheck, 79/79 tests, benchmark, low audit (no known vulnerabilities), build and smoke. Windows skipped Linux-only database checks and Ubuntu skipped Windows environment verification. Cache misses were non-fatal.
 - Both servers reported baseline 17.12 / actual 17.12. The standalone container passed both rollback cycles. Isolated Supabase verified a single matching 20261212100105 migration, idempotent replay, roles, RLS, private schema and RPC denial for anonymous and authenticated clients. Local security advisors reported no issues. Hosted build 17.12.0.002 was unchanged. Phase 03 stays at 2/8 (25%), weighted checklist 14.5%, formal acceptance 2/12 (12%). Next, use the existing 03.3 handoff with a fresh 17.12 test cluster.
+
+## Phase 03.3 publication implementation — 2026-12-12
+
+- Resumed at d9c068f after successful CI 48964628558. Supabase CLI 3.6.0 generated 20261212105132_durable_publication.sql. See [trust review, retry rules and rollback](docs/phase-03-publication.md). The initial migration hash remains unchanged. The server capability has no application login or public RPC. Only isolated fixtures bind a synthetic identity.
+- Windows PostgreSQL 17.12 and 18.7 each passed two fresh apply/check/reverse cycles, CLI up twice and list (both versions matched, no replay changes), permission probes and the concurrent publication suite. Verified actual blocking, duplicate and competing requests, four fingerprint changes, cross-scope denial, rollback on division by zero before commit, recovery after discarding the commit response, and ChapterService replay over synthetic memory objects. Local pnpm lint, typecheck, 79/79 tests, benchmark, low audit (no known vulnerabilities), build and smoke passed.
+- Next, verify isolated Supabase migration history, rollback rehearsal, effective privileges, concurrency, REST and advisors in CI. No hosted access, paid resources, real data or Phase 03.4 implementation. Phase 03 remains 2/8 (25%), weighted checklist 14.5%, formal acceptance 2/12 (12%) pending CI.
