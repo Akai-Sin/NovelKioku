@@ -33,7 +33,15 @@ async function preview(browser: Browser) {
       .some(script => script.src && script.nonce === expected), nonce));
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(15, 23, 42)");
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), "rgb(226, 232, 240)");
-    assert.equal(await page.locator(".nk-panel").evaluate(element => getComputedStyle(element).backgroundColor), "rgb(30, 41, 59)");
+    // The progress and typography regions share the surface token; verify both.
+    assert.deepEqual(await page.locator(".nk-panel").evaluateAll(elements =>
+      elements.map(element => ({
+        region: element.getAttribute("aria-labelledby"),
+        background: getComputedStyle(element).backgroundColor,
+      }))), [
+      { region: "development-progress", background: "rgb(30, 41, 59)" },
+      { region: "reading-typography", background: "rgb(30, 41, 59)" },
+    ]);
     const image = page.locator('img[src^="/icon.png"]').first();
     await image.scrollIntoViewIfNeeded();
     assert.deepEqual(await image.evaluate(async element => {

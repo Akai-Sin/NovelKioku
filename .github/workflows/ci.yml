@@ -18,7 +18,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Ubuntu includes Docker image downloads and two isolated Supabase projects.
+    # Keep Windows and all per-probe deadlines unchanged.
+    timeout-minutes: ${{ matrix.os == 'ubuntu-latest' && 25 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
