@@ -89,3 +89,7 @@ CI 48940932753 failed at TS5097 on both platforms before unit tests. The runtime
 ## ADR-005: TypeScript-first and free-first long-term standard
 
 User approved TypeScript as the primary language and the long-term zero-recurring-cloud-cost requirement, with justified language exceptions. See docs/architecture-standard.md for the cross-phase standard. Migrate remaining application JavaScript, tests and Node scripts, keep the compatible ESLint/PostCSS configuration files, and validate strict compilation and native Node execution in both CI environments. Further strict flags and architecture boundary checks are staged after a green migration CI. No provider or data changes.
+
+## ADR-006: incremental dependency boundary enforcement
+
+Use a TypeScript AST-based test with the existing compiler dependency, no new runtime dependency. Enforce initial source/test separation, feature and shared dependency direction, provider SDK isolation and temporary storage prototype isolation. Add positive and negative test cases for aliases, relative paths, import/reexport/import-type/require/dynamic import syntax and computed imports. This is a static first-stage guard, not a complete graph or security guarantee. Future Phase 03 composition boundaries and explicit cross-feature public contracts will require reviewed policy updates. No production route, provider or data change. See docs/architecture-standard.md for limitations. Verification pending CI.

@@ -14,3 +14,5 @@
 - Consult the selected research findings in ROADMAP.md and docs/research/foundation-baseline.md; distinguish decisions from hypotheses and record evidence before adoption.
 - Update PROJECT_STATUS.md after each verified milestone. Phase 02 software work may proceed with Phase 01 infrastructure gates still open, as documented in ROADMAP.md. Do not mark any phase accepted without all its acceptance evidence. Test adapters must never be production fallback implementations.
 - Do not change production resources or deploy real data without explicit approval.
+
+- Keep dependency boundaries enforced by tests/architecture-boundaries.test.ts. Core feature modules cannot import UI, infrastructure, unreviewed external packages or other feature internals; shared code must not depend on higher layers. No source imports from test or script directories. During Phase 02, keep the storage prototype isolated from application composition. Review and document any necessary policy extension before changing the checks; use explicit literal imports. This test is a static architectural guard, not a replacement for runtime authorization or secret protection.

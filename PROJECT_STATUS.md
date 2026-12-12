@@ -120,3 +120,8 @@ CI [48944071651](https://github.com/Akai-Sin/NovelKioku/actions/runs/48944071651
 ## Long-term TypeScript coverage rule — 2026-12-12
 
 CI [48945525622](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945525622), commit 0072827, completed successfully. Strict compiler increment 2 is verified on Windows and Linux. User clarified that TypeScript should cover as much of the entire future development roadmap as technically practical. Strengthened AGENTS.md, ROADMAP.md and docs/architecture-standard.md accordingly, retaining required or evidence-backed language exceptions and the long-term free-cloud requirement. Documentation-only change; no dependency, application, cloud or billing changes. Architecture boundary checks remain the next software increment; no phase acceptance or weighted progress change solely from this policy update.
+
+## Architecture boundary enforcement increment — 2026-12-12
+
+- CI [48945746954](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945746954), e6c35e0, completed successfully on Windows and Linux: frozen install, lint, strict typecheck, tests, benchmark, audit, build and smoke. No active CI before next push.
+- Added TypeScript AST-based dependency checks using existing TypeScript compiler API and six tests (source scan, allowed dependencies, provider/UI/cross-feature rejection, prototype/test isolation, import syntax, computed import rejection). Updated ADR-006, architecture standard, AGENTS.md and module guidance. No new package or cloud change. First-stage lexical boundary rules, not complete graph/security verification. New CI pending. Phase 02 checklist remains 3/6 pending review and verification; Foundation 9/10; weighted checklist progress 8.0%, no formal phase acceptance.
