@@ -108,3 +108,7 @@ Require REUSABLE_UI_COMPONENTS_OK on both OSes in existing Chrome smoke, alongsi
 ## Phase 05.4
 
 Require APPLICATION_SHELL_NAVIGATION_OK on both OSes in existing Chrome smoke. Verify named navigation and exactly three fixed anchor destinations, top versus side positioning at 320/768/1440 CSS px, no horizontal overflow, keyboard Enter updating fragment and target focus, click navigation remaining at root, and prior touch-height, component, typography and security markers. All content synthetic; no private route changes. This is not full accessibility or hosted verification.
+
+## Phase 05.5
+
+Require LIBRARY_READER_PREVIEW_OK on both OSes: synthetic catalog filtering and empty results, chapter list selection, simulated empty/loading/error states and reset, chapter boundary actions and correct headings, reading size/spacing, 320/768/1440px reflow, no browser errors or CSP violation. Preserve all earlier smoke markers and integration gates. No live provider test implied.

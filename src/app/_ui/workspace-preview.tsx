@@ -1,4 +1,5 @@
 import { Badge, UiLink } from "./primitives";
+import { LibraryPreview, ReaderPreview } from "./library-reader-preview";
 
 const areas = [
   { id: "library-preview", name: "Thư viện", subtitle: "Novel Library", description: "Sắp xếp truyện, tập và chương trong một không gian lưu trữ riêng." },
@@ -29,6 +30,8 @@ export function WorkspacePreview() {
               <h3 id={area.id + "-title"} className="nk-heading">{area.name}</h3>
               <p className="mt-2">{area.description}</p>
               <p className="nk-muted nk-small mt-2">Chưa khả dụng với dữ liệu thật.</p>
+              {area.id === "library-preview" && <LibraryPreview />}
+              {area.id === "reader-preview" && <ReaderPreview />}
             </section>
           ))}
         </div>

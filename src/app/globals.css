@@ -174,3 +174,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (forced-colors: active) {
   .nk-workspace-area:focus-visible { outline-color: Highlight; }
 }
+
+/* Synthetic library and reader presentation. */
+.nk-feature-preview { display: grid; gap: var(--nk-space-4); min-width: 0; margin-block-start: var(--nk-space-4); justify-items: start; }
+.nk-feature-preview > * { min-width: 0; max-width: 100%; }
+.nk-feature-preview > .nk-field, .nk-catalog-list, .nk-reader-paper, .nk-preview-state { width: 100%; }
+.nk-catalog-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--nk-space-3); list-style: none; padding: 0; }
+.nk-catalog-list li, .nk-reader-paper, .nk-preview-state { display: grid; min-width: 0; gap: var(--nk-space-3); align-content: start; justify-items: start; background: var(--nk-background); border: 1px solid var(--nk-border); padding: var(--nk-space-4); border-radius: 0.75rem; }
+.nk-catalog-list h4 { font-weight: 600; }
+.nk-chapter-list { list-style: decimal; padding-inline-start: 1.5em; }
+.nk-reader-body { max-inline-size: var(--nk-reading-width); font-size: var(--nk-type-reading); line-height: var(--nk-leading-reading); overflow-wrap: anywhere; }
+.nk-reader-large { font-size: 1.375rem; }
+.nk-reader-relaxed { line-height: 2.1; }

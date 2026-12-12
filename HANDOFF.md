@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline tested commit: [935b05b](https://github.com/Akai-Sin/NovelKioku/commit/935b05b03c6349bd3ad8032ba0fb86584dc125ff).
-- Latest verified CI: [49012436266](https://github.com/Akai-Sin/NovelKioku/actions/runs/49012436266), 104/104 tests each OS, full Ubuntu integration and Chrome component/typography/security smoke. Check new CI.
-- Phase 05.3 accepted, Phase 05 3/8 (37.5%), weighted 37%, four development phases accepted (34% weight). Hosted readiness remains blocked.
-- Current milestone: **05.4 — Application shell and navigation**. Review src/app/_ui/workspace-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and existing browser regression. No 05.4 credit until reviewed CI.
+- Baseline tested commit: [34b2a7b](https://github.com/Akai-Sin/NovelKioku/commit/34b2a7ba6d0c368a3affdf7fdf99348d59ff5c38).
+- Latest verified CI: [49013001843](https://github.com/Akai-Sin/NovelKioku/actions/runs/49013001843), 104/104 tests each OS, full Ubuntu integration and Chrome shell/navigation/security smoke. Check new CI.
+- Phase 05.4 accepted, Phase 05 4/8 (50%), weighted 38%, four development phases accepted (34% weight). Vercel demo on 34b2a7b verified READY and HTTP 200; check actual alias and staging after each new push. Hosted private-data readiness remains blocked.
+- Current milestone: **05.5 — Library and Reader UI**. Review src/app/_ui/library-reader-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and browser regression. No credit before reviewed CI.
 
-## Next milestone: Phase 05.5 after 05.4 acceptance
+## Next milestone: Phase 05.6 after 05.5 acceptance
 
-Develop synthetic Library and Reader presentation (catalog, chapter list, empty/loading/error states and reading controls). Preserve reviewed primitives, keyboard and responsive layout, no provider wiring or real content, no fake persistence. Follow AGENTS.md CLI handoff if hands-on validation required. Run TESTING.md and stop at scoped acceptance.
+Develop Vietnamese-only synthetic Translation Studio presentation with explicit revision/conflict/save states and recovery prompts; no actual persistence, private routes or provider wiring. Preserve prior security and UI checks. Follow AGENTS.md CLI handoff if hands-on execution required; stop at scoped acceptance.
 
 ## Handoff report template
 

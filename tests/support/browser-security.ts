@@ -60,7 +60,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 3/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 4/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -152,7 +152,7 @@ async function preview(browser: Browser) {
   await dialog.getByRole("button", { name: "Đóng hộp thoại" }).click();
   await dialog.waitFor({ state: "hidden" });
   assert.ok(await opener.evaluate(element => document.activeElement === element));
-  assert.ok(await page.locator(".nk-component-stack .nk-button, .nk-input").evaluateAll(elements =>
+  assert.ok(await page.locator(".nk-component-stack .nk-button, .nk-component-stack .nk-input").evaluateAll(elements =>
     elements.length === 4 && elements.every(element => element.getBoundingClientRect().height >= 44)));
   assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
   assert.deepEqual(errors, []);
@@ -196,6 +196,54 @@ async function preview(browser: Browser) {
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   console.log("APPLICATION_SHELL_NAVIGATION_OK");
+  const library = page.getByRole("region", { name: "Thư viện", exact: true });
+  const reader = page.getByRole("region", { name: "Đọc truyện", exact: true });
+  const search = library.getByRole("textbox", { name: "Tìm truyện mẫu" });
+  await search.fill("ánh đèn");
+  await library.getByRole("button", { name: "Xem chương: Ánh đèn bên cửa sổ" }).click();
+  assert.equal(await library.locator(".nk-catalog-list li").count(), 1);
+  assert.equal(await library.locator(".nk-chapter-list li").count(), 1);
+  await search.fill("không tìm thấy");
+  await library.getByText("Không tìm thấy truyện phù hợp.", { exact: true }).waitFor();
+  await search.fill("");
+  await library.getByRole("button", { name: "Xem chương: Sau cơn mưa" }).click();
+  assert.equal(await library.locator(".nk-catalog-list li").count(), 2);
+  assert.equal(await library.locator(".nk-chapter-list li").count(), 2);
+  for (const region of [library, reader]) {
+    const state = region.getByRole("combobox", { name: "Trạng thái mô phỏng" });
+    for (const [value, message] of [["empty", "Không có nội dung mẫu."], ["loading", "Đang tải (mô phỏng)."], ["error", "Không tải được nội dung (mô phỏng)."]] as const) {
+      await state.selectOption(value);
+      await region.getByText(message, { exact: true }).waitFor();
+      await region.getByRole("button", { name: "Trở về dữ liệu mẫu" }).click();
+      assert.equal(await state.inputValue(), "ready");
+    }
+  }
+  const prev = reader.getByRole("button", { name: "Chương trước" });
+  const next = reader.getByRole("button", { name: "Chương sau" });
+  assert.ok(await prev.isDisabled());
+  await next.click();
+  await reader.getByRole("heading", { name: "Chương 2 — Một tách trà" }).waitFor();
+  assert.ok(await next.isDisabled());
+  await prev.click();
+  await reader.getByRole("heading", { name: "Chương 1 — Hiên nhà" }).waitFor();
+  const readerBody = reader.locator(".nk-reader-body");
+  const oldSize = await readerBody.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+  await reader.getByRole("button", { name: "Tăng cỡ chữ" }).click();
+  assert.ok(await readerBody.evaluate(element => parseFloat(getComputedStyle(element).fontSize)) > oldSize);
+  await reader.getByRole("button", { name: "Tăng giãn dòng" }).click();
+  assert.ok(await readerBody.evaluate(element => {
+    const style = getComputedStyle(element);
+    return parseFloat(style.lineHeight) / parseFloat(style.fontSize) >= 2.09;
+  }));
+  await reader.getByRole("button", { name: "Cỡ chữ mặc định" }).click();
+  await reader.getByRole("button", { name: "Giãn dòng mặc định" }).click();
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
+  assert.deepEqual(errors, []);
+  console.log("LIBRARY_READER_PREVIEW_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
   await page.route(site + "/", async route => {
     const response = await route.fetch();

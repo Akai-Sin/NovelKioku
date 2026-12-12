@@ -1,0 +1,99 @@
+"use client";
+
+import { useState } from "react";
+import { Badge, Button, TextField } from "./primitives";
+
+const stories = [
+  { id: "rain", title: "Sau cơn mưa", chapters: [
+    { title: "Chương 1 — Hiên nhà", text: "Mưa đã tạnh. Ánh sáng dịu dàng phủ lên những bậc thềm. Tôi mở cửa sổ, lắng nghe tiếng lá khẽ lay động trong gió." },
+    { title: "Chương 2 — Một tách trà", text: "Hương trà ấm lan trong căn phòng nhỏ. Trên bàn, cuốn sách vẫn nằm ở trang hôm qua. Tôi ngồi xuống và đọc thêm vài dòng." },
+  ] },
+  { id: "light", title: "Ánh đèn bên cửa sổ", chapters: [
+    { title: "Chương 1 — Buổi tối", text: "Con đường trở nên yên tĩnh khi trời tối. Một ngọn đèn bên cửa sổ vẫn sáng, như lời nhắc rằng luôn có một nơi để trở về." },
+  ] },
+] as const;
+type Mode = "ready" | "empty" | "loading" | "error";
+function StatePicker({ id, value, onChange }: { id: string; value: Mode; onChange: (value: Mode) => void }) {
+  return (
+    <div className="nk-field">
+      <label htmlFor={id}>Trạng thái mô phỏng</label>
+      <select id={id} className="nk-input" value={value} onChange={event => {
+        const next = event.currentTarget.value;
+        if (next === "ready" || next === "empty" || next === "loading" || next === "error") onChange(next);
+      }}>
+        <option value="ready">Sẵn sàng</option>
+        <option value="empty">Trống</option>
+        <option value="loading">Đang tải</option>
+        <option value="error">Lỗi</option>
+      </select>
+    </div>
+  );
+}
+function StateMessage({ mode, retry }: { mode: Exclude<Mode, "ready">; retry: () => void }) {
+  return (
+    <div className="nk-preview-state">
+      <p role="status">{mode === "empty" ? "Không có nội dung mẫu." : mode === "loading" ? "Đang tải (mô phỏng)." : "Không tải được nội dung (mô phỏng)."}</p>
+      <Button variant="secondary" onClick={retry}>Trở về dữ liệu mẫu</Button>
+    </div>
+  );
+}
+export function LibraryPreview() {
+  const [mode, setMode] = useState<Mode>("ready");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState("rain");
+  const matches = stories.filter(story => story.title.toLocaleLowerCase("vi").includes(query.trim().toLocaleLowerCase("vi")));
+  const story = stories.find(item => item.id === selected);
+  return (
+    <div className="nk-feature-preview">
+      <Badge>2 truyện tự tạo · Không phải thư viện thật</Badge>
+      <StatePicker id="library-demo-state" value={mode} onChange={setMode} />
+      {mode === "ready" ? <>
+        <TextField id="library-demo-search" label="Tìm truyện mẫu" description="Lọc hai tiêu đề mẫu trong trang." value={query} onChange={setQuery} />
+        <p role="status" className="nk-muted nk-small">{matches.length} truyện mẫu</p>
+        {matches.length === 0 ? <p>Không tìm thấy truyện phù hợp.</p> :
+          <ul className="nk-catalog-list" aria-label="Danh sách truyện mẫu">
+            {matches.map(item => <li key={item.id}>
+              <h4>{item.title}</h4><p className="nk-muted nk-small">{item.chapters.length} chương mẫu</p>
+              <Button variant="secondary" onClick={() => setSelected(item.id)}>Xem chương: {item.title}</Button>
+            </li>)}
+          </ul>}
+        {story && matches.some(item => item.id === story.id) && <div aria-label="Danh sách chương mẫu">
+          <h4 className="nk-heading">{story.title}</h4>
+          <ol className="nk-chapter-list">{story.chapters.map(chapter => <li key={chapter.title}>{chapter.title}</li>)}</ol>
+        </div>}
+      </> : <StateMessage mode={mode} retry={() => setMode("ready")} />}
+    </div>
+  );
+}
+export function ReaderPreview() {
+  const [mode, setMode] = useState<Mode>("ready");
+  const [index, setIndex] = useState(0);
+  const [large, setLarge] = useState(false);
+  const [relaxed, setRelaxed] = useState(false);
+  const chapters = stories[0].chapters;
+  const chapter = chapters[index] ?? chapters[0];
+  return (
+    <div className="nk-feature-preview">
+      <Badge>Đoạn văn tự tạo · Không lưu tiến độ</Badge>
+      <StatePicker id="reader-demo-state" value={mode} onChange={setMode} />
+      {mode === "ready" ? <>
+        <div className="nk-action-row">
+          <Button variant="secondary" onClick={() => setLarge(value => !value)}>{large ? "Cỡ chữ mặc định" : "Tăng cỡ chữ"}</Button>
+          <Button variant="secondary" onClick={() => setRelaxed(value => !value)}>{relaxed ? "Giãn dòng mặc định" : "Tăng giãn dòng"}</Button>
+        </div>
+        <article aria-labelledby="reader-demo-chapter" className="nk-reader-paper">
+          <p className="nk-muted nk-small">Sau cơn mưa · Nội dung mẫu</p>
+          <h4 id="reader-demo-chapter" className="nk-heading">{chapter.title}</h4>
+          <div className={`nk-reader-body${large ? " nk-reader-large" : ""}${relaxed ? " nk-reader-relaxed" : ""}`} lang="vi">
+            <p>{chapter.text}</p>
+          </div>
+          <p role="status" className="nk-muted nk-small">Chương {index + 1}/{chapters.length}</p>
+          <div className="nk-action-row">
+            <Button variant="secondary" disabled={index === 0} onClick={() => setIndex(value => Math.max(0, value - 1))}>Chương trước</Button>
+            <Button disabled={index === chapters.length - 1} onClick={() => setIndex(value => Math.min(chapters.length - 1, value + 1))}>Chương sau</Button>
+          </div>
+        </article>
+      </> : <StateMessage mode={mode} retry={() => setMode("ready")} />}
+    </div>
+  );
+}
