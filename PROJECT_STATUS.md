@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (1/8 verified, 03.2 CLI replay verified on PostgreSQL 18.7, Supabase access checks pending)
+- Current software phase: 03 — Database & Storage (1/8 verified, 03.2 isolated replay and access checks passed on PostgreSQL 18.7 and Supabase 17.12, acceptance review pending)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -259,3 +259,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - [CI 48961899101](https://github.com/Akai-Sin/NovelKioku/actions/runs/48961899101) on e7538a9 passed both OS jobs with 79/79 tests each, no failures or skipped tests, frozen install, lint, typecheck, benchmark, low audit (no known vulnerabilities), build and smoke. Windows skipped PostgreSQL, Linux skipped the Windows environment check. Linux PostgreSQL 18.7 passed both rollback cycles. Supabase CLI 3.6.0 applied 20261212100105 once, replayed with no pending changes and listed one matching version. History and 11 tables passed both checks.
 - Set the project baseline to PostgreSQL 18.7. Windows 18.7 passed two rollback cycles and both CLI history checks with synthetic roles. Move the CLI download to database changes or manual verification on an isolated Supabase stack. Verify real role grants, SQL denials, RLS, API exposure and security advisors next. Hosted Supabase remains on 17.12 pending upgrade availability. Phase 03 remains 1/8 (12.5%), weighted checklist 13.25%, formal acceptance 2/12 (12%).
+
+## PostgreSQL compatibility and Supabase access results — 2026-12-12
+
+- [CI 48962893681](https://github.com/Akai-Sin/NovelKioku/actions/runs/48962893681) on 203f176 passed Ubuntu and Windows. Each passed frozen install, lint, strict typecheck, 79/79 tests (no failures or skips), benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Windows skipped Linux database steps and Ubuntu skipped Windows environment verification by design. Both cache misses were non-fatal.
+- Ubuntu PostgreSQL 18.7 verified the immutable baseline, two complete apply/check/rollback cycles and denied direct CRUD. The isolated Supabase stack reported PostgreSQL 17.12, UTF8 and 8192-byte blocks. CLI 3.6.0 applied 20261212100105 once. The second migration up was a no-op. Local and recorded versions matched, one history row and 11 tables remained, and the history fingerprint and novels table OID were unchanged. Both passes checked constraints, grants and default-deny RLS. Direct CRUD returned SQLSTATE 42501 for anon, authenticated and service_role. The public REST controls worked and both anonymous and signed-in private schema requests returned HTTP 406 / PGRST106. Local security advisors reported no issues at the default warning threshold. The CLI flagged future deprecation of db advisors.
+- Hosted metadata still reports 17.12 and only the earlier RLS helper hardening migration. No hosted changes, new billing or real content. These tests cover denial and migration replay. Positive owner authorization, publication replay and live deployment remain separate. Next, review remaining 03.2 acceptance evidence including RPC exposure and the provider upgrade path. Phase 03 stays 1/8 (12.5%), weighted checklist 13.25%, accepted 2/12 (12%).
