@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (5/8 verified, 62.5% of Phase 04, 29.5% weighted development overall)
+- Current software phase: 04 — Security & Encryption (6/8 verified, 75% of Phase 04, 31% weighted development overall)
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -600,3 +600,19 @@ Local timings in ms, 30 samples, excluding network. Each envelope adds 82 bytes.
 ## Phase 04.6 — [CI 49002543880](https://github.com/Akai-Sin/NovelKioku/actions/runs/49002543880) on de43c7a failed
 
 Both platforms passed frozen install, lint, strict types, 101/101 tests each (zero cancelled or skipped), benchmark and clean low audit. Windows environment, build and Chrome 158.0.8127.108 smoke passed, with Linux DB stages skipped. Ubuntu passed two PostgreSQL 17.12 cycles including cipher ACL checks and rollback. Isolated Supabase passed historical replay, types, authorization, workflow, measurement, recovery and lifecycle, then failed the new privilege assertion after migration three. Final replay, generated cipher types, encrypted workflow, advisors, cache/build/smoke and setup-node post were not completed. Windows setup was skipped on Ubuntu. The probe rejected every incoming membership including the existing PG17 matrix exception for the schema creator with ADMIN only and neither SET nor INHERIT. Align with that exact exception, explicitly deny executor membership in other roles and rerun. No production grant changes. Pending evidence, 5/8 and 29.5%.
+
+## Phase 04.6 — Authenticated Encryption Implementation accepted at isolated scope
+
+- [CI 49002926279](https://github.com/Akai-Sin/NovelKioku/actions/runs/49002926279) succeeded on 2400360c3b77ce1e9ec86f193d9eb980f789fc19. Windows and Ubuntu passed frozen install, lint, strict typecheck, 101/101 tests each (zero failed, cancelled or skipped), storage and envelope benchmarks, clean low audit, build, HTTP and browser smoke (Chrome 158.0.8127.108 Windows and 158.0.8127.88 Ubuntu). Windows environment passed. Only expected skips were Linux database steps on Windows and Windows setup on Ubuntu.
+- Ubuntu PostgreSQL 17.12 passed two baseline and rollback cycles. Supabase passed historical migration replay, type drift, authorization, workflow and recovery regression probes, then final three-entry history and identical replay, rollback rehearsal, generated cipher types and access. CIPHER_ACL_RLS_RESET_OK appeared four times. CIPHER_AUTH_ROTATION_RESTART_INTEGRITY_OK and CIPHER_CONCURRENCY_CONFLICT_HISTORY_OK confirmed restricted publication against signed loopback, missing keys, changed inputs, swapped and corrupt objects, pending reconciliation, lost PUT response, discarded commit response, rotation, terminal conflict and immutable history. No production grant change in the test correction.
+- [Implementation and protocol](docs/phase-04-encrypted-publication.md). Normal new publication verified one conditional PUT and one authenticated GET, 82 extra bytes each, committed replay zero object calls. Fault-injected main server instances together recorded 13 PUT attempts, 12 GET attempts and 6 precondition responses. Counts are synthetic probes only.
+- Phase 04 now 6/8 (75%), weighted development 31%, fully accepted phases 3/12 (22% weight). Stop after 04.6. Separate authorization and scope required for 04.7 independent encrypted clean restore. No hosted DB migration, hosted R2 writes, real keys, real content, production access or cloud billing test. Server-side encryption leaves metadata visible and trusts the runtime. Hosted custody, TLS, provider readiness and security regression remain open.
+
+Ubuntu CI milliseconds, 30 samples, no network or billing estimate.
+
+| KiB | Seal p50 / p95 | Open p50 / p95 |
+| --- | --- | --- |
+| 16 | 0.299 / 0.523 | 0.234 / 0.478 |
+| 64 | 0.493 / 1.753 | 0.329 / 1.121 |
+| 256 | 0.906 / 1.046 | 0.748 / 1.327 |
+| 2048 | 6.241 / 10.023 | 3.571 / 5.908 |
