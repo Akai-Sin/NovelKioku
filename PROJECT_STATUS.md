@@ -19,7 +19,7 @@
 
 - [CI 48950050268](https://github.com/Akai-Sin/NovelKioku/actions/runs/48950050268) at `facd41d` passed on Windows and Linux. Both ran 49 tests with zero failures or skips. Frozen install, lint, strict typecheck, storage benchmark, build and HTTP smoke passed. The low-severity audit gate found no known advisories on either runner. The Windows environment check ran on Windows only.
 - ADR-009's bounded object read contract is verified with synthetic adapters. The Phase 02 checklist remains 4/6. Durable provider retry and full recovery review are still open.
-- The development homepage shows the Foundation acceptance and current Phase 02 checklist totals, with a link to this report. The health endpoint retains its existing payload.
+- The development homepage shows the Foundation acceptance and current Phase 02 checklist totals, with a link to this report. [CI 48950496433](https://github.com/Akai-Sin/NovelKioku/actions/runs/48950496433) at `3e95c44` passed on Windows and Linux with 49/49 tests per runner, no failed or skipped tests, no known audit advisories, and successful build and HTTP smoke. The Windows environment check ran on Windows only. Vercel production reached READY for the same commit. Authenticated requests to [the homepage](https://novelkioku.com/) and `/api/health` returned HTTP 200 with the new progress and existing health payload respectively. An unauthenticated homepage request returned HTTP 302 to SSO.
 - Supabase reported the NovelKioku project healthy in Singapore. Cloudflare reported the domain zone active, both R2 buckets present and DNSSEC pending. The progress update uses the Vercel Git deployment and this report for cloud status.
 
 ## Earlier consolidated status — 2026-12-12
