@@ -1,36 +1,63 @@
-# NovelKioku
+<div align="center">
+  <img src="public/icon.png" alt="Biểu tượng NovelKioku" width="108">
+  <h1>NovelKioku</h1>
+  <hr>
+  <p><strong>Không gian lưu giữ những câu chuyện.</strong></p>
+  <p>Thư viện riêng cho những bộ web novel đã được dịch sang tiếng Việt.<br>
+  Được thiết kế để sắp xếp các chương, đọc tiếp từ chỗ đã dừng và biên tập bản dịch trong cùng một không gian.</p>
+  <p>
+    <a href="https://novelkioku.com"><img src="https://img.shields.io/badge/Website-novelkioku.com-6D588F?style=flat-square" alt="Website chính thức"></a>
+    <a href="PROJECT_STATUS.md"><img src="https://img.shields.io/badge/Tr%E1%BA%A1ng%20th%C3%A1i-Development%20Preview-42465E?style=flat-square" alt="Trạng thái bản xem trước kỹ thuật"></a>
+    <img src="https://img.shields.io/badge/N%E1%BB%81n%20t%E1%BA%A3ng-Next.js%20%C2%B7%20TypeScript-565377?style=flat-square" alt="Next.js và TypeScript">
+  </p>
+  <p>
+    <a href="#không-gian-novelkioku">Khám phá</a> ·
+    <a href="#chạy-từ-mã-nguồn">Chạy từ mã nguồn</a> ·
+    <a href="ROADMAP.md">Lộ trình</a>
+  </p>
+</div>
 
-Private digital library and Vietnamese translation management platform. Only Vietnamese-translated chapter content is stored, edited, searched, exported and backed up. Japanese original chapter text is out of scope; optional source URLs or external identifiers are provenance metadata only.
+---
 
-Phase 01 — Foundation (in progress). This package is a source scaffold, not a released application. It contains no real novels or credentials. Do not upload real data.
+## Không gian NovelKioku
 
-## Windows setup
+NovelKioku hướng đến một góc đọc yên tĩnh, với nền xanh đen và sắc lavender dịu. Giao diện tối giản để người đọc tập trung vào câu chuyện, kể cả khi đọc trên màn hình điện thoại.
 
-Install Node.js 24 LTS and Git from their official sites. Open PowerShell in this folder.
+| Không gian | Định hướng |
+| --- | --- |
+| **Novel Library** | Sắp xếp các bộ truyện, quản lý thứ tự chương và lưu thông tin nguồn của bản dịch. |
+| **Novel Reader** | Đọc trên máy tính và điện thoại, đánh dấu chương và tiếp tục từ vị trí đã lưu. |
+| **Translation Studio** | Biên tập chương tiếng Việt, lưu bản nháp, chỉnh định dạng, thống nhất thuật ngữ và xem lịch sử chỉnh sửa. |
 
-```powershell
+## Trạng thái phát triển
+
+Website hiện chạy bản xem trước kỹ thuật với trang giới thiệu và điểm kiểm tra hoạt động. Các không gian đọc và biên tập trong bảng là định hướng của sản phẩm. Phần mềm đang ở **Phase 02 · System Architecture**, song song với việc xác minh hạ tầng của **Phase 01 · Foundation**. [Tiến độ dự án](PROJECT_STATUS.md) · [Lộ trình](ROADMAP.md)
+
+## Chạy từ mã nguồn
+
+Cần **Git**, **Node.js 24 LTS** và **pnpm 11.29.0**. Các lệnh cài đặt dùng lockfile đã commit.
+
+```sh
+git clone https://github.com/Akai-Sin/NovelKioku.git
+cd NovelKioku
 npm install --global pnpm@11.29.0
-powershell -NoProfile -File .\scripts\check-env.ps1
 pnpm install --frozen-lockfile
-pnpm audit --audit-level high
-pnpm check
 pnpm dev
 ```
 
-Open http://localhost:3000 and http://localhost:3000/api/health. The health endpoint only verifies the app process, not cloud services. Stop with Ctrl+C. The committed `pnpm-lock.yaml` is required for reproducible installation. `pnpm check` builds the app and starts a temporary local production server on port 3100 for HTTP smoke checks; leave this port free. The smoke script stops its server after testing.
+Trên Windows, có thể chạy `powershell -NoProfile -File .\scripts\check-env.ps1` từ thư mục dự án sau khi cài pnpm để kiểm tra môi trường.
 
-If PowerShell blocks the script, inspect it and run the checks manually (`node -v`, `npm -v`, `pnpm -v`, `git --version`). Do not change machine-wide policy.
+Mở [trang giới thiệu](http://localhost:3000) hoặc kiểm tra tiến trình ứng dụng tại [`/api/health`](http://localhost:3000/api/health). Điểm kiểm tra này chỉ xác nhận ứng dụng đang chạy. Dừng máy chủ bằng `Ctrl+C`.
 
-## GitHub
+```sh
+pnpm audit --audit-level high
+pnpm check
+```
 
-The public source repository already exists. The deployed library and its data remain private. The npm package remains non-publishable (`private: true`). Clone it with `git clone https://github.com/Akai-Sin/NovelKioku.git`. Develop on `main` while there is no official release, and verify the previous CI run has finished before pushing another change. GitHub Actions checks Linux and Windows. Never commit secret values.
+`pnpm check` chạy lint, kiểm tra kiểu, kiểm thử, build và kiểm tra HTTP trên máy chủ production cục bộ. Giữ cổng `3100` trống để bước kiểm tra HTTP chạy được. CI chạy trên Linux và Windows. [GitHub Actions](https://github.com/Akai-Sin/NovelKioku/actions)
 
-## Preview
+## Nội dung và quyền riêng tư
 
-Import the public repository into Vercel Hobby, choose Next.js, Node 24 and pnpm, use the committed lockfile. Deploy demo-only content. Test `/` and `/api/health`. Production data and credentials are prohibited until the security and recovery gates pass. Repository visibility and noindex do not secure a deployed URL. Do not expose real data, credentials or private metadata in source, issues, CI logs or artifacts.
+Mã nguồn công khai trên GitHub. Thư viện, nội dung chương và dữ liệu đọc được thiết kế cho truy cập riêng. Phạm vi nội dung chương chỉ gồm bản dịch tiếng Việt. URL nguồn hoặc mã chương gốc có thể được giữ dưới dạng thông tin tham chiếu.
 
-See `ROADMAP.md`, `PROJECT_STATUS.md`, and `docs/phase-01-foundation.md`.
-
-## Official domain
-
-`novelkioku.com` is the official domain, managed through Cloudflare DNS and attached to the Vercel project `novelkioku`. Only the Foundation demo may be exposed until application authentication and recovery gates pass. Do not publish private content on any deployment. Verify DNS and HTTPS independently before declaring the custom domain operational.
+Kiến trúc dự kiến dùng **Supabase PostgreSQL** cho danh mục, lịch sử phiên bản và tiến độ đọc, **Cloudflare R2** riêng tư cho nội dung chương và **Vercel** cho ứng dụng web. Bản xem trước chỉ dành cho nội dung minh họa. Dữ liệu thật chỉ được đưa vào sau khi xác minh xác thực, phân quyền, mã hóa và khôi phục. [Tài liệu Foundation](docs/phase-01-foundation.md)
