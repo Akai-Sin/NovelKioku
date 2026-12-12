@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Panel, UiLink } from "./_ui/primitives";
 import { ComponentPreview } from "./_ui/component-preview";
+import { WorkspacePreview } from "./_ui/workspace-preview";
 import { developmentProgress, project, projectIcon } from "@/lib/project";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export default function Home() {
   const accepted = [foundation, architecture, database, security];
 
   return (
-    <main className="nk-shell">
+    <main className="nk-shell nk-app-shell">
       <header>
         <p className="nk-muted nk-small mb-5 font-semibold tracking-[0.15em]">DEVELOPMENT PREVIEW</p>
         <div className="nk-brand">
@@ -26,6 +27,8 @@ export default function Home() {
         </div>
         <p className="nk-muted mt-4 text-lg leading-relaxed">Không gian lưu giữ những câu chuyện.</p>
       </header>
+      <WorkspacePreview />
+      <div className="nk-preview-details">
       <Panel id="development-progress" title="Tiến độ phát triển">
         <dl className="mt-4">
           {accepted.map(phase => (
@@ -59,6 +62,7 @@ export default function Home() {
         <UiLink href="https://github.com/Akai-Sin/NovelKioku">Mã nguồn</UiLink>
         <UiLink href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE">AGPL-3.0</UiLink>
       </footer>
+      </div>
     </main>
   );
 }

@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline tested commit: [9460d98](https://github.com/Akai-Sin/NovelKioku/commit/9460d98a8c30d10c7a981711622191783fb2e525).
-- Latest verified CI: [49011734979](https://github.com/Akai-Sin/NovelKioku/actions/runs/49011734979), 104/104 tests on both OSes, full Ubuntu integration, Chrome responsive typography and security smoke. Check new CI.
-- Phase 05.2 accepted, Phase 05 2/8 (25%), weighted 36%, four development phases accepted (34% weight). Hosted readiness remains blocked.
-- Current milestone: **05.3 — Reusable accessible UI components**. Review src/app/_ui, [Phase 05 plan](docs/phase-05-ui-design-system.md), native modal, local-only input and browser regression. No credit before CI and review.
+- Baseline tested commit: [935b05b](https://github.com/Akai-Sin/NovelKioku/commit/935b05b03c6349bd3ad8032ba0fb86584dc125ff).
+- Latest verified CI: [49012436266](https://github.com/Akai-Sin/NovelKioku/actions/runs/49012436266), 104/104 tests each OS, full Ubuntu integration and Chrome component/typography/security smoke. Check new CI.
+- Phase 05.3 accepted, Phase 05 3/8 (37.5%), weighted 37%, four development phases accepted (34% weight). Hosted readiness remains blocked.
+- Current milestone: **05.4 — Application shell and navigation**. Review src/app/_ui/workspace-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and existing browser regression. No 05.4 credit until reviewed CI.
 
-## Next milestone: Phase 05.4 after 05.3 acceptance
+## Next milestone: Phase 05.5 after 05.4 acceptance
 
-Design responsive application shell and navigation prototypes using reviewed primitives and synthetic Vietnamese data. No private routes, provider integration or fake persistence. Preserve security and UI checks. Follow AGENTS.md CLI handoff if hands-on execution required; stop at scoped acceptance.
+Develop synthetic Library and Reader presentation (catalog, chapter list, empty/loading/error states and reading controls). Preserve reviewed primitives, keyboard and responsive layout, no provider wiring or real content, no fake persistence. Follow AGENTS.md CLI handoff if hands-on validation required. Run TESTING.md and stop at scoped acceptance.
 
 ## Handoff report template
 

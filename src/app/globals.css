@@ -145,3 +145,32 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   color: var(--nk-text); background: var(--nk-surface);
 }
 .nk-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+
+/* Application shell prototype: one document, no private routes or stored state. */
+.nk-app-shell { max-width: 76rem; }
+.nk-preview-details { max-width: var(--nk-content-width); margin-inline: auto; min-width: 0; }
+.nk-workspace { margin-block-start: var(--nk-space-8); min-width: 0; }
+.nk-workspace-intro { display: grid; justify-items: start; gap: var(--nk-space-2); margin-block-end: var(--nk-space-4); }
+.nk-workspace-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nk-space-4); }
+.nk-workspace-nav {
+  min-width: 0; padding: var(--nk-space-2);
+  background: var(--nk-surface); border: 1px solid var(--nk-border); border-radius: 0.75rem;
+}
+.nk-workspace-nav ul { display: flex; flex-wrap: wrap; gap: var(--nk-space-2); margin: 0; padding: 0; list-style: none; }
+.nk-workspace-nav li { min-width: 0; max-width: 100%; }
+.nk-workspace-nav a { padding-inline: var(--nk-space-3); min-width: 44px; }
+.nk-workspace-content { display: grid; min-width: 0; gap: var(--nk-space-3); }
+.nk-workspace-area {
+  min-width: 0; padding: var(--nk-space-4); border: 1px solid var(--nk-border); border-radius: 0.75rem;
+  background: var(--nk-surface); scroll-margin-block: var(--nk-space-4); overflow-wrap: anywhere;
+}
+.nk-workspace-area:target { border-color: var(--nk-primary); }
+.nk-workspace-area:focus-visible { outline: 2px solid var(--nk-primary); outline-offset: 3px; }
+@media (min-width: 64rem) {
+  .nk-workspace-layout { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: start; }
+  .nk-workspace-nav ul { flex-direction: column; }
+  .nk-workspace-nav a { display: flex; }
+}
+@media (forced-colors: active) {
+  .nk-workspace-area:focus-visible { outline-color: Highlight; }
+}

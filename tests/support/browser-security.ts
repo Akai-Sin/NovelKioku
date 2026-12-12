@@ -60,7 +60,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 2/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 3/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -86,7 +86,7 @@ async function preview(browser: Browser) {
       style.maxInlineSize !== "none";
   }), "Reading typography must have comfortable line height and a bounded measure");
   assert.ok(await page.locator(".nk-touch-link").evaluateAll(elements =>
-    elements.length === 6 && elements.every(element => element.getBoundingClientRect().height >= 44)));
+    elements.length === 9 && elements.every(element => element.getBoundingClientRect().height >= 44)));
   // Exercise text resizing independently of browser zoom; no CSP exceptions.
   await page.setViewportSize({ width: 320, height: 900 });
   const resize = await page.evaluate(() => {
@@ -158,6 +158,44 @@ async function preview(browser: Browser) {
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 1440, height: 900 });
   console.log("REUSABLE_UI_COMPONENTS_OK");
+  const workspaceNav = page.getByRole("navigation", { name: "Không gian làm việc mẫu" });
+  const workspaceContent = page.locator(".nk-workspace-content");
+  const destinations = [
+    ["Thư viện", "library-preview"],
+    ["Đọc truyện", "reader-preview"],
+    ["Bàn dịch", "studio-preview"],
+  ];
+  assert.equal(await workspaceNav.getByRole("link").count(), destinations.length);
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const navBox = await workspaceNav.boundingBox();
+    const contentBox = await workspaceContent.boundingBox();
+    assert.ok(navBox && contentBox);
+    if (width === 1440) {
+      assert.ok(navBox.x + navBox.width <= contentBox.x, "Desktop navigation must sit beside content");
+    } else {
+      assert.ok(navBox.y + navBox.height <= contentBox.y, "Narrow navigation must sit above content");
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const [name, id] of destinations) {
+    assert.ok(name && id);
+    const link = workspaceNav.getByRole("link", { name, exact: true });
+    assert.equal(await link.getAttribute("href"), "#" + id);
+    await link.focus();
+    await link.press("Enter");
+    await page.waitForFunction(expected => location.hash === "#" + expected &&
+      document.activeElement?.id === expected, id, { timeout: 3000 });
+    assert.ok(await page.locator("#" + id).isVisible());
+  }
+  await workspaceNav.getByRole("link", { name: "Thư viện", exact: true }).click();
+  await page.waitForFunction(() => location.hash === "#library-preview");
+  assert.equal(new URL(page.url()).pathname, "/");
+  assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
+  assert.deepEqual(errors, []);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("APPLICATION_SHELL_NAVIGATION_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
   await page.route(site + "/", async route => {
     const response = await route.fetch();

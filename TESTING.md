@@ -104,3 +104,7 @@ The existing Chrome smoke verifies MIDNIGHT_MEMORY_PREVIEW_OK against visible DO
 ## Phase 05.3
 
 Require REUSABLE_UI_COMPONENTS_OK on both OSes in existing Chrome smoke, alongside earlier typography, palette and security markers. Verify labeled field and description, local clear and disabled state, anchor navigation, native modal entry/Tab/Escape/close and focus return, 320px modal reflow and minimum control height. These checks cover DOM semantics and browser interaction, not full screen-reader conformance. No new workflow or provider access.
+
+## Phase 05.4
+
+Require APPLICATION_SHELL_NAVIGATION_OK on both OSes in existing Chrome smoke. Verify named navigation and exactly three fixed anchor destinations, top versus side positioning at 320/768/1440 CSS px, no horizontal overflow, keyboard Enter updating fragment and target focus, click navigation remaining at root, and prior touch-height, component, typography and security markers. All content synthetic; no private route changes. This is not full accessibility or hosted verification.
