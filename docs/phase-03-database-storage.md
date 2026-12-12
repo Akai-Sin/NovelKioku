@@ -34,3 +34,7 @@ The existing Linux quality job now invokes scripts/check-postgres-drafts.sh agai
 ## Verified draft baseline and constraint refinement — 2026-12-12
 
 CI 48958687829 verified both isolated PostgreSQL 18.7 draft apply/check/rollback cycles. Refine the indexed provenance UTF-8 byte limit and linear revision predecessor FK; add one TypeScript test and four negative SQLSTATE assertions (20 expected per cycle), positive boundary writes and valid history fixtures. New CI pending. The migration generation and provider-specific acceptance gates remain open. 0/8 verified; no production data, provider calls or schema deployment.
+
+## Initial migration candidate preparation — 2026-12-12
+
+CI 48960330118 verified the refined eleven-table draft and both PostgreSQL cycles. The Linux SQL gate now creates a candidate through official pinned Supabase CLI v3.6.0 in a disposable unlinked workspace, combines reviewed DDL into one transaction, records the generated filename/hash and exercises the exact candidate with the existing checks. Pending CI. No migration has been committed yet; 03.1 and 03.2 stay open. After verified generation, commit the exact file and test it directly; no remote apply. See metadata model for limitations and next steps.
