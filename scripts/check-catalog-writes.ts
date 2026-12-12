@@ -1,3 +1,4 @@
+import { exerciseOrder } from "./check-order.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createCatalogServer, createCatalogWriter } from "../src/infrastructure/server.ts";
@@ -35,6 +36,8 @@ export async function exerciseWriter(auth: AuthConfig, token: string, owner: str
     inspect("DROP ROLE nk_catalog_writer,nk_reader;");
   };
   try {
+    await assert.rejects(read`set role nk_order_call`, denied);
+    await assert.rejects(publish`set role nk_order_call`, denied);
     await assert.rejects(sql`set role nk_edit_owner`, denied);
     await assert.rejects(sql`set role nk_catalog_call`, denied);
     await assert.rejects(sql`set role nk_publisher`, denied);
@@ -156,7 +159,11 @@ export async function exerciseWriter(auth: AuthConfig, token: string, owner: str
       const first = page && "rows" in page && page.rows[0];
       assert.ok(first && "chapterId" in first && first.chapterId === chapterId && first.position === 1 &&
         first.title === change.title && first.sourceRef === change.sourceRef);
+      const other = inspect(`SELECT novel_id FROM novels WHERE owner_id<>'${owner}' LIMIT 1`);
+      assert.ok(isRevisionId(other));
+      await exerciseOrder(auth,token,owner,other,writer,a,catalog);
       assert.equal(cipher(),before);
+      console.log("CATALOG_ORDER_HISTORY_OK");
       assert.equal(objectCalls(),calls);
       console.log("CATALOG_WRITE_ENCRYPTED_HISTORY_ZERO_R2_OK",a.usage(),b.usage());
     },

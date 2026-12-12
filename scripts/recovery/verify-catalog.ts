@@ -49,12 +49,14 @@ export async function verifyCatalog(auth: AuthConfig, token: string, owner: stri
       /INVALID_CATALOG_REQUEST/);
     check(catalog.usage().attempts === 0);
     const [book, list, parts, contents] = await Promise.all([read(get), read(novels), read(volumes), read(chapters)]);
-    check(book && "title" in book && book.title === restored.novels[0]?.title && book.novelId === owner);
-    check(list && "rows" in list && list.rows.length === 1 && list.rows[0]?.title === book.title);
-    check(parts && "rows" in parts && parts.rows.length === 1 && parts.rows[0]?.title === restored.volumes[0]?.title);
+    check(book && "title" in book && book.title === restored.novels.find(n => n.novel_id === owner)?.title && book.novelId === owner);
+    check(list && "rows" in list && list.rows.length === 2 && list.rows.some(r => r.novelId === owner && r.title === book.title));
+    check(parts && "rows" in parts && parts.rows.length === 2 && parts.rows.every((row,i) =>
+      "volumeId" in row && row.position === (i ? 2147483647 : 1) && restored.volumes.some(v =>
+        v.novel_id === owner && v.volume_id === row.volumeId && v.title === row.title && v.position === row.position)));
     check(contents && "rows" in contents && contents.rows.length === 3 && contents.rows.every((row,i) =>
-      "chapterId" in row && row.position === i+1 && restored.chapters.some(c =>
-        c.chapter_id === row.chapterId && c.title === row.title && c.source_ref === row.sourceRef)));
+      "chapterId" in row && row.position === [1,3,2147483647][i] && restored.chapters.some(c =>
+        c.chapter_id === row.chapterId && c.position === row.position && c.title === row.title && c.source_ref === row.sourceRef)));
     check(catalog.usage().calls === 4);
     console.log("CATALOG_LOGIN_RESTORED_OK", catalog.usage());
 
@@ -85,7 +87,7 @@ export async function verifyCatalog(auth: AuthConfig, token: string, owner: stri
       const first = await read({ ...q, pageSize: 1 });
       check(first && "rows" in first && first.rows.length === 1 && first.next);
       const rest = await read({ ...q, cursor: first.next });
-      check(rest && "rows" in rest && rest.rows.length === (q === novels ? 2 : 1) && !rest.next);
+      check(rest && "rows" in rest && rest.rows.length === (q === novels ? 3 : 2) && !rest.next);
     }
     const q = { ...chapters, novelId: batch, volumeId: batch, pageSize: 50 };
     const first = await read(q);

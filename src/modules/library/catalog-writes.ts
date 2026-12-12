@@ -20,8 +20,11 @@ export type CatalogWrite =
 function invalid(): never { throw new Error("INVALID_CATALOG_WRITE"); }
 
 // The existing independent archive accepts canonical v4 entity IDs only.
+export function isCatalogId(value: unknown): value is string {
+  return isUuid(value) && value[14] === "4" && /[89ab]/.test(value.charAt(19));
+}
 function id(value: unknown) {
-  if (!isUuid(value) || value[14] !== "4" || !/[89ab]/.test(value.charAt(19))) return invalid();
+  if (!isCatalogId(value)) return invalid();
   return value;
 }
 function title(value: unknown) {

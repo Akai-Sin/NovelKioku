@@ -136,3 +136,7 @@ Run the existing two disposable PostgreSQL cycles and isolated Supabase CI. Requ
 ## Catalog write acceptance
 
 Run the existing gates on both platforms. Ubuntu applies the fifth migration after historical reader checks. Require CATALOG_WRITE_ACL_RESET_OK, CATALOG_WRITE_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_WRITE_GENERATED_TYPES_OK. Check actual disposable Auth denials with zero attempts, distinct logins, concurrent inserts and expected-value edits, replay, lost acknowledgement reconciliation, real lock timeout, rollback and pool reuse. The writer creates the original encrypted fixture and edits published chapter metadata before capture. Require CATALOG_WRITE_ENCRYPTED_HISTORY_ZERO_R2_OK and CATALOG_WRITE_RESTORED_EXACT_OK alongside the previous independent restore and read-only probes.
+
+## Catalog organization acceptance
+
+Keep the existing Ubuntu rollback cycles and disposable stacks. Require CATALOG_ORDER_ACL_RESET_OK, CATALOG_ORDER_BOUNDS_ROLLBACK_OK (fault during the second pass, then exact 64-row reverse and stale rejection), CATALOG_ORDER_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_ORDER_GENERATED_TYPES_OK. Check indexed scoped plans on rollback-only fixtures, live denials, default volume replay, old writer lock coordination, simultaneous inserts and reorder, stale permutations, sparse int32 boundaries, no additional object access, unchanged encrypted records and CATALOG_ORDER_RESTORED_EXACT_OK before the previous read regression.

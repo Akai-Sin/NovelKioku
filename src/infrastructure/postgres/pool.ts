@@ -22,7 +22,12 @@ export function createWriterPool(config: DatabaseConfig) {
   return connect(config, "nk_catalog_writer");
 }
 
-function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer") {
+export function createOrderPool(config: DatabaseConfig) {
+  if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
+  return connect(config, "nk_organizer");
+}
+
+function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer" | "nk_organizer") {
   const local = config.host === "127.0.0.1";
   if (
     typeof config.password !== "string" || !config.password.trim() ||

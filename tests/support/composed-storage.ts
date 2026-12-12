@@ -1,3 +1,4 @@
+import { createCatalogOrganizer } from "../../src/infrastructure/postgres/catalog-order.ts";
 import { createCatalogWriter } from "../../src/infrastructure/postgres/catalog-writer.ts";
 import { createCatalogServer } from "../../src/infrastructure/postgres/catalog.ts";
 import assert from "node:assert/strict";
@@ -76,12 +77,17 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         const calls = bucket.calls.length;
         // A new lazy pool with no connections must remain unused on both operations.
         const cold = open(a.id);
+        const organizer = createCatalogOrganizer({ auth, admittedOwner: a.id,
+          organizer: { ...database, password: randomBytes(32).toString("hex") } });
         const writer = createCatalogWriter({ auth, admittedOwner: a.id,
           writer: { ...database, password: randomBytes(32).toString("hex") } });
         const catalog = createCatalogServer({ auth, admittedOwner: a.id,
           reader: { ...database, password: randomBytes(32).toString("hex") } });
         try {
           assert.equal(connections(), "0");
+          await assert.rejects(organizer.arrange(token, { operation: "ensureDefaultVolume",
+            novelId: a.id, volumeId: a.id, entries: [] }), /SESSION_REQUIRED/);
+          assert.deepEqual(organizer.usage(), { attempts: 0, calls: 0 });
           await assert.rejects(writer.write(token, { operation: "createNovel", novelId: a.id,
             title: "Thử", sourceRef: null }), /SESSION_REQUIRED/);
           assert.deepEqual(writer.usage(), { attempts: 0, calls: 0 });
@@ -93,7 +99,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
           assert.equal(bucket.calls.length, calls);
           assert.equal(snapshot(), before);
         } finally {
-          await Promise.all([cold.close(), catalog.close(), writer.close()]);
+          await Promise.all([cold.close(), catalog.close(), writer.close(), organizer.close()]);
         }
       }
       await deny(b.token, other);
@@ -205,6 +211,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
       });
       console.log("CATALOG_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_WRITE_LIVE_DENIALS_ZERO_IO_OK");
+      console.log("CATALOG_ORDER_LIVE_DENIALS_ZERO_IO_OK");
     } finally {
       bucket.close();
     }

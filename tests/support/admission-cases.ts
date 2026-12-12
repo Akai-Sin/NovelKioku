@@ -4,9 +4,9 @@ const encryption = { wrapping: ring(), fingerprints: ring() };
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
-import { createCatalogWriter, createCatalogServer, createChapterServer } from "../../src/infrastructure/server.ts";
+import { createCatalogOrganizer, createCatalogWriter, createCatalogServer, createChapterServer } from "../../src/infrastructure/server.ts";
 import { decodeCatalog } from "../../src/infrastructure/postgres/catalog.ts";
-import { createWriterPool, createCatalogPool, createPool } from "../../src/infrastructure/postgres/pool.ts";
+import { createOrderPool, createWriterPool, createCatalogPool, createPool } from "../../src/infrastructure/postgres/pool.ts";
 import { createAdmission } from "../../src/infrastructure/postgres/session.ts";
 import { synthetic } from "./r2-loopback.ts";
 
@@ -30,6 +30,12 @@ assert.throws(() => createPool({ ...database, password: " " }), /DATABASE_CONFIG
 assert.throws(() => createAdmission({ origin, apiKey: "sb_secret_fixture" }, owner), /ADMISSION_CONFIG/);
 assert.throws(() => createChapterServer({ encryption, admittedOwner: owner, bucket: synthetic, database,
   auth: { origin, apiKey: "sb_publishable_fixture" } }), /DATABASE_CONFIG/);
+const orderPool = createOrderPool({ ...database, host, port: 5432 });
+assert.equal(orderPool.options.user, "nk_organizer");
+assert.deepEqual(orderPool.options.ssl, { rejectUnauthorized: true, servername: host });
+await orderPool.end();
+assert.throws(() => createOrderPool({ ...database, host, port: 6543 }), /DATABASE_CONFIG/);
+assert.throws(() => createCatalogOrganizer({ auth, admittedOwner: owner, organizer: { ...database, host } }), /DATABASE_CONFIG/);
 const writePool = createWriterPool({ ...database, host, port: 5432 });
 assert.equal(writePool.options.user, "nk_catalog_writer");
 assert.deepEqual(writePool.options.ssl, { rejectUnauthorized: true, servername: host });
@@ -66,6 +72,9 @@ const requests = mock.method(globalThis, "fetch", async (url: string, init: Requ
   return respond(init.signal);
 });
 const admit = createAdmission(auth, owner);
+const organizer = createCatalogOrganizer({ auth, admittedOwner: owner, organizer: database });
+const ensure = { operation: "ensureDefaultVolume", novelId: owner, volumeId: randomUUID(), entries: [] };
+await assert.rejects(organizer.arrange(valid, { ...ensure, owner }), /INVALID_CATALOG_ORDER/);
 const writer = createCatalogWriter({ auth, admittedOwner: owner, writer: database });
 const create = { operation: "createNovel", novelId: randomUUID(), title: "Thử", sourceRef: null };
 await assert.rejects(writer.write(valid, { ...create, owner }), /INVALID_CATALOG_WRITE/);
@@ -107,6 +116,7 @@ try {
     () => { throw new Error("SENSITIVE_MARKER"); },
   ]) {
     respond = reply;
+    await assert.rejects(organizer.arrange(valid, ensure), { message: "SESSION_REQUIRED" });
     await assert.rejects(writer.write(valid, create), { message: "SESSION_REQUIRED" });
     await assert.rejects(catalog.read(valid, query), { message: "SESSION_REQUIRED" });
     await assert.rejects(server.read(valid, randomUUID()), { message: "SESSION_REQUIRED" });
@@ -133,6 +143,8 @@ try {
 } finally {
   assert.deepEqual(catalog.usage(), { attempts: 0, calls: 0, maxBytes: 0 });
   assert.deepEqual(writer.usage(), { attempts: 0, calls: 0 });
+  assert.deepEqual(organizer.usage(), { attempts: 0, calls: 0 });
+  await organizer.close();
   await writer.close();
   await catalog.close();
   requests.mock.restore();

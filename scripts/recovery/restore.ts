@@ -76,8 +76,13 @@ try {
   await upload(bucket,false);
   stage(owner,catalog);
   check(canonical(snapshot(target,owner)) === canonical(catalog));
-  check(catalog.novels[0]?.source_ref === "opaque/1" && catalog.volumes[0]?.title === "Tập một" &&
-    catalog.chapters.some(c => c.position === 1 && c.title === "Một a\u0306\u0301 🌙" && c.source_ref === "opaque/2"));
+  check(catalog.novels.some(n => n.novel_id === owner && n.source_ref === "opaque/1") &&
+    catalog.volumes.some(v => v.volume_id === owner && v.title === "Tập một" && v.position === 2147483647) &&
+    catalog.chapters.some(c => c.position === 2147483647 && c.title === "Một a\u0306\u0301 🌙" && c.source_ref === "opaque/2"));
+  check(catalog.volumes.some(v => v.novel_id !== owner && v.title === "Tập mặc định" && v.position === 1) &&
+    catalog.volumes.some(v => v.novel_id === owner && v.title === "Tập hai" && v.position === 1) &&
+    catalog.chapters.every(c => c.volume_id === owner && c.novel_id === owner));
+  console.log("CATALOG_ORDER_RESTORED_EXACT_OK");
   console.log("CATALOG_WRITE_RESTORED_EXACT_OK");
   const usage = bucket.content.usage();
   check(usage.getAttempts === catalog.requests.length && usage.putAttempts === objects.size);
@@ -92,12 +97,12 @@ try {
       check(chapter);
       return chapter.chapter_id;
     };
-    const chapter = id(1);
+    const chapter = id(2147483647);
     await assert.rejects(server.read(token+"bad",chapter),/SESSION_REQUIRED/);
     check(server.usage().getAttempts === 0);
     check(await server.read(token,id(3)) === null);
     check(await server.read(token,chapter) === "");
-    const text = await server.read(token,id(2));
+    const text = await server.read(token,id(1));
     check(text && text.startsWith("\ufeff") && text.includes("\r\n") &&
       digest(Buffer.from(text)) === "6ca34b1370524aa053d48751ed75a53d4e3f15efdd1786a7122df78e541a56e8");
     const first = await server.publish(token,chapter,null,text,"initial");
