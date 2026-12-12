@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 04 — Security & Encryption (7/8 verified, 87.5% of Phase 04, 32.5% weighted development overall)
+- Current software phase: 04 — Security & Encryption (8/8 at isolated development scope, 34% weighted development overall). Stopped at 04.8 review. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 3/12
-- Verified overall milestone progress: 22% by roadmap weight
+- Accepted phases: 4/12 at development scope
+- Verified overall milestone progress: 34% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -655,3 +655,11 @@ Started from 0176b1a after successful CI 49002926279 recorded above. Added the [
 Started at 3b15e4d following successful CI 49004874168. See [readiness matrix](docs/phase-04-readiness.md). Capped Auth profile streams, invalidated uncertain refreshes, guarded late reads, strengthened encrypted metadata and historical composition checks. Added direct SQL denials, two-handler session regression, route and asset checks, credential signatures and migration pins. Included recovery changes in the existing Ubuntu filter. No new workflows, dependencies, migrations, deployed routes or provider operations.
 
 Windows local Node 24.24.0, pnpm 11.29.0 passed frozen install, lint, typecheck, 104/104 tests with zero cancelled or skipped, storage and envelope benchmarks, clean low audit, build and HTTP/browser checks in Chrome 159.0.8154.59. No Windows DB test. Await actual CI before review decision. Current credit 7/8 and 32.5%.
+
+## Phase 04.8 — final regression results
+
+- [CI 49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185) succeeded on [5d8c3a20f923ca3380d6b3fe6000fa8cd4a98357](https://github.com/Akai-Sin/NovelKioku/commit/5d8c3a20f923ca3380d6b3fe6000fa8cd4a98357). Windows and Ubuntu each passed frozen install, lint, strict typecheck, 104/104 tests (zero failures, cancellations or skips), storage and envelope benchmarks, clean low audit, build, PUBLIC_ROUTE_AND_CHUNK_CHECK_OK, HTTP smoke, BROWSER_CSP_NEXT_OK and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. Chrome 158.0.8127.108 Windows and 158.0.8127.88 Ubuntu. Windows environment passed. Only platform skips were Windows setup on Linux and Linux database stages on Windows.
+- Ubuntu passed both PostgreSQL 17.12 cycles and isolated Supabase migration history, replay, rollback, generated type checks, Auth, authorization, publication and recovery. FINAL_CAPABILITY_DENIALS_OK and CIPHER_ACL_RLS_RESET_OK each appeared five times including the clean target. Verified old plaintext RPC and direct request access denied, missing owner rejected, encrypted rotation/restart, integrity, concurrent writers, terminal conflict and retained history. Independent capture 135 ms, separate target after quarantine and rollback 347 ms for successful staging/verification, 974 ms total drill. Seven PUTs, eight GETs and 802 bytes each way for successful staging, then two restricted GETs. Signed loopback and tiny synthetic inventory only.
+- Regression review found and fixed unbounded Auth profile decoding and uncertain session verification retaining a handle. Added deadline and cancellation probes, rotation across two handlers sharing one fixture store, expired-read protection, malformed metadata and fresh nonce/wrapped key checks, old composition denial and broader CI path selection. No migration, dependency or provider change. The three reviewed Git migration SHA-256 values match [pinned tests](tests/security.test.ts). Selected credential/fixture signatures yielded zero matches across tracked code, 38 local cache files, 134 server files, 11 static files and 2,624 CI log lines. Limited pattern checks cannot exclude encoded material or unknown vulnerabilities.
+- Decision against the [checklist](docs/phase-04-security-encryption.md) and [evidence matrix](docs/phase-04-readiness.md). Accept 04.1–04.8 for synthetic development only after design review, actual browser and negative tests, final capability checks and independent restoration. Phase 04 at 8/8, 4/12 phases accepted at development scope, 34% weighted development. The conditional hosted review has no authorization or pass credit. Stop at this boundary. Phase 05 has not started.
+- Production decision remains blocked. Require separately authorized Supabase Cloud schema, Auth and direct verified TLS checks, private R2 encrypted operations, Vercel environment isolation and HTTPS verification, shared production session custody and PKCE, distributed abuse controls, real owner key custody, separate backup and trusted checkpoint, fenced restore and protected delivery. The matrix specifies read-only prerequisites, bounded synthetic proposals and cleanup. No hosted inspection or writes, no real content. Metadata visibility, compromised runtime and whole-generation rollback remain residual risks.
