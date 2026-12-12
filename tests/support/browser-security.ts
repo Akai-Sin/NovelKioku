@@ -60,7 +60,7 @@ async function preview(browser: Browser) {
     ["Phase 02 · System Architecture", "Đã nghiệm thu · 6/6"],
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
-    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 4/8 mục"],
+    ["Phase 05 · UI/UX & Design System", "Đang thực hiện · 5/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
@@ -244,6 +244,65 @@ async function preview(browser: Browser) {
   assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
   assert.deepEqual(errors, []);
   console.log("LIBRARY_READER_PREVIEW_OK");
+  const studio = page.getByRole("region", { name: "Bàn dịch", exact: true });
+  const draft = studio.getByRole("textbox", { name: "Bản dịch tiếng Việt (mẫu)" });
+  const scenario = studio.getByRole("combobox", { name: "Tình huống mô phỏng" });
+  const save = studio.getByRole("button", { name: "Lưu mô phỏng", exact: true });
+  const revision = studio.getByRole("combobox", { name: "Chọn phiên bản để xem" });
+  const previewText = studio.getByTestId("studio-draft-preview");
+  const originalDraft = await draft.inputValue();
+  assert.ok(await save.isDisabled());
+  const sampleDraft = 'Bản nháp tiếng Việt — ă, ơ, ư, a\u0306\u0301.\n<b>Chỉ là văn bản</b>';
+  await draft.fill(sampleDraft);
+  assert.equal(await previewText.textContent(), sampleDraft);
+  assert.equal(await previewText.locator("b").count(), 0);
+  await save.click();
+  assert.ok(await draft.getAttribute("readonly") !== null);
+  await studio.getByText("Đang lưu (mô phỏng). Chưa ghi dữ liệu.", { exact: true }).waitFor();
+  await studio.getByRole("button", { name: "Hoàn tất lưu mẫu" }).click();
+  await studio.getByText("Đã lưu mẫu trong bộ nhớ của trang. Không ghi lên máy chủ.", { exact: true }).waitFor();
+  assert.equal(await draft.inputValue(), sampleDraft);
+  assert.ok(await save.isDisabled());
+  const changed = sampleDraft + " — Chỉnh sửa.";
+  await draft.fill(changed);
+  for (const state of ["locked", "unlocking", "unavailable", "conflict", "stale", "failed", "recovery"]) {
+    await scenario.selectOption(state);
+    assert.equal(await draft.inputValue(), changed);
+    assert.ok(await save.isDisabled());
+    assert.equal(await draft.getAttribute("readonly"), "");
+    await studio.getByRole("button", { name: "Tiếp tục bản nháp mẫu" }).click();
+    assert.equal(await scenario.inputValue(), "ready");
+    assert.equal(await draft.inputValue(), changed);
+    assert.equal(await draft.getAttribute("readonly"), null);
+  }
+  await revision.selectOption("r1");
+  const oldRevision = await studio.getByTestId("studio-revision-text").textContent();
+  assert.ok(oldRevision);
+  assert.equal(await draft.inputValue(), changed);
+  await studio.getByRole("button", { name: "Thay bản nháp bằng phiên bản mẫu" }).click();
+  assert.equal(await draft.inputValue(), oldRevision);
+  await revision.selectOption("r2");
+  assert.equal(await studio.getByTestId("studio-revision-text").textContent(), originalDraft);
+  assert.equal(await draft.inputValue(), oldRevision);
+  await draft.fill("");
+  assert.ok(await save.isDisabled());
+  await previewText.getByText("Bản nháp mẫu trống.", { exact: true }).waitFor();
+  await draft.fill("TiếngViệt".repeat(48));
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    assert.ok(await studio.locator(".nk-studio-grid").evaluate(element => element.scrollWidth <= element.clientWidth));
+  }
+  assert.ok(await studio.locator("button, select").evaluateAll(elements =>
+    elements.every(element => element.getBoundingClientRect().height >= 44)));
+  assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
+  assert.deepEqual(errors, []);
+  // Reload verifies demo changes never survive the page lifecycle.
+  await page.reload();
+  await draft.waitFor({ state: "visible" });
+  assert.equal(await draft.inputValue(), originalDraft);
+  assert.equal(await scenario.inputValue(), "ready");
+  console.log("TRANSLATION_STUDIO_PREVIEW_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
   await page.route(site + "/", async route => {
     const response = await route.fetch();

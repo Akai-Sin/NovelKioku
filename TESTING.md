@@ -112,3 +112,7 @@ Require APPLICATION_SHELL_NAVIGATION_OK on both OSes in existing Chrome smoke. V
 ## Phase 05.5
 
 Require LIBRARY_READER_PREVIEW_OK on both OSes: synthetic catalog filtering and empty results, chapter list selection, simulated empty/loading/error states and reset, chapter boundary actions and correct headings, reading size/spacing, 320/768/1440px reflow, no browser errors or CSP violation. Preserve all earlier smoke markers and integration gates. No live provider test implied.
+
+## Phase 05.6
+
+Require TRANSLATION_STUDIO_PREVIEW_OK on both OSes: Vietnamese local-only draft and inert literal markup, simulated save and complete, blocked scenarios retaining draft and disabling save, explicit history-to-draft replacement without altering fixed revisions, blank save denial, 320/768/1440px reflow, 44px controls, reset on reload, no browser errors or CSP violations. Keep prior smoke and full applicable integration gates. This is synthetic UI, not live authentication, publishing or recovery evidence.

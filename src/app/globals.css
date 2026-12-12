@@ -186,3 +186,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nk-reader-body { max-inline-size: var(--nk-reading-width); font-size: var(--nk-type-reading); line-height: var(--nk-leading-reading); overflow-wrap: anywhere; }
 .nk-reader-large { font-size: 1.375rem; }
 .nk-reader-relaxed { line-height: 2.1; }
+
+/* Translation Studio: local synthetic state only. */
+.nk-studio-status { width: 100%; padding: var(--nk-space-3); border: 1px solid var(--nk-control-border); border-radius: 0.5rem; background: var(--nk-background); }
+.nk-studio-grid { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--nk-space-4); align-items: start; }
+.nk-studio-editor { min-height: 12rem; resize: vertical; font: inherit; line-height: var(--nk-leading-reading); }
+.nk-studio-editor[readonly] { border-style: dashed; }
+.nk-studio-history { display: grid; min-width: 0; gap: var(--nk-space-3); padding: var(--nk-space-3); border: 1px solid var(--nk-border); border-radius: 0.75rem; background: var(--nk-background); justify-items: start; }
+.nk-studio-history > * { min-width: 0; max-width: 100%; }
+.nk-studio-history > .nk-field { width: 100%; }
+.nk-studio-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 80rem) {
+  .nk-studio-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}

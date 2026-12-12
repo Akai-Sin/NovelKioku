@@ -12,14 +12,14 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Baseline tested commit: [34b2a7b](https://github.com/Akai-Sin/NovelKioku/commit/34b2a7ba6d0c368a3affdf7fdf99348d59ff5c38).
-- Latest verified CI: [49013001843](https://github.com/Akai-Sin/NovelKioku/actions/runs/49013001843), 104/104 tests each OS, full Ubuntu integration and Chrome shell/navigation/security smoke. Check new CI.
-- Phase 05.4 accepted, Phase 05 4/8 (50%), weighted 38%, four development phases accepted (34% weight). Vercel demo on 34b2a7b verified READY and HTTP 200; check actual alias and staging after each new push. Hosted private-data readiness remains blocked.
-- Current milestone: **05.5 — Library and Reader UI**. Review src/app/_ui/library-reader-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and browser regression. No credit before reviewed CI.
+- Baseline tested commit: [fd08172](https://github.com/Akai-Sin/NovelKioku/commit/fd08172ded4d978149f3ac230e1a8bbdf0806cea).
+- Latest verified CI: [49014487715](https://github.com/Akai-Sin/NovelKioku/actions/runs/49014487715), 104/104 tests each OS, favicon and Chrome smoke, Ubuntu PostgreSQL both cycles. Full Supabase skipped by change selection; last complete gate CI 49013849472. Check new CI.
+- Phase 05.5 accepted, Phase 05 5/8 (62.5%), weighted 39%, four development phases accepted (34% weight). Vercel demo promoted to fd08172 and verified HTTP 200; actual project Avatar is separate and not verified. Hosted private-data readiness blocked.
+- Current milestone: **05.6 — Translation Studio UI**. Review src/app/_ui/studio-preview.tsx, CSS, [Phase 05 plan](docs/phase-05-ui-design-system.md), and browser regression. No credit before reviewed CI.
 
-## Next milestone: Phase 05.6 after 05.5 acceptance
+## Next milestone: Phase 05.7 after 05.6 acceptance
 
-Develop Vietnamese-only synthetic Translation Studio presentation with explicit revision/conflict/save states and recovery prompts; no actual persistence, private routes or provider wiring. Preserve prior security and UI checks. Follow AGENTS.md CLI handoff if hands-on execution required; stop at scoped acceptance.
+Review WCAG 2.2 AA targets, actual browser zoom and reflow, keyboard navigation, focus, contrast, reduced motion, forced colors, manual assistive technology and synthetic states; preserve prior security boundaries. Follow AGENTS.md CLI handoff for hands-on validation; do not substitute a green automated test for manual evidence. No real content or provider changes. Stop at scoped acceptance.
 
 ## Handoff report template
 
