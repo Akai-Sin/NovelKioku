@@ -12,10 +12,26 @@ The pinned [AWS SDK v3 S3 client](https://developers.cloudflare.com/r2/examples/
 - A shared instance admits four concurrent operations. Excess callers fail immediately. Defaults are 4 seconds per attempt, 10 seconds total per port operation including collision checks, three attempts per verb and 50/100 ms backoff. Retry only transient transport and timeout failures or HTTP 408, 429, 500, 502, 503 and 504. Authorization, invalid requests and confirmed conflicts never trigger a rewrite. Cancellation closes in-flight requests and interrupts backoff.
 - Budget conservatively using usage() deltas. Count every PUT attempt including failed conditions, every GET attempt, payload bytes offered and object bytes consumed. These are process-local estimates excluding protocol overhead, not provider billing or a global quota controller. A single publication can consume up to three PUTs and six GETs including collision and service verification. Do not grant live test access on these estimates alone.
 
-## Evidence and remaining gate
+## Automated evidence and live test safeguards
 
 [Loopback tests](../tests/r2-content.test.ts) rewrite the signed transport only in a synthetic test process. They cover UTF-8, zero and maximum lengths, races, retries, secret-safe failures, stalls, size checks, cancellation and admission. The [PostgreSQL integration probe](../scripts/check-publication.ts) verifies that corrupt readback preserves the pending reservation and that a retry commits exactly once. This proves local behavior only. [Cloudflare local development](https://developers.cloudflare.com/r2/local-development/) does not substitute for remote evidence.
 
 Before any live operation, obtain explicit permission for an isolated private Standard test bucket and cleanup of only objects successfully created by this test. Never use production or backup storage. Verify privacy, scoped credentials through a secret channel, account usage, quotas and headroom against [current pricing](https://developers.cloudflare.com/r2/pricing/) and the [announced pricing change](https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/). Stop if capacity is unknown, if billing changes are needed or if isolation cannot be verified.
 
-Proposed live ceiling for a separate approved run: four new random keys, synthetic payloads up to 1 KiB each, at most 32 PUT attempts, 64 GET attempts and four cleanup deletes. Reserve budget before each operation including retries and reconciliation. Verify empty and Vietnamese bytes, identical and differing concurrent creates, replay after discarded response, original bytes after conflict and verified absence for a fresh key. Record counts and residual objects without credentials or content. Never delete a preexisting object or one with ambiguous ownership. No live testing, production deployment or Phase 03.5 work is implied by this plan.
+The approved ceiling was four random keys, synthetic payloads up to 1 KiB each, 32 PUT attempts, 64 GET attempts and four cleanup deletes. Reserve budget before each operation including retries and reconciliation. Never delete preexisting objects or objects with ambiguous ownership. Future live runs require separate approval.
+
+## Live evidence — 2026-12-12
+
+The operator authorized a new private Standard test bucket and a temporary Object Read & Write credential restricted to that bucket. Account analytics and storage metrics showed sufficient free headroom before the test. The bucket was initially empty with managed public access disabled and no custom domains. Neither production nor backup credentials were used.
+
+The one-off Node probe ran the adapter at 6f74e2f outside CI. The first preflight GET returned 403 and stopped before any write. A later independent check with the same scope succeeded. The initial denial's cause was not established.
+
+| Check | Observed result |
+| --- | --- |
+| Absent and empty | Four fresh keys returned missing. A zero-byte object round-tripped as empty bytes. |
+| Equal concurrent writes | Both callers succeeded and readback matched the Vietnamese UTF-8 fixture exactly. |
+| Different concurrent writes | One caller won. The other and its repeated attempt returned OBJECT_EXISTS. Both readbacks preserved the winner. |
+| Lost response | The probe discarded one real HTTP 200 before the adapter saw it and injected a connection reset. Conditional retry and later replay verified the original bytes. |
+| Cleanup | The probe recorded successful creates, compared stored bytes before deletion and verified absence after each of four deletes. A separate bucket listing showed zero objects. The temporary credential was revoked and its absence verified. |
+
+The successful run recorded 9 PUTs, 23 GETs, 4 DELETEs and 5 expected HTTP 412 responses. It offered 328 object bytes and consumed 533 object bytes including repeated reads. Including the initial denied GET, the probe attempted 24 GETs in total. Counts exclude control-plane checks and protocol overhead. No production route, account plan or billing configuration changed. The isolated test bucket remains private and empty. Real-provider evidence complements the [local fault and database checks](https://github.com/Akai-Sin/NovelKioku/actions/runs/48967821348). No real content or end-to-end production integration was tested.

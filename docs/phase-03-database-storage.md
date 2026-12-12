@@ -1,6 +1,6 @@
 # Phase 03 — Database & Storage
 
-Status: 3/8 implementation criteria verified through 03.3 in isolation. Hosted deployment and provider integration remain open. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
+Status: 4/8 implementation criteria verified through 03.4 with synthetic fixtures. Hosted application deployment and provider integration remain open. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
 
 ## Execution and acceptance checklist
 
@@ -21,7 +21,7 @@ Start with the metadata model and constraints; derive migrations and generated T
 
 Use only synthetic fixtures, a local or explicitly approved isolated test environment, and reviewed provider credentials. No production resource/schema changes, billable features or real data without explicit approval. CI remains read-only and secret-free. Provider-specific version/CLI commands, migration implementation, security policies, performance measurements and integration results must be verified before crediting the corresponding steps. Do not adopt SQLite as an application database; the prior adapter was test-only. Do not start real content import before Phase 04 security and the minimal independent encrypted recovery drill are verified.
 
-The [03.3 handoff](phase-03-03-codex-handoff.md) is complete. The [publication protocol](phase-03-publication.md) is verified with synthetic fixtures. Work stops here before 03.4.
+The [publication protocol](phase-03-publication.md) and [private R2 adapter](phase-03-r2.md) are verified with synthetic fixtures. Work stops here before 03.5.
 
 ## 03.1 increment — 2026-12-12
 
@@ -79,4 +79,9 @@ Current checklist 3/8 (37.5%), weighted roadmap checklist 15.75%, formally accep
 
 ## 03.4 isolated implementation — 2026-12-12
 
-The [private adapter and verification plan](phase-03-r2.md) cover conditional writes, bounded reads, retries and pending publication recovery. The endpoint used for automated tests is synthetic. Keep 03.4 open until the isolated live R2 gate is authorized and passes. Phase 03 stays at 3/8.
+The [private adapter and verification plan](phase-03-r2.md) cover conditional writes, bounded reads, retries and pending publication recovery. The endpoint used for automated tests is synthetic.
+
+## 03.4 acceptance — 2026-12-12
+
+- [x] 03.4. [CI 48967821348](https://github.com/Akai-Sin/NovelKioku/actions/runs/48967821348) verified fault handling and the PostgreSQL pending-state checks. A separately authorized private R2 test verified real conditional creation, empty and UTF-8 readback, competing writes, collision safety and retry after a discarded success response. All four created objects were removed and the temporary token revoked. See [live evidence](phase-03-r2.md#live-evidence--2026-12-12).
+- Phase 03 is 4/8 (50%), weighted roadmap checklist 17%, formal acceptance 2/12 (12%). Provider composition, complete workflow, operational quota enforcement, encryption and recovery remain open.

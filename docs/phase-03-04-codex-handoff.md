@@ -1,6 +1,6 @@
 # Phase 03.4 — Codex handoff: private R2 storage adapter
 
-Status: [adapter and isolated probes](phase-03-r2.md) implemented. Acceptance still requires explicit authorization, verified quota headroom and actual R2 evidence. Phase 03 is 3/8 (37.5%), weighted checklist 15.75%, formally accepted phases 2/12 (12%). The original handoff below records the starting assumptions and requirements.
+Status: accepted at synthetic adapter scope on 2026-12-12. See [isolated CI and live R2 results](phase-03-r2.md). Phase 03 is 4/8 (50%), weighted checklist 17%, formally accepted phases 2/12 (12%). Work stops before 03.5. The original handoff below records the starting assumptions and requirements.
 
 ## Resume and environment
 

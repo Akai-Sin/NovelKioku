@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (3/8 verified, 03.4 private adapter implemented locally, live R2 evidence pending)
+- Current software phase: 03 — Database & Storage (4/8 verified, 03.4 private R2 adapter accepted for synthetic data)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -325,3 +325,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 - [CI 48967821348](https://github.com/Akai-Sin/NovelKioku/actions/runs/48967821348) on 6f74e2f passed Windows and Ubuntu. Both passed frozen install, lint, strict typecheck, 90/90 tests (zero failed or skipped), benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Both cache misses were non-fatal. Windows skipped Linux-only database steps and Ubuntu skipped Windows environment verification.
 - Ubuntu confirmed PostgreSQL 17.12 on both servers, both standalone rollback cycles, both accepted migration versions, unchanged CLI replay, Supabase rollback rehearsal, concurrency, replay and service checks. PUBLICATION_LOOPBACK_READBACK_OK confirmed that tampered synthetic content stayed pending and a verified retry committed once. Anonymous and authenticated private schema and RPC checks passed. Local security advisors reported no issues.
 - Stop at the [live R2 gate](docs/phase-03-r2.md). No actual Cloudflare request, account usage check, hosted write or billing change. Require explicit test and scoped cleanup authorization, a private isolated Standard bucket, scoped credentials and verified quota headroom before any live test. Phase 03.4 remains open. Phase 03 stays 3/8 (37.5%), weighted checklist 15.75%, formal acceptance 2/12 (12%). No 03.5 implementation.
+
+## Phase 03.4 private R2 acceptance — 2026-12-12
+
+- The user approved the live test, cleanup of created objects and a temporary bucket-scoped credential. Checked R2 account usage and Standard headroom. Created a separate private test bucket, verified zero objects, disabled managed public access status and no custom domains. No production or backup access, billing changes or hosted database changes.
+- [Live evidence](docs/phase-03-r2.md#live-evidence--2026-12-12) for the adapter at 6f74e2f complements CI 48967821348. One initial HTTP 403 stopped preflight before any write. A subsequent probe passed all checks, including empty content, exact UTF-8, equal and different concurrent writes, conflict replay and deliberately discarded success response. Combined S3 totals were 9 PUT attempts, 24 GET attempts and 4 DELETEs. Observed 5 precondition failures, 328 offered and 533 consumed payload bytes. Deleted exactly the four confirmed test objects, verified absence and an empty private bucket, then confirmed temporary token revocation.
+- Accept 03.4 for synthetic data. Phase 03 is 4/8 (50%), weighted checklist 17%, formal acceptance 2/12 (12%). Local frozen install, lint, typecheck, 90/90 tests, benchmark, low audit (no known vulnerabilities), build and HTTP smoke passed for the 4/8 update. Next, verify progress in CI then stop before 03.5. Provider integration, operational quota enforcement, encryption and recovery remain open.
