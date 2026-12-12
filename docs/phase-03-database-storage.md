@@ -1,6 +1,6 @@
 # Phase 03 — Database & Storage
 
-Status: opened after Phase 02 architecture acceptance; 0/8 implementation criteria verified. This is the next implementation plan, not deployed schema or provider integration. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
+Status: 2/8 implementation criteria verified (03.1 and 03.2); 03.3 awaits Codex CLI handoff. This is the next implementation plan, not deployed schema or provider integration. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
 
 ## Execution and acceptance checklist
 
@@ -21,7 +21,7 @@ Start with the metadata model and constraints; derive migrations and generated T
 
 Use only synthetic fixtures, a local or explicitly approved isolated test environment, and reviewed provider credentials. No production resource/schema changes, billable features or real data without explicit approval. CI remains read-only and secret-free. Provider-specific version/CLI commands, migration implementation, security policies, performance measurements and integration results must be verified before crediting the corresponding steps. Do not adopt SQLite as an application database; the prior adapter was test-only. Do not start real content import before Phase 04 security and the minimal independent encrypted recovery drill are verified.
 
-Current: 03.1 metadata schema review and migration/constraint design. See [initial metadata model](phase-03-metadata-model.md) and the explicitly non-migration [SQL draft](schema/phase-03-core-draft.sql). Typed chapter metadata validation and core relational draft await CI/review. Full model, actual generated migration and isolated execution evidence remain open; no implementation checklist item credited.
+Current: 03.3 durable publication transactions and idempotency. The initial metadata model and committed migration are verified; see [Codex handoff](phase-03-03-codex-handoff.md). No production deployment or publication transaction implementation yet.
 
 ## 03.1 increment — 2026-12-12
 
@@ -61,3 +61,10 @@ Run CI manually on GitHub Actions to force the isolated Supabase test. It also r
 ## Initial-schema RPC boundary — 2026-12-12
 
 CI 48962893681 passed the PostgreSQL 18.7 baseline, real local Supabase 17.12 migration replay and direct table access denial. Add SQL assertions that the initial private schema has no routines or views/foreign tables. The isolated API probe verifies the authenticated session through Auth, uses bounded requests with no redirects, and checks absent public RPC routing (GET/POST 404 PGRST202 control) versus private schema denial (GET/POST 406 PGRST106), for both anonymous and authenticated callers. No new RPC, grants or policies, no change to the immutable migration. This verifies non-exposure, not future RPC authorization. Pending CI. Preserve the supported security-advisor gate pending a verified replacement. 03.2 remains open until acceptance review; 03.3 publication transactions and positive authorization remain separate. No hosted upgrade or deployment requested.
+
+## 03.2 acceptance — 2026-12-12
+
+- [x] 03.2: CI 48963441315 verifies PostgreSQL 18.7 initial migration checksum, two rollback/reapply cycles, 20 negative SQLSTATE cases per cycle, scoped FK/check/unique constraints, default-deny RLS and direct CRUD rejection. Real isolated Supabase 17.12 confirms migration history, idempotent CLI replay, signed-in Auth control and GET/POST private RPC profile denial for anonymous/authenticated sessions. Security advisors found no issues at the checked threshold. This is initial-schema acceptance, not authorization of future callable RPCs.
+- [ ] 03.3: [Codex handoff](phase-03-03-codex-handoff.md) for real publication transactions and local migration/concurrency tests. Stop before hands-on CLI per user instruction. 03.4–03.8 remain open.
+
+Current checklist 2/8 (25%); weighted roadmap checklist 14.5%; formally accepted phases 2/12 (12%). No hosted apply or production upgrade. Retain existing advisor gate despite future deprecation until a verified replacement is reviewed.

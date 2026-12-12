@@ -7,7 +7,7 @@ export const project = Object.freeze({
 export const developmentProgress = {
   foundation: { phase: "01", name: "Foundation", verified: 10, total: 10 },
   architecture: { phase: "02", name: "System Architecture", verified: 6, total: 6 },
-  current: { phase: "03", name: "Database & Storage", verified: 1, total: 8 },
+  current: { phase: "03", name: "Database & Storage", verified: 2, total: 8 },
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 
