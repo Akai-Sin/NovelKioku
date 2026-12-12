@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (4/8 verified, 03.4 private R2 adapter accepted for synthetic data)
+- Current software phase: 03 — Database & Storage (5/8 verified, 03.5 server-only provider integration accepted for synthetic data)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -367,3 +367,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 
 - [CI 48986159254](https://github.com/Akai-Sin/NovelKioku/actions/runs/48986159254) at `95c3c0c` passed on Windows and Ubuntu. Both passed frozen install, lint, strict types, 90 tests, benchmark, clean low audit, build and smoke. Ubuntu passed both PostgreSQL 17.12 cycles, isolated history, replay, private type generation, rollback, publication, loopback, Auth, access and advisor checks. Only OS-specific steps skipped. No failures. Reviewed the generated eleven private tables and publication signature. The CLI quotes identifiers.
 - [Server integration](docs/phase-03-providers.md) now compares regenerated types, uses a parameterized restricted login and validates Auth and metadata. No changes to migrations or routes. Local Windows frozen install, lint, typecheck, 94/94 tests, benchmark, clean low audit, build and smoke passed. Disposable PostgreSQL 17.12 passed both rollback cycles, contention, replay, pool identity reset, service and loopback tests. Docker unavailable locally. Await full CI including isolated Auth and drift checks before credit. Phase 03 remains 4/8.
+
+## Phase 03.5 acceptance — 2026-12-12
+
+- [CI 48986603472](https://github.com/Akai-Sin/NovelKioku/actions/runs/48986603472) at [9cf3468](https://github.com/Akai-Sin/NovelKioku/commit/9cf3468d0425de358e853e696a1fafce355bc085) passed on Windows and Ubuntu. Both passed frozen install, lint, strict typecheck, 94/94 tests with zero failures, cancellations or skips, storage benchmark, low audit (no known vulnerabilities), build, client chunk inspection and HTTP smoke. Windows environment verified. Windows skipped Linux database steps and Ubuntu skipped Windows setup. No failed gates.
+- Ubuntu passed PostgreSQL 17.12 rollback/reapply twice and the full isolated Supabase check. History and idempotent replay passed. Regenerated private types matched. Verified publication rollback, concurrency and replay, restricted login, owner and role reset on a reused connection, service and loopback readback, Auth subject validation with conflicting editable metadata, invalid token rejection, API access controls and security advisor error threshold. Both accepted migrations unchanged.
+- Accept 03.5 for synthetic data. Phase 03 is 5/8 (62.5%), weighted checklist 18.25%, formally accepted phases 2/12 (12%). No public data route, production credentials, hosted migrations or live R2 writes. Stop here. Next milestone by separate request is 03.6 end-to-end synthetic storage verification. Quota measurement, recovery compatibility, security, encryption and verified restore remain open.
