@@ -17,6 +17,25 @@ export interface RecoveryManifest {
 const chapterIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_CHAPTERS = 10000;
 const MAX_REVISIONS = 100000;
+/** Serialized prototype limit; independent of the manifest entry-count limits. */
+export const MAX_MANIFEST_BYTES = 16 * 1024 * 1024;
+
+export interface RecoveryVerificationBudget {
+  readonly maxObjectReads: number;
+  readonly maxContentBytes: number;
+}
+
+export interface RecoveryVerificationPlan {
+  readonly chapters: number;
+  readonly revisions: number;
+  readonly bytes: number;
+}
+
+/** Conservative per-operation prototype limits, not provider quota or billing guarantees. */
+export const DEFAULT_RECOVERY_BUDGET: Readonly<RecoveryVerificationBudget> = Object.freeze({
+  maxObjectReads: 10000,
+  maxContentBytes: 512 * 1024 * 1024,
+});
 
 function invalid(): never {
   throw new Error("INVALID_RECOVERY_MANIFEST");
@@ -56,6 +75,49 @@ export function parseRecoveryManifest(value: unknown): RecoveryManifest {
   return { version: 1, chapters };
 }
 
+/** Decode portable metadata JSON only after bounding the serialized input. No I/O. */
+export function decodeRecoveryManifest(bytes: Uint8Array): RecoveryManifest {
+  if (bytes.byteLength > MAX_MANIFEST_BYTES) throw new Error("RECOVERY_MANIFEST_TOO_LARGE");
+  let value: unknown;
+  try {
+    value = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes));
+  } catch {
+    return invalid();
+  }
+  return parseRecoveryManifest(value);
+}
+
+function planValidatedManifest(
+  manifest: RecoveryManifest,
+  budget: RecoveryVerificationBudget,
+): RecoveryVerificationPlan {
+  const { maxObjectReads, maxContentBytes } = budget;
+  if (!Number.isSafeInteger(maxObjectReads) || maxObjectReads < 0 ||
+      !Number.isSafeInteger(maxContentBytes) || maxContentBytes < 0) {
+    throw new Error("INVALID_RECOVERY_BUDGET");
+  }
+  let revisions = 0;
+  let bytes = 0;
+  for (const chapter of manifest.chapters) {
+    for (const ref of chapter.revisions) {
+      if (revisions >= maxObjectReads || ref.byteLength > maxContentBytes - bytes) {
+        throw new Error("RECOVERY_BUDGET_EXCEEDED");
+      }
+      revisions++;
+      bytes += ref.byteLength;
+    }
+  }
+  return { chapters: manifest.chapters.length, revisions, bytes };
+}
+
+/** Validate every reference and count the complete workload before any object reads. */
+export function planRecoveryVerification(
+  value: unknown,
+  budget: RecoveryVerificationBudget = DEFAULT_RECOVERY_BUDGET,
+): RecoveryVerificationPlan {
+  return planValidatedManifest(parseRecoveryManifest(value), budget);
+}
+
 /**
  * Read-only verification of committed plaintext fixtures, one object at a time.
  * A future restore must authenticate/decrypt the manifest and object envelopes, stage writes
@@ -64,11 +126,11 @@ export function parseRecoveryManifest(value: unknown): RecoveryManifest {
 export async function verifyRecoveryManifest(
   value: unknown,
   content: Pick<ChapterContentPort, "get">,
-): Promise<{ chapters: number; revisions: number; bytes: number }> {
+  budget: RecoveryVerificationBudget = DEFAULT_RECOVERY_BUDGET,
+): Promise<RecoveryVerificationPlan> {
   const manifest = parseRecoveryManifest(value);
+  const plan = planValidatedManifest(manifest, budget);
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-  let revisions = 0;
-  let bytes = 0;
   for (const chapter of manifest.chapters) {
     for (const ref of chapter.revisions) {
       const body = await content.get(ref.objectKey);
@@ -81,9 +143,7 @@ export async function verifyRecoveryManifest(
       } catch {
         throw new Error("RECOVERY_INVALID_UTF8");
       }
-      revisions++;
-      bytes += body.byteLength;
     }
   }
-  return { chapters: manifest.chapters.length, revisions, bytes };
+  return plan;
 }

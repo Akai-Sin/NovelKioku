@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (module/data-boundary review verified; metadata validation pending CI)
+- Current software phase: 02 — System Architecture (canonical metadata validation verified; bounded recovery verification pending CI)
 - Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
 - Status: In progress; no phase accepted
 - Target milestone: v0.1.0 (not released)
@@ -129,3 +129,7 @@ CI [48945525622](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945525622
 ## Architecture review and canonical metadata validation — 2026-12-12
 
 CI [48946236377](https://github.com/Akai-Sin/NovelKioku/actions/runs/48946236377), f441921, passed both OSes with 33/33 tests, no skipped or failed tests, synthetic benchmark, audit gate (one low advisory on each OS), build and HTTP smoke. Reviewed ADR-001–006 and module/data boundaries against the accepted architecture. Design review item now checked (4/6 Phase 02; 66.7%, weighted overall checklist 9.17%; formal acceptance 0/12). Durable provider retry and full recovery review remain open. Added shared runtime revision validation, defensive reservation/finalization checks and five tests under ADR-007; no provider calls/dependencies added or cloud changes. New CI pending; 38 tests expected, not yet verified. Finalization response validation cannot undo a committed transaction; retry uses original request ID. Foundation remains 9/10. Next: verify CI and complete remaining review/acceptance evidence; no live data until mandatory gates pass.
+
+## Bounded recovery verification preflight — 2026-12-12
+
+CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719), d48db4f, succeeded on Windows and Linux. Both logs report 38 passed, zero failed/skipped; benchmark, audit gate (one low advisory on each OS), build and smoke passed. ADR-007 verified at synthetic scope. Added ADR-008: bounded UTF-8 manifest decoding, complete preflight of declared content bytes and logical reads, explicit budget validation, refusal before object access when over budget, and six synthetic tests. Defaults are prototype per-job limits, not provider quotas or billing caps. New CI pending; 44 tests expected. No dependencies, provider calls or cloud changes. Phase 01 remains 9/10; Phase 02 4/6 (66.7%); weighted checklist 9.17%; formal acceptance 0/12. Real provider durability and full recovery review remain open.
