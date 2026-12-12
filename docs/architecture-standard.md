@@ -46,3 +46,7 @@ CI runs pnpm audit --audit-level low on both Windows and Linux. CI 48949650648 c
 ## Repository progress and rule synchronization
 
 After every completed CI (success, failure or cancellation), record verified evidence and project progress in PROJECT_STATUS.md, including failures, skips, blockers and next action, before another implementation push. Reconcile unrecorded runs. Combine with the next substantive commit when possible; for a standalone PROJECT_STATUS.md-only report, a [skip ci] commit prevents recursive reporting CI. Never skip CI for implementation, rules, dependencies or workflow changes. Update AGENTS.md and affected canonical project documents whenever the user adds, changes or removes a rule. This policy applies across all projects, using their own canonical status and rule files. Preserve read-only CI and the no-overlap rule.
+
+## Explicit ESM and CI runtime compatibility
+
+Declare type: module in the root package.json for native TypeScript/ESM execution; keep CommonJS interop explicit where required and retain strict compiler checks. The foundation test asserts this declaration. Use reviewed official GitHub Actions releases pinned by full commit SHA, compatible with Node 24 and hosted runners; preserve read-only token permissions, no persisted checkout credentials and no unnecessary automatic caching. Trace deprecations rather than hiding them. Changes must pass all existing CI gates on both operating systems. See PROJECT_STATUS.md for evidence and outstanding warnings.

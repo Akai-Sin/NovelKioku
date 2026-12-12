@@ -15,6 +15,8 @@ test("package is private and strict TypeScript is enabled", () => {
   const ts: unknown = JSON.parse(readFileSync(new URL("../tsconfig.json", import.meta.url), "utf8"));
   assert.ok(typeof pkg === "object" && pkg !== null && "private" in pkg);
   assert.equal(pkg.private, true);
+  assert.ok("type" in pkg);
+  assert.equal(pkg.type, "module");
   assert.ok(typeof ts === "object" && ts !== null && "compilerOptions" in ts);
   const options = ts.compilerOptions;
   assert.ok(typeof options === "object" && options !== null && "strict" in options && "allowJs" in options);
