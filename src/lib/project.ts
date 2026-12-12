@@ -1,10 +1,14 @@
 export const project = Object.freeze({
   name: "NovelKioku",
-  phase: 1,
-  phaseName: "Foundation",
   stage: "foundation",
   demoOnly: true,
 });
+
+export const developmentProgress = {
+  foundation: { phase: "01", name: "Foundation", verified: 10, total: 10 },
+  current: { phase: "02", name: "System Architecture", verified: 4, total: 6 },
+  detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
+} as const;
 
 export function healthStatus() {
   return { status: "ok", stage: project.stage } as const;

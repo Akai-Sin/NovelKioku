@@ -6,7 +6,6 @@ import { project, healthStatus } from "../src/lib/project.ts";
 test("foundation is demo-only", () => {
   assert.equal(project.name, "NovelKioku");
   assert.equal(project.demoOnly, true);
-  assert.equal(project.phase, 1);
 });
 test("health response exposes no infrastructure information", () => {
   assert.deepEqual(healthStatus(), { status: "ok", stage: "foundation" });

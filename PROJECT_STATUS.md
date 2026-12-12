@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (bounded recovery preflight and security patch verified; bounded object read contract pending CI)
+- Current software phase: 02 — System Architecture (bounded recovery preflight and bounded object reads verified in CI)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -14,6 +14,13 @@
 - This Windows PC independently passed environment verification, frozen install, lint, strict typecheck, 44/44 tests, synthetic benchmark, high-severity audit gate, production build and loopback HTTP smoke using Node 24.24.0 and the pinned pnpm 11.29.0. npm and the pinned pnpm were supplied per command because the default shell exposes pnpm 11.25.0 and has no npm on PATH.
 - Vercel preview `21ce2d6` and the apex deployment at `3dbde32` both returned authenticated HTTP 200 for the demo and health. Unauthenticated health requests redirected to Vercel SSO. Authenticated `www` returned HTTP 308. The Vercel usage dashboard confirmed Hobby and usage within its included limits. Supabase confirmed Free and a healthy Singapore project.
 - Cloudflare lists the existing usage-based R2 subscription as `R2 Paid`. The R2 dashboard showed usage within the free allowance and no billable usage at the time checked. Both buckets are private and empty. A project budget notification is enabled. R2 can charge for usage above the included allowance. No cloud or billing changes were made during acceptance. See the [Phase 01 verification report](docs/phase-01-verification.md).
+
+## Phase 02 CI and website progress — 2026-12-12
+
+- [CI 48950050268](https://github.com/Akai-Sin/NovelKioku/actions/runs/48950050268) at `facd41d` passed on Windows and Linux. Both ran 49 tests with zero failures or skips. Frozen install, lint, strict typecheck, storage benchmark, build and HTTP smoke passed. The low-severity audit gate found no known advisories on either runner. The Windows environment check ran on Windows only.
+- ADR-009's bounded object read contract is verified with synthetic adapters. The Phase 02 checklist remains 4/6. Durable provider retry and full recovery review are still open.
+- The development homepage shows the Foundation acceptance and current Phase 02 checklist totals, with a link to this report. The health endpoint retains its existing payload.
+- Supabase reported the NovelKioku project healthy in Singapore. Cloudflare reported the domain zone active, both R2 buckets present and DNSSEC pending. The progress update uses the Vercel Git deployment and this report for cloud status.
 
 ## Earlier consolidated status — 2026-12-12
 
