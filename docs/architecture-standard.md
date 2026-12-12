@@ -9,7 +9,7 @@ Adopted 2026-12-12. Applies to every phase of NovelKioku Development Plan and su
 - Other languages (including Rust/Wasm) are permitted only for a technical requirement or a measured material improvement. Document why TypeScript is insufficient, benchmark the improvement where relevant, evaluate build/runtime cost, security, portability, test coverage and maintenance, and record the exception before adoption. Avoid extra runtimes or paid cloud dependencies without necessity.
 - Keep strict type checking, runtime validation at external boundaries, shared domain/API contracts, explicit null handling, typed errors, consistent formatting and imports. Generate database types from reviewed migrations at the provider boundary. Do not treat compile-time types as validation of network input.
 - Node 24 native TypeScript execution uses explicit .ts extensions for runtime-relative imports in scripts/tests and type-only imports for erased types. Next.js application code may use its configured alias. Keep noEmit and allowImportingTsExtensions; avoid TypeScript constructs requiring runtime transpilation in native scripts.
-- Migration stages: (1) all six remaining application/test/script .mjs files to .ts, allowJs=false, baseline strict checks and automated language-policy test; (2) tighten unchecked indexed access, exact optional properties, unused checks and architectural import rules after the migration CI passes; (3) integrate runtime schemas, generated database contracts and adapter contract tests as features are implemented. Preserve tests and behavior throughout. No new dependency just for migration.
+- Migration stages: (1) all six remaining application/test/script .mjs files to .ts, allowJs=false, baseline strict checks and automated language-policy test; (2) tighten unchecked indexed access, exact optional properties and unused checks, then add architectural import rules in a separately verified increment; (3) integrate runtime schemas, generated database contracts and adapter contract tests as features are implemented. Preserve tests and behavior throughout. No new dependency just for migration.
 
 ## Architecture
 
@@ -27,3 +27,7 @@ Use versioned API/data contracts where compatibility is needed, reviewed migrati
 ## Quality gates and reporting
 
 Run frozen dependency install, lint, typecheck, unit tests, synthetic benchmark, dependency audit, build and HTTP smoke on Windows and Linux. Review Vercel deployment where relevant. No overlapping CI; unreleased project develops on main. Report each CI run with commit, link, job results, skipped checks, failures, outstanding limitations, current weighted phase progress and next action. Never count unverified gates as passed. Keep PROJECT_STATUS.md and ADRs current. Do not alter production resources or billing as part of a source migration.
+
+## Strict compiler policy
+
+After the initial migration passed CI, the second increment enables noUncheckedIndexedAccess, exactOptionalPropertyTypes, noUnusedLocals and noUnusedParameters in addition to the existing strict compiler settings. Handle possible undefined indexed values explicitly, and keep absence distinct from explicit undefined for optional properties. The foundation test checks these settings to prevent regressions. All changes remain subject to successful Windows and Linux CI before the increment is credited.

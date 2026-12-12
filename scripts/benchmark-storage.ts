@@ -8,7 +8,9 @@ const sentence = "Buổi sáng yên bình, những ký ức trở về trong t�
 const encoder = new TextEncoder();
 const percentile = (samples: readonly number[], p: number): number => {
   const sorted = [...samples].sort((a, b) => a - b);
-  return Number(sorted[Math.max(0, Math.ceil(sorted.length * p) - 1)].toFixed(3));
+  const sample = sorted[Math.max(0, Math.ceil(sorted.length * p) - 1)];
+  if (sample === undefined) throw new Error("Percentile requires a nonempty sample");
+  return Number(sample.toFixed(3));
 };
 const results = [];
 for (const target of [16 * 1024, 64 * 1024, 256 * 1024]) {

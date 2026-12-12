@@ -110,3 +110,9 @@ Migration increment 1: converted src/lib/project, all three test files, storage 
 ## TypeScript migration CI correction — 2026-12-12
 
 CI [48944071651](https://github.com/Akai-Sin/NovelKioku/actions/runs/48944071651) failed on Linux and Windows at TypeScript TS2339 in tests/foundation.test.ts. Recursive readdirSync without an explicit encoding was inferred as returning string | NonSharedBuffer; replaceAll is only available on strings. Explicitly request UTF-8 filenames so the string-returning overload is selected. No type casts, suppressions, relaxed compiler flags, test removals, dependency changes or cloud changes. Frozen install and lint passed in the failed run; tests, benchmark, audit, build and smoke were skipped. Full migration verification awaits the correction CI. Phase checklist progress unchanged.
+
+## Strict TypeScript migration increment 2 — 2026-12-12
+
+- CI [48945118509](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945118509), a55b713, succeeded on Windows and Linux. All 27 tests passed in the inspected Linux log, including language-policy enforcement; audit gate passed with one low-severity advisory on each OS. Benchmark, build and smoke passed. The previous TS2339 failure is resolved.
+- CI [48945332236](https://github.com/Akai-Sin/NovelKioku/actions/runs/48945332236), f411e06 (English README update), completed successfully. No overlap with the next push.
+- Enable noUncheckedIndexedAccess, exactOptionalPropertyTypes, noUnusedLocals and noUnusedParameters. Replace unchecked fixture and percentile indexing with typed fixture references and explicit guards; keep negative tests meaningful. Assert these four flags in the existing foundation policy test. No dependency, cloud, data or workflow changes; no type suppressions. Verification awaits new CI. Architecture boundary enforcement remains next. Phase checklist unchanged until additional acceptance evidence is verified.

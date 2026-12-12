@@ -11,8 +11,9 @@ async function fixture() {
   const service = new ChapterService(metadata, content);
   const first = await service.publish("owner-1", "chapter-1", null, "Bản dịch giả lập: ký ức.");
   const latest = await service.publish("owner-1", "chapter-1", first.id, "Phiên bản thử thứ hai.");
-  const manifest = { version: 1, chapters: [{ chapterId: "chapter-1", currentRevisionId: latest.id, revisions: [first, latest] }] };
-  return { manifest, content, first, latest };
+  const chapter = { chapterId: "chapter-1", currentRevisionId: latest.id, revisions: [first, latest] };
+  const manifest = { version: 1, chapters: [chapter] };
+  return { manifest, chapter, content, first, latest };
 }
 
 test("portable manifest round trip verifies every immutable committed revision", async () => {
@@ -33,20 +34,17 @@ test("unsupported version and unexpected content fields fail before object reads
 });
 
 test("duplicate chapters or revision IDs and dangling current pointers are rejected", async () => {
-  const { manifest } = await fixture();
-  const c = manifest.chapters[0];
+  const { chapter: c, first } = await fixture();
   assert.throws(() => parseRecoveryManifest({ version: 1, chapters: [c, c] }), /INVALID_RECOVERY_MANIFEST/);
-  assert.throws(() => parseRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [c.revisions[0], ...c.revisions] }] }), /INVALID_RECOVERY_MANIFEST/);
+  assert.throws(() => parseRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [first, ...c.revisions] }] }), /INVALID_RECOVERY_MANIFEST/);
   assert.throws(() => parseRecoveryManifest({ version: 1, chapters: [{ ...c, currentRevisionId: "00000000-0000-4000-8000-000000000000" }] }), /INVALID_RECOVERY_MANIFEST/);
 });
 
 test("unsafe object keys and invalid byte lengths are rejected before access", async () => {
-  const { manifest, content } = await fixture();
-  const c = manifest.chapters[0];
-  const r = c.revisions[0];
+  const { chapter: c, content, first: r, latest } = await fixture();
   const reads = content.reads;
   for (const bad of [{ ...r, objectKey: "../secret" }, { ...r, byteLength: -1 }, { ...r, byteLength: 2097153 }, { ...r, sha256: "bad" }]) {
-    await assert.rejects(verifyRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [bad, c.revisions[1]] }] }, content), /INVALID_RECOVERY_MANIFEST/);
+    await assert.rejects(verifyRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [bad, latest] }] }, content), /INVALID_RECOVERY_MANIFEST/);
   }
   assert.equal(content.reads, reads);
 });
@@ -60,16 +58,18 @@ test("missing historical object prevents recovery even when the current revision
 test("tampered object prevents recovery", async () => {
   const { manifest, content, latest } = await fixture();
   const body = content.objects.get(latest.objectKey);
-  assert.ok(body && body.length > 0);
-  body[0] ^= 1;
+  assert.ok(body);
+  const firstByte = body[0];
+  assert.notEqual(firstByte, undefined);
+  if (firstByte === undefined) throw new Error("Fixture body is empty");
+  body[0] = firstByte ^ 1;
   await assert.rejects(verifyRecoveryManifest(manifest, content), /RECOVERY_CONTENT_INTEGRITY/);
 });
 
 test("invalid UTF-8 fails even with matching digest and length", async () => {
-  const { manifest, content, latest } = await fixture();
+  const { chapter: c, content, first, latest } = await fixture();
   const bytes = new Uint8Array([0xff]);
   content.objects.set(latest.objectKey, bytes);
-  const c = manifest.chapters[0];
   const bad = { ...latest, byteLength: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
-  await assert.rejects(verifyRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [c.revisions[0], bad] }] }, content), /RECOVERY_INVALID_UTF8/);
+  await assert.rejects(verifyRecoveryManifest({ version: 1, chapters: [{ ...c, revisions: [first, bad] }] }, content), /RECOVERY_INVALID_UTF8/);
 });

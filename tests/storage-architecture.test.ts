@@ -46,8 +46,10 @@ test("missing or tampered stored content fails closed", async () => {
   const { content, service } = fixture();
   const revision = await service.publish("owner-1", "chapter-1", null, "Ký ức");
   const bytes = content.objects.get(revision.objectKey);
-  assert.ok(bytes && bytes.length > 0);
-  bytes[0] ^= 1;
+  assert.ok(bytes);
+  const firstByte = bytes[0];
+  if (firstByte === undefined) throw new Error("Fixture body is empty");
+  bytes[0] = firstByte ^ 1;
   await assert.rejects(service.read("owner-1", "chapter-1"), /CONTENT_INTEGRITY/);
   content.objects.delete(revision.objectKey);
   await assert.rejects(service.read("owner-1", "chapter-1"), /CONTENT_INTEGRITY/);
@@ -142,7 +144,9 @@ test("lost commit response replays original result without writing again", async
   assert.equal(metadata.history.length, 1);
   const writes = content.writes;
   const result = await service.publish("owner-1", "chapter-1", null, "Bản thử", "req-1");
-  assert.deepEqual(result, metadata.history[0]);
+  const original = metadata.history[0];
+  assert.ok(original);
+  assert.deepEqual(result, original);
   assert.equal(content.writes, writes);
   assert.equal(metadata.history.length, 1);
 });

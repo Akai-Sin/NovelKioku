@@ -21,6 +21,15 @@ test("package is private and strict TypeScript is enabled", () => {
   assert.ok(typeof options === "object" && options !== null && "strict" in options && "allowJs" in options);
   assert.equal(options.strict, true);
   assert.equal(options.allowJs, false);
+  for (const flag of [
+    "noUncheckedIndexedAccess",
+    "exactOptionalPropertyTypes",
+    "noUnusedLocals",
+    "noUnusedParameters",
+  ] as const) {
+    assert.ok(Object.hasOwn(options, flag), "Missing compiler option: " + flag);
+    assert.equal(Object.getOwnPropertyDescriptor(options, flag)?.value, true, "Compiler option must be enabled: " + flag);
+  }
 });
 test("environment file template contains no credentials", () => {
   const env = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
