@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 02 — System Architecture (bounded object reads verified; bounded stream reader pending CI)
+- Current software phase: 02 — System Architecture (bounded stream reader verified; on-disk publication durability tests pending CI)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -167,3 +167,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 - Latest completed [CI 48950653448](https://github.com/Akai-Sin/NovelKioku/actions/runs/48950653448), 5a15c99 (docs: verify website progress rollout), succeeded on Windows and Linux: 49/49 tests per OS, zero failed/skipped, frozen install, lint, strict typecheck, benchmark, low-severity audit (No known vulnerabilities found), build and HTTP smoke passed. Windows environment check passed on Windows and was skipped on Linux by design. CI 48950050268 and 48950496433 are already recorded in the current status section. No active CI before this change.
 - User established two global rules: update the project's GitHub status file after each completed CI, regardless of outcome; synchronize the project's canonical rule file on every rule addition/change/removal. Updated AGENTS.md and architecture standard; status-only report commits may use [skip ci] solely to prevent a recursive reporting loop. All substantive changes require CI. No write permissions added to CI.
 - ADR-010: added provider-neutral bounded Web Streams reader and six synthetic tests. No production integration, dependency or cloud changes. 55 tests expected; new CI pending. Foundation 10/10 accepted; Phase 02 4/6 (66.7%); weighted checklist 9.67%; accepted phases 1/12 (5%). Next: verify CI and continue durable publication/recovery acceptance work. No increase in progress solely from code awaiting CI.
+
+## Bounded stream verification and durable metadata prototype — 2026-12-12
+
+- [CI 48951500780](https://github.com/Akai-Sin/NovelKioku/actions/runs/48951500780), 2eabd5e, succeeded on Windows and Linux. Both logs: 55/55 tests passed, zero failed/skipped, frozen install, lint, strict typecheck, benchmark, audit at low (No known vulnerabilities found), production build and HTTP smoke passed. Windows environment check passed on Windows and was skipped on Linux by design. ADR-010 verified at synthetic scope. No active CI at the start of the next change.
+- ADR-011: add a test-only on-disk SQLite metadata adapter using Node 24 built-in node:sqlite; six tests cover pending reservation reopen, rollback after both SQL updates, committed replay after reopen and later publication, overlapping service calls from two connections, persisted terminal conflict and scoped request identity. Uses temporary synthetic databases removed by test cleanup, existing in-memory content adapter, no production imports, no new dependency or provider calls. 61 tests expected, pending CI; no local execution claimed.
+- Foundation 10/10 accepted; Phase 02 remains 4/6 (66.7%); overall checklist 9.67%, formal acceptance 1/12 (5%). This is local database durability evidence only if CI passes, not evidence of PostgreSQL concurrency, crash/power-loss recovery, R2 persistence or production authorization. Next: verify the new CI, reconcile the durable-publication design checklist and complete recovery format/review and provider acceptance handoff. No cloud or billing changes.
