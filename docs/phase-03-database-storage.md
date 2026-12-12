@@ -1,6 +1,6 @@
 # Phase 03 — Database & Storage
 
-Status: 2/8 implementation criteria verified (03.1 and 03.2); 03.3 awaits Codex CLI handoff. This is the next implementation plan, not deployed schema or provider integration. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
+Status: 3/8 implementation criteria verified through 03.3 in isolation. Hosted deployment and provider integration remain open. Follow [NovelKioku Development Plan](../ROADMAP.md), [Phase 02 acceptance](phase-02-acceptance.md) and [architecture standard](architecture-standard.md). Preserve the private application, Vietnamese-translation-only scope, TypeScript-first implementation and zero recurring cloud charges (domain fees excluded).
 
 ## Execution and acceptance checklist
 
@@ -21,7 +21,7 @@ Start with the metadata model and constraints; derive migrations and generated T
 
 Use only synthetic fixtures, a local or explicitly approved isolated test environment, and reviewed provider credentials. No production resource/schema changes, billable features or real data without explicit approval. CI remains read-only and secret-free. Provider-specific version/CLI commands, migration implementation, security policies, performance measurements and integration results must be verified before crediting the corresponding steps. Do not adopt SQLite as an application database; the prior adapter was test-only. Do not start real content import before Phase 04 security and the minimal independent encrypted recovery drill are verified.
 
-Current: 03.3 durable publication transactions and idempotency. The initial metadata model and committed migration are verified; see [Codex handoff](phase-03-03-codex-handoff.md). No production deployment or publication transaction implementation yet.
+The [03.3 handoff](phase-03-03-codex-handoff.md) is complete. The [publication protocol](phase-03-publication.md) is verified with synthetic fixtures. Work stops here before 03.4.
 
 ## 03.1 increment — 2026-12-12
 
@@ -65,6 +65,10 @@ CI 48962893681 passed the PostgreSQL 18.7 baseline, real local Supabase 17.12 mi
 ## 03.2 acceptance — 2026-12-12
 
 - [x] 03.2: CI 48963441315 verifies PostgreSQL 18.7 initial migration checksum, two rollback/reapply cycles, 20 negative SQLSTATE cases per cycle, scoped FK/check/unique constraints, default-deny RLS and direct CRUD rejection. Real isolated Supabase 17.12 confirms migration history, idempotent CLI replay, signed-in Auth control and GET/POST private RPC profile denial for anonymous/authenticated sessions. Security advisors found no issues at the checked threshold. This is initial-schema acceptance, not authorization of future callable RPCs.
-- [ ] 03.3: [Codex handoff](phase-03-03-codex-handoff.md) for real publication transactions and local migration/concurrency tests. Stop before hands-on CLI per user instruction. 03.4–03.8 remain open.
 
-Current checklist 2/8 (25%); weighted roadmap checklist 14.5%; formally accepted phases 2/12 (12%). No hosted apply or production upgrade. Retain existing advisor gate despite future deprecation until a verified replacement is reviewed.
+## 03.3 acceptance — 2026-12-12
+
+- [x] 03.3. [CI 48965776210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48965776210) on ba29331 passed the PostgreSQL 17.12 rollback cycles and isolated Supabase 17.12 checks. Windows CLI probes also passed on 17.12 and 18.7. The [integration probe](../scripts/check-publication.ts) observed a blocked second connection, exactly one advancing revision for two competing requests, a stable conflict for the loser and a single result for duplicate reservations and finishes. Replays retained their original result across a later head change. All four fingerprint changes failed.
+- A pre-commit exception preserved the previous pointer, history and pending request. A discarded commit response was recovered by request ID. The same request key remained independent across owners and chapters. Direct API-role access and private RPC routing were denied. The test server identity exercised the positive path. Hosted authentication, actual R2 readback and later security and recovery gates remain open.
+
+Current checklist 3/8 (37.5%), weighted roadmap checklist 15.75%, formally accepted phases 2/12 (12%). No hosted apply or production upgrade. Retain the existing advisor gate until a verified replacement is reviewed.

@@ -1,6 +1,6 @@
 # Phase 03.3 — Codex handoff: durable publication transactions
 
-Status: ready for local CLI implementation; not implemented or verified. Phase 03.1 and 03.2 are accepted at the initial metadata schema scope, with CI 48963441315 on ffd53c9 providing the final evidence. The current checklist is 2/8 (25% of Phase 03; weighted overall checklist 14.5%, formally accepted phases 2/12, 12%). Hosted schema has not been deployed.
+Status: completed at isolated metadata scope. [CI 48965776210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48965776210) verified ba29331. See [publication protocol](phase-03-publication.md) and [acceptance evidence](phase-03-database-storage.md). Phase 03 is 3/8 (37.5%), the weighted checklist is 15.75% and formal acceptance is 2/12 (12%). The original handoff follows for traceability. No hosted deployment or 03.4 work.
 
 ## Resume point
 

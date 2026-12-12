@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Current software phase: 03 — Database & Storage (2/8 verified; 03.3 local evidence collected, Supabase CI pending)
+- Current software phase: 03 — Database & Storage (3/8 verified, 03.3 accepted for isolated metadata publication)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
@@ -297,3 +297,9 @@ CI [48947011719](https://github.com/Akai-Sin/NovelKioku/actions/runs/48947011719
 - Resumed at d9c068f after successful CI 48964628558. Supabase CLI 3.6.0 generated 20261212105132_durable_publication.sql. See [trust review, retry rules and rollback](docs/phase-03-publication.md). The initial migration hash remains unchanged. The server capability has no application login or public RPC. Only isolated fixtures bind a synthetic identity.
 - Windows PostgreSQL 17.12 and 18.7 each passed two fresh apply/check/reverse cycles, CLI up twice and list (both versions matched, no replay changes), permission probes and the concurrent publication suite. Verified actual blocking, duplicate and competing requests, four fingerprint changes, cross-scope denial, rollback on division by zero before commit, recovery after discarding the commit response, and ChapterService replay over synthetic memory objects. Local pnpm lint, typecheck, 79/79 tests, benchmark, low audit (no known vulnerabilities), build and smoke passed.
 - Next, verify isolated Supabase migration history, rollback rehearsal, effective privileges, concurrency, REST and advisors in CI. No hosted access, paid resources, real data or Phase 03.4 implementation. Phase 03 remains 2/8 (25%), weighted checklist 14.5%, formal acceptance 2/12 (12%) pending CI.
+
+## Phase 03.3 accepted for isolated metadata operations — 2026-12-12
+
+- [CI 48965776210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48965776210) on ba29331 passed both OS jobs. Each passed frozen install, lint, strict typecheck, 79/79 tests with zero failed or skipped, benchmark, low audit (no known vulnerabilities), build and HTTP smoke. Cache misses were non-fatal. Windows skipped Linux database steps. Ubuntu skipped the Windows environment check.
+- Both PostgreSQL and isolated Supabase reported 17.12. The initial checksum and both standalone rollback cycles passed. CLI replay preserved 20261212100105 and 20261212105132. Supabase rollback rehearsal, real lock contention, owner and chapter scoping, pre-commit failure, lost response, service replay and access probes all passed. Anonymous and signed-in private schema and RPC requests were denied. Local security advisors reported no issues. [Acceptance details](docs/phase-03-database-storage.md).
+- Mark 03.3 complete. Phase 03 is 3/8 (37.5%), weighted checklist 15.75%, formal acceptance 2/12 (12%). Verify the updated website progress and smoke assertion in normal CI, then stop before 03.4. No hosted changes. Production session binding, R2, encryption and recovery remain open.
