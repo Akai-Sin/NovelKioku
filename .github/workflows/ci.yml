@@ -2,6 +2,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
         with:
@@ -38,9 +40,19 @@ jobs:
       - run: pnpm test
       - run: pnpm benchmark:storage
       - run: pnpm audit --audit-level low
-      - name: Verify isolated PostgreSQL schema drafts
+      - name: Verify PostgreSQL 18.7 baseline and rollback
         if: runner.os == 'Linux'
         run: bash scripts/check-postgres-drafts.sh
+      - name: Select Supabase checks for database changes or manual runs
+        id: database
+        if: runner.os == 'Linux'
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet HEAD^ HEAD -- .postgres-version supabase tests/sql scripts/check-supabase.sh scripts/check-local-api.ts scripts/check-postgres-drafts.sh; then
+            echo "verify=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify isolated Supabase history, replay and access
+        if: steps.database.outputs.verify == 'true'
+        run: bash scripts/check-supabase.sh
       # Synthetic, secret-free build inputs only; do not cache private runtime data.
       # PRs and non-main branches deliberately build without a persisted cache.
       - name: Cache Next.js build

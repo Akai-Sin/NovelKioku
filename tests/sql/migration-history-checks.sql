@@ -1,7 +1,8 @@
 -- Check actual Supabase CLI history, not a simulated ledger.
 DO $history$
 BEGIN
-  IF current_database() <> 'novelkioku_schema_test' THEN
+  IF current_database() <> 'novelkioku_schema_test'
+    AND NOT (current_database() = 'postgres' AND to_regclass('pg_temp.nk_isolated_stack') IS NOT NULL) THEN
     RAISE EXCEPTION 'Disposable schema test database required';
   END IF;
   IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> 1

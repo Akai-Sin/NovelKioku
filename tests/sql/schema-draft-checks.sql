@@ -1,7 +1,9 @@
 -- All fixtures and temporary grants roll back. No provider connection.
 BEGIN;
 DO $$ BEGIN
-  IF current_database() <> 'novelkioku_schema_test' THEN RAISE EXCEPTION 'Wrong database'; END IF;
+  IF current_database() <> 'novelkioku_schema_test'
+    AND NOT (current_database() = 'postgres' AND to_regclass('pg_temp.nk_isolated_stack') IS NOT NULL)
+  THEN RAISE EXCEPTION 'Wrong database'; END IF;
 END $$;
 SET LOCAL search_path = novelkioku_private, pg_catalog;
 
@@ -117,10 +119,13 @@ BEGIN
     checked := checked + 1;
     IF NOT tbl.relrowsecurity THEN RAISE EXCEPTION 'RLS disabled: %',tbl.relname; END IF;
     FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
-      IF has_schema_privilege(role_name,'novelkioku_private','USAGE') THEN
+      IF has_schema_privilege(role_name,'novelkioku_private','USAGE, CREATE') THEN
         RAISE EXCEPTION 'Unexpected schema usage: %',role_name;
       END IF;
-      FOREACH privilege_name IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] LOOP
+      IF has_any_column_privilege(role_name,tbl.oid,'SELECT, INSERT, UPDATE, REFERENCES') THEN
+        RAISE EXCEPTION 'Unexpected column privilege: % %',role_name,tbl.relname;
+      END IF;
+      FOREACH privilege_name IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN'] LOOP
         IF has_table_privilege(role_name,tbl.oid,privilege_name) THEN
           RAISE EXCEPTION 'Unexpected privilege: % % %',role_name,tbl.relname,privilege_name;
         END IF;
@@ -129,15 +134,19 @@ BEGIN
   END LOOP;
   IF checked <> 11 THEN RAISE EXCEPTION 'Expected 11 tables, got %',checked; END IF;
 END $$;
-SET LOCAL ROLE authenticated;
-DO $$ BEGIN
-  BEGIN
-    PERFORM 1 FROM novelkioku_private.novels;
-    RAISE EXCEPTION 'Unexpected direct access';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-END $$;
-RESET ROLE;
+DO $access$
+DECLARE role_name text;
+BEGIN
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+    EXECUTE format('SET LOCAL ROLE %I', role_name);
+    PERFORM pg_temp.expect_error('SELECT * FROM novelkioku_private.novels', '42501');
+    PERFORM pg_temp.expect_error('INSERT INTO novelkioku_private.novels DEFAULT VALUES', '42501');
+    PERFORM pg_temp.expect_error('UPDATE novelkioku_private.novels SET title=title', '42501');
+    PERFORM pg_temp.expect_error('DELETE FROM novelkioku_private.novels', '42501');
+    RESET ROLE;
+    RAISE NOTICE 'Direct CRUD denied for %', role_name;
+  END LOOP;
+END $access$;
 
 -- Isolate RLS from grants: even a probe with SELECT/INSERT grants sees no
 -- rows and cannot insert without policies. These temporary grants roll back.

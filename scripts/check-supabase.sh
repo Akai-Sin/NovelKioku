@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# CI only. Fresh CLI project, no linked target or hosted credentials.
+set -euo pipefail
+[[ "$GITHUB_ACTIONS" == true ]]
+root="$(pwd)"
+work="$(mktemp -d /tmp/nk-stack.XXXXXXXX)"
+mkdir "$work/home" "$work/nkverify"
+cd "$work/nkverify"
+cli() {
+  env -i PATH="$PATH" HOME="$work/home" CI=true "$work/supabase" "$@" </dev/null
+}
+cleanup() {
+  if [[ -f supabase/config.jsonc ]]; then cli stop --no-backup >/dev/null; fi
+  rm -rf -- "$work"
+}
+trap cleanup EXIT
+curl -fsSL --retry 2 --max-time 180 \
+  https://github.com/supabase/cli/releases/download/v3.6.0/supabase_3.6.0_linux_amd64.tar.gz \
+  -o "$work/cli.tar.gz"
+echo "cbba6a39960ff3b4ca8c8052c0ae41dd150d15f0fa50fe1d86e29e2e96890327  $work/cli.tar.gz" | sha256sum -c -
+tar -xzf "$work/cli.tar.gz" -C "$work" supabase
+cli init
+# Keep Auth, gateway and PostgREST. Never print local credentials.
+cli start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
+sql() {
+  docker exec -i supabase_db_nkverify psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 "$@"
+}
+sql <<'SQL'
+SELECT version();
+DO $$ BEGIN
+  IF current_setting('server_version_num')::int / 10000 <> 17
+    OR current_setting('server_encoding') <> 'UTF8'
+    OR current_setting('block_size') <> '8192'
+    OR to_regnamespace('novelkioku_private') IS NOT NULL
+    OR to_regclass('auth.users') IS NULL OR to_regprocedure('auth.uid()') IS NULL
+    OR EXISTS (SELECT FROM auth.users) THEN
+    RAISE EXCEPTION 'Expected a clean local Supabase 17 stack';
+  END IF;
+END $$;
+CREATE ROLE novelkioku_rls_probe NOLOGIN;
+INSERT INTO auth.users(id) VALUES
+ ('00000000-0000-4000-8000-000000000001'),
+ ('00000000-0000-4000-8000-000000000002');
+SQL
+
+mkdir -p supabase/migrations
+cp "$root"/supabase/migrations/*.sql supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  {
+    echo "CREATE TEMP TABLE nk_isolated_stack (id int);"
+    cat "$root/tests/sql/migration-history-checks.sql" "$root/tests/sql/schema-draft-checks.sql"
+  } | sql
+  # Detect even a drop/recreate or rewrite of the ledger row on replay.
+  snapshot="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
+    'novelkioku_private.novels'::regclass::oid FROM supabase_migrations.schema_migrations")"
+  if [[ "$pass" == 1 ]]; then before="$snapshot"; else [[ "$before" == "$snapshot" ]]; fi
+done
+cli migration list
+echo SUPABASE_HISTORY_REPLAY_OK
+cli status -o env > "$work/status"
+key="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/status")"
+[[ -n "$key" ]] || { echo "Missing local anon key"; exit 1; }
+NK_TEST_KEY="$key" node "$root/scripts/check-local-api.ts"
+cli db advisors --type security --fail-on error
+echo SUPABASE_ACCESS_OK
