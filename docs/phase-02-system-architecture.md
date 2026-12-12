@@ -24,7 +24,7 @@ The chapter service is not wired to Next.js routes. It accepts trusted owner ide
 - The prototype now reserves a request before writing an object and atomically finalizes its outcome. Production durable records, retention policy, and provider-specific atomicity remain unverified.
 - Preserve conflicting drafts in the future editor; a failed publish does not currently create a recoverable draft record.
 - Reconcile unreferenced objects with grace period and transactional reference checks; no automatic deletion in prototype.
-- Evaluate authenticated server delivery versus short-lived signed URLs; consider encryption, cache isolation, URL leakage, latency and quota usage before choosing.
+- ADR-003 selects authenticated server delivery for the first release; implementation and live-provider testing are deferred to later phases.
 - Define database constraints, RLS, atomic publish RPC/transaction and real R2 conditional writes during Phase 03; verify permissions and integrity against real services later.
 - Benchmark synthetic Vietnamese payloads for read/write latency and metadata/object request counts; do not extrapolate in-memory timing as cloud performance.
 - Define portable export/recovery manifest, versioned encryption envelope and key recovery with Phase 04 and Phase 10 gates.
@@ -38,7 +38,7 @@ The chapter service is not wired to Next.js routes. It accepts trusted owner ide
 5. Synthetic workload measurements and quota estimate recorded, distinguished from live-provider metrics.
 6. Recovery requirements, portable format and architecture acceptance reviewed. Live-provider verification remains mandatory before real data.
 
-See `src/modules/storage/`, `tests/storage-architecture.test.mjs`, `tests/support/storage-prototype.ts` and `docs/research/foundation-baseline.md`. All new tests are pending CI until a completed run is observed.
+See `src/modules/storage/`, `tests/storage-architecture.test.mjs`, `tests/support/storage-prototype.ts` and `docs/research/foundation-baseline.md`. CI evidence is recorded in PROJECT_STATUS.md; new changes require their own completed run.
 
 ## ADR-002: recoverable publication request (prototype)
 
@@ -46,4 +46,22 @@ Use an opaque, caller-generated request ID reused for retries, scoped by verifie
 
 Test-only adapters emulate transaction atomicity in a single JS process; they do not demonstrate durable persistence, network behavior, real R2 conditional requests, or PostgreSQL locks. For cleanup, retain pending reservations and all committed objects; conflicting objects are candidates only after a retention interval and a final reference/state check. Do not run a deletion worker until races with uploads, retries, backup references and transactions are addressed. No automatic garbage collection or draft recovery is implemented. The production request ID must be generated and retained by the client/application before first submission; the service's optional random default is only prototype convenience, not a retry guarantee. Request retention must exceed the supported retry window; define expiry and cleanup policy before production.
 
-Run 48927363371 verified the original 7 architecture tests on both OSes. Eight additional tests exercise replay, conflicting inputs, lost upload response, pre/post-commit errors, concurrent replay, terminal conflict and unauthorized/invalid request IDs. New results pending CI.
+Run 48927363371 verified the original 7 architecture tests on both OSes. Eight additional tests exercise replay, conflicting inputs, lost upload response, pre/post-commit errors, concurrent replay, terminal conflict and unauthorized/invalid request IDs. All eight retry tests passed in run 48930379717 on Windows and Linux; provider persistence remains unverified.
+
+## ADR-003: private chapter delivery
+
+Decision for initial release: authenticated server-side delivery, not direct browser access to R2 and not bearer signed URLs. Verify the identity and authorization for each request before resolving the chapter's current revision; do not accept an owner ID or object key from the browser. Resolve metadata with owner-scoped queries and deny-by-default RLS; only the server accesses a private storage object, verifies integrity, decrypts when the reviewed encryption format is available, and returns the authorized Vietnamese content. No plaintext shared-cache/CDN caching; private responses use Cache-Control: private, no-store. Do not log bodies, credentials or object URLs. Handle missing and unauthorized content without leaking existence. Bound object size and enforce content type and integrity checks. Keep backup credentials separate from the application. Use verified sessions, not user-editable metadata, for ownership checks. No real route or provider implementation is introduced by this ADR.
+
+Tradeoff: server delivery adds compute and transfer usage on Vercel, but allows access checks and future decryption before delivery and avoids bearer links. Revisit signed URLs only after measurement and a separate threat-model review; never expose plaintext from a private bucket simply to optimize latency. Phase 03 must validate RLS, actual provider behavior and conditional writes; Phase 04 must verify sessions, crypto/key custody and negative authorization cases. Until then only synthetic fixtures are allowed.
+
+## Synthetic benchmark and quota model
+
+Run pnpm benchmark:storage with Node 24. The script uses test-only in-memory ports, 5 warmup and 30 measured publish/read cycles at approximately 16, 64 and 256 KiB. It verifies round trips, reports p50/p95 milliseconds and exact object adapter call counts, and asserts one immutable write and two reads per successful publish-plus-read. No timing threshold or live-provider latency claim. CI runs on Linux and Windows; results must be collected from completed logs before crediting the measurement gate.
+
+Normal fresh publish currently calls metadata getHead, reservePublish and finishPublish (three metadata adapter calls), one object write and one verification read. Normal chapter read calls one metadata lookup and one object read. A committed replay requires two metadata calls and zero object calls. These are logical operations, not guaranteed billable HTTP/SQL request counts. Conditional writes, retries, encryption envelopes, drafts and backup traffic add overhead.
+
+Illustrative workload (not provider entitlement): 10,000 chapters × 64 KiB × 3 retained immutable bodies = 1,966,080,000 bytes (about 1.97 GB decimal), before drafts, covers, backups and encryption overhead. At 100 chapter openings/day for 30 days, 3,000 logical object reads, plus publish verification reads. At 300 fresh publishes/month, 300 logical object writes and 300 verification reads. PostgreSQL metadata byte usage remains to be measured against actual schema and indexes; do not derive it from JavaScript object size. Account-specific quotas and billing remain open.
+
+## Orphan safety boundary
+
+No delete worker in Phase 02. Retain every pending reservation and committed object; a terminal conflicting reservation is only a candidate after a grace period, a durable reference check across current/draft/history/backup references, and exclusion of in-flight operations. Production must use a fenced state transition before deletion and must not allow the old request to recreate the object. Final retention and recovery rules require Phase 03/04/10 evidence. Never apply bucket-wide expiry to revisions.

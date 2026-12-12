@@ -39,11 +39,11 @@ Vietnamese translations only; Japanese original chapter content and bilingual ed
 
 ## Blockers
 
-Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project selection/provisioning remains pending. DNSSEC pending; www TLS/redirect HTTP check pending. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
+Both frozen-only CI jobs and Vercel preview checks passed; apex HTTPS and R2 bucket readiness verified. Remaining Foundation gate: verify Vercel plan and account quotas/cost controls, including R2 billing visibility. Supabase project selection/provisioning remains pending. DNSSEC pending; www TLS/redirect verified HTTP 308. Developer PC has not been tested separately. Production contains demo data only; no app authentication yet.
 
 ## Next action
 
-Verify new header CI, continue Phase 02 design and synthetic workload measurements, and resolve remaining provider entitlements, cost controls and deployment checks. No real content, paid provisioning or production integration.
+Collect storage benchmark CI evidence, review architecture and recovery format, and resolve remaining provider entitlements and cost controls. No real content, paid provisioning or production integration.
 
 ## Foundation research update
 
@@ -58,11 +58,11 @@ Verify new header CI, continue Phase 02 design and synthetic workload measuremen
 - [ ] Review architecture ADR and module/data boundaries (draft committed)
 - [x] Verify storage interfaces and synthetic in-memory read/publish prototype (CI 48927363371)
 - [ ] Verify failure handling, concurrent saves and idempotent retries (synthetic cases passed CI 48930379717; architecture review and real provider durability remain unverified)
-- [ ] Finalize authorization and private content delivery design
+- [x] Finalize authorization and private content delivery design (ADR-003: authenticated server delivery; implementation pending)
 - [ ] Record synthetic latency, request counts and capacity estimates
 - [ ] Review recovery, portable format and acceptance evidence
 
-Phase 02 checklist: 1/6 verified (16.7%; weighted overall checklist progress approximately 5.7%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
+Phase 02 checklist: 2/6 verified or documented (33.3%; weighted overall checklist progress approximately 6.8%, not formally accepted phase progress). The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.
 
 ### Publication retry update
 
@@ -76,4 +76,11 @@ Phase 02 checklist: 1/6 verified (16.7%; weighted overall checklist progress app
 - Added verified Vercel www.novelkioku.com redirect (308 to novelkioku.com) and DNS-only CNAME using the rank-1 Vercel target. Vercel reports no DNS conflict and misconfigured=false. HTTPS redirect request not yet verified; apex remains healthy.
 - Existing R2 buckets novelkioku-storage and novelkioku-backups: APAC, Standard, empty, r2.dev disabled, no custom domains or CORS policy, no retention lock, default multipart abort after seven days. Do not configure destructive expiry or public access. Both buckets share one provider/account; not an independent disaster recovery copy. No new buckets, credentials or billing changes.
 - Supabase organization Free, no database project yet. Vercel plan unavailable through team read; Cloudflare billing endpoint denied with missing billing scope. Account-specific entitlements remain unresolved.
-- Added a limited baseline CSP and Permissions-Policy with matching HTTP smoke assertions. Not a complete script/style XSS policy. New CI and live header verification pending.
+- Added a limited baseline CSP and Permissions-Policy with matching HTTP smoke assertions. Not a complete script/style XSS policy. CI 48935471018 and live apex health headers verified.
+
+## Current cloud and architecture follow-up — 2026-12-12
+
+- CI [48935471018](https://github.com/Akai-Sin/NovelKioku/actions/runs/48935471018) completed successfully on Linux and Windows, all quality gates including header smoke. Vercel latest deployment READY; apex health HTTP 200 with CSP, Permissions-Policy, HSTS and no-store. www HTTPS returned 308 to apex; both DNS configurations valid. Vercel authenticated fetch may attach an internal temporary share query; do not persist it.
+- R2 storage and backup buckets remain private, empty, APAC Standard, managed public URLs disabled and no custom domains. Five R2 environment variable names reported by Vercel, all sensitive and production-only; values not retrieved, changed, or tested. Credentials' scope and live S3 data-plane access not established. Cloudflare TLS settings unchanged; DNSSEC pending; billing read denied for missing scope. No new cloud resources or billing changes.
+- Supabase organization Free, project list empty. Vercel plan not returned by team API. No backend credentials or production data added.
+- ADR-003 selects authenticated server delivery. Added synthetic storage benchmark and CI step, plus illustrative capacity/request model and orphan safety boundary. Benchmark output pending new CI; no live latency or actual database storage measurement claimed.

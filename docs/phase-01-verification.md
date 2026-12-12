@@ -48,3 +48,7 @@ Pending local install with Node 24, lockfile generation, dependency review, qual
 ## Cloud readiness recheck — 2026-12-12
 
 See PROJECT_STATUS.md for current evidence superseding the earlier cloud snapshots. Apex HTTPS health HTTP 200; Vercel production READY for 04417f5; www redirect configured and DNS accepted but live HTTPS redirect not verified. Cloudflare R2 accessible, two existing empty private APAC Standard buckets checked; no public domains, CORS or lock rules. Cloudflare TLS settings verified (DNS-only caveat), DNSSEC pending. Supabase Free organization accessible, no project. Vercel plan and Cloudflare billing not verified. CI 48930379717 succeeded on both platforms. Baseline CSP and Permissions-Policy added to source with smoke tests; results pending. No phase acceptance or real content deployment.
+
+## Current cloud verification follow-up — 2026-12-12
+
+CI 48935471018 passed both platforms. Vercel READY; apex health HTTP 200 with new headers; www HTTPS returned 308 to apex, both DNS configurations valid. R2 two private empty APAC Standard buckets; Vercel reports five sensitive production-only R2 environment variables, no values inspected and no credential/data-plane validation. Supabase Free organization, no project; Cloudflare DNSSEC pending, billing read scope absent; Vercel plan not exposed. Foundation remains open. No resource or billing changes.
