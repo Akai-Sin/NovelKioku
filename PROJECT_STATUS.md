@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (2/8 verified, 25% of Phase 06, 45% weighted development overall). Hosted readiness remains open.
+- Current software phase: 06 — Novel Library (3/8 verified, 37.5% of Phase 06, 46.5% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 45% by roadmap weight at development scope
+- Verified overall milestone progress: 46.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -765,3 +765,11 @@ From 1cdb68b after successful CI 49016308708 on f21166b recorded above. [Criteri
 ## Phase 06.3 implementation — 2026-12-13 ICT
 
 Based on 91381a4 and verified CI 49022326791 above. Added CLI 3.6.0 migration 20261212203904, separate restricted reader, raw bounded result validation, four metadata reads, rollback, ledger, generated-type, scoped ACL, plan and restore probes. The synthetic demo shows the accepted 2/8. No hosted changes or real data. Local Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict types, 111/111, storage and envelope benchmarks, low audit clean, build and smoke (Chrome 159.0.8154.59). Supplemental disposable PostgreSQL 18.7 passed two apply/check/rollback cycles and local driver exercise with simulated HTTP and synthetic rows (22 calls, 514591 maximum payload bytes). No local Docker. Await baseline 17.12 and actual disposable Supabase Auth, replay, grants and independent restore in normal Ubuntu CI. Hold 45% pending review.
+
+## Phase 06.3 accepted — 2026-12-13 ICT
+
+- [CI 49024331815](https://github.com/Akai-Sin/NovelKioku/actions/runs/49024331815) verified [b4dcde1](https://github.com/Akai-Sin/NovelKioku/commit/b4dcde10df769d12f26861c65333caaa74561e38). Windows job 150793172718 (1m18s) and Ubuntu 150793172923 (3m54s) passed frozen install, lint, strict types, 111/111 each (zero failed, cancelled or skipped), benchmarks, clean low audit, build, smoke, accessibility, design integration and Chrome CSP/session/CSRF/input/cache/XSS. Only platform-specific steps skipped (Windows environment on Linux, database selection and verification on Windows).
+- Ubuntu verified PostgreSQL 17.12 twice through full rollback and cleanup. Both isolated Supabase stacks matched 17.12. Historical checks, four-entry migration history, idempotent replay, rollback rehearsal, generated types, seven cipher ACL and final denial markers each, five catalog ACL/reset checks, Auth expiry/revocation and foreign/anonymous denials with zero catalog attempts passed. Verified actual logins, role separation both ways, denied direct reads and API access, stable missing/foreign parity, empty parents, concurrent reads and pool reuse after over-budget rollback. The trusted server still controls the owner setting.
+- EXPLAIN ANALYZE on 4096 synthetic rows per relation showed 51 rows each via novels_pkey and volume/chapter owner-ancestry-position unique indexes (Supabase 0.061/0.043/0.046 ms). Ordinary Unicode 7189 bytes for 51 novels. Escaped 33 chapters 514591 raw bytes, 514602 calculated DataRow bytes vs 524299 maximum. SQL refused a 34th row including lookahead. No full network traffic measurement.
+- Independent encrypted capture 163 ms, quarantine rollback and clean restore passed with seven objects, 802 ciphertext bytes and 1606 ms total including catalog tests. Publisher reads used two GETs/209 bytes and zero PUTs. Four catalog calls verified restored metadata before adding separate target fixtures. Full reader exercise 22 attempts/22 calls in 424 ms including setup and probes, zero catalog R2 calls. No cloud changes or real data.
+- Accept isolated Phase 06.3 at 3/8 (37.5%), 46.5% weighted development and five completed phases. Demo shows the requested prior 2/8 snapshot until the next substantive update. Stop here. 06.4 creation/edit remains unopened. Hosted access, production provisioning and real content remain outside acceptance.
