@@ -13,6 +13,9 @@ export function createChapterServer(config: {
   bucket: Parameters<typeof createR2Content>[0];
 }) {
   const admit = createAdmission(config.auth, config.admittedOwner);
+  const expectedHost = config.auth.origin === "http://127.0.0.1:54321"
+    ? "127.0.0.1" : "db." + new URL(config.auth.origin).hostname;
+  if (config.database.host !== expectedHost) throw new Error("DATABASE_CONFIG");
   const content = createR2Content(config.bucket);
   const sql = createPool(config.database);
   return {

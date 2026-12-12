@@ -42,3 +42,7 @@ Review versioned envelope fields (algorithm, key version/wrapped DEK, nonce, tag
 ## Phase 04.2 implementation
 
 04.1 was accepted at design scope. The [admission decision](phase-04-admission.md) supersedes the initial session gap above. See [status](../PROJECT_STATUS.md) for actual CI evidence. Browser controls, encryption and real-data readiness remain separate.
+
+## Phase 04.3 implementation
+
+See the [effective privilege matrix, trust limitations and credential plan](phase-04-authorization.md) and actual CI evidence in PROJECT_STATUS.md. No new catalog operations or hosted privileges.

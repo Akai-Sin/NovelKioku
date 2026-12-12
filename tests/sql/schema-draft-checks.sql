@@ -168,10 +168,128 @@ BEGIN
   END LOOP;
   IF checked <> 11 THEN RAISE EXCEPTION 'Expected 11 tables, got %',checked; END IF;
 END $$;
+-- Phase 04.3. Only in this rollback-scoped fixture. No login secret.
+CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS;
+GRANT nk_publisher TO nk_server;
+CREATE ROLE nk_unapproved LOGIN NOINHERIT;
+DO $matrix$
+DECLARE
+  actor text;
+  relation record;
+  col record;
+  executor constant text := 'nk_publication_executor';
+  fn constant oid := 'novelkioku_private.publication(text,uuid,text,uuid,text,integer,text)'::regprocedure;
+  private_schema constant oid := 'novelkioku_private'::regnamespace;
+  can_insert boolean;
+  seen integer := 0;
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_publisher',executor)
+      AND (rolsuper OR rolbypassrls OR rolcreatedb OR rolcreaterole OR rolreplication OR rolinherit
+           OR rolcanlogin <> (rolname='nk_server')))
+    OR EXISTS (SELECT FROM pg_auth_members WHERE member IN ('nk_server'::regrole,
+        'nk_publisher'::regrole,executor::regrole)
+      AND NOT (member='nk_server'::regrole AND roleid='nk_publisher'::regrole
+        AND set_option AND NOT inherit_option AND NOT admin_option))
+    OR NOT pg_has_role('nk_server','nk_publisher','SET')
+    OR EXISTS (SELECT FROM pg_auth_members WHERE roleid IN (executor::regrole,'nk_publisher'::regrole,'nk_server'::regrole)
+      AND NOT (member='nk_server'::regrole AND roleid='nk_publisher'::regrole)
+      AND NOT (member=pg_get_userbyid((SELECT nspowner FROM pg_namespace WHERE oid=private_schema))::regrole
+        AND admin_option AND NOT inherit_option AND NOT set_option))
+  THEN RAISE EXCEPTION 'Unexpected server role or membership'; END IF;
+
+  FOREACH actor IN ARRAY ARRAY['anon','authenticated','service_role','authenticator','nk_unapproved',
+                              'nk_server','nk_publisher',executor] LOOP
+    IF has_schema_privilege(actor,private_schema,'CREATE')
+      OR has_schema_privilege(actor,private_schema,'USAGE') <> (actor IN ('nk_publisher',executor))
+      OR has_function_privilege(actor,fn,'EXECUTE') <> (actor IN ('nk_publisher',executor))
+      OR pg_has_role(actor,executor,'SET') <> (actor=executor)
+      OR pg_has_role(actor,'nk_publisher','SET') <> (actor IN ('nk_server','nk_publisher'))
+    THEN RAISE EXCEPTION 'Unexpected capability for %',actor; END IF;
+    IF actor IN ('nk_server','nk_publisher',executor) THEN
+      IF has_database_privilege(actor,current_database(),'CREATE')
+        OR has_schema_privilege(actor,'auth','CREATE')
+        OR has_schema_privilege(actor,'public','CREATE')
+        OR has_function_privilege(actor,fn,'EXECUTE WITH GRANT OPTION') AND actor<>executor
+      THEN RAISE EXCEPTION 'Unexpected creation or delegation privilege for %',actor; END IF;
+      IF to_regclass('auth.sessions') IS NOT NULL AND
+        (has_any_column_privilege(actor,to_regclass('auth.sessions'),'SELECT,INSERT,UPDATE,REFERENCES')
+         OR has_table_privilege(actor,to_regclass('auth.sessions'),'DELETE,TRUNCATE,TRIGGER,MAINTAIN'))
+      THEN RAISE EXCEPTION 'Unexpected session access for %',actor; END IF;
+      RAISE NOTICE 'ROLE_MATRIX % connect=% temporary=%',actor,
+        has_database_privilege(actor,current_database(),'CONNECT'),
+        has_database_privilege(actor,current_database(),'TEMPORARY');
+    END IF;
+  END LOOP;
+
+  FOR relation IN SELECT oid,relname,relowner FROM pg_class
+    WHERE relnamespace=private_schema AND relkind='r' LOOP
+    seen := seen+1;
+    IF relation.relowner IN (executor::regrole,'nk_server'::regrole,'nk_publisher'::regrole)
+      OR relation.relname NOT IN ('novels','volumes','chapters','chapter_objects','chapter_revisions',
+        'publish_requests','draft_objects','drafts','cover_objects','reading_progress','bookmarks')
+    THEN RAISE EXCEPTION 'Unexpected table or owner: %',relation.relname; END IF;
+    FOREACH actor IN ARRAY ARRAY['anon','authenticated','service_role','authenticator','nk_unapproved',
+                                'nk_server','nk_publisher',executor] LOOP
+      IF has_table_privilege(actor,relation.oid,'DELETE,TRUNCATE,TRIGGER,MAINTAIN,REFERENCES')
+        OR has_any_column_privilege(actor,relation.oid,'REFERENCES,SELECT WITH GRANT OPTION,INSERT WITH GRANT OPTION,UPDATE WITH GRANT OPTION')
+        OR (actor<>executor AND has_any_column_privilege(actor,relation.oid,'SELECT,INSERT,UPDATE'))
+      THEN RAISE EXCEPTION 'Unexpected table access % %',actor,relation.relname; END IF;
+    END LOOP;
+    can_insert := relation.relname IN ('chapter_objects','chapter_revisions','publish_requests');
+    FOR col IN SELECT attnum,attname FROM pg_attribute
+      WHERE attrelid=relation.oid AND attnum>0 AND NOT attisdropped LOOP
+      IF has_column_privilege(executor,relation.oid,col.attnum,'SELECT') <>
+           (can_insert OR (relation.relname='chapters' AND col.attname IN ('owner_id','chapter_id','current_revision_id')))
+        OR has_column_privilege(executor,relation.oid,col.attnum,'INSERT') <> can_insert
+        OR has_column_privilege(executor,relation.oid,col.attnum,'UPDATE') <>
+           ((relation.relname='chapters' AND col.attname='current_revision_id') OR
+            (relation.relname='publish_requests' AND col.attname IN ('state','committed_revision_id')))
+      THEN RAISE EXCEPTION 'Executor column mismatch %.%',relation.relname,col.attname; END IF;
+    END LOOP;
+    IF (SELECT count(*) FROM pg_policy WHERE polrelid=relation.oid) <>
+       (CASE WHEN can_insert OR relation.relname='chapters' THEN 1 ELSE 0 END)
+      OR EXISTS (SELECT FROM pg_policy WHERE polrelid=relation.oid AND
+        (polname<>'publication_owner' OR polcmd<>'*' OR polroles<>ARRAY[executor::regrole::oid]
+        OR polqual IS NULL OR polwithcheck IS NOT NULL OR NOT polpermissive))
+    THEN RAISE EXCEPTION 'Unexpected policies on %',relation.relname; END IF;
+  END LOOP;
+  IF seen<>11 THEN RAISE EXCEPTION 'Incomplete relation inventory'; END IF;
+END $matrix$;
+
+-- Show effective defaults on new objects under the fixture creator, separately
+-- from the explicit revocations on accepted objects. Nothing survives rollback.
+CREATE TABLE novelkioku_private.nk_default_probe(id integer);
+CREATE FUNCTION novelkioku_private.nk_default_probe() RETURNS integer LANGUAGE sql AS 'SELECT 1';
+SELECT has_table_privilege('nk_unapproved','novelkioku_private.nk_default_probe','SELECT,INSERT,UPDATE,DELETE') AS default_table,
+       has_function_privilege('nk_unapproved','novelkioku_private.nk_default_probe()','EXECUTE') AS default_execute;
+DROP FUNCTION novelkioku_private.nk_default_probe();
+DROP TABLE novelkioku_private.nk_default_probe;
+
+SET LOCAL ROLE nk_publication_executor;
+SET LOCAL novelkioku.verified_owner = '00000000-0000-4000-8000-000000000002';
+DO $$ BEGIN
+  IF (SELECT count(owner_id) FROM novelkioku_private.chapters)<>1
+    OR EXISTS (SELECT owner_id FROM novelkioku_private.chapters WHERE owner_id<>'00000000-0000-4000-8000-000000000002')
+    OR EXISTS (SELECT FROM novelkioku_private.chapter_objects)
+    OR EXISTS (SELECT FROM novelkioku_private.chapter_revisions)
+    OR EXISTS (SELECT FROM novelkioku_private.publish_requests)
+  THEN RAISE EXCEPTION 'Owner filter failed'; END IF;
+  UPDATE novelkioku_private.chapters SET current_revision_id=NULL
+    WHERE owner_id='00000000-0000-4000-8000-000000000001';
+  IF FOUND THEN RAISE EXCEPTION 'Foreign head updated'; END IF;
+END $$;
+SELECT pg_temp.expect_error($q$INSERT INTO novelkioku_private.chapter_objects
+  (owner_id,chapter_id,object_id,object_key,byte_length,sha256,format)
+  VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000030',
+    '00000000-0000-4000-8000-000000000099','revisions/00000000-0000-4000-8000-000000000099',
+    1,repeat('b',64),'text/plain; charset=utf-8')$q$,'42501');
+RESET ROLE;
+\echo AUTHZ_ROLE_MATRIX_RLS_OK
+
 DO $access$
 DECLARE role_name text;
 BEGIN
-  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','nk_publisher'] LOOP
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role','authenticator','nk_unapproved','nk_server','nk_publisher'] LOOP
     EXECUTE format('SET LOCAL ROLE %I', role_name);
     PERFORM set_config('novelkioku.verified_owner','00000000-0000-4000-8000-000000000001',true);
     IF role_name <> 'nk_publisher' THEN

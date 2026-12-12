@@ -61,6 +61,10 @@ The existing isolated gate checks PostgreSQL snapshot concurrency, preflight rej
 
 PostgreSQL and Supabase integration runs on Ubuntu only. Windows runs the synthetic provider doubles with no actual database or Auth connection. The [session probe](tests/support/auth-lifecycle.ts) waits out a real disposable token lifetime. Check AUTH_ADMISSION_NO_PRIVATE_IO_OK, AUTH_EXPIRY_ROTATION_OK and AUTH_LOGOUT_REVOKED_OK alongside all earlier checks. See [session policy](docs/phase-04-admission.md).
 
+## Phase 04.3 authorization
+
+Check AUTHZ_ROLE_MATRIX_RLS_OK in both Ubuntu database gates and AUTHZ_LOGIN_DENIALS_OK, AUTHZ_POOL_REQUEST_SCOPE_OK and AUTHZ_SERVER_SCOPE_OK in the disposable Supabase step. See the [role matrix and operator plan](docs/phase-04-authorization.md). Windows runs application and configuration tests only.
+
 ## Regression and acceptance checklist
 
 - Use synthetic Vietnamese UTF-8 fixtures and exact byte comparisons. Add positive, negative and boundary tests for changes.

@@ -37,7 +37,7 @@ Domain modules must not import infrastructure, UI, other feature internals or un
 4. In a separate short transaction, finalize only after verified readback; atomically append history, advance the head and record the outcome. Reuse the same request identity on ambiguous outcomes. Do not hold database locks during object I/O.
 5. Keep private delivery authenticated and fail closed; never expose object keys as credentials, browser secrets or private RPC. Test-only providers must never become production fallbacks.
 
-The current restricted database adapter uses a server-verified UUID, transaction-local role and owner settings, parameter binding and bounded retries. The owner setting is not itself authentication. Maintain pool isolation, least privilege and deny-by-default policies. See [publication protocol](docs/phase-03-publication.md), [R2 adapter](docs/phase-03-r2.md) and [server integration](docs/phase-03-providers.md).
+The current restricted database adapter uses a server-verified UUID, transaction-local role and owner settings, parameter binding and bounded retries. The owner setting is not itself authentication. Maintain pool isolation, [least privilege](docs/phase-04-authorization.md) and deny-by-default policies. See [publication protocol](docs/phase-03-publication.md), [R2 adapter](docs/phase-03-r2.md) and [server integration](docs/phase-03-providers.md).
 
 ## Language, security and operational constraints
 

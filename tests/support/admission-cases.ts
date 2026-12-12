@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
+import { createPool } from "../../src/infrastructure/postgres/pool.ts";
 import { createAdmission } from "../../src/infrastructure/postgres/session.ts";
 import { synthetic } from "./r2-loopback.ts";
 
@@ -14,6 +15,24 @@ for (const value of ["", "*", " ", "not-an-id", owner + " ", "AAAAAAAA-AAAA-4AAA
 }
 assert.throws(() => Reflect.apply(createChapterServer, undefined, [{ auth, database, bucket: synthetic }]), /ADMISSION_CONFIG/);
 assert.throws(() => createAdmission({ ...auth, origin: "https://example.invalid" }, owner), /ADMISSION_CONFIG/);
+
+// Construct only lazy pools. No remote connection or real credentials.
+const origin = "https://" + "a".repeat(20) + ".supabase.co";
+const host = "db." + new URL(origin).hostname;
+for (const value of ["localhost", "127.0.0.1,other", "/tmp/socket", host + ".invalid", "user@" + host]) {
+  assert.throws(() => createPool({ ...database, host: value }), /DATABASE_CONFIG/);
+}
+assert.throws(() => createPool({ ...database, password: " " }), /DATABASE_CONFIG/);
+assert.throws(() => createAdmission({ origin, apiKey: "sb_secret_fixture" }, owner), /ADMISSION_CONFIG/);
+assert.throws(() => createChapterServer({ admittedOwner: owner, bucket: synthetic, database,
+  auth: { origin, apiKey: "sb_publishable_fixture" } }), /DATABASE_CONFIG/);
+const remote = createPool({ ...database, host, port: 5432 });
+try {
+  assert.deepEqual(remote.options.ssl, { rejectUnauthorized: true, servername: host });
+  assert.equal(remote.options.user, "nk_server");
+} finally {
+  await remote.end();
+}
 
 const now = Math.floor(Date.now() / 1000);
 const base = { sub: owner, session_id: randomUUID(), iat: now, exp: now + 600 };

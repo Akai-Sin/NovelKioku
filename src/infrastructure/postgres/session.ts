@@ -51,7 +51,10 @@ export async function verifyOwner(config: AuthConfig, accessToken: string): Prom
 
 export function createAdmission(config: AuthConfig, admittedOwner: string) {
   if (!isRevisionId(admittedOwner) || !validOrigin(config?.origin) ||
-      typeof config.apiKey !== "string" || !config.apiKey.trim()) throw new Error("ADMISSION_CONFIG");
+      typeof config.apiKey !== "string" || !config.apiKey.trim() ||
+      (config.origin !== "http://127.0.0.1:54321" && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.apiKey))) {
+    throw new Error("ADMISSION_CONFIG");
+  }
   const auth = { origin: config.origin, apiKey: config.apiKey };
   return async (token: string) => {
     const verified = await verifyOwner(auth, token);

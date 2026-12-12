@@ -35,6 +35,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
   assert.ok(isRevisionId(a.id) && isRevisionId(b.id) && a.id !== b.id);
   const chapter = randomUUID();
   const other = randomUUID();
+  const sibling = randomUUID();
   const password = randomBytes(32).toString("hex");
   const database = { host: "127.0.0.1", port: 54322, database: "postgres", password };
   const scope = `owner_id='${a.id}' AND chapter_id='${chapter}'`;
@@ -52,6 +53,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
       SELECT id,id,id,1,'Tập' FROM auth.users WHERE id IN ('${a.id}','${b.id}');
     INSERT INTO chapters(owner_id,novel_id,volume_id,chapter_id,position,title) VALUES
       ('${a.id}','${a.id}','${a.id}','${chapter}',1,'Một'),
+      ('${a.id}','${a.id}','${a.id}','${sibling}',2,'Khác'),
       ('${b.id}','${b.id}','${b.id}','${other}',1,'Hai');
     CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
     GRANT nk_publisher TO nk_server;
@@ -62,7 +64,9 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
       const open = (admittedOwner: string) => createChapterServer({ auth, database, bucket: synthetic, admittedOwner });
       const connections = () => inspect("SELECT count(*) FROM pg_stat_activity WHERE usename='nk_server';");
       const snapshot = () => inspect(`SELECT chapter_id,current_revision_id FROM chapters
-        WHERE chapter_id IN ('${chapter}','${other}') ORDER BY chapter_id;
+        WHERE chapter_id IN ('${chapter}','${other}','${sibling}') ORDER BY chapter_id;
+        SELECT md5(string_agg(to_jsonb(p)::text,',' ORDER BY owner_id,chapter_id,request_id)) FROM publish_requests p;
+        SELECT md5(string_agg(to_jsonb(r)::text,',' ORDER BY revision_id)) FROM chapter_revisions r;
         SELECT count(*) FROM chapter_revisions; SELECT count(*) FROM publish_requests;
         SELECT count(*) FROM chapter_objects;`);
       async function deny(token: string, target = chapter) {
@@ -117,6 +121,23 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         assert.equal(await peerServer.read(b.token, other), peerText);
         assert.equal(await server.read(a.token, chapter), text);
         console.log("WORKFLOW_AUTH_SCOPE_UTF8_REPLAY_OK");
+
+        const unchanged = snapshot();
+        const initialCalls = bucket.calls.length;
+        const bad = "invalid' OR '1'='1";
+        await Promise.all([
+          assert.rejects(server.read(a.token, other), { message: "CHAPTER_NOT_FOUND" }),
+          assert.rejects(server.publish(a.token, other, peer.id, text, "first"), { message: "CHAPTER_NOT_FOUND" }),
+          assert.rejects(server.publish(a.token, chapter, peer.id, text, "foreign"), { message: "REVISION_CONFLICT" }),
+          assert.rejects(server.publish(a.token, sibling, first.id, text, "first"), { message: "REVISION_CONFLICT" }),
+          assert.rejects(server.read(a.token, bad), { message: "ACCESS_DENIED" }),
+          assert.rejects(server.publish(a.token, chapter, bad, text, "invalid"), { message: "INVALID_STORAGE_METADATA" }),
+          assert.rejects(server.publish(a.token, chapter, first.id, text, bad), { message: "INVALID_REQUEST_ID" }),
+          assert.rejects(peerServer.publish(b.token, other, null, text, "first"), { message: "IDEMPOTENCY_MISMATCH" }),
+        ]);
+        assert.equal(snapshot(), unchanged);
+        assert.equal(bucket.calls.length, initialCalls);
+        console.log("AUTHZ_SERVER_SCOPE_OK");
 
         const next = text + "Bản sau.\n";
         const retry = () => server.publish(a.token, chapter, first.id, next, "recover");

@@ -1,5 +1,6 @@
 // Integration probe only. No remote URL, linked workspace or external dependencies.
 import assert from "node:assert/strict";
+import { checkLogin } from "../tests/support/role-denials.ts";
 import { randomBytes } from "node:crypto";
 import { createPool } from "../src/infrastructure/postgres/pool.ts";
 import { metadata as bindMetadata } from "../src/infrastructure/postgres/metadata.ts";
@@ -198,6 +199,8 @@ try {
     return row.pid;
   }
   const pid = await clean();
+  if (stack) await checkLogin(pool, owner);
+  assert.equal(await clean(), pid);
   await assert.rejects(pool`select * from novelkioku_private.chapters`, { code: "42501" });
   await assert.rejects(metadata.getHead(other, second), /ACCESS_DENIED/);
   await assert.rejects(metadata.finishPublish(owner, second, "bad'key"), /INVALID_REQUEST_ID/);
@@ -232,6 +235,23 @@ try {
   assert.equal((await metadata.getHead(owner, chapter))?.current?.id, recovered.revision.id);
   assert.equal(await sql(`SELECT count(*) FROM novelkioku_private.chapter_objects
     WHERE owner_id='${owner}' AND chapter_id='${chapter}';`), "4");
+  const ledger = () => sql(`SELECT md5(string_agg(to_jsonb(p)::text,',' ORDER BY owner_id,chapter_id,request_id))
+    FROM novelkioku_private.publish_requests p;`);
+  const prior = await ledger();
+  const [mine, theirs, mineAgain] = await Promise.all([
+    metadata.getHead(owner, chapter), alternate.getHead(other, chapter), metadata.getHead(owner, second),
+    assert.rejects(alternate.finishPublish(other, chapter, "fault"), { message: "REQUEST_NOT_FOUND" }),
+    assert.rejects(metadata.finishPublish(owner, second, "fault"), { message: "REQUEST_NOT_FOUND" }),
+    assert.rejects(metadata.finishPublish(owner, chapter, "service"), { message: "REQUEST_NOT_FOUND" }),
+    assert.rejects(metadata.getHead(owner, "bad'id"), { message: "ACCESS_DENIED" }),
+  ]);
+  assert.equal(mine?.current?.id, recovered.revision.id);
+  assert.equal(theirs?.ownerId, other);
+  assert.equal(theirs?.current, null);
+  assert.equal(mineAgain?.current?.id, revision.id);
+  assert.equal(await clean(), pid);
+  assert.equal(await ledger(), prior);
+  console.log("AUTHZ_POOL_REQUEST_SCOPE_OK");
   console.log("PUBLICATION_SERVICE_OK");
 
   // A corrupt readback must leave PostgreSQL pending. A new service instance
