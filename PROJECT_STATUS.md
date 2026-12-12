@@ -1,7 +1,8 @@
 # NovelKioku — Project Status
 
-- Current phase: 01 — Foundation
-- Status: In progress; scaffold prepared, acceptance pending
+- Current software phase: 02 — System Architecture (initial prototype, verification pending)
+- Parallel infrastructure phase: 01 — Foundation (cloud readiness pending)
+- Status: In progress; no phase accepted
 - Target milestone: v0.1.0 (not released)
 - Accepted phases: 0/12
 - Verified overall milestone progress: 0%
@@ -42,10 +43,23 @@ Both frozen-only CI jobs and Vercel preview checks passed. Remaining Foundation 
 
 ## Next action
 
-Verify custom-domain HTTPS, provider entitlements and cost controls; finish Foundation acceptance before beginning Phase 02. No real content or paid provisioning. No production data or paid resources.
+Verify new architecture prototype CI, continue Phase 02 design and synthetic workload measurements, and independently resolve custom-domain HTTPS, provider entitlements and cost controls. No real content, paid provisioning or production integration.
 
 ## Foundation research update
 
 - Research baseline prepared in `docs/research/foundation-baseline.md`; design decisions and open questions are documented, not implemented.
 - Checklist: 9/10 (90% Foundation, 4.5% weighted project progress); the combined cloud-readiness gate remains open. No phase is formally accepted yet.
 - Approved book-and-stars icon added at public/icon.png (192x192 PNG derived from the approved artwork), configured as browser and Apple touch icon.
+
+## Phase 02 — System Architecture
+
+- Prior [CI 48921468934](https://github.com/Akai-Sin/NovelKioku/actions/runs/48921468934) for 8de3267: Linux and Windows all checks passed.
+- Software and cloud tracks proceed in parallel; Phase 01 remains at 9/10 until remaining evidence is available.
+- [ ] Review architecture ADR and module/data boundaries (draft committed)
+- [ ] Verify storage interfaces and synthetic in-memory read/publish prototype (tests added; CI pending)
+- [ ] Verify failure handling, concurrent saves and idempotent retries (initial cases added; full retry protocol pending)
+- [ ] Finalize authorization and private content delivery design
+- [ ] Record synthetic latency, request counts and capacity estimates
+- [ ] Review recovery, portable format and acceptance evidence
+
+No Phase 02 checklist item is credited until reviewed or verified. The prototype is not reachable from app routes; no cloud resources or secrets are added. Formal acceptance remains 0/12.

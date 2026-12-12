@@ -17,6 +17,10 @@
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
+## Parallel development and infrastructure — 2026-12-12
+
+Continue Phase 02 software architecture after successful Foundation software CI while Phase 01 cloud readiness remains open in a separate track. The 12 phase weights, formal acceptance criteria and release target stay unchanged. Do not credit a deferred gate as passed. Work on later software deliverables only within explicitly selected scope; use synthetic Vietnamese content, test-only adapters and no cloud credentials. No mock authentication or mock storage may become a deployed production fallback. Live provider integration, authorization, encryption, recovery and cost controls remain mandatory before real data or release. Keep the infrastructure blockers visible in PROJECT_STATUS.md.
+
 ## Official domain — 2026-12-12
 
 Use `novelkioku.com` as the official domain with Cloudflare DNS and Vercel hosting. Foundation verifies the demo deployment, DNS and HTTPS; application-level authentication remains a later security gate. No real content before security and recovery verification. Do not activate paid services automatically.

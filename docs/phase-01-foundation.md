@@ -32,6 +32,10 @@ Prepare tooling, source repository, demo shell, documentation and automated qual
 
 Vercel: confirm Hobby eligibility and deployment settings. Supabase: verify access and plan; do not initialize production schema until Phase 03. Cloudflare: confirm R2 eligibility and billing implications; do not enable billable features. Use separate environments and least privilege. No domain purchase required for Phase 01.
 
+## Parallel software track
+
+Phase 02 software architecture may begin while the cloud-readiness gate remains open after successful Foundation software CI. This does not waive any Foundation acceptance criterion. See ROADMAP.md and PROJECT_STATUS.md. No real data until security and recovery gates pass.
+
 ## Rollback
 
 For preview use the previous known-good Git commit or remove the demo deployment; no persistent database changes are introduced in this phase.
