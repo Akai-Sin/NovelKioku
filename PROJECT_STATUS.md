@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (6/8 verified, 75%). Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (7/8 verified, 87.5%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 63% by roadmap weight at development scope
+- Verified overall milestone progress: 64.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1032,3 +1032,14 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 ### 2026-12-13 — 07.7 implementation pending isolated verification
 
 [CodeQL 49070754942](https://github.com/Akai-Sin/NovelKioku/actions/runs/49070754942) on fb4a3f8 passed Actions and JavaScript/TypeScript analysis. No active workflow at preflight. Added the ninth CLI migration, dedicated bookmark role, current-chapter operations, v3 authenticated inventory and synthetic demo snapshot 6/8. Windows Node 24.24.0 / pnpm 11.29.0 frozen install, lint, typecheck, tests (130 passed with none skipped, cancelled or failed), storage benchmark, low audit (no known vulnerabilities), build and Chrome smoke passed. Synthetic bookmark module 3371 bytes transpiled. Retain 63% pending Ubuntu database, access and independent restore gates. No hosted changes.
+
+### 2026-12-13 — 07.7 first CI attempt
+
+[CI 49071591569 attempt 1](https://github.com/Akai-Sin/NovelKioku/actions/runs/49071591569/attempts/1) on fa9f74fa432283af3ab49846e48111c5a20648b0 failed. Windows 150946196607 succeeded including build and smoke. Ubuntu 150946196795 passed both PostgreSQL 17.12 standalone cycles including bookmark ACL and capacity checks. Both passed 130/130 tests (zero failed, cancelled or skipped), storage benchmark and low audit (no known vulnerabilities). Docker could not bind port 54322 at isolated Supabase startup. Ubuntu skipped subsequent cache, build and smoke steps. Usual OS-specific exclusions applied. [CodeQL 49071590134](https://github.com/Akai-Sin/NovelKioku/actions/runs/49071590134) passed both analyses. Hold 63% and retry only the failed Ubuntu job on the same commit.
+
+### 2026-12-13 — 07.7 Bookmarks & Resume accepted for isolated development
+
+- [CI 49071591569 attempt 2](https://github.com/Akai-Sin/NovelKioku/actions/runs/49071591569/attempts/2) succeeded on the same fa9f74fa432283af3ab49846e48111c5a20648b0 after retrying the failed job. Ubuntu 150946693071 passed in 5m29s, Windows success carried over (1m29s). Logs show 130 passed per OS with zero failures, cancellations or skipped tests. Frozen install, lint, strict typecheck, benchmark, low audit (no known vulnerabilities), build, public route checks and Chrome smoke passed. Windows skipped Linux-only database gates and Ubuntu skipped Windows environment verification. CodeQL for the implementation passed as linked above. Alert inventory not separately reviewed.
+- PostgreSQL 17.12 matched baseline in both standalone cycles and disposable stacks. Nine-entry Supabase migration history, replay, rollback, generated types, ACLs, capacity and live denial before private I/O passed. Concurrent creation deduplicated. The publication race returned duplicate before the new head and the old edition was subsequently rejected. Two adapters recorded 32 and 8 Auth admissions and SQL calls, 24 and 8 write attempts and 632 and 58 result bytes. No ports, provider settings or workflows were changed for the retry.
+- Authenticated v3 capture counts [3,5,8,14,10,3,3], manifest 18353 bytes. Exact progress and bookmark restore passed including historical entries, quarantine rollback and 13 objects in 16998 ms. Original v1/v2 compatibility covered by contract tests. Fresh identity portable interchange passed separately. Restored Chrome drill recorded 5 bookmark calls, 1 write attempt, 113 result bytes. The 2 MiB stress drill recorded 6 calls, 3 write attempts, 136 bytes. Bookmark interaction sequences took 148 and 1690 ms with process peak RSS 255652 and 299180 KiB respectively. Zero additional content GETs and zero preference-related provider calls. These are synthetic loopback sequences, not single-operation latency or physical device measurements.
+- Phase 07 is 7/8 (87.5%), weighted 64.5%, six accepted phases. Synthetic demo snapshot 6/8. Limits are eight per chapter, 64 per owner and 128 bookmark operations per session. Logical UTF-8 positions only. Physical mobile, manual assistive technology and hosted readiness remain open. No production data, deployment or Vercel change. Stop here. Phase 07.8 integration and acceptance awaits authorization.
