@@ -143,3 +143,7 @@ Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continua
 ## Phase 08 closure — 2026-12-14 ICT
 
 [CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. The eight [Studio checkpoints](docs/phase-08-translation-studio.md) account for the planned 12 percentage points. Hosted activation and release remain separate.
+
+## Phase 09 opening — 2026-12-14 ICT
+
+Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). Owner requested continuation. Open [Phase 09 Search, Sync & Offline](docs/phase-09-search-sync-offline.md) with seven proposed equal checkpoints within the existing 7% weight. Start with metadata search; evaluate bounded Vietnamese chapter search and sync/offline policy without introducing unsupported durable offline storage. No credit until evidence. Design review and CI pending, 0/7. Release scope and separate hosted readiness gates unchanged.
