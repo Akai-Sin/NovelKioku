@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 07 — Novel Reader (8/8 verified, 100% of Phase 07, isolated development). Phase 08 Translation Studio is in progress (7/8 verified, 87.5%). Hosted readiness remains open.
+- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 7/12 at development scope
-- Verified overall milestone progress: 76.5% by roadmap weight at development scope
+- Accepted phases: 8/12 at development scope
+- Verified overall milestone progress: 78% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1260,3 +1260,23 @@ These small fixtures measure keyboard interaction on one runner. Maximum-size te
 ## Phase 08.8 integrated verification pending — 2026-12-14 ICT
 
 Starting from b84b973, the new source preview reflects 08.7 (7/8, 76.5% overall). Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 142/142 tests with zero failures, cancellations or skips, storage benchmark, low audit with no known vulnerabilities reported, build and smoke. Standalone simulated Chrome selection check observed one automatic save. See the Studio evidence map for the full lifecycle. Await Ubuntu PostgreSQL and isolated recovery before advancing.
+
+## Phase 08.8 and Translation Studio accepted — 2026-12-14 ICT
+
+[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction.
+
+Windows 151229646653 and Ubuntu 151229646364 passed frozen install, lint, strict typecheck, 142/142 tests each, storage benchmark, low audit with no known vulnerabilities reported, build and browser smoke. Zero failed, cancelled or skipped tests. Only platform exclusions were the Windows environment check on Ubuntu and PostgreSQL, Supabase selection and isolated execution on Windows. PostgreSQL 17.12 matched, both schema runs, migration history, replay, rollback, access and public bundle isolation passed. All eleven migrations and permissions remain unchanged.
+
+The selected edit took 5,179 ms in the browser exercise with simulated clock and one autosave. Novel Reader verified the exact 36-byte result. Source lifecycle elapsed 13,905 ms with peak process RSS 285,292 KiB and 15 catalog SQL calls. Signed loopback measurements follow. Counts include negative cases, repeated verification and reconciliation.
+
+| Service | Admissions | SQL calls | PUT / GET attempts | Offered / received bytes |
+| --- | --- | --- | --- | --- |
+| Reader | 1 | 1 | 0 / 1 | 0 / 118 |
+| History | 29 | 29 | 0 / 14 | 0 / 1454 |
+| Drafts | 24 | 30 | 3 / 20 | 347 / 2170 |
+| Publisher with earlier key | 1 | 2 | 1 / 1 | 118 / 118 |
+| Publisher with current key | 6 | 9 | 3 / 7 | 282 / 682 |
+
+Authenticated v4 capture took 169 ms. Quarantine rollback and clean recovery passed with 25 objects, 25 PUTs, 27 GETs, 2,603 bytes each way, 5,327 ms total and 277,456 KiB peak RSS. Three saved draft versions reopened with 3 admissions, 3 SQL calls, 3 GETs and 347 bytes. Four published editions needed 4 admissions, 4 SQL calls and 4 GETs totaling 400 bytes. Exact progress, bookmarks, historical locators, pending and conflict recovery and separate portable fresh identity passed. Restored and fresh formatting took 11 and 9 ms with zero local provider calls. The separate 2 MiB publication took 186 ms at peak RSS 332,056 KiB with 3 admissions, 4 SQL calls, 1 PUT and 3 GETs of 2,097,234 bytes each. Capacity refusal occurred before upload. Cumulative draft stress reads of 10,486,850 bytes include rereads and do not imply equivalent retained storage.
+
+See the [Studio evidence map](docs/phase-08-translation-studio.md) for limitations. No hosted writes or deployment. Manual assistive technology, physical mobile and hosted readiness remain open. The source preview and documentation now reflect acceptance and require normal regression CI.

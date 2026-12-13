@@ -10,9 +10,9 @@ This root document is the durable entry point for resuming work. It complements 
 4. Treat a task document sent to Codex as the user's instruction to begin that milestone immediately. Do not ask again to start. Work only within that scope. If the next step is CLI-dependent, the chat-side agent must stop and prepare a concrete handoff; the user chooses when Codex takes over. Do not bypass that boundary with remote terminal or new CI jobs.
 5. Implement small, verifiable changes, follow the TypeScript-first rule, review necessary dependency/boundary exceptions and update corresponding documentation. Run the applicable checks, record evidence and stop at the agreed acceptance boundary.
 
-## Resume snapshot — 2026-12-13 ICT
+## Resume snapshot — 2026-12-14 ICT
 
-[Phase 07 — Novel Reader](docs/phase-07-novel-reader.md) closed for isolated development on [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) at 2283e90. Seven phases accepted, 66% weighted. The synthetic demo tracks the accepted reader milestone (07, 8/8) and weighted progress (66%). Check PROJECT_STATUS.md for subsequent documentation checks. Owner has authorized continuation into [Phase 08 — Translation Studio](docs/phase-08-translation-studio.md). Phase 08 is 0/8, with 08.1 design review and CI pending; no implementation or hosted activation authorized by the design alone. Keep production and real data gated. Physical mobile, manual assistive technology and large-chapter layout performance remain open.
+[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. The synthetic source preview reflects acceptance. The hosted demo has not been updated in this milestone. Keep production, real content and deployment gated. Read the [Studio evidence and limits](docs/phase-08-translation-studio.md) and latest PROJECT_STATUS.md before resuming. Manual assistive technology, physical mobile and large-chapter layout performance remain open.
 
 ## Handoff report template
 

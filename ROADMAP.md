@@ -139,3 +139,7 @@ Phase 06 remains accepted (six phases, 54% weighted). Owner requested continuati
 ## Phase 08 opening — 2026-12-13 ICT
 
 Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continuation. Open [Phase 08 Translation Studio](docs/phase-08-translation-studio.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 08.1 credit yet. Vietnamese-only content, independently recovered draft/committed history, optimistic concurrency and immutable restore-as-new remain required. Hosted/real-data readiness is separate. Phase weights and release scope unchanged.
+
+## Phase 08 closure — 2026-12-14 ICT
+
+[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. The eight [Studio checkpoints](docs/phase-08-translation-studio.md) account for the planned 12 percentage points. Hosted activation and release remain separate.
