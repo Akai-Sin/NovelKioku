@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (5/8 verified, 62.5% of Phase 06, 49.5% weighted development overall). Hosted readiness remains open.
+- Current software phase: 06 — Novel Library (6/8 verified, 75% of Phase 06, 51% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 49.5% by roadmap weight at development scope
+- Verified overall milestone progress: 51% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -831,3 +831,11 @@ From 809eaa9 and successful CI 49027130741. CLI 3.6.0 generated migration 202612
 ## Phase 06.6 implementation — 2026-12-13 ICT
 
 Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese interchange, private composition of existing capabilities, explicit bounded replay and failure probes, encrypted recovery of imported data and a third clean CLI target. No migration, dependency, privilege, browser route or real provider changes. Windows Node 24.24.0, pnpm 11.29.0, Supabase CLI 3.6.0 verified. Frozen install, lint, strict types, 120/120 tests, storage and envelope benchmarks, low audit clean, build and Chrome 159.0.8154.59 smoke passed locally. Demo snapshot 5/8. Await normal CI and full isolated evidence before acceptance. Remain at 49.5%.
+
+## Phase 06.6 accepted — 2026-12-13 ICT
+
+- [CI 49054088040](https://github.com/Akai-Sin/NovelKioku/actions/runs/49054088040) on [1e4f6c5](https://github.com/Akai-Sin/NovelKioku/commit/1e4f6c5efcd1c31df91294adfdddde1df6161794) passed Windows 150889764959 (1m50s) and Ubuntu 150889765198 (4m40s). Each passed frozen installation, lint, strict types, 120/120 tests (zero failed, cancelled or skipped), storage/envelope benchmarks, clean low audit, build, HTTP smoke, Chrome CSP/session/CSRF/input/cache/XSS, accessibility and design integration. Only platform skips were Windows environment on Ubuntu and database checks/selection on Windows.
+- Ubuntu PostgreSQL 17.12 passed both apply/rollback cycles. All three disposable Supabase projects matched 17.12. Preserved all six migrations, exact ledger, replay, generated types, admission, permissions, catalog creation, ordering, encrypted history and concurrency gates. Signed synthetic loopback only. Source preflight counts [2,3,3,8,5]. Invalid input and rejected admission left usage unchanged. Missing/foreign parity, changed-intent, provenance and occupied slot conflicts, stale history, tamper and lost acknowledgement probes passed. Stopped at the first pending item and left later items unattempted. Resume replayed three and completed five. Exact repeat replayed eight with no PUT.
+- Source interchange exercise 1074 bytes, 902 ms, peak process RSS 156316 KiB, 15 catalog reads and 32 writes plus four auxiliary writes, 34 object attempts including faults (main 5 PUT/22 GET, auxiliary 3 PUT/4 GET). Capture 165 ms, counts [3,5,8,14,10], 14 reads and 1384 ciphertext bytes. Independent quarantine rollback and clean restore passed with 13 objects in 1674 ms including existing reader checks. Exact metadata, pending reservations, history and authenticated ciphertext verified. Additional portable restore exercise 384 ms, peak RSS 146468 KiB, 15 GET/one conditional PUT collision, resumed the pending upload without another object.
+- Separate empty nkportable target preflight [0,0,0,0,0], same synthetic owner with fresh Auth, SQL and encryption material. In-memory round trip matched all 1074 bytes including BOM, CRLF, combining forms, empty vs unpublished text and sparse positions. Final counts [1,2,5,4,4]. 504 ms, peak RSS 137800 KiB, 5 catalog reads, 8 writes, 4 PUT/12 GET, 385 offered and 1155 received object bytes. No plaintext logs or artifacts. These are isolated fixture measurements.
+- Accept 06.6 at isolated synthetic scope. Phase 06 is 6/8 (75%), overall 51%, five phases completed. Public demo shows the requested prior 5/8 snapshot. No cloud writes, new privileges, routes or real translations. Portable files are readable. Require Vietnamese-only operator review, quiescence and capacity checks. Replay is explicit and has no durable job receipts or atomic multi-provider snapshot. Stop before 06.7.
