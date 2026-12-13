@@ -62,7 +62,7 @@ async function preview(browser: Browser) {
     ["Phase 03 · Database & Storage", "Đã nghiệm thu · 8/8"],
     ["Phase 04 · Security & Encryption", "Đã nghiệm thu · 8/8"],
     ["Phase 05 · UI/UX & Design System", "Đã nghiệm thu · 8/8"],
-    ["Phase 06 · Novel Library", "Đang thực hiện · 4/8 mục"],
+    ["Phase 06 · Novel Library", "Đang thực hiện · 5/8 mục"],
   ];
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {

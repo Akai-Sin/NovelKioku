@@ -1,3 +1,4 @@
+import { portableDrill } from "./recovery/portable.ts";
 import { exerciseWriter } from "./check-catalog-writes.ts";
 import { backup } from "./recovery/fixture.ts";
 import assert from "node:assert/strict";
@@ -147,7 +148,9 @@ try {
   inspect("DROP ROLE nk_server;");
 }
 try {
-  await backup(owner,{wrapping:{active:next,keys:wrapping},fingerprints:{active:next,keys:fingerprints}},inspect,bucket);
+  const encryption = {wrapping:{active:next,keys:wrapping},fingerprints:{active:next,keys:fingerprints}};
+  await portableDrill({ sql:inspect,auth,token,owner,encryption,bucket },"source");
+  await backup(owner,encryption,inspect,bucket);
 } finally {
   bucket.close();
 }

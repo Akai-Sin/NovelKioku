@@ -3,10 +3,13 @@ import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
 import { check, validate, type Catalog } from "./catalog.ts";
 import { canonical } from "./archive.ts";
 
-export function target(statement: string) {
+export const target = (statement:string) => isolated("nkrestore",statement);
+export const interchange = (statement:string) => isolated("nkportable",statement);
+
+function isolated(project:"nkrestore"|"nkportable",statement: string) {
   check(process.env.GITHUB_ACTIONS === "true");
   try {
-    return execFileSync("docker",["exec","-i","supabase_db_nkrestore","psql","-XqAt",
+    return execFileSync("docker",["exec","-i","supabase_db_"+project,"psql","-XqAt",
       "-v","ON_ERROR_STOP=1","-U","supabase_admin","-d","postgres"],{
       input:statement,encoding:"utf8",stdio:"pipe",timeout:15000,maxBuffer:1024*1024,
     }).trim();

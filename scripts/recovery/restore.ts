@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
 import { digest } from "../../src/infrastructure/postgres/envelope.ts";
-import { verifyOwner } from "../../src/infrastructure/postgres/session.ts";
+import { localIdentity } from "./identity.ts";
+import { portableDrill } from "./portable.ts";
 import { loopback, synthetic } from "../../tests/support/r2-loopback.ts";
 import { canonical, recover } from "./archive.ts";
 import { check } from "./catalog.ts";
@@ -17,26 +18,7 @@ const {owner} = ticket;
 const {catalog,config,objects} = await recover(ticket,artifacts,recoveryKey,new Set());
 empty();
 check(target("SELECT count(*) FROM auth.users") === "0");
-const admin = process.env.NK_TARGET_ADMIN, apikey = process.env.NK_TEST_KEY;
-check(admin && apikey);
-const auth = {origin:"http://127.0.0.1:54321",apiKey:apikey};
-const account = {email:"nk-restored@example.com",password:randomBytes(32).toString("hex")};
-async function post(path: string, key: string, data: object) {
-  const response = await fetch(auth.origin + "/auth/v1/" + path,{
-    method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
-    body:JSON.stringify(data),redirect:"error",signal:AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error("RESTORE_AUTH_" + response.status);
-  const value: unknown = await response.json();
-  check(value && typeof value === "object");
-  return value;
-}
-const user = await post("admin/users",admin,{...account,id:owner,email_confirm:true});
-check("id" in user && user.id === owner);
-const session = await post("token?grant_type=password",apikey,account);
-check("access_token" in session && typeof session.access_token === "string");
-const token = session.access_token;
-check(await verifyOwner(auth,token) === owner);
+const { auth,token } = await localIdentity(owner);
 
 async function upload(bucket: Awaited<ReturnType<typeof loopback>>, fail: boolean) {
   check(bucket.objects.size === 0);
@@ -81,7 +63,8 @@ try {
     catalog.chapters.some(c => c.position === 2147483647 && c.title === "Một a\u0306\u0301 🌙" && c.source_ref === "opaque/2"));
   check(catalog.volumes.some(v => v.novel_id !== owner && v.title === "Tập mặc định" && v.position === 1) &&
     catalog.volumes.some(v => v.novel_id === owner && v.title === "Tập hai" && v.position === 1) &&
-    catalog.chapters.every(c => c.volume_id === owner && c.novel_id === owner));
+    catalog.chapters.filter(c => c.novel_id === owner).length === 3 &&
+    catalog.chapters.filter(c => c.novel_id === owner).every(c => c.volume_id === owner));
   console.log("CATALOG_ORDER_RESTORED_EXACT_OK");
   console.log("CATALOG_WRITE_RESTORED_EXACT_OK");
   const usage = bucket.content.usage();
@@ -93,7 +76,7 @@ try {
     database:{host:"127.0.0.1",port:54322,database:"postgres",password}});
   try {
     const id = (position: number) => {
-      const chapter = catalog.chapters.find(row => row.position === position);
+      const chapter = catalog.chapters.find(row => row.novel_id === owner && row.position === position);
       check(chapter);
       return chapter.chapter_id;
     };
@@ -121,6 +104,7 @@ try {
     await server.close();
     target("DROP ROLE nk_server;");
   }
+  await portableDrill({ sql:target, auth, token, owner, encryption:config, bucket },"restore");
 } finally {
   bucket.close();
 }

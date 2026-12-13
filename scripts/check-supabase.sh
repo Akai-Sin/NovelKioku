@@ -10,7 +10,7 @@ cli() {
   env -i PATH="$PATH" HOME="$work/home" CI=true "$work/supabase" "$@" </dev/null
 }
 cleanup() {
-  for project in nkrestore nkverify; do
+  for project in nkportable nkrestore nkverify; do
     if [[ -f "$work/$project/supabase/config.jsonc" ]]; then
       (cd "$work/$project" && cli stop --no-backup >/dev/null) || true
     fi
@@ -194,7 +194,11 @@ echo CATALOG_WRITE_GENERATED_TYPES_OK
 echo CATALOG_ORDER_GENERATED_TYPES_OK
 # A fresh single-generation key stays in the supervising shell, outside the artifacts.
 offline="$(openssl rand -base64 32)"
-printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts"
+# Keep interchange bytes in memory. Only FD 3 enters the shell variable.
+exec 4>&1
+portable="$(printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts" 3>&1 1>&4)"
+exec 4>&-
+[[ -n "$portable" && ${#portable} -le 8192 ]]
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK
 
@@ -222,3 +226,23 @@ cp "$work/nkverify/"{checkpoint.json,keys.nkr,generation.nkr} .
 printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
 unset offline anon admin
+
+# A third blank project receives only the synthetic owner ID and interchange.
+cli stop > "$work/restore-stop.log"
+mkdir "$work/nkportable"
+cd "$work/nkportable"
+cli init
+cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/portable-start.log"
+docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
+  -v baseline="$(cat "$root/.postgres-version")" < "$root/tests/sql/postgres-version.sql"
+mkdir -p supabase/migrations
+cp "$root"/supabase/migrations/*.sql supabase/migrations/
+cli migration up
+cli status -o env > "$work/portable-status"
+anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
+admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
+owner="$(node -p 'require("../nkverify/checkpoint.json").owner')"
+[[ -n "$anon" && -n "$admin" && -n "$owner" ]]
+printf '%s' "$portable" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" NK_SYNTHETIC_OWNER="$owner" \
+  timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/roundtrip.ts"
+unset portable anon admin owner

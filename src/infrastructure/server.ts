@@ -42,9 +42,10 @@ export function createChapterServer(config: {
     return { id: row.revision, objectKey: path(row), byteLength: row.bytes, sha256: row.digest, format: "NKCE1" };
   }
   return {
-    async read(token: string, chapter: string) {
+    async read(token: string, chapter: string, limit?: number) {
       const owner = await admit(token);
       const row = await cipherStore(sql, owner, chapter).head();
+      if (row && limit !== undefined && row.bytes > limit + overhead) throw new Error("PORTABLE_CONTENT_LIMIT");
       return row ? (await load(row)).text : null;
     },
     async publish(token: string, chapter: string, expected: string | null, text: string, requestId: string) {
@@ -70,6 +71,27 @@ export function createChapterServer(config: {
   };
 }
 
-export { createCatalogServer } from "./postgres/catalog.ts";
-export { createCatalogWriter } from "./postgres/catalog-writer.ts";
+import { createCatalogServer } from "./postgres/catalog.ts";
+import { createCatalogWriter } from "./postgres/catalog-writer.ts";
 export { createCatalogOrganizer } from "./postgres/catalog-order.ts";
+
+import { importVietnamese, exportVietnamese } from "./postgres/portable.ts";
+export { createCatalogServer, createCatalogWriter };
+
+export function createPortableServer(config: Parameters<typeof createChapterServer>[0] & {
+  reader: DatabaseConfig; writer: DatabaseConfig;
+}) {
+  const { auth, admittedOwner, reader, writer } = config;
+  const catalog = createCatalogServer({ auth, admittedOwner, reader });
+  const edits = createCatalogWriter({ auth, admittedOwner, writer });
+  const chapters = createChapterServer(config);
+  const access = { catalog:catalog.read, write:edits.write, read:chapters.read, publish:chapters.publish };
+  return {
+    importVietnamese: (token:string, bytes:Uint8Array, review:{ vietnameseOnly:true; sha256:string }) =>
+      importVietnamese(access,token,bytes,review),
+    exportVietnamese: (token:string, novelId:string, packageId:string) =>
+      exportVietnamese(access,token,novelId,packageId),
+    usage: () => ({ reader:catalog.usage(), writer:edits.usage(), objects:chapters.usage() }),
+    close: () => Promise.all([catalog.close(),edits.close(),chapters.close()]),
+  };
+}
