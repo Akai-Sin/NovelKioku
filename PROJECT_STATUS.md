@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (6/8 verified, 75% of Phase 06, 51% weighted development overall). Hosted readiness remains open.
+- Current software phase: 06 — Novel Library (7/8 verified, 87.5% of Phase 06, 52.5% weighted development overall). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 51% by roadmap weight at development scope
+- Verified overall milestone progress: 52.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -853,3 +853,9 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 
 - Isolated read-only shelf over the owner-admitted catalog reader, bounded view handles and page-local filtering. Public demo snapshot updated to 6/8 with synthetic data only. Conditional stored covers remain deferred under the checkpoint contract. Only decorative title placeholders are enabled. See docs/phase-06-novel-library.md for recovery blockers.
 - Local Windows Node 24.24.0 / pnpm 11.29.0 frozen install, lint, typecheck, 121/121 tests (zero skipped), storage benchmark, low audit (no known vulnerabilities reported), build and Chrome 159 smoke passed. Synthetic shelf measured 13 calls, 7219 JS and 3458 CSS bytes, minimum measured contrast 4.90 text, 3.07 border and 5.98 focus. No manual assistive technology or hosted testing. Await Ubuntu PostgreSQL and isolated Supabase checks including restored UI and clean owner. Hold at 51% until CI evidence.
+
+## Phase 06.7 accepted for isolated presentation — 2026-12-13 ICT
+
+- [Implementation 3a17020](https://github.com/Akai-Sin/NovelKioku/commit/3a17020af92907df16f9372431a719734660a4ed) passed [CI 49055854659](https://github.com/Akai-Sin/NovelKioku/actions/runs/49055854659). Ubuntu (4m13s) and Windows (1m50s) each passed 121/121 tests, zero failed, cancelled or skipped. Both passed frozen install, lint, typecheck, storage benchmark, low audit (no known vulnerabilities reported), build, public route/chunk isolation, Chrome smoke, CSP/session/CSRF/XSS, accessibility and design integration. Only platform-specific steps skipped (Windows environment on Ubuntu, PostgreSQL and Supabase selection/verification on Windows). No failed gates. Synthetic Chrome recorded 13 calls, 7219 JS bytes and 3377 Ubuntu / 3458 Windows shelf CSS bytes.
+- Ubuntu verified PostgreSQL 17.12 baseline, rollback and replay, isolated Supabase history, idempotent replay, private types, owner and access controls, quarantine rollback, independent clean restore and fresh-identity portable round trip. PRIVATE_SHELF_LIVE_OK used restored synthetic records with the admitted reader, including sparse positions, pagination and empty children. Rejected admission made zero private SQL attempts. The successful path measured 15 reads in 1127 ms, 2723 bytes total projected, 260 bytes largest view, 795 bytes largest reader response. Restored catalog checks passed with zero R2 calls. PRIVATE_SHELF_EMPTY_OK returned an empty view in one read (40 bytes) before import.
+- Phase 06 now 7/8 (87.5%), weighted development 52.5%, five accepted phases. Conditional stored covers remain disabled pending bounded private format, delivery, quota and exact restore evidence. Decorative title placeholders only. No hosted access, deployment, real data or manual screen-reader certification. Public demo source remains the synthetic 6/8 snapshot. Stop here. Phase 06.8 awaits separate authorization.
