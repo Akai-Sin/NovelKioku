@@ -34,13 +34,14 @@ DECLARE
   v uuid:='00000000-0000-0000-0000-000000000001'; scope uuid;
 BEGIN
   FOR label,term IN SELECT * FROM (VALUES ('exact','Chương 42 · Một đêm trên biển 🌙'),
-    ('prefix','Chương 42'),('substring','tren bien'),('short','ư'),('common','đêm'),('continuation','đêm')) a LOOP
+    ('prefix-terminal','Chương 42'),('prefix','Chương 32'),('substring','tren bien'),('short','ư'),('common','đêm'),('continuation','đêm')) a LOOP
     scope:=CASE WHEN label IN ('short','common','continuation') THEN NULL ELSE n END;
     EXECUTE 'EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) SELECT nk_search.find_titles(''chapter'',$1,$2,$3,20,$4)'
       INTO plan USING term,scope,CASE WHEN scope IS NULL THEN NULL ELSE v END,k;
     p:=nk_search.find_titles('chapter',term,scope,CASE WHEN scope IS NULL THEN NULL ELSE v END,20,k)::jsonb;
-    IF jsonb_array_length(p->'rows') IS DISTINCT FROM (CASE WHEN label='exact' THEN 1 ELSE 20 END)
-      THEN RAISE EXCEPTION 'Search page size'; END IF;
+    IF jsonb_array_length(p->'rows') IS DISTINCT FROM (CASE WHEN label='exact' THEN 1 WHEN label='prefix-terminal' THEN 11 ELSE 20 END)
+      OR (p->>'next' IS NULL)<>(label IN ('exact','prefix-terminal'))
+      THEN RAISE EXCEPTION 'Search page size or continuation %',label; END IF;
     IF label='continuation' AND p#>>'{rows,0,chapterId}'<>'00000000-0000-0000-0000-000000000015'
       THEN RAISE EXCEPTION 'Traversal'; END IF;
     k:=CASE WHEN label='common' THEN p->>'next' END;
