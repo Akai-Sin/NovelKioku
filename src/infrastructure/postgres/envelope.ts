@@ -56,6 +56,7 @@ export function keyring(config: Configuration) {
   const wrapping = load(config.wrapping, true);
   const fingerprints = load(config.fingerprints, false);
   return {
+    requireKeys(kek:number,mac:number) { wrapping.get(kek); fingerprints.get(mac); },
     kek: wrapping.active, mac: fingerprints.active,
     async fingerprint(id: number, owner: string, chapter: string, request: string, base: string | null, text: string) {
       if (typeof request !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(request)) throw new Error("INVALID_REQUEST_ID");

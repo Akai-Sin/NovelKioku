@@ -148,6 +148,25 @@ cli migration list
 sql < "$root/tests/sql/order-plan.sql"
 { echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/order-rollback.sql"; } | sql
 echo CATALOG_ORDER_HISTORY_REPLAY_ROLLBACK_OK
+cp "$root/supabase/migrations/20261213033634_authenticated_chapter_read.sql" supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  sql < "$root/tests/sql/reader-checks.sql"
+  sql < "$root/tests/sql/order-checks.sql"
+  sql < "$root/tests/sql/edit-checks.sql"
+  sql < "$root/tests/sql/catalog-checks.sql"
+  sql < "$root/tests/sql/cipher-checks.sql"
+  [[ "$(sql -Atc "SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations")" == "20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634" ]]
+  [[ "$(sql -Atc "SELECT name FROM supabase_migrations.schema_migrations WHERE version='20261213033634' AND cardinality(statements)>0")" == authenticated_chapter_read ]]
+  ledger="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
+    'nk_read.chapter_head(uuid,uuid,uuid)'::regprocedure::oid,
+    'nk_read_owner'::regrole::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
+  if [[ "$pass" == 1 ]]; then first="$ledger"; else [[ "$first" == "$ledger" ]]; fi
+done
+cli migration list
+{ echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/reader-rollback.sql"; } | sql
+echo READER_HISTORY_REPLAY_ROLLBACK_OK
+cli gen types --lang typescript --schema nk_read > "$work/head.ts"
 cli gen types --lang typescript --schema nk_order > "$work/order.ts"
 cli gen types --lang typescript --schema nk_edit > "$work/edit.ts"
 cli gen types --lang typescript --schema nk_catalog > "$work/catalog.ts"
@@ -157,8 +176,9 @@ cli gen types --lang typescript --schema nk_cipher > "$work/cipher.ts"
   cp "$work/cipher.ts" cipher-generated.ts
   cp "$work/catalog.ts" catalog-generated.ts
   cp "$work/edit.ts" edit-generated.ts
+  cp "$work/head.ts" head-generated.ts
   cp "$work/order.ts" order-generated.ts
-  trap 'rm -f order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
+  trap 'rm -f head-generated.ts order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
   cat > cipher-contract.ts <<'TS'
 import type { Database } from "./cipher-generated.ts";
 import type { Reservation, Commit, Arguments } from "./src/infrastructure/postgres/cipher-store.ts";
@@ -168,12 +188,16 @@ import type { Database as EditDatabase } from "./edit-generated.ts";
 import type { MutationArguments } from "./src/infrastructure/postgres/catalog-writer.ts";
 import type { Database as OrderDatabase } from "./order-generated.ts";
 import type { OrderArguments } from "./src/infrastructure/postgres/catalog-order.ts";
+import type { Database as HeadDatabase } from "./head-generated.ts";
+import type { HeadArguments } from "./src/infrastructure/postgres/chapter-head.ts";
+type Head = HeadDatabase["nk_read"]["Functions"]["chapter_head"];
 type Arrange = OrderDatabase["nk_order"]["Functions"]["arrange"];
 type Mutation = EditDatabase["nk_edit"]["Functions"]["mutate"];
 type ReadPage = ReadDatabase["nk_catalog"]["Functions"]["read_page"];
 type D = Database["nk_cipher"];
 type Exact<A,B> = [A,B] extends [B,A] ? true : false;
 const check: [
+  Exact<Head["Args"],HeadArguments>, Exact<Head["Returns"],string>,
   Exact<D["Tables"]["requests"]["Row"],Reservation>,
   Exact<D["Tables"]["commits"]["Row"],Commit>,
   Exact<Arrange["Args"],OrderArguments>,
@@ -183,11 +207,12 @@ const check: [
   Exact<ReadPage["Args"],CatalogArguments>,
   Exact<ReadPage["Returns"],string>,
   Exact<D["Functions"]["publish"]["Args"],Arguments>
-] = [true,true,true,true,true,true,true,true,true];
+] = [true,true,true,true,true,true,true,true,true,true,true];
 void check;
 TS
   pnpm exec tsc --noEmit --incremental false
 )
+echo READER_GENERATED_TYPES_OK
 echo CIPHER_GENERATED_TYPES_OK
 echo CATALOG_GENERATED_TYPES_OK
 echo CATALOG_WRITE_GENERATED_TYPES_OK
@@ -214,6 +239,7 @@ docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON
 mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/reader-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/cipher-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/catalog-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/edit-checks.sql"
@@ -238,6 +264,7 @@ docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v O
 mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
+docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/reader-checks.sql"
 cli status -o env > "$work/portable-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/portable-status")"

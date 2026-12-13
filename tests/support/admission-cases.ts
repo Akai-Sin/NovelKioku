@@ -4,7 +4,7 @@ const encryption = { wrapping: ring(), fingerprints: ring() };
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
-import { createCatalogOrganizer, createCatalogWriter, createCatalogServer, createChapterServer } from "../../src/infrastructure/server.ts";
+import { createChapterReader, createCatalogOrganizer, createCatalogWriter, createCatalogServer, createChapterServer } from "../../src/infrastructure/server.ts";
 import { decodeCatalog } from "../../src/infrastructure/postgres/catalog.ts";
 import { createOrderPool, createWriterPool, createCatalogPool, createPool } from "../../src/infrastructure/postgres/pool.ts";
 import { createAdmission } from "../../src/infrastructure/postgres/session.ts";
@@ -86,6 +86,11 @@ for (const frame of [[], [[]], [[null]], [["[]"]], [[Buffer.from([255])]], [[Buf
 }
 assert.equal(decodeCatalog([[Buffer.from("[]".padEnd(524288))]], query, owner).bytes, 524288);
 await assert.rejects(catalog.read(valid, { ...query, owner }), /INVALID_CATALOG_REQUEST/);
+const selected={novelId:owner,volumeId:owner,chapterId:randomUUID()};
+const chapterReader=createChapterReader({encryption,auth,database,bucket:synthetic,admittedOwner:owner});
+assert.ok(!("publish" in chapterReader));
+await assert.rejects(chapterReader.read(valid,{...selected,ownerId:owner}),/INVALID_READER_CONTRACT/);
+assert.equal(chapterReader.usage().admissions,0);
 const server = createChapterServer({ encryption, auth, database, bucket: synthetic, admittedOwner: owner });
 try {
   for (const malformed of ["", "invalid", "a.b.c\n", "x".repeat(16385)]) {
@@ -116,6 +121,7 @@ try {
     () => { throw new Error("SENSITIVE_MARKER"); },
   ]) {
     respond = reply;
+    await assert.rejects(chapterReader.read(valid,selected),{message:"SESSION_REQUIRED"});
     await assert.rejects(organizer.arrange(valid, ensure), { message: "SESSION_REQUIRED" });
     await assert.rejects(writer.write(valid, create), { message: "SESSION_REQUIRED" });
     await assert.rejects(catalog.read(valid, query), { message: "SESSION_REQUIRED" });
@@ -137,13 +143,18 @@ try {
     },{once:true});
   });
   const started = performance.now();
-  await assert.rejects(server.read(valid,randomUUID()),{message:"SESSION_REQUIRED"});
+  const busy=[chapterReader.read(valid,selected),chapterReader.read(valid,selected)];
+  await assert.rejects(chapterReader.read(valid,selected),/READER_UNAVAILABLE/);
+  await Promise.all([...busy.map(p=>assert.rejects(p,/SESSION_REQUIRED/)),
+    assert.rejects(server.read(valid,randomUUID()),{message:"SESSION_REQUIRED"})]);
   assert.ok(performance.now()-started < 7500);
   assert.equal(server.usage().getAttempts + server.usage().putAttempts, 0);
 } finally {
   assert.deepEqual(catalog.usage(), { attempts: 0, calls: 0, maxBytes: 0 });
   assert.deepEqual(writer.usage(), { attempts: 0, calls: 0 });
   assert.deepEqual(organizer.usage(), { attempts: 0, calls: 0 });
+  assert.ok(!chapterReader.usage().sql.attempts && !chapterReader.usage().objects.getAttempts);
+  await chapterReader.close();
   await organizer.close();
   await writer.close();
   await catalog.close();

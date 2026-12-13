@@ -20,7 +20,7 @@ function failure(res: ServerResponse, code: number, name: string) {
 export async function loopback(attemptMs = 2000, totalMs = 6000) {
   const objects = new Map<string, Buffer>();
   const calls: string[] = [];
-  const state = { fault: "", closed: 0 };
+  const state = { fault: "", closed: 0, beforeGet: undefined as (()=>Promise<void>)|undefined };
   const server = createServer(async (req, res) => {
     const path = req.url?.split("?")[0] ?? "";
     const key = path.slice(("/" + synthetic.bucket + "/").length);
@@ -29,6 +29,7 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     assert.equal(req.headers.host, synthetic.accountId + ".r2.cloudflarestorage.com");
     assert.ok(req.method === "PUT" || req.method === "GET");
     calls.push(req.method);
+    if (req.method==="GET" && state.beforeGet) await state.beforeGet();
     res.on("close", () => { state.closed++; });
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk);

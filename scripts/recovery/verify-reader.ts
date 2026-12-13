@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { createChapterReader, createChapterServer } from "../../src/infrastructure/server.ts";
+import { createChapterPool } from "../../src/infrastructure/postgres/pool.ts";
+import { resolveReaderLocator, type ChapterSelection } from "../../src/modules/reader/contracts.ts";
+import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
+import { check, type Catalog } from "./catalog.ts";
+import { interchange, target } from "./operator.ts";
+
+type Settings=Pick<Parameters<typeof createChapterReader>[0],"auth"|"admittedOwner"|"encryption">;
+type Reader=ReturnType<typeof createChapterReader>;
+const login=()=>({host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")});
+const failure={message:"READER_UNAVAILABLE"};
+
+async function withReader(sql:(s:string)=>string,settings:Settings,token:string,
+  exercise:(reader:Reader)=>Promise<void>) {
+  const database=login();
+  sql(`BEGIN; CREATE ROLE nk_chapter_reader LOGIN NOINHERIT PASSWORD '${database.password}';
+    GRANT nk_read_call TO nk_chapter_reader WITH INHERIT FALSE, SET TRUE; COMMIT;`);
+  const pool=createChapterPool(database);
+  const reader=createChapterReader({...settings,database,bucket:synthetic});
+  try {
+    const denied={code:"42501"};
+    await assert.rejects(pool`set role nk_publisher`,denied);
+    await assert.rejects(pool`set role nk_read_owner`,denied);
+    await assert.rejects(pool`set role nk_edit_call`,denied);
+    await assert.rejects(pool`select nk_read.chapter_head(null,null,null)`,denied);
+    await assert.rejects(pool.begin(async tx=>{
+      await tx`set local role nk_read_call`;
+      await tx`select set_config('novelkioku.verified_owner',${settings.admittedOwner},true)`;
+      await tx`select revision from nk_cipher.requests limit 0`;
+    }),denied);
+    const [reset]=await pool`select current_user as role,
+      nullif(current_setting('novelkioku.verified_owner',true),'') as owner`;
+    check(reset?.role==="nk_chapter_reader" && reset.owner===null);
+    for (const bearer of [settings.auth.apiKey,token]) {
+      const reply=await fetch(settings.auth.origin+"/rest/v1/rpc/chapter_head",{
+        method:"POST",headers:{apikey:settings.auth.apiKey,Authorization:"Bearer "+bearer,
+          "Content-Profile":"nk_read","Content-Type":"application/json"},
+        body:"{}",redirect:"error",signal:AbortSignal.timeout(5000),
+      });
+      check(reply.status===406);
+    }
+    await exercise(reader);
+    const u=reader.usage();
+    check(u.sql.calls===u.sql.attempts && u.sql.completed===u.sql.calls && !u.pending &&
+      !u.sql.outstanding && !u.objects.putAttempts && u.sql.maxBytes<=2048);
+  } finally {
+    await Promise.all([reader.close(),pool.end()]);
+    sql("DROP ROLE nk_chapter_reader;");
+  }
+}
+
+export async function restoredRead(settings:Settings,token:string,catalog:Catalog,text:string) {
+  const owner=settings.admittedOwner;
+  const selected=(position:number)=>{
+    const c=catalog.chapters.find(c=>c.novel_id===owner && c.position===position);
+    check(c);
+    return {novelId:c.novel_id,volumeId:c.volume_id,chapterId:c.chapter_id};
+  };
+  await withReader(target,settings,token,async reader=>{
+    const start=performance.now();
+    const q=selected(1);
+    const foreign=randomUUID();
+
+    for (const bad of [{...q,volumeId:foreign},{...q,novelId:foreign},{...q,chapterId:foreign}])
+      check((await reader.read(token,bad)).state==="unavailable");
+    const pending=catalog.chapters.find(c=>c.position===13 && c.novel_id!==owner);
+    check(pending);
+    for (const item of [selected(3),{novelId:pending.novel_id,volumeId:pending.volume_id,chapterId:pending.chapter_id}])
+      check((await reader.read(token,item)).state==="unpublished");
+    check(reader.usage().objects.getAttempts===0);
+    for (const [choice,expected] of [[q,text],[selected(2147483647),""]] as const) {
+      const result=await reader.read(token,choice);
+      const head=catalog.heads[catalog.chapters.findIndex(c=>c.chapter_id===choice.chapterId)];
+      check(result.state==="published" && result.revisionId===head && result.text===expected);
+    }
+    check(reader.usage().objects.getAttempts===2);
+    console.log("READER_RESTORED_OK",JSON.stringify({...reader.usage(),ms:Math.round(performance.now()-start)}));
+  });
+}
+
+export async function stressRead(settings:Settings,token:string,catalog:Catalog,
+  bucket:Awaited<ReturnType<typeof loopback>>) {
+  const c=catalog.chapters.find(c=>c.position===13);
+  check(c);
+  const q:ChapterSelection={novelId:c.novel_id,volumeId:c.volume_id,chapterId:c.chapter_id};
+  const database=login();
+  interchange(`BEGIN; CREATE ROLE nk_server LOGIN NOINHERIT PASSWORD '${database.password}';
+    GRANT nk_publisher TO nk_server; COMMIT;`);
+  const writer=createChapterServer({...settings,database,bucket:synthetic});
+  try {
+    await withReader(interchange,settings,token,async reader=>{
+      const read=()=>reader.read(token,q);
+      const publish=(base:string|null,value:string,id:string)=>writer.publish(token,q.chapterId,base,value,id);
+      const short="\ufeffĐêm a\u0306\u0301 🌙\r\n";
+      const large=short+"a".repeat(2097152-Buffer.byteLength(short));
+      const peer=randomUUID();
+      interchange(`BEGIN; INSERT INTO auth.users(id) VALUES ('${peer}');
+        INSERT INTO novelkioku_private.novels(owner_id,novel_id,title) VALUES ('${peer}','${peer}','Khác');
+        INSERT INTO novelkioku_private.volumes(owner_id,novel_id,volume_id,position,title)
+          VALUES ('${peer}','${peer}','${peer}',1,'Khác');
+        INSERT INTO novelkioku_private.chapters(owner_id,novel_id,volume_id,chapter_id,position,title)
+          VALUES ('${peer}','${peer}','${peer}','${peer}',1,'Khác'); COMMIT;`);
+      check((await reader.read(token,{novelId:peer,volumeId:peer,chapterId:peer})).state==="unavailable");
+      check((await read()).state==="unpublished" && !reader.usage().objects.getAttempts);
+      const first=await publish(null,short,"short");
+      async function sample(expected:string,revision:string) {
+        const before=reader.usage();
+        const durations:number[]=[];
+        for(let i=0;i<10;i++) {
+          const start=performance.now();
+          const value=await read();
+          durations.push(Math.round(performance.now()-start));
+          check(value.state==="published" && value.text===expected && value.revisionId===revision);
+        }
+        durations.sort((a,b)=>a-b);
+        const after=reader.usage();
+        const bytes=Buffer.byteLength(expected);
+        check(after.admissions-before.admissions===10 && after.sql.calls-before.sql.calls===10 &&
+          after.objects.getAttempts-before.objects.getAttempts===10 &&
+          after.objects.receivedBytes-before.objects.receivedBytes===10*(bytes+82));
+        console.log("READER_SAMPLE_OK",JSON.stringify({bytes,n:10,p50:durations[4],p95:durations[9],
+          rssMaxKiB:process.resourceUsage().maxRSS}));
+      }
+      await sample(short,first.id);
+      for (const fault of ["missing","tamper","unavailable","headers"]) {
+        bucket.state.fault=fault;
+        const before=reader.usage().objects.getAttempts;
+        try { await assert.rejects(read(),failure); } finally { bucket.state.fault=""; }
+        const attempts=reader.usage().objects.getAttempts-before;
+        check(attempts>=1 && attempts<=3 && (fault!=="unavailable" || attempts===3));
+      }
+      // Inject valid-shaped, incorrect evidence only in the third throwaway stack.
+      for (const [table,column] of [["commits","digest"],["requests","fingerprint"]] as const) {
+        const where=`WHERE revision='${first.id}'`;
+        const prior=interchange(`SELECT ${column} FROM nk_cipher.${table} ${where}`);
+        check(/^[0-9a-f]{64}$/.test(prior));
+        const set=(hex:string)=>interchange(`UPDATE nk_cipher.${table} SET ${column}='${hex}' ${where}`);
+        set("0".repeat(64));
+        try { await assert.rejects(read(),failure); } finally { set(prior); }
+      }
+      const changeKey=(id:number)=>interchange(`UPDATE nk_cipher.requests SET kek=${id} WHERE revision='${first.id}'`);
+      const calls=bucket.calls.length;
+      changeKey(2);
+      try { await assert.rejects(read(),failure); } finally { changeKey(1); }
+      check(bucket.calls.length===calls);
+      // Hold the original GET until the next revision is fully committed.
+      const reached=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();
+      bucket.state.beforeGet=async()=>{
+        bucket.state.beforeGet=undefined;
+        reached.resolve();
+        await release.promise;
+      };
+      const old=read();
+      const next=await (async()=>{
+        try {
+          await Promise.race([reached.promise,old.then(()=>{throw new Error("RACE_MISSED");})]);
+          return await publish(first.id,large,"maximum");
+        } finally { release.resolve(); }
+      })();
+      const previous=await old;
+      check(previous.state==="published" && previous.text===short && previous.revisionId===first.id);
+      const current=await read();
+      const scope={...q,ownerId:settings.admittedOwner};
+      check(current.state==="published" && current.revisionId===next.id && current.text===large &&
+        resolveReaderLocator({...scope,revisionId:first.id,locatorVersion:1,byteOffset:0},current,scope).state==="outdated");
+      await sample(large,next.id);
+      console.log("READER_RACE_LIMIT_OK",JSON.stringify(reader.usage()));
+    });
+  } finally {
+    await writer.close();
+    interchange("DROP ROLE nk_server;");
+  }
+}

@@ -5,6 +5,67 @@ import { createPool, type DatabaseConfig } from "./postgres/pool.ts";
 import { cipherStore } from "./postgres/cipher-store.ts";
 import { createAdmission, type AuthConfig } from "./postgres/session.ts";
 
+import { chapterHeads } from "./postgres/chapter-head.ts";
+import { parseChapterSelection, parseReaderResult } from "../modules/reader/contracts.ts";
+
+type Row = Awaited<ReturnType<ReturnType<typeof cipherStore>["reserve"]>>;
+function envelopeReader(keys:ReturnType<typeof keyring>,content:Pick<ReturnType<typeof createR2Content>,"getEnvelope">) {
+  const scope = (row: Row) => ({ owner: row.owner_id, chapter: row.chapter_id,
+    revision: row.revision, object: row.object_id });
+  const path = (row: Row) => "revisions/" + row.object_id;
+  async function verify(row: Row, text: string) {
+    const proof = await keys.fingerprint(row.mac, row.owner_id, row.chapter_id, row.request_id, row.parent, text);
+    if (!equal(proof, row.fingerprint)) throw new Error("IDEMPOTENCY_MISMATCH");
+  }
+  async function load(row: Row, pending=false) {
+    if (!pending && !row.digest) throw new Error("INVALID_STORAGE_METADATA");
+    keys.requireKeys(row.kek,row.mac);
+    const bytes = await content.getEnvelope(path(row), row.bytes);
+    if (!bytes) throw new Error("CONTENT_MISSING");
+    const hash = digest(bytes);
+    const text = await keys.open(row.kek, scope(row), bytes, row.bytes, row.digest ?? hash);
+    await verify(row, text);
+    return { text, hash };
+  }
+  return { scope,path,verify,load };
+}
+
+export function createChapterReader(config:Parameters<typeof createChapterServer>[0]) {
+  const admit=createAdmission(config.auth,config.admittedOwner);
+  const host=config.auth.origin==="http://127.0.0.1:54321" ? "127.0.0.1" : "db."+new URL(config.auth.origin).hostname;
+  if (config.database.host!==host) throw new Error("DATABASE_CONFIG");
+  const keys=keyring(config.encryption);
+  const heads=chapterHeads(config.database);
+  const content=createR2Content(config.bucket);
+  const {load}=envelopeReader(keys,content);
+  let pending=0, admissions=0, published=0, plaintextBytes=0, closed=false;
+  return {
+    async read(token:string,input:unknown) {
+      const selection=parseChapterSelection(input);
+      if (closed || pending>=2) throw new Error("READER_UNAVAILABLE");
+      pending++;
+      try {
+        admissions++;
+        const ownerId=await admit(token);
+        const scope={ownerId,...selection};
+        try {
+          if (closed) throw new Error();
+          const head=await heads.get(scope);
+          if (typeof head==="string") return parseReaderResult({...scope,state:head},scope);
+          const {text}=await load(head);
+          const byteLength=head.bytes-overhead;
+          const result=parseReaderResult({...scope,state:"published",revisionId:head.revision,byteLength,text},scope);
+          published++;
+          plaintextBytes+=byteLength;
+          return result;
+        } catch { throw new Error("READER_UNAVAILABLE"); }
+      } finally { pending--; }
+    },
+    usage:()=>({ admissions,pending,published,plaintextBytes,sql:heads.usage(),objects:content.usage() }),
+    async close() { closed=true; content.close(); await heads.close(); },
+  };
+}
+
 // Server startup configuration only. No request selects a provider or supplies an owner.
 export function createChapterServer(config: {
   encryption: Configuration;
@@ -20,22 +81,7 @@ export function createChapterServer(config: {
   const keys = keyring(config.encryption);
   const content = createR2Content(config.bucket);
   const sql = createPool(config.database);
-  type Row = Awaited<ReturnType<ReturnType<typeof cipherStore>["reserve"]>>;
-  const scope = (row: Row) => ({ owner: row.owner_id, chapter: row.chapter_id,
-    revision: row.revision, object: row.object_id });
-  const path = (row: Row) => "revisions/" + row.object_id;
-  async function verify(row: Row, text: string) {
-    const proof = await keys.fingerprint(row.mac, row.owner_id, row.chapter_id, row.request_id, row.parent, text);
-    if (!equal(proof, row.fingerprint)) throw new Error("IDEMPOTENCY_MISMATCH");
-  }
-  async function load(row: Row) {
-    const bytes = await content.getEnvelope(path(row), row.bytes);
-    if (!bytes) throw new Error("CONTENT_MISSING");
-    const hash = digest(bytes);
-    const text = await keys.open(row.kek, scope(row), bytes, row.bytes, row.digest ?? hash);
-    await verify(row, text);
-    return { text, hash };
-  }
+  const { scope,path,verify,load }=envelopeReader(keys,content);
   function reference(row: Row) {
     if (row.conflict) throw new Error("REVISION_CONFLICT");
     if (!row.digest) throw new Error("INVALID_STORAGE_METADATA");
@@ -59,7 +105,7 @@ export function createChapterServer(config: {
       if (row.conflict || row.digest) return reference(row);
       const candidate = await keys.seal(row.kek, scope(row), text);
       await content.createEnvelope(path(row), candidate);
-      const winner = await load(row);
+      const winner = await load(row,true);
       if (winner.text !== text) throw new Error("CONTENT_MISMATCH");
       return reference(await store.finish(row, winner.hash));
     },

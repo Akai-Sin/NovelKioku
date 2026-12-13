@@ -78,3 +78,10 @@ test("private shelf scopes opaque handles, validates ancestry, strips metadata a
   assert.equal(result.status,0,result.stderr);
   assert.match(result.stdout,/PRIVATE_SHELF_PROJECTION_OK/);
 });
+
+test("reader rejects mismatched, uncommitted and oversized head records before object access", () => {
+  const result=spawnSync(process.execPath,["--conditions=react-server","tests/support/head-cases.ts"],
+    { encoding:"utf8",timeout:15000 });
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/CHAPTER_HEAD_BOUNDS_OK/);
+});

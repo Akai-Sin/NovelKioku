@@ -1,3 +1,4 @@
+import { stressRead } from "./verify-reader.ts";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
@@ -14,10 +15,12 @@ const { auth,token } = await localIdentity(owner);
 const ring = () => ({ active:1, keys:[{ id:1,raw:randomBytes(32) }] });
 const bucket = await loopback();
 try {
+  const encryption={ wrapping:ring(),fingerprints:ring() };
   await portableDrill({ sql:interchange,auth,token,owner,bucket,
-    encryption:{ wrapping:ring(),fingerprints:ring() } },"clean",readFileSync(0));
+    encryption },"clean",readFileSync(0));
   const clean=snapshot(interchange,owner);
   verifyPortableHistory(clean,true);
   check(clean.counts.join(",")==="1,2,5,4,4");
   console.log("PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK");
+  await stressRead({auth,admittedOwner:owner,encryption},token,clean,bucket);
 } finally { bucket.close(); }

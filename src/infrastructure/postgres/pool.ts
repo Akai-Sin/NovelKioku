@@ -27,7 +27,12 @@ export function createOrderPool(config: DatabaseConfig) {
   return connect(config, "nk_organizer");
 }
 
-function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer" | "nk_organizer") {
+export function createChapterPool(config: DatabaseConfig) {
+  if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
+  return connect(config, "nk_chapter_reader");
+}
+
+function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer" | "nk_organizer" | "nk_chapter_reader") {
   const local = config.host === "127.0.0.1";
   if (
     typeof config.password !== "string" || !config.password.trim() ||

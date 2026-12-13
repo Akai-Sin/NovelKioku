@@ -1,3 +1,4 @@
+import { restoredRead } from "./verify-reader.ts";
 import { verifyCatalog } from "./verify-catalog.ts";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -96,6 +97,7 @@ try {
     await assert.rejects(server.publish(token,chapter,null,text+"!","initial"),/IDEMPOTENCY_MISMATCH/);
     await assert.rejects(server.publish(token,chapter,first.id,text,"pending"),/REVISION_CONFLICT/);
     check(server.usage().putAttempts === 0 && server.usage().getAttempts === 2);
+    await restoredRead({auth,admittedOwner:owner,encryption:config},token,catalog,text);
     const calls = bucket.calls.length;
     await verifyCatalog(auth, token, owner, catalog, password);
     check(bucket.calls.length === calls);

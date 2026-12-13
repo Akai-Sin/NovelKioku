@@ -1,3 +1,4 @@
+import { createChapterReader } from "../../src/infrastructure/server.ts";
 import { createCatalogOrganizer } from "../../src/infrastructure/postgres/catalog-order.ts";
 import { createCatalogWriter } from "../../src/infrastructure/postgres/catalog-writer.ts";
 import { createCatalogServer } from "../../src/infrastructure/postgres/catalog.ts";
@@ -77,6 +78,13 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         const calls = bucket.calls.length;
         // A new lazy pool with no connections must remain unused on both operations.
         const cold = open(a.id);
+        const ring=()=>({active:1,keys:[{id:1,raw:randomBytes(32)}]});
+        const readOnly=createChapterReader({auth,database,bucket:synthetic,admittedOwner:a.id,
+          encryption:{wrapping:ring(),fingerprints:ring()}});
+        try {
+          await assert.rejects(readOnly.read(token,{novelId:a.id,volumeId:a.id,chapterId:target}),/SESSION_REQUIRED/);
+          assert.ok(!readOnly.usage().sql.attempts && !readOnly.usage().objects.getAttempts);
+        } finally { await readOnly.close(); }
         const organizer = createCatalogOrganizer({ auth, admittedOwner: a.id,
           organizer: { ...database, password: randomBytes(32).toString("hex") } });
         const writer = createCatalogWriter({ auth, admittedOwner: a.id,
@@ -209,6 +217,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
           await renewed.close();
         }
       });
+      console.log("CHAPTER_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_WRITE_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_ORDER_LIVE_DENIALS_ZERO_IO_OK");
