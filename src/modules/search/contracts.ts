@@ -1,3 +1,4 @@
+import { supportedSearchText } from "./repertoire.ts";
 import { isMetadataText, isUuid } from "../../shared/catalog-values.ts";
 
 export const MAX_SEARCH_SCALARS = 128;
@@ -84,7 +85,7 @@ function term(value: unknown): string {
     const point = scalar.codePointAt(0);
     if (point === undefined || point < 32 || (point >= 127 && point <= 159)) return invalid();
   }
-  if (folded(value).trim().length === 0) return invalid();
+  if (!supportedSearchText(value) || folded(value).trim().length === 0) return invalid();
   return value;
 }
 
@@ -102,7 +103,7 @@ function matchRank(title: string, query: string): SearchRank | null {
 
 /** Literal title matching reference. Neither collation nor a SQL index guarantee. */
 export function vietnameseTitleRank(title: unknown, query: unknown): SearchRank | null {
-  if (!isMetadataText(title, 512)) return invalid();
+  if (!isMetadataText(title, 512) || !supportedSearchText(title)) return invalid();
   return matchRank(title, term(query));
 }
 
@@ -180,7 +181,7 @@ export function parseSearchPage(value: unknown, query: unknown, owner: unknown):
   let previous: RankedIdentity | null = q.cursor;
   for (let i = 0; i < r.rows.length; i++) {
     const item = record(field(r.rows, String(i)), [...identityKeys, "ownerId", "title", "rank"]);
-    if (item.ownerId !== ownerId || !isMetadataText(item.title, 512)) return invalid();
+    if (item.ownerId !== ownerId || !isMetadataText(item.title, 512) || !supportedSearchText(item.title)) return invalid();
     const hit: SearchHit = { ...identity(item, q), ownerId, title: item.title, rank: rank(item.rank) };
     if (hit.rank !== matchRank(hit.title, q.query) ||
         seen.has(key(hit)) || (previous !== null && compare(previous, hit) >= 0)) return invalid();

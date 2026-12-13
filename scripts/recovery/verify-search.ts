@@ -43,6 +43,7 @@ export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfi
     }
     await assert.rejects(server.search(token,{...base,ownerId:owner}),/INVALID_SEARCH_CONTRACT/);
     await assert.rejects(run({cursor:{...base,query:"x",rank:0,novelId:owner,volumeId:null,chapterId:null}}),/INVALID_SEARCH_CONTRACT/);
+    await assert.rejects(run({query:"\u{1fae0}"}),/INVALID_SEARCH_CONTRACT/);
     check(!server.usage().admissions);
     await assert.rejects(server.search(token+"bad",base),/SEARCH_UNAVAILABLE/);
     check(!server.usage().attempts);

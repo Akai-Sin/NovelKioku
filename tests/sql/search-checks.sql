@@ -94,7 +94,7 @@ BEGIN
   IF nk_search.find_titles('volume','x',n,NULL,1,NULL)::jsonb->'rows' IS DISTINCT FROM '[]'::jsonb
     OR nk_search.find_titles('volume','x','00000000-0000-0000-0000-000000000099',NULL,1,NULL)::jsonb
       IS DISTINCT FROM '{"state":"unavailable"}'::jsonb THEN RAISE EXCEPTION 'Foreign scope'; END IF;
-  FOREACH x IN ARRAY ARRAY['',chr(160),chr(769),chr(127),chr(31),repeat('a',129)] LOOP
+  FOREACH x IN ARRAY ARRAY['',chr(160),chr(769),chr(127),chr(31),chr(129760),repeat('a',129)] LOOP
     BEGIN PERFORM nk_search.find_titles('novel',x,NULL,NULL,1,NULL); RAISE EXCEPTION 'Invalid query accepted';
     EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'SEARCH_QUERY' THEN RAISE; END IF; END;
   END LOOP;

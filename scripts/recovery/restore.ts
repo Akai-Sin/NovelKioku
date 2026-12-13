@@ -67,6 +67,8 @@ try {
   stage(owner,catalog);
   const recovered=snapshot(target,owner);
   check(canonical(recovered) === canonical(catalog));
+  // Compare against the authenticated snapshot before catalog paging adds fixtures.
+  await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED");
   const studio=catalog.requests.some(r=>r.request_id.startsWith("studio-"));
   if (studio) await restoredPublications({auth,admittedOwner:owner,encryption:config},token,catalog,bucket);
   if(legacy.bookmarks) {
@@ -128,7 +130,6 @@ try {
     await server.close();
     target("DROP ROLE nk_server;");
   }
-  await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED");
   if (legacy.drafts?.length) await restoreDrafts({auth,admittedOwner:owner,encryption:config},token,catalog);
   await portableDrill({ sql:target, auth, token, owner, encryption:config, bucket },"restore");
   // The restored reservation and owner were validated as canonical UUIDs.
