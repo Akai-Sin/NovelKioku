@@ -84,6 +84,7 @@ async function authenticate(catalog: Catalog, config: Configuration, items: unkn
     check(equal(r.fingerprint,await keys.fingerprint(r.mac,r.owner_id,r.chapter_id,r.request_id,r.parent,text)));
     const saved=catalog.progress?.find(p=>p.revision===r.revision);
     if (saved) byteOffsetToUtf16(text,saved.byte_offset);
+    for(const b of catalog.bookmarks??[]) if(b.revision===r.revision) byteOffsetToUtf16(text,b.byte_offset);
     objects.set(path,body);
   }
   return objects;
@@ -108,7 +109,7 @@ export async function capture(ticket: Ticket, catalog: Catalog, config: Configur
   }
   await authenticate(catalog,config,items);
   const secret = randomBytes(32);
-  const manifest = await protect("manifest",ticket,secret,catalog.progress ? {format:2,catalog,items,versions} : {catalog,items,versions});
+  const manifest = await protect("manifest",ticket,secret,catalog.progress ? {format:catalog.bookmarks?3:2,catalog,items,versions} : {catalog,items,versions});
   const packet = await protect("packet",ticket,offline,{secret:secret.toString("hex"),wrapping,fingerprints,
     manifest:digest(manifest)});
   return {manifest,packet};
@@ -123,8 +124,9 @@ export async function recover(ticket: Ticket, artifacts: Artifacts, offline: Buf
   const data = await unpack("manifest",ticket,Buffer.from(packet.secret,"hex"),artifacts.manifest);
   const extended=!!data && Object.hasOwn(data,"format");
   fields(data,extended?"format catalog items versions":"catalog items versions");
-  check(!extended || data.format===2);
+  check(!extended || data.format===2 || data.format===3);
   validate(data.catalog,ticket.owner);
+  check((data.format===3)===Object.hasOwn(data.catalog,"bookmarks"));
   check(extended===Object.hasOwn(data.catalog,"progress"));
   check(canonical(data.versions) === canonical(inventory(config,data.catalog)));
   const objects = await authenticate(data.catalog,config,data.items);

@@ -92,3 +92,10 @@ test("progress requires scalar boundaries, live handles and explicit reconciliat
   assert.equal(result.status,0,result.stderr);
   assert.match(result.stdout,/PROGRESS_BOUNDS_OK/);
 });
+
+test("bookmarks isolate session handles, revoke pending results and bound actions",()=>{
+  const result=spawnSync(process.execPath,["--conditions=react-server","tests/support/bookmark-cases.ts"],
+    {encoding:"utf8",timeout:15000});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/BOOKMARK_SESSION_OK/);
+});

@@ -82,3 +82,21 @@ for(const change of [{owner_id:randomUUID()},{chapter_id:randomUUID()},{revision
   await assert.rejects(capture(ticket,{...extended,progress:[{...location,...change}]},config,offline,read));
 await assert.rejects(capture(ticket,{...extended,progress:Array(65).fill(location),counts:[...catalog.counts,65]},config,offline,read));
 await assert.rejects(capture(ticket,{...unfinished,progress:[location],counts:[...unfinished.counts,1]},config,offline,read));
+
+const bookmark={owner_id:owner,chapter_id:chapter,revision,bookmark_id:randomUUID(),
+  locator_version:1,byte_offset:3,saved_at:location.saved_at};
+const marked={...extended,bookmarks:[bookmark],counts:[...extended.counts,1]};
+const v3=await capture(ticket,marked,config,offline,read);
+assert.deepEqual((await recover(ticket,v3,offline,new Set())).catalog,marked);
+const damaged=Buffer.from(v3.manifest);
+damaged[30]=damaged.readUInt8(30)^1;
+await assert.rejects(recover(ticket,{...v3,manifest:damaged},offline,new Set()));
+for(const change of [{owner_id:randomUUID()},{chapter_id:randomUUID()},{revision:randomUUID()},
+  {bookmark_id:"invalid"},{byte_offset:1},{byte_offset:bytes.length},{byte_offset:-1},
+  {saved_at:"yesterday"},{locator_version:2},{label:"x"}])
+  await assert.rejects(capture(ticket,{...marked,bookmarks:[{...bookmark,...change}]},config,offline,read));
+for(const extra of [{...bookmark,bookmark_id:randomUUID()},{...bookmark,byte_offset:0}])
+  assert.throws(()=>validate({...marked,bookmarks:[bookmark,extra],counts:[...extended.counts,2]},owner));
+assert.throws(()=>validate({...marked,commits:[],heads:[null],counts:[1,1,1,1,0,0,1],progress:[]},owner));
+assert.throws(()=>validate({...catalog,bookmarks:[]},owner));
+assert.throws(()=>validate({...marked,bookmarks:Array(65).fill(bookmark),counts:[...extended.counts,65]},owner));

@@ -1,7 +1,8 @@
+import type { bookmarkControls } from "./bookmark-controls.ts";
 import type { ProgressAction, ProgressView } from "../../modules/reader/progress.ts";
 
 // An explicit user action is required for each check or write. No scroll listener.
-export function readingProgress(article:HTMLElement,handle:string,act:ProgressAction) {
+export function readingProgress(article:HTMLElement,handle:string,act:ProgressAction,books?: (position:()=>number|null,resume:(index:number)=>void)=>ReturnType<typeof bookmarkControls>) {
   const panel=document.createElement("div");
   panel.className="save-location nk-action-row";
   const note=document.createElement("p");
@@ -21,13 +22,17 @@ export function readingProgress(article:HTMLElement,handle:string,act:ProgressAc
   const check=make("Kiểm tra vị trí",()=>void submit(null));
   const start=make("Đầu chương",()=>choose(0));
   const end=make("Cuối chương",()=>choose(length));
-  const save=make("Lưu vị trí",()=>{
+  function position() {
     const text=article.textContent;
     if(index<length && index>0 && /[\uDC00-\uDFFF]/.test(text.charAt(index))) {
       note.textContent="Hãy chọn đúng ranh giới ký tự.";
-      return;
+      return null;
     }
-    void submit(new TextEncoder().encode(text.slice(0,index)).length);
+    return new TextEncoder().encode(text.slice(0,index)).length;
+  }
+  const save=make("Lưu vị trí",()=>{
+    const mark=position();
+    if(mark!==null) void submit(mark);
   });
   save.disabled=true;
   const messages:Record<ProgressView["state"],string>={
@@ -47,6 +52,19 @@ export function readingProgress(article:HTMLElement,handle:string,act:ProgressAc
   }
   article.onpointerup=capture;
   article.onkeyup=capture;
+  function resume(at:number) {
+    index=at;
+    if(!article.firstChild) return;
+      article.focus({preventScroll:true});
+      const range=document.createRange();
+      range.setStart(article.firstChild,index);
+      range.collapse(true);
+      const selection=getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      const rect=range.getBoundingClientRect();
+      if(rect.height) window.scrollBy(0,rect.top-innerHeight/3);
+  }
   async function submit(offset:number|null) {
     if(!panel.isConnected || check.disabled) return;
     check.disabled=save.disabled=start.disabled=end.disabled=true;
@@ -61,18 +79,11 @@ export function readingProgress(article:HTMLElement,handle:string,act:ProgressAc
     note.textContent=messages[reply.state];
     if(reply.state==="current" && article.firstChild) {
       index=reply.index;
-      article.focus({preventScroll:true});
-      const range=document.createRange();
-      range.setStart(article.firstChild,index);
-      range.collapse(true);
-      const selection=getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      const rect=range.getBoundingClientRect();
-      if(rect.height) window.scrollBy(0,rect.top-innerHeight/3);
+      resume(index);
     } else (save.disabled?check:save).focus({preventScroll:true});
   }
   note.textContent="Kiểm tra vị trí trước khi lưu. Chọn điểm đọc bằng cách chạm hoặc chọn văn bản.";
   panel.append(note);
+  if(books) panel.append(books(position,resume));
   return panel;
 }

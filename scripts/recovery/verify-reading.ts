@@ -18,16 +18,20 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
   const volume=catalog.volumes.find(v=>v.novel_id===q.novelId && v.volume_id===q.volumeId);
   check(novel && volume);
   const progress={...database,password:randomBytes(32).toString("hex")};
+  const bookmarks={...database,password:randomBytes(32).toString('hex')};
   const browser=await chromium.launch({channel:"chrome"});
   sql(`BEGIN; CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
+    CREATE ROLE nk_book_login LOGIN NOINHERIT PASSWORD '${bookmarks.password}';
+    GRANT nk_book_call TO nk_book_login WITH INHERIT FALSE, SET TRUE;
     CREATE ROLE nk_progress_login LOGIN NOINHERIT PASSWORD '${progress.password}';
     GRANT nk_progress_call TO nk_progress_login WITH INHERIT FALSE, SET TRUE;
     GRANT nk_catalog_call TO nk_reader WITH INHERIT FALSE, SET TRUE; COMMIT;`);
-  const session=createLibrarySession({auth,admittedOwner,reader},token,2,{database,encryption,bucket:synthetic,progress});
+  const session=createLibrarySession({auth,admittedOwner,reader},token,2,{database,encryption,bucket:synthetic,progress,bookmarks});
   const start=performance.now();
   let renderMs=0,handle="";
   const act=session.progress;
-  check(act);
+  const books=session.bookmarks;
+  check(act && books);
   try {
     await shelfPage(browser,session.load,async page=>{
       const button=(name:string)=>page.getByRole("button",{name,exact:true});
@@ -82,6 +86,30 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       check(before===JSON.stringify(session.usage()));
       console.log("READING_LAYOUT_OK",JSON.stringify({bytes:Buffer.byteLength(expected),layoutMs,
         extraCalls:0,rssMaxKiB:process.resourceUsage().maxRSS}));
+      const list=button("Dấu trang"),create=button("Đánh dấu vị trí"),resume=button("Đọc từ dấu 1");
+      const beganBooks=performance.now();
+      if(bucket || catalog.bookmarks?.length) {
+        if(bucket) {
+          await button("Cuối chương").click();
+          await create.click();
+          await page.getByText("Đã thêm dấu trang.").waitFor();
+        }
+        await list.press("Enter");
+        await resume.press("Enter");
+        await page.getByText("Đã đến dấu trang.").waitFor();
+        const index=await article.evaluate(el=>getSelection()?.focusNode===el.firstChild?getSelection()?.focusOffset:-1);
+        check(index===(bucket?expected.length:1));
+        await create.click();
+        await page.getByText("Vị trí này đã được đánh dấu.").waitFor();
+        if(bucket) {
+          await list.click();
+          await button("Xóa dấu 1").click();
+          await page.getByText("Đã xóa dấu trang.").waitFor();
+        }
+        check(session.usage().progress?.calls===0 && session.usage().chapters?.objects.getAttempts===(bucket?2:1));
+        console.log("BOOKMARK_RESUME_OK",JSON.stringify({ms:Math.round(performance.now()-beganBooks),
+          rssMaxKiB:process.resourceUsage().maxRSS,extraGets:0}));
+      }
       const inspect=button("Kiểm tra vị trí"),save=button("Lưu vị trí");
       check(await save.isDisabled());
       await inspect.focus();
@@ -105,9 +133,14 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
         check(await prev.isDisabled());
         await next.click();
         await page.getByText("Chương chưa xuất bản.").waitFor();
-        check(!await article.count() && !await inspect.count());
+        check(!await article.count() && !await inspect.count() && !await list.count());
         await next.click();
         await page.getByText("Bản dịch đã xuất bản còn trống.").waitFor();
+        if(catalog.bookmarks?.length) {
+          await list.click();
+          await resume.click();
+          await page.getByText("Đã đến dấu trang.").waitFor();
+        }
         check(await next.isDisabled());
         await inspect.click();
         await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
@@ -130,7 +163,11 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       if(result.state==="published") handle=result.revision;
       if(result.state==="published") check(/^[\w-]{43}$/.test(result.revision));
       return result;
-    },false,act);
+    },false,act,books);
+    const usage=session.usage().bookmarks;
+    check(usage && usage.calls===(bucket?6:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
+    check((await books(handle,{op:"list"})).state==="unavailable" && session.usage().bookmarks?.calls===usage.calls);
+    console.log("BOOKMARK_BROWSER_OK",JSON.stringify(usage));
     const calls=session.usage().progress?.calls;
     check((await act(handle,0)).state==="unavailable" && calls===session.usage().progress?.calls);
     check(calls===(bucket?3:catalog.progress?.length?4:1));
@@ -143,6 +180,6 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
   } finally {
     await session.close();
     await browser.close();
-    sql("DROP ROLE nk_reader,nk_progress_login;");
+    sql("DROP ROLE nk_reader,nk_progress_login,nk_book_login;");
   }
 }

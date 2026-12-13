@@ -54,7 +54,7 @@ Before authorizing real content, verify the applicable gates in the [readiness m
 - Browser/session privacy, cache isolation, public source compliance and sanitized observability.
 - Resource and cost limits, bounded retries and operational monitoring.
 
-Stored covers, durable reading progress and bookmarks remain disabled until their own authorization and exact recovery contracts are accepted. Delayed R2 billing telemetry alone is not a development blocker under AGENTS.md; known exhaustion or material cost risk still requires stopping or deferring. Budget alerts are not hard spending caps.
+Stored covers and legacy locator tables remain disabled. Isolated progress and bookmarks use the separate encrypted-history capabilities below. Hosted writes remain gated. Delayed R2 billing telemetry alone is not a development blocker under AGENTS.md; known exhaustion or material cost risk still requires stopping or deferring. Budget alerts are not hard spending caps.
 
 Do not interpret this documentation or a successful CI as permission to modify production resources, expose private routes or import real translations.
 
@@ -70,3 +70,9 @@ Do not interpret this documentation or a successful CI as permission to modify p
 ### Reading progress (07.6, isolated)
 
 The separate NOINHERIT nk_progress_login may SET LOCAL ROLE nk_progress_call to execute only the fixed nk_progress.locate operation within this capability. Recheck Auth and the pinned owner before SQL. Check role and owner reset on checkout. The NOLOGIN definer has forced owner RLS, bounded column access, no deletes or recovery role. The composite FK targets encrypted commits exclusively. The function verifies novel, volume, chapter and current edition at READ COMMITTED under the publisher's chapter lock. First inserts also serialize per owner for the 64-row limit. SQL enforces byte length, version comparison and database timestamps. The trusted server checks actual scalar boundaries against verified content. A stolen database login could supply owner context and bypass application checks. Locator metadata is sensitive and visible to privileged database operators. No hosted rollout, public schema exposure, bookmark write or browser credentials.
+
+### Bookmarks (07.7, isolated)
+
+Migration nine adds nk_book.locations with a composite foreign key to committed encrypted history. It stores sensitive locator metadata until explicit removal. Earlier encrypted backups may retain deleted records. The private NOINHERIT nk_book_login uses SET LOCAL ROLE nk_book_call and the fixed-search-path nk_book.manage definer. The call role cannot access tables. The scoped NOLOGIN owner reads the required ancestry, head and length columns and can select, insert specific columns and delete its own scoped bookmarks under forced RLS. No progress, publisher, recovery or object access is added to runtime roles.
+
+Verify live admission before SQL and verify owner and role reset at checkout. Check scalar boundaries on the trusted server. The caller cannot supply an owner, revision, timestamp, database ID or storage path through the browser. The server holds only a small handle map alongside the existing chapter binding. A compromised login could forge owner context. SQL alone cannot establish scalar boundaries. No new public route, client persistence or hosted change. Disposable rollback removes only the new capability, with an isolated-stack guard and no runtime login. Dropping a populated table would lose bookmarks and is outside hosted scope.

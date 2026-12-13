@@ -1,3 +1,4 @@
+import { bookmarkStore,bookmarkSession } from "./postgres/bookmarks.ts";
 import { progressStore, progressSession } from "./postgres/progress.ts";
 import "server-only";
 import { keyring, digest, equal, encode, overhead, type Configuration } from "./postgres/envelope.ts";
@@ -147,7 +148,9 @@ import { presentation } from "./postgres/presentation.ts";
 
 // Private, per-session composition. No public route consumes this entry.
 export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6,
-  reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket"> & {progress?:DatabaseConfig}) {
+  reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket"> & {progress?:DatabaseConfig;bookmarks?:DatabaseConfig}) {
+  const books=reading?.bookmarks && bookmarkStore({...config,bookmarks:reading.bookmarks});
+  const marks=books && bookmarkSession((row,command,live)=>books.run(token,row,command,live));
   const store=reading?.progress && progressStore({...config,progress:reading.progress});
   const saved=store && progressSession((row,version,mark,live)=>store.run(token,row,version,mark,live));
   const chapters=reading && createChapterReader({...reading,auth:config.auth,admittedOwner:config.admittedOwner});
@@ -156,7 +159,7 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
     const result = await reader.read(token,q);
     if (result && !("rows" in result)) throw new Error();
     return result;
-  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined,saved?.bind);
+  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined,marks ? choice=>{ saved?.bind(choice); marks.bind(choice); } : saved?.bind);
   let closed = false;
   return {
     load(handle:string|null) {
@@ -167,8 +170,9 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
       if (closed) throw new Error("READ_FAILED");
       return view.open(handle);
     },
+    bookmarks:marks?.act,
     progress:saved?.act,
-    usage: () => ({ ...view.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
-    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close(),store?.close()]); },
+    usage: () => ({ ...view.usage(),bookmarks:books?.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
+    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close(),store?.close(),books?.close()]); },
   };
 }

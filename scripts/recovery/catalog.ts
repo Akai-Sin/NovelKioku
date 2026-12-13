@@ -1,3 +1,4 @@
+import type { SavedBookmark } from "../../src/modules/reader/bookmarks.ts";
 import { validSaved, type SavedProgress } from "../../src/modules/reader/progress.ts";
 import type { Database } from "../../src/infrastructure/postgres/database.types.ts";
 import type { Reservation, Commit } from "../../src/infrastructure/postgres/cipher-store.ts";
@@ -11,6 +12,7 @@ export type Catalog = {
   chapters: Tables["chapters"]["Row"][];
   requests: Reservation[];
   commits: Commit[];
+  bookmarks?:SavedBookmark[];
   progress?:SavedProgress[];
   heads: (string | null)[];
   counts: number[];
@@ -39,9 +41,11 @@ function unique(set: Set<string>, value: string) {
 export function validate(data: unknown, owner: string): asserts data is Catalog {
   check(Buffer.byteLength(JSON.stringify(data)) <= 1024*1024);
   const extended=!!data && Object.hasOwn(data,"progress");
-  fields(data,"novels volumes chapters requests commits heads counts unsupported"+(extended?" progress":""));
+  const marked=!!data && Object.hasOwn(data,"bookmarks");
+  check(!marked || extended);
+  fields(data,"novels volumes chapters requests commits heads counts unsupported"+(extended?" progress":"")+(marked?" bookmarks":""));
   check(isRevisionId(owner) && data.unsupported === false && Array.isArray(data.counts) &&
-    data.counts.length === (extended?6:5) && Array.isArray(data.heads));
+    data.counts.length === (marked?7:extended?6:5) && Array.isArray(data.heads));
   const rows = [data.novels,data.volumes,data.chapters,data.requests,data.commits];
   const counts: unknown[] = data.counts;
   for (const [i,list] of rows.entries()) {
@@ -116,6 +120,21 @@ export function validate(data: unknown, owner: string): asserts data is Catalog 
       check(validSaved(row) && row.owner_id===owner && committed.has(row.revision) &&
         requests.get(row.revision)?.chapter===row.chapter_id);
       unique(seen,row.chapter_id);
+    }
+  }
+  if(marked) {
+    check(Array.isArray(data.bookmarks) && data.bookmarks.length<=64 && data.bookmarks.length===counts[6]);
+    const ids=new Set<string>(),points=new Set<string>(),sizes=new Map<string,number>();
+    for(const entry of data.bookmarks) {
+      const row:SavedBookmark=entry;
+      fields(row,"owner_id chapter_id revision locator_version byte_offset bookmark_id saved_at");
+      check(isRevisionId(row.bookmark_id) && validSaved({...row,row_version:1}) && row.owner_id===owner &&
+        committed.has(row.revision) && requests.get(row.revision)?.chapter===row.chapter_id);
+      unique(ids,row.bookmark_id);
+      unique(points,row.revision+"/"+row.byte_offset);
+      const count=(sizes.get(row.chapter_id)??0)+1;
+      check(count<=8);
+      sizes.set(row.chapter_id,count);
     }
   }
   let index = 0;

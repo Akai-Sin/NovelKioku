@@ -1,4 +1,5 @@
 import { restoredRead } from "./verify-reader.ts";
+import { normalize } from "./operator.ts";
 import { verifyCatalog } from "./verify-catalog.ts";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -19,7 +20,7 @@ const {owner} = ticket;
 const recoveredArchive=await recover(ticket,artifacts,recoveryKey,new Set());
 const {config,objects}=recoveredArchive;
 const legacy=recoveredArchive.catalog;
-const catalog=legacy.progress ? legacy : {...legacy,progress:[],counts:[...legacy.counts,0]};
+const catalog=normalize(legacy);
 empty();
 check(target("SELECT count(*) FROM auth.users") === "0");
 const { auth,token } = await localIdentity(owner);
@@ -63,6 +64,11 @@ try {
   stage(owner,catalog);
   const recovered=snapshot(target,owner);
   check(canonical(recovered) === canonical(catalog));
+  if(legacy.bookmarks) {
+    check(recovered.bookmarks?.length===3 && recovered.bookmarks.filter(b=>
+      b.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===b.chapter_id)]).length===1);
+    console.log("BOOKMARK_RESTORED_EXACT_OK");
+  }
   if (recoveredArchive.catalog.progress) {
     const older=recovered.progress?.filter(p=>p.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===p.chapter_id)]);
     check(older?.length===1 && recovered.progress?.length===3);

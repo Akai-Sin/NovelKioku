@@ -178,3 +178,7 @@ Require two READING_LAYOUT_OK measurements in the Ubuntu disposable Supabase gat
 ### 07.6 progress regression
 
 Exercise Unicode and session bounds, stale handles, explicit reconciliation, Chrome keyboard resume and narrow layout in the normal test/smoke suite. The eighth migration adds ACL, 64-row and version-cap probes in rolled-back transactions, ledger replay, generated type and rollback checks. Ubuntu isolation also exercises private RPC denial, invalid Auth, owner and ancestry mismatch, save/publication races, discarded acknowledgement, older history and exact three-row recovery. Check PROGRESS_HISTORY_RACE_OK, PROGRESS_RESTORED_EXACT_OK and PROGRESS_BROWSER_OK for restored and maximum fixtures. Continue the existing signed loopback and independent recovery drills. No hosted or real-data testing.
+
+### 07.7 bookmark evidence
+
+Run the standard suite including BOOKMARK_SESSION_OK and the synthetic browser drill at 320, 768 and 1440 CSS pixels, with keyboard, forced colors, text scaling and storage checks. Ubuntu isolation adds BOOKMARK_ACL_OK, BOOKMARK_CAPACITY_OK, BOOKMARK_HISTORY_REPLAY_ROLLBACK_OK, BOOKMARK_GENERATED_TYPES_OK, BOOKMARK_DENIED_ZERO_IO_OK, BOOKMARK_HISTORY_RACE_OK, BOOKMARK_RESTORED_EXACT_OK, BOOKMARK_RESUME_OK and BOOKMARK_BROWSER_OK. Separate the 2 MiB stress case from the authenticated three-bookmark restore and the fresh current-only portable import. Byte counters measure decoded SQL result strings, excluding network overhead.

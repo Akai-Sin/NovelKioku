@@ -30,7 +30,7 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
   const start = performance.now();
   const catalog = snapshot(sql,owner);
   verifyPortableHistory(catalog,false);
-  check(catalog.progress?.length===3);
+  check(catalog.progress?.length===3 && catalog.bookmarks?.length===3);
   const inventory = () => JSON.stringify([...bucket.objects].map(([path,body]) => [path,digest(body)]));
   const baseline = inventory();
   check(bucket.objects.size === catalog.requests.length - 1 &&

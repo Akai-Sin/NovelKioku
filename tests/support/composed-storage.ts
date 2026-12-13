@@ -1,3 +1,4 @@
+import { bookmarkStore } from "../../src/infrastructure/postgres/bookmarks.ts";
 import { progressStore } from "../../src/infrastructure/postgres/progress.ts";
 import { createChapterReader } from "../../src/infrastructure/server.ts";
 import { createCatalogOrganizer } from "../../src/infrastructure/postgres/catalog-order.ts";
@@ -78,6 +79,12 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         const before = snapshot();
         const calls = bucket.calls.length;
         // A new lazy pool with no connections must remain unused on both operations.
+        const books=bookmarkStore({auth,admittedOwner:a.id,bookmarks:database});
+        try {
+          await assert.rejects(books.run(token,{ownerId:a.id,novelId:a.id,volumeId:a.id,chapterId:target,
+            revisionId:randomUUID(),state:"published",byteLength:0,text:""},{op:"list"}),/BOOKMARK_UNAVAILABLE/);
+          assert.equal(books.usage().attempts,0);
+        } finally { await books.close(); }
         const progress=progressStore({auth,admittedOwner:a.id,progress:database});
         try {
           await assert.rejects(progress.run(token,{ownerId:a.id,novelId:a.id,volumeId:a.id,chapterId:target,
@@ -224,6 +231,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
           await renewed.close();
         }
       });
+      console.log("BOOKMARK_DENIED_ZERO_IO_OK");
       console.log("PROGRESS_DENIED_ZERO_IO_OK");
       console.log("CHAPTER_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_LIVE_DENIALS_ZERO_IO_OK");

@@ -150,3 +150,7 @@
 
 .save-location { width: 100%; border-top: 1px solid var(--nk-border); padding-block-start: 1rem; }
 .save-location [role="status"] { flex-basis: 100%; margin: .4rem 0; }
+
+.bookmark-items { width: 100%; min-width: 0; }
+.bookmark-items > div { margin-block: .5rem; }
+.bookmark-items span { overflow-wrap: anywhere; }
