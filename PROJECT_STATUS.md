@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (4/8 verified, 50%). Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (5/8 verified, 62.5%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 60% by roadmap weight at development scope
+- Verified overall milestone progress: 61.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -980,3 +980,11 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 
 - [CodeQL 49065250389](https://github.com/Akai-Sin/NovelKioku/actions/runs/49065250389) on f116e67 passed both analysis jobs. Prior CI 49064531170 recorded above. Seven migrations, workflow and dependencies unchanged. Added mount-local size, leading, page width, local font and article palette controls with reset. Public demo snapshot now 4/8.
 - Windows Node 24.24.0 with pnpm 11.29.0 passed frozen install, lint, strict typecheck, 128/128 tests (zero failed/cancelled/skipped), storage benchmark, low audit (no known vulnerabilities reported), build and Chrome 159 smoke. Reader JS 13911 bytes and CSS 5953 bytes. Both themes measured minimum text 6.56, control border 3.75 and focus 5.98. Standalone synthetic 2 MiB Chrome layout probe at 1100px measured 189.5/86.7/74.6/158.9/0.5 ms for size/leading/width/family/theme with Node peak RSS 167332 KiB. No real-device claims. Await normal Ubuntu DB and authenticated layout evidence before credit. Hold 60%.
+
+## Phase 07.5 accepted — isolated reading preferences and text layout — 2026-12-13 ICT
+
+- [CI 49065639815](https://github.com/Akai-Sin/NovelKioku/actions/runs/49065639815) on [bfe0cd8](https://github.com/Akai-Sin/NovelKioku/commit/bfe0cd8baa51cd7a07d82684b6dfdd883aeed7f2) succeeded in 4m48s. Ubuntu 150927192453 (4m46s) and Windows 150927192718 (1m59s) each passed 128/128 tests with zero failures, cancellations or skipped tests. Both passed frozen install, lint, strict typecheck, storage benchmark, low audit (no known vulnerabilities reported), cache, build, public isolation, Chrome smoke, accessibility and HTTP/session/CSRF/XSS. Platform-specific step skips only. [CodeQL 49065638772](https://github.com/Akai-Sin/NovelKioku/actions/runs/49065638772) passed both analyses. No alert inventory review.
+- Seven migration checksums unchanged. Ubuntu PostgreSQL 17.12 both cycles, Supabase history, replay, rollback, access, live denial with zero private IO, independent clean restore (13 objects in 5659 ms) and fresh identity round trip passed. Both authenticated layout probes retained focus, the same text node and exact UTF-8 digest through all five adjustments. Zero additional admissions, catalog calls, SQL head reads or object operations on adjustment.
+- Ubuntu Chrome 158 signed loopback. Restored 45-byte text, 136-byte maximum view, 75 ms click through DOM digest, 9 catalog calls, 5 heads, 3 GETs and 0 PUTs. Layout times 1.3/0.3/0.3/1/0.3 ms in size/leading/width/family/theme order. Separate 2097152-byte text, 2123456-byte view, 677 ms retry through digest, 6 catalog calls, 2 heads, 2 GETs including corruption and explicit retry, 0 PUTs. Layout times 279.1/202.3/171.2/458.7/0.8 ms. Font changes can visibly pause on maximum chapters. Measurements cover synchronous layout only, excluding final paint. Node peak RSS at adjustment 252200 and 319780 KiB respectively, excluding Chrome.
+- Browser harness JS 13911 bytes and CSS 5804 Ubuntu / 5953 Windows bytes. Both palettes measured minimum text/border/focus contrast 6.56/3.75/5.98. Native finite selects, invalid-value fallback, reset, navigation, retry, remount defaults, keyboard, simulated taps, 44px targets, spacing, 200% text, 320/768/1440 reflow, forced colors and reduced motion passed. Preferences remain transient. No saved position or exact scroll restoration. No production route, hosted verification, real-device or manual assistive technology claims.
+- Phase 07 now 5/8 (62.5%), weighted development 61.5%, six fully accepted phases. Public synthetic snapshot stays 4/8. Stop before 07.6 pending authorization.
