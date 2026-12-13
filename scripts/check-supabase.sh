@@ -205,6 +205,28 @@ done
 cli migration list
 { echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/bookmark-rollback.sql"; } | sql
 echo BOOKMARK_HISTORY_REPLAY_ROLLBACK_OK
+cp "$root/supabase/migrations/20261213155150_studio_history.sql" supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  sql < "$root/tests/sql/history-checks.sql"
+  sql < "$root/tests/sql/bookmark-checks.sql"
+  sql < "$root/tests/sql/progress-checks.sql"
+  sql < "$root/tests/sql/reader-checks.sql"
+  sql < "$root/tests/sql/order-checks.sql"
+  sql < "$root/tests/sql/edit-checks.sql"
+  sql < "$root/tests/sql/catalog-checks.sql"
+  sql < "$root/tests/sql/cipher-checks.sql"
+  [[ "$(sql -Atc "SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations")" == "20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150" ]]
+  [[ "$(sql -Atc "SELECT name FROM supabase_migrations.schema_migrations WHERE version='20261213155150' AND cardinality(statements)>0")" == studio_history ]]
+  ledger="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
+    'nk_history.inspect_revision(uuid,uuid,uuid,integer,bigint,uuid)'::regprocedure::oid,
+    'nk_history_owner'::regrole::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
+  if [[ "$pass" == 1 ]]; then first="$ledger"; else [[ "$first" == "$ledger" ]]; fi
+done
+cli migration list
+{ echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/history-rollback.sql"; } | sql
+echo STUDIO_HISTORY_REPLAY_ROLLBACK_OK
+cli gen types --lang typescript --schema nk_history > "$work/history.ts"
 cli gen types --lang typescript --schema nk_book > "$work/book.ts"
 cli gen types --lang typescript --schema nk_progress > "$work/progress.ts"
 cli gen types --lang typescript --schema nk_read > "$work/head.ts"
@@ -221,7 +243,8 @@ cli gen types --lang typescript --schema nk_cipher > "$work/cipher.ts"
   cp "$work/progress.ts" progress-generated.ts
   cp "$work/head.ts" head-generated.ts
   cp "$work/order.ts" order-generated.ts
-  trap 'rm -f book-generated.ts progress-generated.ts head-generated.ts order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
+  cp "$work/history.ts" history-generated.ts
+  trap 'rm -f history-generated.ts book-generated.ts progress-generated.ts head-generated.ts order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
   cat > cipher-contract.ts <<'TS'
 import type { Database } from "./cipher-generated.ts";
 import type { Reservation, Commit, Arguments } from "./src/infrastructure/postgres/cipher-store.ts";
@@ -238,6 +261,9 @@ import type { ProgressArguments } from "./src/infrastructure/postgres/progress.t
 import type { SavedProgress } from "./src/modules/reader/progress.ts";
 import type { Database as BookDB } from "./book-generated.ts";
 import type { BookmarkArguments, SavedBookmark } from "./src/modules/reader/bookmarks.ts";
+import type { Database as HistoryDB } from "./history-generated.ts";
+import type { HistoryArguments } from "./src/infrastructure/postgres/history.ts";
+type Inspect = HistoryDB["nk_history"]["Functions"]["inspect_revision"];
 type Manage = BookDB["nk_book"]["Functions"]["manage"];
 type Locate = ProgressDB["nk_progress"]["Functions"]["locate"];
 type Head = HeadDatabase["nk_read"]["Functions"]["chapter_head"];
@@ -247,6 +273,7 @@ type ReadPage = ReadDatabase["nk_catalog"]["Functions"]["read_page"];
 type D = Database["nk_cipher"];
 type Exact<A,B> = [A,B] extends [B,A] ? true : false;
 const check: [
+  Exact<Inspect["Args"],HistoryArguments>, Exact<Inspect["Returns"],string>,
   Exact<Manage["Args"],BookmarkArguments>, Exact<Manage["Returns"],string>,
   Exact<BookDB["nk_book"]["Tables"]["locations"]["Row"],SavedBookmark>,
   Exact<Locate["Args"],ProgressArguments>, Exact<Locate["Returns"],string>,
@@ -261,11 +288,12 @@ const check: [
   Exact<ReadPage["Args"],CatalogArguments>,
   Exact<ReadPage["Returns"],string>,
   Exact<D["Functions"]["publish"]["Args"],Arguments>
-] = [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true];
+] = [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true];
 void check;
 TS
   pnpm exec tsc --noEmit --incremental false
 )
+echo STUDIO_GENERATED_TYPES_OK
 echo BOOKMARK_GENERATED_TYPES_OK
 echo PROGRESS_GENERATED_TYPES_OK
 echo READER_GENERATED_TYPES_OK
@@ -297,6 +325,7 @@ cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/reader-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/bookmark-checks.sql"
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/history-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/progress-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/cipher-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/catalog-checks.sql"
@@ -324,6 +353,7 @@ cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/reader-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/bookmark-checks.sql"
+docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/history-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/progress-checks.sql"
 cli status -o env > "$work/portable-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/portable-status")"

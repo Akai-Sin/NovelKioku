@@ -94,7 +94,7 @@ function scoped(r: Record<string, unknown>, expected: StudioScope): StudioScope 
   if (actual.ownerId !== expected.ownerId || !sameSelection(actual, expected)) return invalid();
   return actual;
 }
-function revision(value: unknown): RevisionSummary {
+export function parseRevisionSummary(value: unknown): RevisionSummary {
   const r = record(value, revisionKeys);
   const result = { revisionId: id(r.revisionId), parent: nullableId(r.parent),
     sequence: sequence(r.sequence), byteLength: integer(r.byteLength, 0, MAX_CHAPTER_BYTES) };
@@ -128,8 +128,8 @@ export function parseHistoryPage(value: unknown, query: HistoryQuery, expected: 
   const seen = new Set<string>();
   let previous = q.before;
   for (let i = 0; i < r.rows.length; i++) {
-    const row = revision(field(r.rows, String(i)));
-    if ((previous !== null && row.sequence >= previous) || seen.has(row.revisionId)) return invalid();
+    const row = parseRevisionSummary(field(r.rows, String(i)));
+    if ((previous !== null && row.sequence !== previous - 1) || seen.has(row.revisionId)) return invalid();
     const newer = rows[rows.length - 1];
     if (newer && (newer.sequence !== row.sequence + 1 || newer.parent !== row.revisionId)) return invalid();
     seen.add(row.revisionId);
@@ -138,6 +138,7 @@ export function parseHistoryPage(value: unknown, query: HistoryQuery, expected: 
   }
   const nextBefore = r.nextBefore === null ? null : sequence(r.nextBefore);
   const last = rows[rows.length - 1];
+  if (!last && q.before !== null && q.before > 1) return invalid();
   if (nextBefore !== null) {
     if (rows.length !== q.pageSize || !last || last.sequence !== nextBefore || last.sequence <= 1) return invalid();
   } else if (last && last.sequence !== 1) return invalid();
@@ -153,7 +154,7 @@ export function parseRevisionResult(value: unknown, query: RevisionQuery, expect
   if (state !== "committed") return invalid();
   const r = record(value, [...scopeKeys, "state", "revision", "text"]);
   const scope = scoped(r, expected);
-  const summary = revision(r.revision);
+  const summary = parseRevisionSummary(r.revision);
   const content = body(r.text);
   if (summary.revisionId !== q.revisionId || summary.byteLength !== content.bytes) return invalid();
   return { ...scope, state, revision: summary, text: content.text };

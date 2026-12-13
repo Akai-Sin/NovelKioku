@@ -38,6 +38,9 @@ test("studio history is committed metadata only with exact descending lineage", 
   const one = { ...page, rows: [second], nextBefore: 2 };
   assert.deepEqual(parseHistoryPage(one, small, scope), one);
   const end = { ...page, rows: [first] };
+  for (const rows of [[], [first]]) {
+    assert.throws(() => parseHistoryPage({ ...end, rows }, { ...small, before: 3 }, scope), invalid);
+  }
   assert.deepEqual(parseHistoryPage(end, { ...small, before: 2 }, scope), end);
   for (const v of [{ ...page, ownerId: id(9) }, { ...page, rows: [first, second] },
     { ...page, rows: [second, second] }, { ...page, rows: [{ ...second, parent: id(9) }, first] },

@@ -1,3 +1,4 @@
+import { restoredHistory, withHistory } from "./verify-history.ts";
 import { verifyReading } from "./verify-reading.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -59,6 +60,7 @@ export async function restoredRead(settings:Settings,token:string,catalog:Catalo
     check(c);
     return {novelId:c.novel_id,volumeId:c.volume_id,chapterId:c.chapter_id};
   };
+  await restoredHistory(settings,token,catalog);
   await withReader(target,settings,token,async (reader,database)=>{
     const start=performance.now();
     const q=selected(1);
@@ -93,7 +95,7 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
     GRANT nk_publisher TO nk_server; COMMIT;`);
   const writer=createChapterServer({...settings,database,bucket:synthetic});
   try {
-    await withReader(interchange,settings,token,async (reader,database)=>{
+    await withHistory(interchange,settings,token,history=>withReader(interchange,settings,token,async (reader,database)=>{
       const read=()=>reader.read(token,q);
       const publish=(base:string|null,value:string,id:string)=>writer.publish(token,q.chapterId,base,value,id);
       const short="\ufeffĐêm a\u0306\u0301 🌙\r\n";
@@ -109,7 +111,32 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
           VALUES ('${peer}','${peer}','${peer}','${peer}',1,'Khác'); COMMIT;`);
       check((await reader.read(token,{novelId:peer,volumeId:peer,chapterId:peer})).state==="unavailable");
       check((await read()).state==="unpublished" && !reader.usage().objects.getAttempts);
+      const page=(before:number|null=null)=>history.page(token,{...q,pageSize:1,before});
+      const selected=(revisionId:string)=>history.read(token,{...q,revisionId});
+      const denied={message:"STUDIO_UNAVAILABLE"};
+      for (const bound of [-1,0,1.5,Number.MAX_SAFE_INTEGER+1])
+        await assert.rejects(page(bound),/INVALID_STUDIO_CONTRACT/);
+      await assert.rejects(history.read(token,{...q,revisionId:peer,ownerId:peer}),/INVALID_STUDIO_CONTRACT/);
+      check(!history.usage().admissions);
+      await assert.rejects(history.read(token+"bad",{...q,revisionId:peer}),denied);
+      await assert.rejects(history.page(token+"bad",{...q,pageSize:1,before:null}),denied);
+      check(!history.usage().sql.attempts);
+      const empty=await page();
+      check(empty.state==="available" && !empty.rows.length && !empty.nextBefore);
       const first=await publish(null,short,"short");
+      for (const other of [{...q,volumeId:peer},{...q,novelId:peer},{...q,chapterId:randomUUID()},
+        {novelId:peer,volumeId:peer,chapterId:peer}]) {
+        check((await history.page(token,{...other,pageSize:1,before:null})).state==="unavailable");
+        check((await history.read(token,{...other,revisionId:first.id})).state==="unavailable");
+      }
+      check((await selected(peer)).state==="unavailable" && (await page(2)).state==="unavailable");
+      const seq=(n:string)=>interchange("UPDATE nk_cipher.commits SET seq="+n+" WHERE revision='"+first.id+"'");
+      seq("9007199254740993");
+      try {
+        await assert.rejects(page(),denied);
+        check((await selected(first.id)).state==="unavailable");
+      } finally { seq("1"); }
+      check(!history.usage().objects.getAttempts);
       async function sample(expected:string,revision:string) {
         const before=reader.usage();
         const durations:number[]=[];
@@ -134,7 +161,12 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
       for (const fault of ["missing","tamper","unavailable","headers"]) {
         bucket.state.fault=fault;
         const before=reader.usage().objects.getAttempts;
-        try { await assert.rejects(read(),failure); } finally { bucket.state.fault=""; }
+        const prior=history.usage().objects.getAttempts;
+        try {
+          await Promise.all([assert.rejects(read(),failure),assert.rejects(selected(first.id),denied)]);
+          const gets=history.usage().objects.getAttempts-prior;
+          check(gets>=1 && gets<=3 && (fault!=="unavailable" || gets===3));
+        } finally { bucket.state.fault=""; }
         const attempts=reader.usage().objects.getAttempts-before;
         check(attempts>=1 && attempts<=3 && (fault!=="unavailable" || attempts===3));
       }
@@ -145,28 +177,45 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
         check(/^[0-9a-f]{64}$/.test(prior));
         const set=(hex:string)=>interchange(`UPDATE nk_cipher.${table} SET ${column}='${hex}' ${where}`);
         set("0".repeat(64));
-        try { await assert.rejects(read(),failure); } finally { set(prior); }
+        try { await assert.rejects(read(),failure); await assert.rejects(selected(first.id),denied); } finally { set(prior); }
       }
       const changeKey=(id:number)=>interchange(`UPDATE nk_cipher.requests SET kek=${id} WHERE revision='${first.id}'`);
       const calls=bucket.calls.length;
       changeKey(2);
-      try { await assert.rejects(read(),failure); } finally { changeKey(1); }
+      try { await assert.rejects(read(),failure); await assert.rejects(selected(first.id),denied); } finally { changeKey(1); }
       check(bucket.calls.length===calls);
       // Hold the original GET until the next revision is fully committed.
       const reached=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();
+      let waiting=0;
       bucket.state.beforeGet=async()=>{
-        bucket.state.beforeGet=undefined;
-        reached.resolve();
+        if (++waiting===2) {
+          bucket.state.beforeGet=undefined;
+          reached.resolve();
+        }
         await release.promise;
       };
-      const old=read();
+      const old=Promise.all([read(),selected(first.id)]);
       const next=await (async()=>{
         try {
           await Promise.race([reached.promise,old.then(()=>{throw new Error("RACE_MISSED");})]);
           return await publish(first.id,large,"maximum");
         } finally { release.resolve(); }
       })();
-      const previous=await old;
+      const [previous,historical]=await old;
+      check(historical.state==="committed" && historical.text===short && historical.revision.sequence===1);
+      const cursor=await page();
+      check(cursor.state==="available" && cursor.nextBefore===2 && cursor.rows[0]?.parent===first.id);
+      for (const [id,expected] of [[first.id,short],[next.id,large]] as const) {
+        const start=performance.now(),before=history.usage();
+        const result=await selected(id);
+        const after=history.usage(),bytes=Buffer.byteLength(expected);
+        check(result.state==="committed" && result.text===expected && result.revision.byteLength===bytes &&
+          after.admissions===before.admissions+1 && after.sql.calls===before.sql.calls+1 &&
+          after.objects.getAttempts===before.objects.getAttempts+1 &&
+          after.objects.receivedBytes===before.objects.receivedBytes+bytes+82);
+        console.log("STUDIO_SELECTED_OK",JSON.stringify({bytes,ms:Math.round(performance.now()-start),
+          admissions:1,sqlCalls:1,gets:1,receivedBytes:bytes+82,rssMaxKiB:process.resourceUsage().maxRSS}));
+      }
       check(previous.state==="published" && previous.text===short && previous.revisionId===first.id);
       const current=await read();
       const scope={...q,ownerId:settings.admittedOwner};
@@ -181,8 +230,36 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
         boundary=Buffer.byteLength(short);
         return changed;
       });
+      const before=history.usage().objects.getAttempts;
+      const older=await page(cursor.nextBefore);
+      check(older.state==="available" && older.rows[0]?.revisionId===first.id && older.nextBefore===null);
+      const parent=(id:string)=>interchange("UPDATE nk_cipher.requests SET parent='"+id+"' WHERE revision='"+next.id+"'");
+      parent(finalRevision);
+      try { await assert.rejects(page(2),denied); } finally { parent(first.id); }
+      seq("5");
+      try { await assert.rejects(page(2),denied); } finally { seq("1"); }
+      check(before===history.usage().objects.getAttempts);
+      // Grow a different chapter after the portable and reader assertions.
+      const other=catalog.chapters.findIndex(row=>row.position===1);
+      const chapter=catalog.chapters[other], head=catalog.heads[other];
+      check(chapter && head);
+      const full={novelId:chapter.novel_id,volumeId:chapter.volume_id,chapterId:chapter.chapter_id,pageSize:20};
+      check((await selected(head)).state==="unavailable");
+      let base=head;
+      for (let i=0;i<20;i++) {
+        base=(await writer.publish(token,chapter.chapter_id,base,"Dòng "+i,"history-"+i)).id;
+      }
+      const start=performance.now();
+      const top=await history.page(token,{...full,before:null});
+      check(top.state==="available" && top.rows.length===20 && top.rows[0]?.revisionId===base &&
+        top.nextBefore===2 && top.rows[19]?.parent===head);
+      const end=await history.page(token,{...full,before:top.nextBefore});
+      check(end.state==="available" && end.rows.length===1 && end.rows[0]?.revisionId===head &&
+        end.nextBefore===null && before===history.usage().objects.getAttempts);
+      console.log("STUDIO_PAGE_OK",JSON.stringify({rows:21,ms:Math.round(performance.now()-start),
+        gets:history.usage().objects.getAttempts-before,maxBytes:history.usage().sql.maxBytes}));
       console.log("READER_RACE_LIMIT_OK",JSON.stringify(reader.usage()));
-    });
+    }));
   } finally {
     await writer.close();
     interchange("DROP ROLE nk_server;");

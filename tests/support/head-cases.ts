@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { decodeHistory } from "../../src/infrastructure/postgres/history.ts";
 import { decodeHead } from "../../src/infrastructure/postgres/chapter-head.ts";
 
 const scope={ownerId:randomUUID(),novelId:randomUUID(),volumeId:randomUUID(),chapterId:randomUUID()};
@@ -19,3 +20,13 @@ for (const change of [{bytes:2097235},{bytes:81},{digest:null},{digest:""},{dige
 for (const bytes of [Buffer.alloc(2049,32),Buffer.from([255]),Buffer.from("[]")])
   assert.throws(()=>decodeHead(bytes,scope));
 console.log("CHAPTER_HEAD_BOUNDS_OK");
+
+const choice={novelId:scope.novelId,volumeId:scope.volumeId,chapterId:scope.chapterId,revisionId:head.revision};
+const inspect=(value:unknown)=>decodeHistory(Buffer.from(JSON.stringify(value)),scope,choice);
+assert.equal(inspect([1,frame])?.kind,"selected");
+for (const bad of [[1,frame,0],[Number.MAX_SAFE_INTEGER+1,frame],[2,frame],
+  [1,{...frame,head:{...head,revision:randomUUID()}}],[1,{...frame,head:{...head,bytes:81}}]])
+  assert.throws(()=>inspect(bad));
+assert.throws(()=>decodeHistory(Buffer.alloc(2049),scope,choice));
+assert.throws(()=>decodeHistory(Buffer.alloc(4097),scope,{novelId:scope.novelId,volumeId:scope.volumeId,
+  chapterId:scope.chapterId,pageSize:20,before:null}));

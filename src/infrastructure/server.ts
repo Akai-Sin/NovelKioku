@@ -7,6 +7,9 @@ import { createPool, type DatabaseConfig } from "./postgres/pool.ts";
 import { cipherStore } from "./postgres/cipher-store.ts";
 import { createAdmission, type AuthConfig } from "./postgres/session.ts";
 
+import { historyStore } from "./postgres/history.ts";
+import { parseHistoryQuery, parseRevisionQuery, parseRevisionResult,
+  type StudioSelection, type StudioScope } from "../modules/studio/contracts.ts";
 import { chapterHeads } from "./postgres/chapter-head.ts";
 import { parseChapterSelection, parseReaderResult } from "../modules/reader/contracts.ts";
 
@@ -30,6 +33,53 @@ function envelopeReader(keys:ReturnType<typeof keyring>,content:Pick<ReturnType<
     return { text, hash };
   }
   return { scope,path,verify,load };
+}
+
+export function createStudioHistory(config:Parameters<typeof createChapterServer>[0]) {
+  const admit=createAdmission(config.auth,config.admittedOwner);
+  const host=config.auth.origin==="http://127.0.0.1:54321" ? "127.0.0.1" : "db."+new URL(config.auth.origin).hostname;
+  if (config.database.host!==host) throw new Error("DATABASE_CONFIG");
+  const keys=keyring(config.encryption);
+  const store=historyStore(config.database);
+  const content=createR2Content(config.bucket);
+  const {load}=envelopeReader(keys,content);
+  let pending=0, admissions=0, plaintextBytes=0, closed=false;
+  async function admitted<T>({novelId,volumeId,chapterId}:StudioSelection,token:string,
+    run:(scope:StudioScope)=>Promise<T>) {
+    if (closed || pending>=2) throw new Error("STUDIO_UNAVAILABLE");
+    pending++;
+    try {
+      admissions++;
+      const ownerId=await admit(token);
+      if (closed) throw new Error();
+      return await run({ownerId,novelId,volumeId,chapterId});
+    } catch { throw new Error("STUDIO_UNAVAILABLE"); }
+    finally { pending--; }
+  }
+  return {
+    async page(token:string,input:unknown) {
+      const query=parseHistoryQuery(input);
+      return admitted(query,token,async scope=>{
+        const result=await store.get(scope,query);
+        if (result?.kind!=="page") throw new Error();
+        return result.page;
+      });
+    },
+    async read(token:string,input:unknown) {
+      const query=parseRevisionQuery(input);
+      return admitted(query,token,async scope=>{
+        const result=await store.get(scope,query);
+        if (!result) return parseRevisionResult({...scope,state:"unavailable"},query,scope);
+        if (closed || result.kind!=="selected") throw new Error();
+        const {text}=await load(result.head);
+        const value=parseRevisionResult({...scope,state:"committed",revision:result.revision,text},query,scope);
+        plaintextBytes+=result.revision.byteLength;
+        return value;
+      });
+    },
+    usage:()=>({admissions,pending,plaintextBytes,sql:store.usage(),objects:content.usage()}),
+    async close() { closed=true; content.close(); await store.close(); },
+  };
 }
 
 export function createChapterReader(config:Parameters<typeof createChapterServer>[0]) {
