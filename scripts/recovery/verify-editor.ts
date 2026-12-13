@@ -175,6 +175,74 @@ export async function verifyEditor(settings:Settings,token:string,catalog:Catalo
     console.log(fresh?"EDITOR_FRESH_OK":"EDITOR_RESTORED_OK",JSON.stringify({
       catalog:books.usage(),history:history.usage(),drafts:drafts.usage(),renderMs,
       ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS}));
+    // Use a separate known draft so earlier conflict and restore fixtures stay intact.
+    const selection=select(fresh?10:1);
+    const formatServices=fresh?{...services,publisher:fresh.writer}:services;
+    const counts=()=>{
+      const d=drafts.usage(),h=history.usage(),p=fresh?.writer.publicationUsage();
+      return [books.usage().calls,h.admissions,d.admissions,p?.admissions??0,h.sql.calls,d.sql.calls,p?.calls??0,
+        ...[h.objects,d.objects,p?.objects].flatMap(u=>[u?.putAttempts??0,u?.getAttempts??0,
+          u?.offeredBytes??0,u?.receivedBytes??0])];
+    };
+    const prior=counts();
+    const sessionStart=performance.now();
+    const formatted=await openEditorSession(formatServices,token,selection);
+    const from=fresh?"Dòng":"Đêm",to="Ánh trăng 🌙";
+    const original=formatted.view.text;
+    check(original.includes(from) && (fresh || (original.startsWith("\ufeff") && original.includes("\r\n"))));
+    const expected=original.replaceAll(from,to);
+    const idle=JSON.stringify(counts());
+    let transformMs=0,readyMs=0;
+    const beganFormat=performance.now();
+    await editorPage(browser,formatted.view,formatted.action,async page=>{
+      const button=(name:string)=>page.getByRole("button",{name,exact:true});
+      readyMs=Math.round(performance.now()-beganFormat);
+      await button("Công cụ tiếng Việt").click();
+      await page.locator("#term-from").fill(from);
+      await page.locator("#term-to").fill(to);
+      await button("Thêm cặp từ").click();
+      await button("Xem trước thay từ").click();
+      await button("Hủy xem trước").click();
+      await button("Xem trước thay từ").click();
+      await button("Áp dụng thay đổi").click();
+      await button("Hoàn tác định dạng").click();
+      check(await button("Lưu bản nháp").isDisabled());
+      const time=performance.now();
+      await button("Xem trước thay từ").press("Enter");
+      await button("Áp dụng thay đổi").press("Enter");
+      transformMs=Math.round(performance.now()-time);
+      check(await page.locator("textarea").inputValue()===expected.replace(/\r\n?/g,"\n") && idle===JSON.stringify(counts()));
+      await page.locator("textarea").press("Control+s");
+      await page.getByText("Đã lưu bản nháp",{exact:true}).waitFor();
+      if (fresh) {
+        await button("Xuất bản bản nháp").click();
+        await button("Xác nhận xuất bản").waitFor();
+        check(await button("Hoàn tác định dạng").isDisabled());
+        await button("Xác nhận xuất bản").click();
+        await page.getByText(/Đã xuất bản phiên bản/).waitFor();
+      }
+    });
+    formatted.close();
+    const reopenedFormat=await open(selection);
+    check(reopenedFormat.view.text===expected && reopenedFormat.view.version===1);
+    reopenedFormat.close();
+    if (fresh) {
+      const restore=await openEditorSession(formatServices,token,{...selection,draftId:randomUUID()});
+      const older=restore.view.choices.find(c=>c.historical);
+      check(restore.view.text===expected && older);
+      const permit=await restore.action(older.handle,"restore",null);
+      check(permit.state==="review" && (await restore.action(permit.challenge,"confirm",null)).state==="published");
+      restore.close();
+      const verify=await open({...selection,draftId:randomUUID()});
+      check(verify.view.text===original);
+      verify.close();
+    }
+    const delta=counts().map((n,i)=>n-(prior[i]??0));
+    check(delta[11]===1 && delta[15]===(fresh?2:0));
+    console.log(fresh?"FORMAT_FRESH_OK":"FORMAT_RESTORED_OK",JSON.stringify({
+      catalog:delta[0],admissions:delta.slice(1,4),sql:delta.slice(4,7),history:delta.slice(7,11),
+      drafts:delta.slice(11,15),publisher:delta.slice(15),bytes:Buffer.byteLength(expected),localCalls:0,
+      readyMs,transformMs,ms:Math.round(performance.now()-sessionStart),rssMaxKiB:process.resourceUsage().maxRSS}));
   } finally {
     await Promise.all([browser.close(),books.close(),history.close(),drafts.close()]);
     sql("DROP ROLE nk_draft_login,nk_reader,nk_history_login;");

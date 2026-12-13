@@ -13,7 +13,7 @@ const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }
 assert.ok(assets.length);
 for (const asset of assets) {
   const js = readFileSync(".next/static/" + asset, "utf8");
-  assert.ok(!/confirmPublication|studio-publish|private-studio|mountEditor|editorAction|nk_draft|NKDE|DRAFT_UNAVAILABLE|nk_history|inspect_revision|STUDIO_UNAVAILABLE|nk_book|Dấu trang|nk_progress|save-location|reader-options|Tùy chỉnh đọc|private-reading|Đang tải chương|nk_chapter_reader|nk_read_call|chapter_head|READER_UNAVAILABLE|nk_reader|nk_catalog_call|nk_organizer|LIST_UNAVAILABLE|private-shelf|INDEPENDENT_CAPTURE_OK|NK_TARGET_ADMIN|SENSITIVE_MARKER|Đêm trên biển|NKCE\/v1|KEY_CONFIG|__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+  assert.ok(!/studio-format|previewTransform|confirmPublication|studio-publish|private-studio|mountEditor|editorAction|nk_draft|NKDE|DRAFT_UNAVAILABLE|nk_history|inspect_revision|STUDIO_UNAVAILABLE|nk_book|Dấu trang|nk_progress|save-location|reader-options|Tùy chỉnh đọc|private-reading|Đang tải chương|nk_chapter_reader|nk_read_call|chapter_head|READER_UNAVAILABLE|nk_reader|nk_catalog_call|nk_organizer|LIST_UNAVAILABLE|private-shelf|INDEPENDENT_CAPTURE_OK|NK_TARGET_ADMIN|SENSITIVE_MARKER|Đêm trên biển|NKCE\/v1|KEY_CONFIG|__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
     "Server provider found in a browser chunk");
 }
 
@@ -83,8 +83,8 @@ try {
   assert.match(html, /Novel Library/);
   assert.match(html, /Novel Reader/);
   assert.match(html, /Phase 08 · Translation Studio/);
-  assert.match(html, /Đang thực hiện · 5\/8 mục/);
-  assert.match(html, /Đã nghiệm thu 7\/12 giai đoạn · 73\.5% theo trọng số lộ trình/);
+  assert.match(html, /Đang thực hiện · 6\/8 mục/);
+  assert.match(html, /Đã nghiệm thu 7\/12 giai đoạn · 75% theo trọng số lộ trình/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);

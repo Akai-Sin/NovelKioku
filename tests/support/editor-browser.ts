@@ -8,7 +8,7 @@ import { contrast, reflow, spacing } from "./accessibility.ts";
 const origin="https://editor.invalid/";
 const source=(name:string)=>readFileSync(new URL("../../src/"+name,import.meta.url),"utf8");
 const assets=new Map<string,[string,string]>();
-for (const name of ["app/_ui/private-studio.ts","modules/studio/editor.ts","shared/revision-values.ts"]) {
+for (const name of ["app/_ui/private-studio.ts","app/_ui/studio-format.ts","modules/studio/formatting.ts","modules/studio/editor.ts","shared/revision-values.ts"]) {
   assets.set(origin+name,["text/javascript",ts.transpileModule(source(name),{
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext},
   }).outputText]);
@@ -157,6 +157,7 @@ export async function syntheticEditor(browser:Browser) {
     assert.ok(late===1 && revoke===1 && await area.count()===0);
   },true);
   await publicationControls(browser);
+  await formattingControls(browser);
   console.log("EDITOR_BROWSER_OK");
 }
 
@@ -219,4 +220,82 @@ async function publicationControls(browser:Browser) {
   });
   assert.equal(confirmations,3);
   console.log("PUBLICATION_CONTROLS_OK");
+}
+
+
+async function formattingControls(browser:Browser) {
+  const text="\ufeffĐêm  🌙\r\nĐêm\r\n\n\nDòng a\u0306\u0301";
+  const display=text.replaceAll("\r\n","\n");
+  const view:EditorView={title:"Biển đêm",text,version:1,published:true,outdated:false,
+    handle:"edit",choices:[],publication:true};
+  const writes:string[]=[];
+  const replace="<img src=x>$&";
+  await editorPage(browser,view,async (handle,op,value)=>{
+    if (op==="close") return {state:"unavailable"};
+    if (value===null) throw new Error("UNEXPECTED_IO");
+    writes.push(value);
+    if (writes.length===1) return {state:"uncertain"};
+    if (writes.length===3) return {state:"conflict"};
+    return {state:"saved",handle,version:2};
+  },async page=>{
+    const area=page.locator("textarea");
+    const key=(name:string)=>page.getByRole("button",{name,exact:true});
+    const click=(name:string)=>key(name).dispatchEvent("click");
+    const apply="Áp dụng thay đổi",undo="Hoàn tác định dạng",preview="Xem trước thay từ";
+    await key("Công cụ tiếng Việt").press("Enter");
+    await click("Gộp khoảng trắng");
+    await page.getByText(/Cả chương · 1 thay đổi/).waitFor();
+    assert.ok(await key("Xuất bản bản nháp").isDisabled());
+    await click("Hủy xem trước");
+    assert.ok(await area.inputValue()===display);
+    await click("Giữ tối đa một dòng trống");
+    await click(apply);
+    assert.ok(await area.inputValue()===display.replace("\n\n\n","\n\n"));
+    await click(undo);
+    assert.ok(await area.inputValue()===display && await key("Lưu bản nháp").isDisabled());
+    await page.locator("#term-from").fill("Đêm");
+    await page.locator("#term-to").fill(replace);
+    await click("Thêm cặp từ");
+    await click(preview);
+    assert.equal(await page.locator("img").count(),0);
+    await page.getByText(/Cả chương · 2 thay đổi/).waitFor();
+    await contrast(page);
+    for (const width of [1440,768,320]) {
+      await page.setViewportSize({width,height:840});
+      await reflow(page);
+    }
+    await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+    await spacing(page);
+    await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+    await reflow(page);
+    await area.evaluate(el=>{
+      if (el instanceof HTMLTextAreaElement) el.setSelectionRange(1,4);
+    });
+    await page.locator(".format-sample").waitFor({state:"hidden"});
+    await click(preview);
+    await page.getByText(/Vùng chọn · 1 thay đổi/).waitFor();
+    await area.fill(display+"!");
+    assert.ok(await key(apply).isHidden() && await key(undo).isDisabled());
+    await click("Tự động lưu");
+    await click(preview);
+    await page.clock.fastForward(60000);
+    assert.equal(writes.length,0);
+    await key(apply).press("Enter");
+    assert.ok(await area.evaluate(el=>el===document.activeElement));
+    await page.clock.fastForward(4999);
+    assert.equal(writes.length,0);
+    await page.clock.fastForward(1);
+    await page.getByText(/Chưa rõ kết quả/).waitFor();
+    assert.ok(await key(undo).isDisabled());
+    await click("Đối soát lần lưu");
+    await page.getByText("Đã lưu bản nháp",{exact:true}).waitFor();
+    assert.ok(writes[0]===text.replaceAll("Đêm",()=>replace)+"!" && writes[1]===writes[0]);
+    await click(undo);
+    await area.press("Control+s");
+    await page.getByText(/Có bản mới hơn/).waitFor();
+    assert.ok(writes[2]===text+"!" && await key(preview).isDisabled());
+    await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+    assert.equal(await page.locator("option").count(),0);
+  },true);
+  console.log("STUDIO_FORMAT_BROWSER_OK");
 }

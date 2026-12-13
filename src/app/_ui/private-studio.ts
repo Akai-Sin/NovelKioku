@@ -1,3 +1,4 @@
+import { formatTools } from "./studio-format.ts";
 import { applyEdit, automaticBudget, idleMs, intervalMs, type EditorView, type EditorAction } from "../../modules/studio/editor.ts";
 import { boundedChapterByteLength } from "../../shared/revision-values.ts";
 
@@ -78,6 +79,12 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     limit:"Đã chạm giới hạn lưu. Nội dung mới vẫn ở đây.",
     error:"Chưa thể tạo nháp riêng. Hãy thử lại.",
   };
+  const tools=formatTools(panel,area,()=>exact,value=>{
+    exact=value; edited=performance.now(); render();
+  },()=>{
+    edited=performance.now();
+    render();
+  });
   function dirty() { return exact!==baseline; }
   function render() {
     clearTimeout(timer);
@@ -86,7 +93,9 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     const invalid=bytes===null;
     size.textContent=invalid?"Văn bản không hợp lệ hoặc vượt 2 MiB":bytes.toLocaleString("vi-VN")+" / 2.097.152 byte";
     area.setAttribute("aria-invalid",String(invalid));
-    const blocked=busy || reading || composing || !!challenge || complete;
+    const locked=busy || reading || composing || !!challenge || complete;
+    tools.lock(locked || !!pause || invalid,complete);
+    const blocked=locked || tools.reviewing();
     area.readOnly=!!challenge || complete || (busy && frozen===null);
     publish.disabled=blocked || dirty() || !view.version || !!pause;
     for (const button of restoreButtons) button.disabled=blocked || dirty() || !!pause;
@@ -97,7 +106,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
       return;
     }
     save.disabled=blocked || !!pause || invalid || !dirty();
-    auto.disabled=!!pause || !budget || !!challenge;
+    auto.disabled=!!pause || !budget || !!challenge || tools.reviewing();
     auto.setAttribute("aria-pressed",String(enabled));
     retry.hidden=pause!=="uncertain";
     retry.disabled=blocked;
@@ -113,7 +122,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     }
   }
   async function send(mode:"auto"|"save"|"retry") {
-    if (closed || busy || reading || composing || challenge || complete) return;
+    if (closed || busy || reading || composing || challenge || complete || tools.reviewing()) return;
     if (mode==="retry") {
       if (pause!=="uncertain" || frozen===null) return;
     } else {
@@ -146,6 +155,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     finally { busy=false; render(); }
   }
   area.oninput=()=>{
+    tools.edited();
     exact=applyEdit(exact,area.value,baseline??exact);
     edited=performance.now();
     render();
@@ -175,7 +185,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     finally { busy=false; render(); }
   };
   async function prepare(key:string,op:"prepare"|"restore") {
-    if (closed || busy || reading || composing || dirty() || pause || challenge || complete) return;
+    if (closed || busy || reading || composing || tools.reviewing() || dirty() || pause || challenge || complete) return;
     enabled=false; busy=true; area.readOnly=true; render();
     try {
       const result=await action(key,op,null);
@@ -227,7 +237,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   };
   for (const item of view.choices) {
     node("button",item.label,options).onclick=async()=>{
-      if (busy || closed || reading || challenge || complete) return;
+      if (busy || closed || reading || challenge || complete || tools.reviewing()) return;
       reading=true; render(); reference.textContent="Đang mở…";
       try {
         const result=await action(item.handle,"compare",null);
@@ -242,7 +252,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     }
   }
   function visibility() {
-    if (document.hidden) enabled=false;
+    if (document.hidden) {enabled=false;tools.invalidate();}
     render();
   }
   function warn(event:BeforeUnloadEvent) {
@@ -254,6 +264,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     document.removeEventListener("visibilitychange",visibility);
     window.removeEventListener("beforeunload",warn);
     window.removeEventListener("pagehide",close);
+    tools.dispose();
     exact=area.value=reference.textContent=view.text="";
     baseline=frozen=null;
     root.replaceChildren();

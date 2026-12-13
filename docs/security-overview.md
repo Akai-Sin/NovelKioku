@@ -92,3 +92,7 @@ The private editor uses the existing admitted catalog, immutable history and dra
 ### Studio publication
 
 The trusted host opts in by supplying the separate publisher to a private editor session. The browser receives no publisher, object key, provider credentials, source UUIDs or owner selection. Confirmation accepts only an opaque challenge and no text. Publication binds the admitted owner, exact source and expected head. A separate history read verifies the committed result. Publisher transactions use finite pool, queue, cancellation and statement deadlines. Existing grants, forced RLS, chapter then owner-capacity lock order and provider separation remain in force. No public route or schema change. See [08.6 replay and custody](phase-08-translation-studio.md).
+
+### Local Vietnamese formatting
+
+The isolated editor processes terms and previews in bounded session memory. No glossary data goes to storage, URLs, logs, public chunks, analytics, outside services or the archive. Only confirmed edits enter the normal working buffer and existing encrypted save protocol. Render samples and options as text. Recheck the exact text and selection on apply. Revoke local controls and clear the term map on disposal. These controls enforce neither linguistic classification nor physical memory erasure. See [08.7 limits](phase-08-translation-studio.md).

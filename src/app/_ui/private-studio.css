@@ -34,3 +34,14 @@
 .studio-publish p { margin:0 0 .75rem; }
 .studio-publish button { margin-block:.375rem; }
 .studio-publish button + button { margin-inline-start:.25rem; }
+
+.studio-format { margin:0; min-width:0; padding:.75rem; border:1px solid var(--nk-muted); border-radius:.75rem; }
+.studio-format legend { font-weight:700; max-width:100%; }
+.studio-format section { margin:.75rem 0 0; padding:0; gap:.625rem; border:0; }
+.studio-format :is(input,select) {
+  width:100%; min-width:0; min-height:44px; padding:.5rem; border:1px solid var(--nk-muted);
+  background:var(--nk-background); color:var(--nk-text); border-radius:.5rem; font:inherit;
+}
+.studio-format :is(pre,p) { margin:0; }
+.studio-format .format-sample { white-space:pre-wrap; background:var(--nk-background); padding:.75rem; }
+.studio-format [aria-live] { color:var(--nk-warning); }
