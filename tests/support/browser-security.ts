@@ -361,7 +361,8 @@ let alternate = false;
 let unavailable = false;
 const tokens = "synthetic-provider-secret";
 const payload = '<img src=x onerror="document.title=1"><script>document.title=2</script>javascript:alert(1)';
-const canonical = JSON.stringify({ id: "12345678-1234-4123-8123-123456789abc" });
+const chapterFixture = { id: "12345678-1234-4123-8123-123456789abc" };
+const canonical = JSON.stringify(chapterFixture);
 const challenges = new Map<string, string>();
 let origin = "";
 
@@ -499,7 +500,7 @@ async function exercise(browser: Browser, sibling: string) {
   for (const invalid of ["", fixed]) assert.equal((await post("/read", invalid)).status, 403);
   assert.equal((await post("/read", csrf, canonical, "PUT")).status, 403);
   assert.equal((await post("/read", csrf, canonical, "POST", "text/plain")).status, 403);
-  for (const body of ["{", "[]", '{"owner":1}', '{"id":"\\ud800"}', canonical.replace("}", ',"provider":"x"}'),
+  for (const body of ["{", "[]", '{"owner":1}', '{"id":"\\ud800"}', JSON.stringify({ ...chapterFixture, provider: "x" }),
     canonical + " ".repeat(1100)]) assert.equal((await post("/read", csrf, body)).status, 400);
   const hostile = await context.newPage();
   await hostile.goto(sibling);
