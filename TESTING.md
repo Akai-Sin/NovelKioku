@@ -144,3 +144,9 @@ Keep the existing Ubuntu rollback cycles and disposable stacks. Require CATALOG_
 ## Vietnamese interchange acceptance
 
 The existing Ubuntu Supabase gate runs a synthetic document through live isolated Auth, the catalog writer and reader and signed encrypted loopback. Require PORTABLE_PREFLIGHT_OK, PORTABLE_STOP_RESUME_OK, PORTABLE_SOURCE_OK, PORTABLE_RESTORE_OK, PORTABLE_CLEAN_OK and PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK. Compare exact bytes in memory, never log or upload the document. FD 3 passes only a tiny base64-encoded fixture through a non-exported shell variable. Base64 is readable. Do not enable shell tracing. Keep the old archive drill separate. The third blank CLI project gets the same synthetic owner ID and newly generated credentials and encryption keys. It receives no archive. The recovery target also resumes a pending imported chapter from restored authenticated ciphertext after the original history and read checks.
+
+## Phase 06.7 shelf
+
+Run the normal test and smoke commands. Projection tests cover malformed pages, session boundaries, stale results and limits. PRIVATE_SHELF_BROWSER_OK exercises a Chrome page intercepted in memory with exactly three local responses, no outbound data requests or browser storage, and budgets below 16 KiB JS and 8 KiB shelf CSS excluding shared styles. It checks keyboard navigation, accessible names and live status, contrast, reflow, spacing, forced colors, reduced motion, text-only titles, empty/error/retry and late results. This automation does not certify screen-reader speech.
+
+On Ubuntu the existing isolated Supabase gate opens the same UI over restored synthetic data with two records per page. PRIVATE_SHELF_LIVE_OK measures the admitted reader, including sparse navigation, and checks rejection before private SQL. PRIVATE_SHELF_EMPTY_OK verifies a clean identity before portable import. Never point these drills at a hosted project. No cover upload or delivery is enabled.

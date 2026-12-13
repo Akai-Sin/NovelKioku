@@ -71,3 +71,10 @@ test("independent recovery fails closed on damaged generations, lineage, budgets
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /INDEPENDENT_PREFLIGHT_OK/);
 });
+
+test("private shelf scopes opaque handles, validates ancestry, strips metadata and rejects stale results", () => {
+  const result = spawnSync(process.execPath, ["--conditions=react-server", "tests/support/shelf-cases.ts"],
+    { encoding:"utf8", timeout:15000 });
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/PRIVATE_SHELF_PROJECTION_OK/);
+});

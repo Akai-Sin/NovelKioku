@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { createCatalogWriter, createChapterServer, createPortableServer } from "../../src/infrastructure/server.ts";
+import { createLibrarySession, createCatalogWriter, createChapterServer, createPortableServer } from "../../src/infrastructure/server.ts";
 import { importVietnamese } from "../../src/infrastructure/postgres/portable.ts";
 import { digest, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
@@ -45,7 +45,7 @@ function open({ sql, auth, owner, encryption }:Stack) {
   const service = createPortableServer(config);
   const chapters = createChapterServer(config);
   const edits = createCatalogWriter(config);
-  return { service,chapters,edits,async close() {
+  return { service,chapters,edits,emptyShelf:(token:string)=>createLibrarySession(config,token),async close() {
     await Promise.all([service.close(),chapters.close(),edits.close()]);
     sql("DROP ROLE nk_server,nk_reader,nk_catalog_writer;");
   } };
@@ -141,6 +141,12 @@ export async function portableDrill(stack:Stack, mode:"source"|"restore"|"clean"
   try {
     if (mode==="source") await failures(stack,session);
     if (mode==="clean") {
+      const shelf=session.emptyShelf(token);
+      try {
+        const page=await shelf.load(null);
+        check(page?.kind==="novels" && !page.items.length && !page.next);
+        console.log("PRIVATE_SHELF_EMPTY_OK",JSON.stringify(shelf.usage()));
+      } finally { await shelf.close(); }
       check(input?.equals(finalBytes()));
       check(input);
       const result = await service.importVietnamese(token,input,review(input));

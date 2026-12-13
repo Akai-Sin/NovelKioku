@@ -95,3 +95,24 @@ export function createPortableServer(config: Parameters<typeof createChapterServ
     close: () => Promise.all([catalog.close(),edits.close(),chapters.close()]),
   };
 }
+
+import { presentation } from "./postgres/presentation.ts";
+
+// Private, per-session composition. No public route consumes this entry.
+export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6) {
+  const reader = createCatalogServer(config);
+  const view = presentation(async q => {
+    const result = await reader.read(token,q);
+    if (result && !("rows" in result)) throw new Error();
+    return result;
+  },config.admittedOwner,pageSize);
+  let closed = false;
+  return {
+    load(handle:string|null) {
+      if (closed) throw new Error("LIST_UNAVAILABLE");
+      return view.load(handle);
+    },
+    usage: () => ({ ...view.usage(), reader:reader.usage() }),
+    async close() { closed=true; view.reset(); await reader.close(); },
+  };
+}

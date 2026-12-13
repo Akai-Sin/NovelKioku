@@ -25,7 +25,7 @@ export async function reflow(page: Page) {
   assert.deepEqual(clipped,[]);
 }
 
-async function contrast(page: Page) {
+export async function contrast(page: Page) {
   const minima = await page.evaluate(() => {
     function luminance(color: string) {
       if (!color.startsWith("rgb(")) throw new Error("Check composited color " + color);

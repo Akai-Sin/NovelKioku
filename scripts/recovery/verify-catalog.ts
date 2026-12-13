@@ -1,3 +1,4 @@
+import { verifyShelf } from "./verify-shelf.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createCatalogServer } from "../../src/infrastructure/server.ts";
@@ -94,6 +95,7 @@ export async function verifyCatalog(auth: AuthConfig, token: string, owner: stri
     check(first && "rows" in first && first.rows.length === 50 && first.next?.after === 50);
     const tail = await read({ ...q, cursor: first.next });
     check(tail && "rows" in tail && tail.rows.length === 2 && !tail.next && tail.rows[1]?.title === "Đêm 🌙");
+    await verifyShelf({auth,admittedOwner:owner,reader},token,restored);
     target(`UPDATE novelkioku_private.chapters SET title=repeat(chr(1),512),
       source_ref=repeat(chr(1),2046)||lpad(position::text,2,'0')
       WHERE owner_id='${owner}' AND novel_id='${batch}';`);
