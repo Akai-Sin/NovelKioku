@@ -136,6 +136,7 @@ export function createChapterServer(config: {
   const content = createR2Content(config.bucket);
   const sql = createPool(config.database);
   const { scope,path,verify,load }=envelopeReader(keys,content);
+  let admissions=0, calls=0;
   function reference(row: Row) {
     if (row.conflict) throw new Error("REVISION_CONFLICT");
     if (!row.digest) throw new Error("INVALID_STORAGE_METADATA");
@@ -148,9 +149,11 @@ export function createChapterServer(config: {
       if (row && limit !== undefined && row.bytes > limit + overhead) throw new Error("PORTABLE_CONTENT_LIMIT");
       return row ? (await load(row)).text : null;
     },
-    async publish(token: string, chapter: string, expected: string | null, text: string, requestId: string) {
+    async publish(token: string, chapter: string, expected: string | null, text: string, requestId: string, boundOwner?:string) {
+      admissions++;
       const owner = await admit(token);
-      const store = cipherStore(sql, owner, chapter);
+      if (boundOwner!==undefined && owner!==boundOwner) throw new Error("ACCESS_DENIED");
+      const store = cipherStore(sql, owner, chapter,()=>{calls++;});
       const fingerprint = await keys.fingerprint(keys.mac, owner, chapter, requestId, expected, text);
       const row = await store.reserve({ request_id: requestId, parent: expected, bytes: encode(text).length + overhead,
         kek: keys.kek, mac: keys.mac, fingerprint });
@@ -163,6 +166,7 @@ export function createChapterServer(config: {
       if (winner.text !== text) throw new Error("CONTENT_MISMATCH");
       return reference(await store.finish(row, winner.hash));
     },
+    publicationUsage:()=>({admissions,calls,objects:content.usage()}),
     usage: () => content.usage(),
     async close() {
       content.close();
@@ -267,7 +271,7 @@ export function createDraftServer(config:Parameters<typeof createChapterServer>[
       return admitted(q,token,async scope=>{
         const row=await store.run("read",{...scope,draftId:q.draftId,requestId:q.requestId});
         if (typeof row==="string") return {state:row};
-        if (row.state==="saved") return {state:"saved",snapshot:await snapshot(scope,row),reservedAt:row.reserved_at};
+        if (row.state==="saved") return {state:"saved",savedRequestId:row.request_id,snapshot:await snapshot(scope,row),reservedAt:row.reserved_at};
         if (row.state==="conflict" || row.state==="pending") {
           const {text}=await load(row);
           return {state:row.state,text,baseRevision:row.base,expectedVersion:row.expected};
@@ -324,11 +328,13 @@ import type { DraftSave } from "../modules/studio/contracts.ts";
 
 // Trusted caller owns the provider lifetimes and the bounded draft/attempt references.
 // Only view and action cross the isolated presentation boundary.
-export async function openEditorSession(services:{
+type StudioServices={
+  publisher?:Pick<ReturnType<typeof createChapterServer>,"publish">;
   catalog:Pick<ReturnType<typeof createCatalogServer>,"read">;
   history:Pick<ReturnType<typeof createStudioHistory>,"page"|"read">;
   drafts:Pick<ReturnType<typeof createDraftServer>,"read"|"save">;
-},token:string,selection:unknown) {
+};
+export async function openEditorSession(services:StudioServices,token:string,selection:unknown) {
   const {novelId,volumeId,chapterId,draftId,requestId}=parseDraftRead(selection);
   const scope={novelId,volumeId,chapterId};
   const {catalog,history,drafts}=services;
@@ -352,10 +358,10 @@ export async function openEditorSession(services:{
   const outdated=!!current.snapshot && current.snapshot.baseRevision!==baseRevision;
   const opaque=()=>String(crypto.randomUUID());
   const choices=new Map<string,string|null>();
-  const list=page.rows.map(row=>{
+  const list:EditorView["choices"]=page.rows.map(row=>{
     const handle=opaque();
     choices.set(handle,row.revisionId);
-    return {handle,label:"Bản xuất bản "+row.sequence};
+    return {handle,label:"Bản xuất bản "+row.sequence,historical:row.revisionId!==baseRevision};
   });
   if (requestId) {
     const handle=opaque();
@@ -363,20 +369,69 @@ export async function openEditorSession(services:{
     list.push({handle,label:"Lần lưu cần đối chiếu"});
   }
   let handle=opaque(),closed=false,busy=false,blocked=outdated,remaining=automaticBudget,last=-Infinity;
-  let lastRequest=requestId;
+  let lastRequest=requestId,savedRequest=current.savedRequestId;
+  let head=page.rows[0]?.sequence??0;
+  let review:{plan:PublicationPlan;challenge:string}|null=null;
+  let recovery:PublicationTicket|null=null;
+  let delivered:{challenge:string;sequence:number}|null=null;
   let frozen:DraftSave|null=null;
   let acknowledged:{handle:string;text:string;reply:EditorReply}|null=null;
-  const view:EditorView={title:book.title,text:baseline,version,published:!!baseRevision,outdated,handle,choices:list};
+  const view:EditorView={title:book.title,text:baseline,version,published:!!baseRevision,outdated,handle,choices:list,publication:!!services.publisher};
   const unavailable:EditorReply={state:"unavailable"};
-  const close=()=>{closed=true; choices.clear(); frozen=null; acknowledged=null; baseline=null;};
+  const close=()=>{closed=true; review=null; delivered=null; choices.clear(); frozen=null; acknowledged=null; baseline=null;};
   const action:EditorAction=async (key,op,text)=>{
     if (closed) return unavailable;
     if (op==="close" && text===null && (key===handle || key===acknowledged?.handle)) {
       close(); return unavailable;
     }
+    if (delivered) return op==="confirm" && key===delivered.challenge && text===null?
+      {state:"published",sequence:delivered.sequence}:unavailable;
     if (busy) return unavailable;
     busy=true;
     try {
+      if (review) {
+        if (text!==null || key!==review.challenge) return unavailable;
+        if (op==="cancel" && !recovery) {review=null;return {state:"cancelled"};}
+        if (op!=="confirm") return unavailable;
+        const {plan}=review;
+        let reply:EditorReply;
+        if (recovery) reply=await reconcilePublication(services,token,recovery);
+        else {
+          try {
+            const body=await verifiedSource(services,token,plan,true);
+            if (closed) return unavailable;
+            recovery=issuePublication(plan);
+            reply=await commitPublication(services,token,recovery,body);
+          } catch (error) {
+            reply={state:error instanceof Error && error.message==="STALE_DRAFT"?"staleDraft":"sourceError"};
+          }
+        }
+        if (closed) return unavailable;
+        if (reply.state==="published") {
+          delivered={challenge:key,sequence:reply.sequence};
+          choices.clear(); baseline=null; acknowledged=null;
+        }
+        if (reply.state!=="publicationUnknown") {review=null;recovery=null;}
+        return reply;
+      }
+      if (op==="prepare" || op==="restore") {
+        if (!services.publisher || text!==null || frozen || blocked) return unavailable;
+        let source:PublicationSource,label:string;
+        if (op==="prepare") {
+          if (key!==handle || !savedRequest || !version) return unavailable;
+          source={kind:"draft",draftId:active,requestId:savedRequest,version};
+          label="Bản nháp "+version;
+        } else {
+          const id=choices.get(key);
+          const chosen=page.rows.find(r=>r.revisionId===id);
+          if (!chosen || chosen.sequence>=head || chosen.revisionId===baseRevision) return unavailable;
+          source={kind:"history",revisionId:chosen.revisionId,sequence:chosen.sequence};
+          label="Bản lịch sử "+chosen.sequence;
+        }
+        const challenge=opaque();
+        review={challenge,plan:{scope,ownerId:page.ownerId,expected:baseRevision,source,head}};
+        return {state:"review",challenge,head,source:label};
+      }
       if (op==="compare" && text===null) {
         const revisionId=choices.get(key);
         if (revisionId===undefined) return unavailable;
@@ -392,6 +447,7 @@ export async function openEditorSession(services:{
         const latest=await history.page(token,{...scope,before:null,pageSize:1});
         if (closed || latest.state!=="available") return unavailable;
         baseRevision=latest.rows[0]?.revisionId??null;
+        head=latest.rows[0]?.sequence??0; savedRequest=undefined;
         active=opaque(); lastRequest=null; version=0; blocked=false; baseline=null; acknowledged=null; handle=opaque();
         return {state:"fork",handle};
       }
@@ -414,6 +470,7 @@ export async function openEditorSession(services:{
       if (closed) return unavailable;
       if (result.state==="saved" || result.state==="unchanged") {
         if (result.version!==version+(result.state==="saved"?1:0)) return {state:"uncertain"};
+        if (result.state==="saved") savedRequest=frozen.requestId;
         version=result.version; baseline=text; frozen=null; handle=opaque();
         const reply:EditorReply={state:result.state,version,handle};
         acknowledged={handle:key,text,reply};
@@ -431,5 +488,71 @@ export async function openEditorSession(services:{
     } catch { return frozen && !closed?{state:"uncertain"}:unavailable; }
     finally { busy=false; }
   };
-  return {view,action,close,identity:()=>closed?null:{...scope,draftId:active,requestId:lastRequest}};
+  return {view,action,close,recovery:()=>recovery,identity:()=>closed?null:{...scope,draftId:active,requestId:lastRequest}};
+}
+
+
+type PublicationSource=
+  | {kind:"draft";draftId:string;requestId:string;version:number}
+  | {kind:"history";revisionId:string;sequence:number};
+type PublicationPlan={
+  scope:StudioSelection; ownerId:string; source:PublicationSource; expected:string|null; head:number;
+};
+type PublicationTicket=Readonly<PublicationPlan & {ticket:string}>;
+const issued=new WeakSet<PublicationTicket>();
+const running=new WeakSet<PublicationTicket>();
+
+// Kept by the trusted host only. No body, bearer or provider key is part of the ticket.
+function issuePublication(plan:PublicationPlan) {
+  const scope=Object.freeze({...plan.scope}),source=Object.freeze({...plan.source});
+  const ticket="studio-"+digest(Buffer.from(JSON.stringify([crypto.randomUUID(),plan.ownerId,scope,source,plan.expected])));
+  const ref=Object.freeze({...plan,scope,source,ticket});
+  issued.add(ref);
+  return ref;
+}
+
+async function verifiedSource(services:StudioServices,token:string,plan:PublicationPlan,latest:boolean) {
+  const {scope,ownerId,source,expected}=plan;
+  if (source.kind==="history") {
+    const row=await services.history.read(token,{...scope,revisionId:source.revisionId});
+    if (row.state!=="committed" || row.ownerId!==ownerId || row.revision.sequence!==source.sequence ||
+      source.sequence>=plan.head || source.revisionId===expected) throw new Error("SOURCE");
+    return row.text;
+  }
+  const row=await services.drafts.read(token,{...scope,draftId:source.draftId,requestId:latest?null:source.requestId});
+  if (row.state!=="saved" || !row.snapshot || row.snapshot.ownerId!==ownerId ||
+    row.snapshot.baseRevision!==expected) throw new Error("SOURCE");
+  if (row.savedRequestId!==source.requestId || row.snapshot.version!==source.version) throw new Error("STALE_DRAFT");
+  return row.snapshot.text;
+}
+
+async function commitPublication(services:StudioServices,token:string,ref:PublicationTicket,text:string):Promise<EditorReply> {
+  if (!services.publisher || running.has(ref)) return {state:"publicationUnknown"};
+  running.add(ref);
+  try {
+    const result=await services.publisher.publish(token,ref.scope.chapterId,ref.expected,text,ref.ticket,ref.ownerId);
+    const row=await services.history.read(token,{...ref.scope,revisionId:result.id});
+    if (row.state!=="committed" || row.ownerId!==ref.ownerId || row.revision.parent!==ref.expected ||
+      row.revision.sequence!==ref.head+1 || row.text!==text || row.revision.byteLength+overhead!==result.byteLength ||
+      (ref.source.kind==="history" && row.revision.revisionId===ref.source.revisionId))
+      return {state:"publicationUnknown"};
+    return {state:"published",sequence:row.revision.sequence};
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message==="CAPACITY") return {state:"limit"};
+      if (error.message==="REVISION_CONFLICT") return {state:"outdated"};
+      if (error.message==="IDEMPOTENCY_MISMATCH") return {state:"mismatch"};
+    }
+    return {state:"publicationUnknown"};
+  } finally { running.delete(ref); }
+}
+
+// A retry intentionally skips current-head/current-draft preflight. The immutable
+// request may already be committed, with newer publications above it.
+export async function reconcilePublication(services:StudioServices,token:string,ref:PublicationTicket):Promise<EditorReply> {
+  if (!issued.has(ref) || !services.publisher) return {state:"unavailable"};
+  try {
+    const text=await verifiedSource(services,token,ref,false);
+    return await commitPublication(services,token,ref,text);
+  } catch { return {state:"publicationUnknown"}; }
 }

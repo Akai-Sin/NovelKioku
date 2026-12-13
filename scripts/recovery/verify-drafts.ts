@@ -1,3 +1,4 @@
+import {stressPublication} from "./verify-publication.ts";
 import {verifyEditor} from "./verify-editor.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -196,9 +197,7 @@ export async function stressDrafts(settings:Settings,token:string,bucket:Bucket)
         const used=service.usage().objects.getAttempts-attempts;
         check(used>=1 && used<=3);
       }
-      check((await submit(21)).state==="saved");
-      const calls=bucket.calls.length;
-      check((await submit(22)).state==="limit" && bucket.calls.length===calls);
+      await stressPublication(settings,token,service,writer,bucket,{...scope,draftId:id(20)},large);
     });
     await verifyEditor(settings,token,catalog,{writer,bucket});
   } finally { await writer.close(); interchange("DROP ROLE nk_server;"); }

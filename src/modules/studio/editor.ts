@@ -1,13 +1,17 @@
 export type EditorView={
   title:string; text:string; version:number; published:boolean; outdated:boolean;
-  handle:string; choices:{handle:string; label:string}[];
+  publication?:boolean;
+  handle:string; choices:{handle:string; label:string; historical?:boolean}[];
 };
 export type EditorReply=
   | {state:"saved"|"unchanged";version:number;handle:string}
   | {state:"reference";text:string}
+  | {state:"review";challenge:string;source:string;head:number}
+  | {state:"published";sequence:number}
+  | {state:"cancelled"|"sourceError"|"staleDraft"|"publicationUnknown"}
   | {state:"fork";handle:string}
   | {state:"conflict"|"retained"|"outdated"|"limit"|"mismatch"|"uncertain"|"unavailable"};
-export type EditorAction=(handle:string,op:"save"|"auto"|"compare"|"fork"|"close",text:string|null)=>Promise<EditorReply>;
+export type EditorAction=(handle:string,op:"save"|"auto"|"compare"|"fork"|"close"|"prepare"|"restore"|"confirm"|"cancel",text:string|null)=>Promise<EditorReply>;
 export const idleMs=5000, intervalMs=30000, automaticBudget=3;
 
 export function displayText(text:string) { return text.replace(/\r\n?/g,"\n"); }

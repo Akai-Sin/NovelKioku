@@ -30,3 +30,7 @@
   .private-studio :focus-visible { outline-color:Highlight; }
   .private-studio [aria-pressed=true] { border:3px double Highlight; }
 }
+.private-studio .studio-publish { margin:0; border-color:var(--nk-secondary); }
+.studio-publish p { margin:0 0 .75rem; }
+.studio-publish button { margin-block:.375rem; }
+.studio-publish button + button { margin-inline-start:.25rem; }

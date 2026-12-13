@@ -88,3 +88,7 @@ The admitted server validates the exact request before Auth and binds owner to c
 ### Isolated Studio presentation
 
 The private editor uses the existing admitted catalog, immutable history and draft capabilities behind session-local handles. The trusted host supplies exact references and must call close before switching identities or releasing providers. It may retain the current draft and request reference on the trusted side. No public endpoint or new database authority is enabled. A revoked action cannot start another request. Late responses cannot repopulate the disposed view. Submitted writes can settle after logout. The test surface uses a blocked service worker, private no-store responses, same-origin test assets under CSP and memory-only text. See [08.5 lifecycle and residual risks](phase-08-translation-studio.md).
+
+### Studio publication
+
+The trusted host opts in by supplying the separate publisher to a private editor session. The browser receives no publisher, object key, provider credentials, source UUIDs or owner selection. Confirmation accepts only an opaque challenge and no text. Publication binds the admitted owner, exact source and expected head. A separate history read verifies the committed result. Publisher transactions use finite pool, queue, cancellation and statement deadlines. Existing grants, forced RLS, chapter then owner-capacity lock order and provider separation remain in force. No public route or schema change. See [08.6 replay and custody](phase-08-translation-studio.md).

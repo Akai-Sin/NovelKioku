@@ -156,5 +156,67 @@ export async function syntheticEditor(browser:Browser) {
     await page.clock.fastForward(61000);
     assert.ok(late===1 && revoke===1 && await area.count()===0);
   },true);
+  await publicationControls(browser);
   console.log("EDITOR_BROWSER_OK");
+}
+
+async function publicationControls(browser:Browser) {
+  const view:EditorView={title:"Tháng tám",text:"Bản đã lưu",version:2,published:true,outdated:false,
+    publication:true,handle:"edit",choices:[{handle:"old",label:"Bản xuất bản 1",historical:true}]};
+  let confirmations=0;
+  const release=Promise.withResolvers<void>(),started=Promise.withResolvers<void>();
+  const act:EditorAction=async (key,op)=>{
+    if (op==="prepare" || op==="restore")
+      return {state:"review",head:2,source:op==="prepare"?"Bản nháp 2":"Bản lịch sử 1",challenge:"review"};
+    if (op==="cancel") return {state:"cancelled"};
+    if (op==="confirm" && key==="review") {
+      confirmations++;
+      if (confirmations===1) return {state:"publicationUnknown"};
+      if (confirmations===3) {started.resolve(); await release.promise;}
+      return {state:"published",sequence:3};
+    }
+    return {state:"unavailable"};
+  };
+  await editorPage(browser,view,act,async page=>{
+    const area=page.locator("textarea");
+    const publish=page.getByRole("button",{name:"Xuất bản bản nháp"});
+    await area.fill("Sửa tiếp");
+    assert.ok(await publish.isDisabled());
+    await area.fill(view.text);
+    await publish.press("Enter");
+    const cancel=page.getByRole("button",{name:"Hủy",exact:true});
+    await cancel.waitFor();
+    assert.ok(await cancel.evaluate(el=>el===document.activeElement));
+    assert.ok(!await area.isEditable());
+    await cancel.press("Enter");
+    await page.waitForSelector("textarea:focus");
+    await page.locator("summary").click();
+    await page.getByRole("button",{name:/Khôi phục thành bản mới/}).click();
+    await page.getByText(/Bản lịch sử 1 →/).waitFor();
+    for(const width of [1440,768,320]) {
+      await page.setViewportSize({width,height:860});
+      await reflow(page);
+    }
+    await contrast(page);
+    await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+    await spacing(page);
+    await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+    await reflow(page);
+    await page.getByText("Xác nhận xuất bản",{exact:true}).press("Enter");
+    await page.getByText("Đối soát xuất bản",{exact:true}).waitFor();
+    assert.ok(await cancel.isDisabled());
+    await page.keyboard.press("Enter");
+    await page.getByText(/Đã xuất bản phiên bản 3/).waitFor();
+    assert.ok(!await area.isEditable() && await page.getByRole("status").evaluate(el=>el===document.activeElement));
+  });
+  await editorPage(browser,view,act,async page=>{
+    await page.getByText("Xuất bản bản nháp",{exact:true}).click();
+    await page.getByText("Xác nhận xuất bản",{exact:true}).click();
+    await started.promise;
+    await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+    release.resolve();
+    assert.equal(await page.locator("main *").count(),0);
+  });
+  assert.equal(confirmations,3);
+  console.log("PUBLICATION_CONTROLS_OK");
 }

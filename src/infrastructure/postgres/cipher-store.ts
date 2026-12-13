@@ -30,7 +30,7 @@ export function validCipherRecord(row: unknown, owner: string, chapter: string):
     (r.digest === null || (!r.conflict && hex(r.digest)));
 }
 
-export function cipherStore(sql: ReturnType<typeof createPool>, owner: string, chapter: string) {
+export function cipherStore(sql: ReturnType<typeof createPool>, owner: string, chapter: string, count?:()=>void) {
   if (!isRevisionId(owner) || !isRevisionId(chapter)) throw new Error("ACCESS_DENIED");
   async function execute(op: "head" | "reserve" | "finish", item?: Input, checksum?: string) {
     try {
@@ -42,6 +42,7 @@ export function cipherStore(sql: ReturnType<typeof createPool>, owner: string, c
           set_config('novelkioku.verified_owner', ${owner}, true) as owner`;
         if (login?.login !== "nk_server" || login.role !== "nk_publisher" || login.owner !== owner)
           throw new Error("ACCESS_DENIED");
+        count?.();
         const rows = await tx`select nk_cipher.publish(${op}::text,${chapter}::uuid,${item?.request_id ?? null}::text,
           ${item?.parent ?? null}::uuid,${item?.bytes ?? null}::integer,${item?.kek ?? null}::bigint,
           ${item?.mac ?? null}::bigint,${item?.fingerprint ?? null}::text,${checksum ?? null}::text) as value`;
@@ -55,7 +56,7 @@ export function cipherStore(sql: ReturnType<typeof createPool>, owner: string, c
       return result.row;
     } catch (error) {
       if (error instanceof Error && "code" in error && error.code === "P0001" &&
-        ["CHAPTER_NOT_FOUND", "REVISION_CONFLICT", "IDEMPOTENCY_MISMATCH"].includes(error.message))
+        ["CAPACITY", "CHAPTER_NOT_FOUND", "REVISION_CONFLICT", "IDEMPOTENCY_MISMATCH"].includes(error.message))
         throw new Error(error.message);
       throw new Error("METADATA_UNAVAILABLE");
     }

@@ -200,3 +200,7 @@ The existing disposable Ubuntu gate checks migration 11, replay, generated types
 ## Phase 08.5 isolated editor
 
 The normal browser smoke loads private Studio assets only through Playwright interception. EDITOR_BROWSER_OK exercises keyboard and focus, inert markup, contrast, 44px controls, 320/768/1440 layouts, doubled text, forced colors and reduced motion, debounce, throttling, late edits, lost acknowledgements, pause, budget and teardown. The isolated Ubuntu gate adds EDITOR_RESTORED_OK on authenticated v4 recovery and EDITOR_FRESH_OK on the separate portable generation after stress. Counters are specific to the editor providers. Timings include test page startup. Clock advancement is synthetic. Physical mobile and manual assistive technology testing remain outside these checks.
+
+## Phase 08.6 publication checks
+
+Browser smoke verifies explicit review, cancel, dirty blocking, keyboard focus, reflow, lost acknowledgements and teardown. The source generation publishes exact saved text, rotates keys, reconciles and restores an empty historical revision as a new head. The clean target compares both returned editions and old locators. The separate portable stack tests the first publication, competing head, same-text restore, readback failures, bounded 2 MiB publication and capacity refusal. PUBLICATION_MAX_OK lists admissions and SQL in publisher/draft/history order. Each object vector is PUT attempts, GET attempts, offered bytes and received bytes. No live cloud resources.

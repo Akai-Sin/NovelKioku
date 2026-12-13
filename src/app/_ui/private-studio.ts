@@ -35,7 +35,20 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   const auto=node("button","Tự động lưu",controls);
   const retry=node("button","Đối soát lần lưu",controls);
   const fork=node("button","Tạo nháp riêng",controls);
+  const publish=node("button","Xuất bản bản nháp",controls);
+  publish.hidden=!view.publication;
+  const review=node("section","",panel);
+  review.className="studio-publish";
+  review.hidden=true;
+  const question=node("p","",review);
+  question.id="publication-question";
+  const confirmButton=node("button","Xác nhận xuất bản",review);
+  confirmButton.setAttribute("aria-describedby",question.id);
+  const cancel=node("button","Hủy",review);
+  const restoreButtons:HTMLButtonElement[]=[];
+  let challenge="",complete=false;
   const status=node("p","",panel);
+  status.tabIndex=-1;
   status.setAttribute("role","status");
   status.setAttribute("aria-live","polite");
   const note=node("small","",panel);
@@ -52,6 +65,11 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   let frozen:string|null=null;
   let pause=view.outdated?"outdated":"";
   const messages:Record<string,string>={
+    headChanged:"Chương đã thay đổi. Hãy đóng và mở lại để kiểm tra.",
+    publicationLimit:"Không đủ dung lượng xuất bản. Bản nguồn vẫn được giữ.",
+    publicationUnknown:"Chưa rõ kết quả xuất bản. Chỉ đối soát yêu cầu này.",
+    staleDraft:"Có bản nháp mới hơn. Hãy đóng và mở lại để kiểm tra.",
+    sourceError:"Không xác minh được bản nguồn. Hãy đóng và mở lại.",
     uncertain:"Chưa rõ kết quả. Đối soát lần lưu trước khi lưu tiếp.",
     conflict:"Có bản mới hơn. Nội dung của bạn vẫn ở đây, chưa được lưu.",
     retained:"Xung đột. Hệ thống đã giữ bản gửi riêng, chưa thay bản nháp chính.",
@@ -68,9 +86,18 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     const invalid=bytes===null;
     size.textContent=invalid?"Văn bản không hợp lệ hoặc vượt 2 MiB":bytes.toLocaleString("vi-VN")+" / 2.097.152 byte";
     area.setAttribute("aria-invalid",String(invalid));
-    const blocked=busy || reading || composing;
+    const blocked=busy || reading || composing || !!challenge || complete;
+    area.readOnly=!!challenge || complete || (busy && frozen===null);
+    publish.disabled=blocked || dirty() || !view.version || !!pause;
+    for (const button of restoreButtons) button.disabled=blocked || dirty() || !!pause;
+    confirmButton.disabled=busy;
+    cancel.disabled=busy || pause==="publicationUnknown";
+    if (complete) {
+      controls.hidden=compare.hidden=review.hidden=true;
+      return;
+    }
     save.disabled=blocked || !!pause || invalid || !dirty();
-    auto.disabled=!!pause || !budget;
+    auto.disabled=!!pause || !budget || !!challenge;
     auto.setAttribute("aria-pressed",String(enabled));
     retry.hidden=pause!=="uncertain";
     retry.disabled=blocked;
@@ -86,7 +113,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     }
   }
   async function send(mode:"auto"|"save"|"retry") {
-    if (closed || busy || reading || composing) return;
+    if (closed || busy || reading || composing || challenge || complete) return;
     if (mode==="retry") {
       if (pause!=="uncertain" || frozen===null) return;
     } else {
@@ -147,9 +174,60 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     } catch { pause="error"; }
     finally { busy=false; render(); }
   };
+  async function prepare(key:string,op:"prepare"|"restore") {
+    if (closed || busy || reading || composing || dirty() || pause || challenge || complete) return;
+    enabled=false; busy=true; area.readOnly=true; render();
+    try {
+      const result=await action(key,op,null);
+      if (closed) return;
+      if (result.state!=="review") throw new Error();
+      challenge=result.challenge;
+      const parent=result.head?"bản hiện tại "+result.head:"chương chưa xuất bản";
+      question.textContent=result.source+" → phiên bản mới từ "+parent+
+        ". Giữ nguyên lịch sử và bản nháp. Lần lưu sau khi kiểm tra không đổi nguồn đã chọn.";
+      review.hidden=false;
+    } catch { pause="sourceError"; }
+    finally {
+      busy=false; render();
+      if (!closed) (challenge?cancel:status).focus();
+    }
+  }
+  publish.onclick=()=>void prepare(handle,"prepare");
+  cancel.onclick=async()=>{
+    if (busy || closed || !challenge || pause==="publicationUnknown") return;
+    busy=true; render();
+    try {
+      const reply=await action(challenge,"cancel",null);
+      if (reply.state!=="cancelled") throw new Error();
+    } catch { pause="sourceError"; }
+    finally { busy=false; challenge=""; review.hidden=true; render(); if (!closed) area.focus(); }
+  };
+  confirmButton.onclick=async()=>{
+    if (busy || closed || !challenge || complete) return;
+    enabled=false; busy=true; render();
+    try {
+      const reply=await action(challenge,"confirm",null);
+      if (closed) return;
+      if (reply.state==="published") {
+        complete=true; challenge=""; pause="";
+        status.textContent="Đã xuất bản phiên bản "+reply.sequence+". Đóng và mở lại để xem chương hiện tại.";
+      } else if (["outdated","limit","mismatch","sourceError","staleDraft"].includes(reply.state)) {
+        challenge=""; review.hidden=true; pause=reply.state;
+        if (pause==="outdated") pause="headChanged";
+        if (pause==="limit") pause="publicationLimit";
+      } else pause="publicationUnknown";
+    } catch { if (!closed) pause="publicationUnknown"; }
+    finally {
+      busy=false; render();
+      if (!closed && challenge) {
+        confirmButton.textContent="Đối soát xuất bản";
+        confirmButton.focus();
+      } else if (!closed) status.focus();
+    }
+  };
   for (const item of view.choices) {
     node("button",item.label,options).onclick=async()=>{
-      if (busy || closed || reading) return;
+      if (busy || closed || reading || challenge || complete) return;
       reading=true; render(); reference.textContent="Đang mở…";
       try {
         const result=await action(item.handle,"compare",null);
@@ -157,13 +235,18 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
       } catch { if (!closed) reference.textContent="Không thể mở"; }
       finally { reading=false; render(); }
     };
+    if (view.publication && item.historical) {
+      const restore=node("button","Khôi phục thành bản mới · "+item.label,options);
+      restore.onclick=()=>void prepare(item.handle,"restore");
+      restoreButtons.push(restore);
+    }
   }
   function visibility() {
     if (document.hidden) enabled=false;
     render();
   }
   function warn(event:BeforeUnloadEvent) {
-    if (!closed && (dirty() || busy || frozen!==null)) {event.preventDefault(); event.returnValue=true;}
+    if (!closed && (dirty() || busy || frozen!==null || !!challenge)) {event.preventDefault(); event.returnValue=true;}
   }
   function close() {
     if (closed) return;
@@ -177,7 +260,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     void action(handle,"close",null).catch(()=>undefined);
   }
   leave.onclick=()=>{
-    if ((!dirty() && !busy && frozen===null) || confirm("Bỏ thay đổi chưa lưu? Lần lưu đang xử lý vẫn có thể hoàn tất.")) close();
+    if ((!dirty() && !busy && frozen===null && !challenge) || confirm("Bỏ thay đổi chưa lưu? Lần lưu đang xử lý vẫn có thể hoàn tất.")) close();
   };
   document.addEventListener("visibilitychange",visibility);
   window.addEventListener("beforeunload",warn);

@@ -1,3 +1,4 @@
+import {restoredPublications} from "./verify-publication.ts";
 import { restoreDrafts } from "./verify-drafts.ts";
 import { restoredRead } from "./verify-reader.ts";
 import { normalize } from "./operator.ts";
@@ -65,14 +66,16 @@ try {
   stage(owner,catalog);
   const recovered=snapshot(target,owner);
   check(canonical(recovered) === canonical(catalog));
+  const studio=catalog.requests.some(r=>r.request_id.startsWith("studio-"));
+  if (studio) await restoredPublications({auth,admittedOwner:owner,encryption:config},token,catalog,bucket);
   if(legacy.bookmarks) {
     check(recovered.bookmarks?.length===3 && recovered.bookmarks.filter(b=>
-      b.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===b.chapter_id)]).length===1);
+      b.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===b.chapter_id)]).length===(studio?2:1));
     console.log("BOOKMARK_RESTORED_EXACT_OK");
   }
   if (recoveredArchive.catalog.progress) {
     const older=recovered.progress?.filter(p=>p.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===p.chapter_id)]);
-    check(older?.length===1 && recovered.progress?.length===3);
+    check(older?.length===(studio?2:1) && recovered.progress?.length===3);
     console.log("PROGRESS_RESTORED_EXACT_OK");
   }
   const pending=verifyPortableHistory(recovered,false);
