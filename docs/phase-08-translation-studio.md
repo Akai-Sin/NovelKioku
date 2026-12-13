@@ -113,3 +113,17 @@ A nonempty textarea selection restricts the operation. Otherwise the scope is th
 | Applied text | One previous buffer for undo. Only the exact working text proceeds to existing encrypted draft save. | Save requires acknowledgement. Publication remains separately confirmed. |
 
 Review pauses the existing automatic timer. Applying or dismissing a preview restarts the idle window without replenishing the three-attempt budget or shortening the 30-second interval. Formatting is blocked during saves, uncertainty, conflicts, comparisons and publication review. Terms and previews never go to a provider. Session teardown cannot guarantee memory erasure. Durable terminology storage would need separate authorization, encrypted recovery and access design.
+
+## 08.8 integration evidence map
+
+| Checkpoint | Verification in the normal suite |
+| --- | --- |
+| 08.1 | Admission before private reads, separate reader/history/draft/publisher roles, denial and pool reset in verify-reader, verify-history and verify-drafts. Phase 04 admission and custody constraints still apply. |
+| 08.2 | Studio contract and editor tests reject invalid shapes, stale bases and unsafe scalar boundaries. Empty and exact 2 MiB limits are exercised separately. |
+| 08.3 | History pagination, unavailable attempts and verified selected bodies in verify-history and verify-reader. The new publication chain keeps progress and bookmarks attached to earlier revisions. |
+| 08.4 | verify-drafts exercises rotation, lost acknowledgement, concurrency, unchanged and pending attempts. Canonical v4 capture and clean restore compare identifiers, state and locators. STUDIO_ARCHIVE_DRAFTS_OK reopens all three saved versions by request and checks their exact text and original base. |
+| 08.5 | editor-browser and verify-editor exercise keyboard, reflow, zoom, contrast, forced colors, motion preferences, edit during save, conflicts, recovery and teardown. STUDIO_SELECTED_AUTOSAVE_OK uses a paused browser clock and real admitted services. One changed save after five seconds, none during a further clean minute. Separate timer tests enforce 30 seconds between automatic attempts and three per session. |
+| 08.6 | verify-publication freezes the selected source before a competing save, reconciles lost acknowledgement in process and checks the published text through Novel Reader (STUDIO_READER_OK). Subsequent restores alternate empty and formatted editions. Verify parent, fresh object identity, immutable existing bytes and exact historical reads after independent recovery. Stress checks cover competing heads and pre-upload refusal. |
+| 08.7 | Mixed BOM, CRLF, LF, decomposed marks and supplementary characters survive selection, preview, cancellation, undo, spacing and literal dollar substitution. Reopened draft v2 must equal the published and reissued bytes. No automatic publication. |
+
+Historical comparison can read an object. Local editing and clean idle time need no provider calls. Cumulative transfer counts include verification and retries. They do not measure retained inventory. The archive stays small and independent of the maximum fixture and current-only portable import. No durable terminology, draft discovery, unsaved edit recovery or browser publication receipt. Recovery requires known references and publication reconciliation is restricted to the live process. Finite reservations have no automated retention cleanup. Metadata and object storage have no cross-provider transaction.

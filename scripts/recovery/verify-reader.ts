@@ -14,7 +14,7 @@ type Reader=ReturnType<typeof createChapterReader>;
 const login=()=>({host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")});
 const failure={message:"READER_UNAVAILABLE"};
 
-async function withReader(sql:(s:string)=>string,settings:Settings,token:string,
+export async function withReader(sql:(s:string)=>string,settings:Settings,token:string,
   exercise:(reader:Reader,database:ReturnType<typeof login>)=>Promise<void>) {
   const database=login();
   sql(`BEGIN; CREATE ROLE nk_chapter_reader LOGIN NOINHERIT PASSWORD '${database.password}';

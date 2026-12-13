@@ -1,3 +1,4 @@
+import {withReader} from "./verify-reader.ts";
 import assert from "node:assert/strict";
 import {randomBytes,randomUUID} from "node:crypto";
 import {chromium} from "playwright-core";
@@ -15,7 +16,59 @@ type Session=Awaited<ReturnType<typeof openEditorSession>>;
 type Bucket=Awaited<ReturnType<typeof loopback>>;
 type Sql=(s:string)=>string;
 const login=()=>({host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")});
-const body="\ufeffBản a\u0306\u0301 🌙\r\n";
+const body="\ufeffBản a\u0306\u0301 🌙\r\nBản  hai\n";
+const selected="\ufeffBản a\u0306\u0301 🌙\r\nQuyển $& hai\n";
+
+async function editSelected(session:Session,usage:()=>string) {
+  const browser=await chromium.launch({channel:"chrome"});
+  const idle=usage(),start=performance.now();
+  let autos=0;
+  try {
+    check(session.view.version===1 && session.view.text===body);
+    await editorPage(browser,session.view,async (...args)=>{
+      if (args[1]==="auto") autos++;
+      return session.action(...args);
+    },async page=>{
+      const area=page.locator("textarea");
+      const click=(name:string)=>page.getByRole("button",{name,exact:true}).dispatchEvent("click");
+      const choose=()=>area.evaluate((el:HTMLTextAreaElement)=>{
+        el.setSelectionRange(el.value.lastIndexOf("Bản"),el.value.length);
+      });
+      await click("Công cụ tiếng Việt");
+      await choose();
+      await click("Gộp khoảng trắng");
+      await click("Hủy xem trước");
+      check(await page.locator("button.save").isDisabled());
+      await choose();
+      await click("Gộp khoảng trắng");
+      await click("Áp dụng thay đổi");
+      await click("Hoàn tác định dạng");
+      check(await area.inputValue()===body.replace("\r\n","\n") && await page.locator("button.save").isDisabled());
+      await choose();
+      await click("Gộp khoảng trắng");
+      await click("Áp dụng thay đổi");
+      await page.locator("#term-from").fill("Bản");
+      await page.locator("#term-to").fill("Quyển $&");
+      await click("Thêm cặp từ");
+      await choose();
+      await click("Xem trước thay từ");
+      await page.getByText(/Vùng chọn · 1 thay đổi/).waitFor();
+      await click("Áp dụng thay đổi");
+      check(await area.inputValue()===selected.replace("\r\n","\n"));
+      await click("Tự động lưu");
+      await page.clock.fastForward(4999);
+      check(idle===usage() && !autos);
+      await page.clock.fastForward(1);
+      await page.getByText("Đã lưu bản nháp",{exact:true}).waitFor();
+      const after=usage();
+      await page.clock.fastForward(61000);
+      check(autos===1 && after===usage() && await page.locator("button.save").isDisabled());
+      await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+      check(!await page.locator("option,textarea").count());
+    },true);
+    console.log("STUDIO_SELECTED_AUTOSAVE_OK",JSON.stringify({autos,ms:Math.round(performance.now()-start)}));
+  } finally {session.close();await browser.close();}
+}
 async function access(sql:Sql,settings:Settings,run:(s:{
   catalog:ReturnType<typeof createCatalogServer>;history:ReturnType<typeof createStudioHistory>;
 })=>Promise<void>) {
@@ -90,11 +143,13 @@ export async function seedPublications(sql:Sql,settings:Settings,token:string,bu
       initial.close();
       const stale=await open();
       const staleKey=await review(stale);
-      check((await drafts.save(token,{...q,requestId:randomUUID(),baseRevision:original,
-        expectedVersion:1,text:body+"2"})).version===2);
+      await editSelected(await open(),()=>JSON.stringify([drafts.usage(),providers.catalog.usage(),
+        providers.history.usage(),publisher.publicationUsage(),bucket.calls.length]));
       check((await stale.action(staleKey,"confirm",null)).state==="staleDraft");
       stale.close();
-      const selected=body+"2";
+      const reopened=await open();
+      check(reopened.view.version===2 && reopened.view.text===selected);
+      reopened.close();
       for (const fault of ["missing","tamper"]) {
         const s=await open();
         const key=await review(s);
@@ -123,6 +178,11 @@ export async function seedPublications(sql:Sql,settings:Settings,token:string,bu
       check(!publisher.usage().putAttempts);
       await assert.rejects(publisher.publish(token,q.chapterId,original,selected+"!",ref.ticket),/IDEMPOTENCY_MISMATCH/);
       check(await publisher.read(token,q.chapterId)===selected);
+      await withReader(sql,settings,token,async reader=>{
+        const head=await reader.read(token,scope);
+        check(head.state==="published" && head.text===selected && head.revisionId!==original);
+        console.log("STUDIO_READER_OK",JSON.stringify(reader.usage()));
+      });
       const restore=await openEditorSession(services,token,{...q,draftId:randomUUID()});
       const item=restore.view.choices.find(c=>c.historical);
       check(item);
@@ -135,6 +195,18 @@ export async function seedPublications(sql:Sql,settings:Settings,token:string,bu
       check((await reconcilePublication(services,token,ref)).state==="published");
       check(await publisher.read(token,q.chapterId)==="" && publisher.usage().putAttempts===1);
       check((await drafts.read(token,q)).snapshot?.text===body+"3");
+      // Reissue the transformed edition, then leave the original empty text current for locator tests.
+      const base=before.commits.find(c=>c.revision===original);
+      check(base);
+      for (const [sequence,expected] of [[base.seq+1,selected],[base.seq,""]] as const) {
+        const later=await openEditorSession(services,token,{...q,draftId:randomUUID()});
+        const prior=later.view.choices.find(c=>c.historical && c.label==="Bản xuất bản "+sequence);
+        check(prior);
+        const permit=await review(later,prior.handle);
+        check((await later.action(permit,"confirm",null)).state==="published");
+        later.close();
+        check(await publisher.read(token,q.chapterId)===expected);
+      }
       console.log("PUBLICATION_SOURCE_OK",JSON.stringify({old:first.publicationUsage(),current:publisher.publicationUsage(),
         catalog:providers.catalog.usage(),history:providers.history.usage(),drafts:drafts.usage(),
         ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS}));
@@ -144,7 +216,7 @@ export async function seedPublications(sql:Sql,settings:Settings,token:string,bu
     sql("DROP ROLE nk_server,nk_draft_login;");
   }
   const after=snapshot(sql,owner);
-  check(after.commits.length===before.commits.length+2 && after.requests.length===before.requests.length+2);
+  check(after.commits.length===before.commits.length+4 && after.requests.length===before.requests.length+4);
   for (const [path,value] of old) check(bucket.objects.get(path)?.equals(value));
   verifyProjection(after,owner,bucket);
 }
@@ -152,8 +224,8 @@ export async function seedPublications(sql:Sql,settings:Settings,token:string,bu
 function verifyProjection(data:Catalog,owner:string,bucket:Bucket) {
   const scope=select(data,owner);
   const commits=data.commits.filter(c=>c.chapter_id===scope.chapterId);
-  const [original,published,restored]=commits.slice(-3);
-  check(original && published && restored);
+  const [original,published,restored,reissued,final]=commits.slice(-5);
+  check(original && published && restored && reissued && final && final.seq===original.seq+4);
   const row=(revision:string)=>data.requests.find(r=>r.revision===revision);
   const a=row(original.revision),b=row(published.revision),c=row(restored.revision);
   check(a && b && c && b.parent===original.revision && c.parent===published.revision &&
@@ -161,12 +233,30 @@ function verifyProjection(data:Catalog,owner:string,bucket:Bucket) {
   const x=bucket.objects.get("revisions/"+a.object_id),y=bucket.objects.get("revisions/"+c.object_id);
   check(x && y && !x.subarray(14,26).equals(y.subarray(14,26)) && !x.subarray(26,66).equals(y.subarray(26,66)));
   check(data.progress?.some(p=>p.revision===original.revision) && data.bookmarks?.some(p=>p.revision===original.revision));
-  return {scope,published,restored};
+  const d=row(reissued.revision),e=row(final.revision);
+  check(d && e && d.parent===c.revision && e.parent===d.revision &&
+    new Set([a,b,c,d,e].map(r=>r.object_id)).size===5 &&
+    data.heads[data.chapters.findIndex(ch=>ch.chapter_id===scope.chapterId)]===final.revision);
+  return {scope,published,restored,reissued,final};
 }
+export async function restoredStudioDrafts(drafts:Drafts,token:string,data:Catalog,owner:string) {
+  const scope=select(data,owner);
+  const attempts=data.drafts?.filter(r=>r.chapter_id===scope.chapterId);
+  if (!attempts?.length) return;
+  check(attempts.length===3);
+  for (const [index,text] of [body,selected,body+"3"].entries()) {
+    const attempt=attempts.find(r=>r.expected===index);
+    check(attempt && attempt.state==="saved" && attempt.draft_id===attempts[0]?.draft_id);
+    const saved=await drafts.read(token,{...scope,draftId:attempt.draft_id,requestId:attempt.request_id});
+    check(saved.snapshot?.text===text && saved.snapshot.version===index+1 && saved.snapshot.baseRevision===attempt.base);
+  }
+  console.log("STUDIO_ARCHIVE_DRAFTS_OK",JSON.stringify(drafts.usage()));
+}
+
 export async function restoredPublications(settings:Settings,token:string,data:Catalog,bucket:Bucket) {
-  const {scope,published,restored}=verifyProjection(data,settings.admittedOwner,bucket);
+  const {scope,published,restored,reissued,final}=verifyProjection(data,settings.admittedOwner,bucket);
   await access(target,settings,async ({history})=>{
-    for (const [commit,text] of [[published,body+"2"],[restored,""]] as const) {
+    for (const [commit,text] of [[published,selected],[restored,""],[reissued,selected],[final,""]] as const) {
       const read=await history.read(token,{...scope,revisionId:commit.revision});
       check(read.state==="committed" && read.text===text);
     }

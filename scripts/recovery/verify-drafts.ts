@@ -1,4 +1,4 @@
-import {stressPublication} from "./verify-publication.ts";
+import {restoredStudioDrafts,stressPublication} from "./verify-publication.ts";
 import {verifyEditor} from "./verify-editor.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -136,6 +136,7 @@ export async function restoreDrafts(settings:Settings,token:string,catalog:Catal
   const empty=sample(catalog,3,settings.admittedOwner);
   await verifyEditor(settings,token,catalog);
   await withDraft(target,settings,token,"RESTORED",async service=>{
+    await restoredStudioDrafts(service,token,catalog,settings.admittedOwner);
     const read=(requestId:string|null)=>service.read(token,{...scope,requestId});
     check((await read(null)).snapshot?.text==="Bản mới" && (await read(id(2))).snapshot?.text===text);
     check((await read(id(5))).text==="Bản khác" && (await read(id(3))).state==="unchanged");
