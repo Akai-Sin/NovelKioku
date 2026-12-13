@@ -15,6 +15,10 @@ export async function verifyShelf(config:Config,token:string,restored:Catalog) {
   const owner=config.admittedOwner;
   const book=restored.novels.find(n=>n.novel_id===owner);
   check(book);
+  const privateValues=[owner,token,...restored.novels.map(n=>n.novel_id),
+    ...restored.volumes.map(v=>v.volume_id),...restored.chapters.map(c=>c.chapter_id),
+    ...restored.requests.flatMap(r=>[r.object_id,r.revision]),
+    "Đầu tiên.","Phiên bản mới.","Bản đang chờ.","Dòng cuối.","Đêm a\u0306\u0301","opaque:66"];
   const session=createLibrarySession(config,token,2);
   const browser=await chromium.launch({channel:"chrome"});
   const start=performance.now();
@@ -23,7 +27,7 @@ export async function verifyShelf(config:Config,token:string,restored:Catalog) {
     await shelfPage(browser,async handle=>{
       const view=await session.load(handle);
       const data=JSON.stringify(view);
-      check(view && view.items.length<=2 && !data.includes(owner) && !data.includes(token) &&
+      check(view && view.items.length<=2 && privateValues.every(value=>!data.includes(value)) &&
         !/ownerId|sourceRef|opaque\/|example\.invalid|chapterId|volumeId|novelId|revisions\/|password|nk_reader/.test(data));
       totalBytes+=Buffer.byteLength(data);
       return view;
@@ -62,8 +66,22 @@ export async function verifyShelf(config:Config,token:string,restored:Catalog) {
       await button("Tập 7 Tập một").click();
       await page.locator(".shelf-text").filter({has:page.getByText("Chương 4",{exact:true})})
         .locator(".shelf-name").filter({hasText:/^Chương 2$/}).waitFor();
+      const search=page.getByRole("searchbox");
+      const before=session.usage().calls;
+      await search.fill("chương 5");
+      await page.getByText("Không có tiêu đề phù hợp trên trang này.").waitFor();
+      await search.fill("CHƯƠNG 2");
+      check(await page.locator("li:visible .shelf-name").textContent()==="Chương 2");
+      await search.fill("");
+      check(session.usage().calls===before);
+      await next.click();
+      await page.locator(".shelf-name").filter({hasText:/^Chương 3$/}).waitFor();
+      await next.click();
+      await page.locator(".shelf-name").filter({hasText:/^Chương 5$/}).waitFor();
+      const labels=await page.locator(".shelf-text span").allTextContents();
+      check(labels.join("|")==="Chương 13|Chương 5" && !await next.count());
       const html=await page.content();
-      check(!html.includes(owner) && !html.includes(token) && !html.includes("example.invalid") &&
+      check(privateValues.every(value=>!html.includes(value)) && !html.includes("example.invalid") &&
         !html.includes("Phiên bản mới.") && !html.includes("opaque:66") && !html.includes("revisions/"));
     });
     const usage=session.usage();

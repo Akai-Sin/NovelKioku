@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { createChapterServer } from "../../src/infrastructure/server.ts";
 import { digest } from "../../src/infrastructure/postgres/envelope.ts";
 import { localIdentity } from "./identity.ts";
-import { portableDrill } from "./portable.ts";
+import { portableDrill, verifyPortableHistory } from "./portable.ts";
 import { loopback, synthetic } from "../../tests/support/r2-loopback.ts";
 import { canonical, recover } from "./archive.ts";
 import { check } from "./catalog.ts";
@@ -57,7 +57,10 @@ try {
   const retry = performance.now();
   await upload(bucket,false);
   stage(owner,catalog);
-  check(canonical(snapshot(target,owner)) === canonical(catalog));
+  const recovered=snapshot(target,owner);
+  check(canonical(recovered) === canonical(catalog));
+  const pending=verifyPortableHistory(recovered,false);
+  check(pending);
   check(catalog.novels.some(n => n.novel_id === owner && n.source_ref === "opaque/1") &&
     catalog.volumes.some(v => v.volume_id === owner && v.title === "Tập một" && v.position === 2147483647) &&
     catalog.chapters.some(c => c.position === 2147483647 && c.title === "Một a\u0306\u0301 🌙" && c.source_ref === "opaque/2"));
@@ -105,6 +108,10 @@ try {
     target("DROP ROLE nk_server;");
   }
   await portableDrill({ sql:target, auth, token, owner, encryption:config, bucket },"restore");
+  // The restored reservation and owner were validated as canonical UUIDs.
+  check(target(`SELECT revision FROM nk_cipher.commits WHERE owner_id='${owner}'
+    AND chapter_id='${pending.chapter_id}' AND seq=1`)===pending.revision);
+  console.log("LIBRARY_RESUMED_REVISION_OK");
 } finally {
   bucket.close();
 }

@@ -93,3 +93,15 @@ Run one batch at a time. A 30 s scheduling deadline and maximum 73 capability ca
 Only the disposable browser harness mounts the Vietnamese shelf. The public demo uses synthetic previews. createLibrarySession binds the admitted reader to a single token and owner. Each request rechecks admission. Only titles, positions, list kind and session-local opaque navigation handles cross into the view. The server retains validated queries and cursors. A root refresh discards handles and selections after scope or order changes. Close the session when leaving the harness. Limits are two outstanding reads, 256 handles per generation and 512 KiB per projection. Refresh from the root to recover from handle exhaustion. Filtering covers the current page only.
 
 Decorative title initials use local CSS and are hidden from assistive technology. The conditional asset scope remains deferred. Recovery requires empty cover_objects and null cover_object_id. Enabling stored covers requires a separate review of authenticated private delivery, immutable keys, byte and MIME checks, pixel and decode bounds, integrity, quotas, failure recovery and a clean independent restore of every asset. No schema, storage or hosted changes.
+
+## 06.8 integration review
+
+| Checkpoints | Evidence required on the integrated source |
+| --- | --- |
+| 06.1–06.2 | Strict metadata-only shapes, identity, ancestry, exact cursor scope and response caps. Reject malformed and oversized input before private calls. |
+| 06.3 | Six-entry ledger and migration checksums, rollback and replay, generated types, isolated owner admission, forced RLS, missing/foreign parity, 4096-row indexed plan fixtures and actual response boundary. |
+| 06.4–06.5 | Reconcile interrupted creation with the same stable IDs, edit the default volume and move it to slot seven. Reject stale expected values. Preserve separate role, race, lock, 64-slot rollback and encrypted-history checks. |
+| 06.6 | Reuse that volume during interrupted import, verify duplicates and conflicts, exact canonical Vietnamese bytes including BOM, CRLF, combining text, empty and absent content. Check authenticated pending resume separately from a fresh import. |
+| 06.7–06.8 | Traverse the restored synthetic records through the admitted reader. Check page-local filtering, privacy, no object calls, accessible states, public isolation, quarantine and exact clean recovery. |
+
+The [test guide](../TESTING.md) identifies the integrated probes. Keep writers quiescent during export and capture. Matching current values cannot identify intervening changes (ABA). No cross-provider transaction or durable receipt is assumed. Hosted authentication, authorization, key custody, private storage, capacity and independent operator recovery remain separate gates. No stored covers, live translations or public catalog endpoints.

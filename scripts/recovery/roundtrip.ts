@@ -5,7 +5,7 @@ import { loopback } from "../../tests/support/r2-loopback.ts";
 import { check } from "./catalog.ts";
 import { localIdentity } from "./identity.ts";
 import { interchange, snapshot } from "./operator.ts";
-import { portableDrill } from "./portable.ts";
+import { portableDrill, verifyPortableHistory } from "./portable.ts";
 
 const owner = process.env.NK_SYNTHETIC_OWNER;
 check(isRevisionId(owner) && interchange("SELECT count(*) FROM auth.users")==="0");
@@ -16,6 +16,8 @@ const bucket = await loopback();
 try {
   await portableDrill({ sql:interchange,auth,token,owner,bucket,
     encryption:{ wrapping:ring(),fingerprints:ring() } },"clean",readFileSync(0));
-  check(snapshot(interchange,owner).counts.join(",")==="1,2,5,4,4");
+  const clean=snapshot(interchange,owner);
+  verifyPortableHistory(clean,true);
+  check(clean.counts.join(",")==="1,2,5,4,4");
   console.log("PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK");
 } finally { bucket.close(); }

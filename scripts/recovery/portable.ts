@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { createLibrarySession, createCatalogWriter, createChapterServer, createPortableServer } from "../../src/infrastructure/server.ts";
+import { createCatalogOrganizer, createLibrarySession, createCatalogWriter, createChapterServer, createPortableServer } from "../../src/infrastructure/server.ts";
 import { importVietnamese } from "../../src/infrastructure/postgres/portable.ts";
 import { digest, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
 import { encodePortable, importPlan, type PortableNovel } from "../../src/modules/library/portable.ts";
 import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
-import { check } from "./catalog.ts";
+import { check, type Catalog } from "./catalog.ts";
 import { snapshot } from "./operator.ts";
 
 const id = (n:number) => "00000000-0000-4000-8000-"+String(n).padStart(12,"0");
@@ -60,6 +60,38 @@ function capacity({ sql,owner }:Stack) {
   console.log("PORTABLE_PREFLIGHT_OK",prior.counts);
 }
 
+// Reconcile the interrupted first step using the same IDs and the normal
+// owner-admitted capabilities. No organizer login on either restore target.
+async function prepareVolume({ sql,auth,owner,token,bucket }:Stack, edits:Session["edits"], bytes:Buffer) {
+  const calls=bucket.calls.length;
+  const organizer={host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")};
+  sql(`BEGIN; CREATE ROLE nk_organizer LOGIN NOINHERIT PASSWORD '${organizer.password}';
+    GRANT nk_order_call TO nk_organizer WITH INHERIT FALSE, SET TRUE; COMMIT;`);
+  const order=createCatalogOrganizer({auth,admittedOwner:owner,organizer});
+  try {
+    const [book,volume]=importPlan(bytes);
+    check(book?.create.operation==="createNovel" && volume?.create.operation==="createVolume");
+    check(await edits.write(token,book.create)==="replayed");
+    const ensure={operation:"ensureDefaultVolume",novelId,volumeId,entries:[]};
+    await assert.rejects(order.arrange(token+"bad",ensure),/SESSION_REQUIRED/);
+    check(order.usage().attempts===0);
+    check(await order.arrange(token,ensure)==="created");
+    check(await order.arrange(token,ensure)==="replayed");
+    const edit={operation:"editVolume",novelId,volumeId,title:volume.create.title,expected:{title:"Tập mặc định"}};
+    check(await edits.write(token,edit)==="edited");
+    check(await edits.write(token,{...edit,title:"Bản cũ"})==="conflict");
+    const move={operation:"orderVolumes",novelId,entries:[{id:volumeId,expected:1,position:volume.create.position}]};
+    check(await order.arrange(token,move)==="ordered");
+    check(await order.arrange(token,move)==="conflict");
+    check(await edits.write(token,volume.create)==="replayed");
+    check(bucket.calls.length===calls && order.usage().calls===4);
+    console.log("LIBRARY_PREPARE_OK",JSON.stringify({order:order.usage(),writes:edits.usage(),objectCalls:0}));
+  } finally {
+    await order.close();
+    sql("DROP ROLE nk_organizer;");
+  }
+}
+
 async function failures(stack:Stack, session:Session) {
   const { token,bucket,sql,owner } = stack;
   const { service,chapters,edits } = session;
@@ -87,8 +119,10 @@ async function failures(stack:Stack, session:Session) {
   },token,bytes,review(bytes));
   const partial = await lost("catalog");
   check(partial[0]==="pending" && partial.slice(1).every(x=>x==="unattempted") && count()===start);
+  await prepareVolume(stack,edits,bytes);
   bucket.state.fault="denied";
   const reserved = await attempt();
+  check(reserved[0]==="replayed" && reserved[1]==="replayed");
   check(reserved[2]==="pending" && reserved.slice(3).every(x=>x==="unattempted") && count()===start);
   bucket.state.fault="";
   check((await attempt(encodePortable(sample("Thay đổi."))))[2]==="conflict" && count()===start);
@@ -164,10 +198,29 @@ export async function portableDrill(stack:Stack, mode:"source"|"restore"|"clean"
       const intent = encodePortable(sample(latest,pending,id(670)));
       const result = await service.importVietnamese(token,intent,review(intent));
       check(result[6]==="completed" && stack.bucket.objects.size===size);
+      const puts=service.usage().objects.putAttempts;
+      check((await service.importVietnamese(token,intent,review(intent))).every(x=>x==="replayed"));
+      check(service.usage().objects.putAttempts===puts);
       check((await service.exportVietnamese(token,novelId,id(670)))?.equals(intent));
     }
     console.log("PORTABLE_"+mode.toUpperCase()+"_OK",JSON.stringify({
       bytes:bytes.length,ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS,
       objectCalls:stack.bucket.calls.length-calls,usage:service.usage() }));
   } finally { await session.close(); }
+}
+
+export function verifyPortableHistory(state:Catalog,clean:boolean) {
+  // Portable import recreates only current text. Encrypted recovery also
+  // preserves the previous commit and the pending fifth chapter.
+  const history=state.commits.filter(c=>c.chapter_id===chapterId);
+  const waiting=state.requests.filter(r=>r.chapter_id===id(667));
+  const head=history.at(-1);
+  check(head && head.seq===(clean?1:2) && history.length===head.seq &&
+    state.heads[state.chapters.findIndex(c=>c.chapter_id===chapterId)]===head.revision);
+  check(waiting.length===(clean?0:1) && !state.commits.some(c=>c.chapter_id===id(667)));
+  if (clean) return null;
+  const reservation=waiting[0];
+  check(reservation && !reservation.conflict && reservation.parent===null &&
+    reservation.request_id===importPlan(encodePortable(sample(latest,pending,id(670))))[6]?.publication?.requestId);
+  return reservation;
 }

@@ -1,3 +1,4 @@
+import { verifyPortableHistory } from "./portable.ts";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { capture, limits, type Ticket } from "./archive.ts";
@@ -28,6 +29,7 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
   const ticket = {owner,library:randomUUID(),generation:1,backup:randomUUID()};
   const start = performance.now();
   const catalog = snapshot(sql,owner);
+  verifyPortableHistory(catalog,false);
   const inventory = () => JSON.stringify([...bucket.objects].map(([path,body]) => [path,digest(body)]));
   const baseline = inventory();
   check(bucket.objects.size === catalog.requests.length - 1 &&
