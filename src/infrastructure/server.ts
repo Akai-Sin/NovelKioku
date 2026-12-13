@@ -145,20 +145,26 @@ export function createPortableServer(config: Parameters<typeof createChapterServ
 import { presentation } from "./postgres/presentation.ts";
 
 // Private, per-session composition. No public route consumes this entry.
-export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6) {
+export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6,
+  reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket">) {
+  const chapters=reading && createChapterReader({...reading,auth:config.auth,admittedOwner:config.admittedOwner});
   const reader = createCatalogServer(config);
   const view = presentation(async q => {
     const result = await reader.read(token,q);
     if (result && !("rows" in result)) throw new Error();
     return result;
-  },config.admittedOwner,pageSize);
+  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined);
   let closed = false;
   return {
     load(handle:string|null) {
       if (closed) throw new Error("LIST_UNAVAILABLE");
       return view.load(handle);
     },
-    usage: () => ({ ...view.usage(), reader:reader.usage() }),
-    async close() { closed=true; view.reset(); await reader.close(); },
+    async open(handle:string) {
+      if (closed) throw new Error("READ_FAILED");
+      return view.open(handle);
+    },
+    usage: () => ({ ...view.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
+    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close()]); },
   };
 }

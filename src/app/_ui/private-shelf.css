@@ -79,3 +79,21 @@
   .shelf-jacket { border: 1px solid CanvasText; }
   .private-shelf h1:focus-visible { outline-color: Highlight; }
 }
+
+.private-reading {
+  width: min(100%, 68ch);
+  justify-self: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  font: clamp(1.125rem, 1rem + .45vw, 1.4rem)/1.85 Georgia, serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  border-radius: 1rem;
+  border-top: .2rem solid var(--nk-primary);
+}
+.private-reading:focus-visible { outline: 2px solid var(--nk-primary); outline-offset: 3px; }
+.reader-actions { width: 100%; justify-content: space-between; }
+.reader-actions button:disabled { color: var(--nk-muted); cursor: default; }
+@media (forced-colors: active) {
+  .private-reading:focus-visible { outline-color: Highlight; }
+}

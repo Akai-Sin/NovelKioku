@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Browser, Page } from "playwright-core";
 import ts from "typescript";
-import type { Listing, LoadListing } from "../../src/modules/library/view.ts";
+import type { Listing, LoadListing, ReadChapter, ChapterView } from "../../src/modules/library/view.ts";
 import { contrast, reflow, spacing } from "./accessibility.ts";
 
 const asset = (name:string) => readFileSync(new URL("../../src/app/"+name,import.meta.url),"utf8");
@@ -15,7 +15,7 @@ const bytes={ js:Buffer.byteLength(js),css:Buffer.byteLength(css) };
 
 // A Playwright binding supplies the typed data only. No listening socket,
 // credentials in browser code, real host, remote request or public route.
-export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000) {
+export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter) {
   assert.ok(bytes.js<16384 && bytes.css<8192);
   const page=await browser.newPage({ serviceWorkers:"block",viewport:{width:320,height:840} });
   page.setDefaultTimeout(5000);
@@ -27,7 +27,7 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
   const content=new Map([
     [origin,["text/html",html]],
     [origin+"style",["text/css",asset("globals.css").replace('@import "tailwindcss";',"")+css]],
-    [origin+"ui",["text/javascript",js+"\nmountShelf(document.querySelector('main'),window.loadShelf,"+timeout+");"]],
+    [origin+"ui",["text/javascript",js+"\nwindow.closeShelf=mountShelf(document.querySelector('main'),window.loadShelf,"+timeout+",window.readChapter);"]],
   ]);
   try {
     await page.route("**/*",async route=>{
@@ -47,8 +47,14 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
       if (handle!==null && typeof handle!=="string") throw new Error("Unavailable");
       try { return await load(handle); } catch { throw new Error("Unavailable"); }
     });
+    if (read) await page.exposeFunction("readChapter",async (handle:unknown)=>{
+      if (typeof handle!=="string") throw new Error("Unavailable");
+      try { return await read(handle); } catch { throw new Error("Unavailable"); }
+    });
     await page.goto(origin);
     await exercise(page);
+    await page.evaluate(()=>Reflect.get(window,"closeShelf")());
+    assert.equal(await page.locator("main *").count(),0);
     assert.equal(assets,3);
     assert.equal(unexpected+errors,0);
     assert.deepEqual(await page.context().storageState({indexedDB:true}),{cookies:[],origins:[]});
@@ -158,4 +164,103 @@ export async function syntheticShelf(browser:Browser) {
       !!document.querySelector(":focus-visible")));
     console.log("PRIVATE_SHELF_BROWSER_OK",JSON.stringify({ calls,bytes,ratios }));
   },900);
+  await syntheticReading(browser);
+}
+
+async function syntheticReading(browser:Browser) {
+  const text='\ufeff\r\nMưa a\u0306\u0301 🌙\n<img src=x onerror=alert(1)>\n'+"Đ".repeat(600);
+  const item=(title:string,open:string,position:number|null)=>({title,open,position});
+  const pages:Record<string,Listing>={
+    root:{kind:"novels",items:[item("Đêm","v",null)],next:null},
+    v:{kind:"volumes",items:[item("Mưa","c",7)],next:null},
+    c:{kind:"chapters",items:[item("Sông","a",1),item("Biển","b",8)],next:"tail"},
+    tail:{kind:"chapters",items:[item("Nắng","d",2147483647)],next:null},
+  };
+  let mode="ready",calls=0;
+  let release:((view:ChapterView)=>void)|undefined;
+  const ready:ChapterView={state:"published",text,revision:"opaque"};
+  await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
+    const button=(name:string)=>page.getByRole("button",{name,exact:true});
+    const next=button("Chương sau"),prev=button("Chương trước"),retry=button("Thử lại");
+    const article=page.getByRole("article");
+    const status=page.getByRole("status");
+    const wait=(message:string)=>status.filter({hasText:message}).waitFor();
+    const start=async()=>{
+      await button("Đêm").click();
+      await button("Tập 7 Mưa").click();
+      await button("Chương 1 Sông").focus();
+      await page.keyboard.press("Enter");
+    };
+    await start();
+    await article.waitFor();
+    assert.ok(await prev.isDisabled() && calls===1);
+    assert.ok(await article.textContent()===text && !await page.locator("img").count());
+    assert.ok(await page.locator("h1:focus").count() && await status.getAttribute("aria-atomic")==="true");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.keyboard.press("Tab");
+    const ratios=await contrast(page);
+    for(const width of [320,768,1440]) {
+      await page.setViewportSize({width,height:820});
+      await reflow(page);
+      await spacing(page);
+      await reflow(page);
+    }
+    await page.emulateMedia({forcedColors:"active"});
+    await page.setViewportSize({width:320,height:820});
+    await reflow(page);
+    assert.ok(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches && !document.getAnimations().length));
+    await next.click();
+    await wait("Chương chưa xuất bản");
+    assert.equal(await article.count(),0);
+    await next.click();
+    await wait("Bản dịch đã xuất bản còn trống");
+    assert.ok(await next.isDisabled());
+    await prev.click();
+    await wait("Chương chưa xuất bản");
+    mode="missing";
+    await prev.click();
+    await wait("Không tìm thấy chương");
+    mode="fault";
+    await next.click();
+    await retry.waitFor();
+    assert.ok(!await article.count() && !((await page.content()).includes("SENSITIVE_MARKER")));
+    mode="hold";
+    await retry.click();
+    await wait("Đã hết thời gian");
+    mode="ready";
+    await retry.click();
+    await wait("Chương chưa xuất bản");
+    release?.(ready);
+    await button("Mục lục").click();
+    await button("Chương 8 Biển").waitFor();
+    assert.ok(await button("Chương 8 Biển").evaluate(el=>el===document.activeElement));
+    mode="hold";
+    await button("Chương 1 Sông").click();
+    await wait("Đang tải chương");
+    mode="ready";
+    await next.click();
+    await wait("Chương chưa xuất bản");
+    release?.(ready);
+    await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>r())));
+    assert.equal(await article.count(),0);
+    await prev.click();
+    await article.waitFor();
+    await button("Làm mới thư viện").click();
+    assert.equal(await article.count(),0);
+    mode="hold";
+    await start();
+    await wait("Đang tải chương");
+    await page.evaluate(()=>Reflect.get(window,"closeShelf")());
+    release?.(ready);
+    await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>r())));
+    assert.equal(await page.locator("main *").count(),0);
+    console.log("PRIVATE_READING_BROWSER_OK",JSON.stringify({calls,ratios,bytes}));
+  },900,async handle=>{
+    calls++;
+    if(mode==="hold") return new Promise<ChapterView>(resolve=>{release=resolve;});
+    if(mode==="fault") throw new Error("SENSITIVE_MARKER");
+    if(mode==="missing") return {state:"unavailable"};
+    if(handle==="b") return {state:"unpublished"};
+    return handle==="a" ? ready : {...ready,text:""};
+  });
 }

@@ -49,3 +49,64 @@ delayed.reset();
 release?.(root);
 await assert.rejects(pending,/LIST_UNAVAILABLE/);
 console.log("PRIVATE_SHELF_PROJECTION_OK");
+
+
+// Reader handles never carry raw selection IDs and expire on listing changes.
+const revisionId=randomUUID();
+const selected={ownerId,novelId,volumeId,chapterId:child.chapterId};
+let intents=0, mode="ready";
+const deferred=Promise.withResolvers<void>();
+const make=()=>presentation(async q=>{
+  if (q.operation==="listNovels") return root;
+  if (q.operation==="listVolumes") return {rows:[part],next:null};
+  return {rows:[child],next:null};
+},ownerId,1,async selection=>{
+  intents++;
+  assert.deepEqual(selection,{novelId,volumeId,chapterId:child.chapterId});
+  if(mode==="hold") await deferred.promise;
+  if(mode==="missing") return {...selected,state:"unavailable"};
+  const text=mode==="limit" ? "\u0001".repeat(2097152) : "\ufeffĐêm\r\na\u0306\u0301🌙";
+  return {...selected,state:"published",chapterId:mode==="wrong"?randomUUID():child.chapterId,
+    revisionId,text,byteLength:Buffer.byteLength(text)};
+});
+async function choice(s:ReturnType<typeof make>) {
+  const next=async (id:string|null)=>{
+    const handle=(await s.load(id))?.items[0]?.open;
+    assert.ok(handle);
+    return handle;
+  };
+  return next(await next(await next(null)));
+}
+const left=make(),right=make();
+const handle=await choice(left);
+await choice(right);
+for(const bad of ["",ownerId,child.chapterId,revisionId,handle+"x"])
+  await assert.rejects(left.open(bad),/READ_FAILED/);
+await assert.rejects(right.open(handle),/READ_FAILED/);
+assert.equal(intents,0);
+const published=await left.open(handle);
+assert.ok(published.state==="published" && published.revision!==revisionId);
+assert.deepEqual(Object.keys(published).sort(),["revision","state","text"]);
+assert.deepEqual(await left.open(handle),published);
+mode="wrong";
+await assert.rejects(left.open(handle),/READ_FAILED/);
+mode="missing";
+assert.deepEqual(await left.open(handle),{state:"unavailable"});
+mode="limit";
+const expanded=await left.open(handle);
+assert.ok(expanded.state==="published" && expanded.text.length===2097152 &&
+  left.usage().maxViewBytes>6*2097152 && left.usage().maxViewBytes<=6*2097152+128);
+mode="hold";
+const one=left.open(handle),two=left.open(handle);
+await assert.rejects(left.open(handle),/READ_FAILED/);
+assert.equal(left.usage().active,2);
+await left.load(null);
+await assert.rejects(left.open(handle),/READ_FAILED/);
+deferred.resolve();
+await Promise.all([one,two].map(p=>assert.rejects(p,/READ_FAILED/)));
+assert.equal(left.usage().active,0);
+const renewed=await choice(left);
+left.reset();
+await assert.rejects(left.open(renewed),/READ_FAILED/);
+assert.equal(intents,7);
+console.log("READING_HANDLES_OK",left.usage().maxViewBytes);

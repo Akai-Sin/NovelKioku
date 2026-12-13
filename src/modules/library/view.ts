@@ -6,3 +6,8 @@ export type Listing = {
   next: string | null;
 };
 export type LoadListing = (handle: string | null) => Promise<Listing | null>;
+
+export type ChapterView =
+  | {state:"unavailable"|"unpublished"}
+  | {state:"published"; text:string; revision:string};
+export type ReadChapter = (handle:string)=>Promise<ChapterView>;
