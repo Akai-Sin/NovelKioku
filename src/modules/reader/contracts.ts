@@ -1,4 +1,4 @@
-import { MAX_CHAPTER_BYTES, isRevisionId } from "../../shared/revision-values.ts";
+import { MAX_CHAPTER_BYTES, isRevisionId, boundedChapterByteLength } from "../../shared/revision-values.ts";
 
 export interface ChapterSelection {
   readonly novelId: string;
@@ -73,13 +73,8 @@ function scalarBytes(scalar: string): number {
 
 /** Validate scalar text without normalization or allocating a second UTF-8 copy. */
 export function chapterByteLength(text: unknown): number {
-  if (typeof text !== "string" || text.length > MAX_CHAPTER_BYTES || !text.isWellFormed()) return invalid();
-  let bytes = 0;
-  for (const scalar of text) {
-    bytes += scalarBytes(scalar);
-    if (bytes > MAX_CHAPTER_BYTES) return invalid();
-  }
-  return bytes;
+  const bytes = boundedChapterByteLength(text);
+  return bytes === null ? invalid() : bytes;
 }
 
 /** Internal trusted-adapter response shape, NOT an authorization or browser projection.
