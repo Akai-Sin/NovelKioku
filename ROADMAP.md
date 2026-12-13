@@ -135,3 +135,7 @@ Phase 06 remains accepted (six phases, 54% weighted). Owner requested continuati
 ## Phase 07 closure — 2026-12-13 ICT
 
 [Full CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) verified all eight [reader checkpoints](docs/phase-07-novel-reader.md) on 2283e90 for isolated development. Seven of twelve phases accepted, 66% by roadmap weight. Production, physical device measurements and manual assistive technology checks remain separate. Phase 08 has not started.
+
+## Phase 08 opening — 2026-12-13 ICT
+
+Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continuation. Open [Phase 08 Translation Studio](docs/phase-08-translation-studio.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 08.1 credit yet. Vietnamese-only content, independently recovered draft/committed history, optimistic concurrency and immutable restore-as-new remain required. Hosted/real-data readiness is separate. Phase weights and release scope unchanged.

@@ -12,7 +12,7 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-[Phase 07 — Novel Reader](docs/phase-07-novel-reader.md) closed for isolated development on [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) at 2283e90. Seven phases accepted, 66% weighted. The synthetic demo tracks the accepted reader milestone (07, 8/8) and weighted progress (66%). Check PROJECT_STATUS.md for subsequent documentation checks. Phase 08 has not started and requires a new instruction. Keep production and real data gated. Physical mobile, manual assistive technology and large-chapter layout performance remain open.
+[Phase 07 — Novel Reader](docs/phase-07-novel-reader.md) closed for isolated development on [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) at 2283e90. Seven phases accepted, 66% weighted. The synthetic demo tracks the accepted reader milestone (07, 8/8) and weighted progress (66%). Check PROJECT_STATUS.md for subsequent documentation checks. Owner has authorized continuation into [Phase 08 — Translation Studio](docs/phase-08-translation-studio.md). Phase 08 is 0/8, with 08.1 design review and CI pending; no implementation or hosted activation authorized by the design alone. Keep production and real data gated. Physical mobile, manual assistive technology and large-chapter layout performance remain open.
 
 ## Handoff report template
 
