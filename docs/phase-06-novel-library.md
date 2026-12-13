@@ -105,3 +105,7 @@ Decorative title initials use local CSS and are hidden from assistive technology
 | 06.7–06.8 | Traverse the restored synthetic records through the admitted reader. Check page-local filtering, privacy, no object calls, accessible states, public isolation, quarantine and exact clean recovery. |
 
 The [test guide](../TESTING.md) identifies the integrated probes. Keep writers quiescent during export and capture. Matching current values cannot identify intervening changes (ABA). No cross-provider transaction or durable receipt is assumed. Hosted authentication, authorization, key custody, private storage, capacity and independent operator recovery remain separate gates. No stored covers, live translations or public catalog endpoints.
+
+## Phase 06 closure — 2026-12-13 ICT
+
+[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](../PROJECT_STATUS.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.

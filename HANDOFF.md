@@ -12,14 +12,7 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-- Last tested commit: [578c0c9](https://github.com/Akai-Sin/NovelKioku/commit/578c0c9a55e759f53d313abe2acf349ae5c22a7e).
-- Verified CI: [49021294548](https://github.com/Akai-Sin/NovelKioku/actions/runs/49021294548), 104/104 tests each OS, full isolated integration, UI/security regression. 
-- Phase 06.1 accepted at design scope; Phase 06 1/8 (12.5%), weighted 43.5%, five completed phases (42%). Hosted readiness blocked.
-- Current milestone: **06.2 — Typed catalog contracts**. Review src/modules/library/catalog-contracts.ts, src/shared/catalog-values.ts, tests/library-catalog.test.ts and docs/phase-06-novel-library.md. Review new CI before credit.
-
-## Next milestone: 06.3 after 06.2 acceptance
-
-Requires Codex for hands-on CLI-generated migration, PostgreSQL and disposable Supabase integration. Stop before this step and prepare scoped handoff. Review independent catalog login/executor/definer roles, column grants and forced RLS, parent existence and missing/foreign parity, online admission, keyset query plans/transport bounds, transactional role reset, rollback/reapply and independent clean restore. Preserve existing migration hashes, publisher privileges and recovery constraints. No hosted changes, production routes or real data.
+[Phase 06](docs/phase-06-novel-library.md) closed for isolated development on [CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) at e21d12b. Six phases accepted, 54% weighted. See the latest PROJECT_STATUS.md for subsequent workflow and policy verification. Public demo snapshot is 7/8. No stored covers, live data or hosted operations. Stop before Phase 07 until separately authorized.
 
 ## Handoff report template
 

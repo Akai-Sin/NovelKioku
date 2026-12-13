@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Current software phase: 06 — Novel Library (7/8 verified, 87.5% of Phase 06, 52.5% weighted development overall). Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Phase 07 is unopened. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 5/12 at development scope
-- Verified overall milestone progress: 52.5% by roadmap weight at development scope
+- Accepted phases: 6/12 at development scope
+- Verified overall milestone progress: 54% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -875,3 +875,17 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 - Synced d3bfa04 and reconciled [CodeQL 49057124663](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057124663) on that commit. Both actions and JavaScript/TypeScript analysis succeeded. No application tests, audit or progress credit from CodeQL. Previous application CI 49055854659 is recorded above.
 - Connected interrupted import, default volume, edit and order conflicts, exact recovery history, shelf pagination and local filtering, pending revision reconciliation and clean current-only import. Public synthetic snapshot advanced to 7/8. No schema, dependency, infrastructure or workflow change.
 - Windows Node 24.24.0 with pinned pnpm 11.29.0 passed frozen install, lint, strict typecheck, 121/121 tests (zero failed, skipped or cancelled), storage benchmark, low audit (no known vulnerabilities reported), build, Chrome 159 smoke, accessibility and browser security. PostgreSQL and isolated Supabase tests are Ubuntu CI only. Hold 52.5% until verification. No Phase 07 work.
+
+## Phase 06.8 workflow admission — 2026-12-13 ICT
+
+- [Push CI 49057592759](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057592759) on [e21d12b](https://github.com/Akai-Sin/NovelKioku/commit/e21d12b82a43dbf883462cfa69d32f960b228f93) failed at startup. Repository local_only rejected all three pinned actions. Neither OS started, so no tests, audit, database or build results. [CodeQL 49057586614](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057586614) on the same SHA passed both analysis jobs. Hold at 52.5%.
+- With explicit owner approval, repository Actions permissions now allow only the three additional full references in .github/workflows/ci.yml. No blanket GitHub-owned or verified-publisher permission. Full-SHA enforcement remains on, token defaults remain read-only, PR approval remains off. Changing an action pin requires updating this allowlist too. GitHub rejected retry of the startup failure. Dispatched the existing workflow on unchanged main after CodeQL completed to exercise the complete Ubuntu gate.
+
+## Phase 06.8 integration and Phase 06 acceptance — 2026-12-13 ICT
+
+- [Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on [e21d12b](https://github.com/Akai-Sin/NovelKioku/commit/e21d12b82a43dbf883462cfa69d32f960b228f93) succeeded in 4m29s. Ubuntu 150901720109 (4m25s) and Windows 150901720367 (1m24s) each passed 121/121 tests, zero failed/cancelled/skipped. Both passed frozen install, lint, strict typecheck, benchmark, low audit (no known vulnerabilities reported), build, public route/chunk isolation, Chrome smoke, accessibility, design and browser security. Only platform-specific steps and push-only Next.js cache skipped.
+- PostgreSQL 17.12 passed both cycles. Six migration blobs unchanged. Ubuntu verified isolated Supabase ledger, replay, rollback, generated types, ACLs and read/write/order denials with zero private IO. Indexed 4096-row plan fixtures and 64-slot ordering rollback passed. Catalog pagination measured 22 calls in 3144 ms, max 514591 bytes with rejection beyond the 512 KiB cap. LIBRARY_PREPARE_OK measured four order calls, five writer calls including interrupted creation, zero object calls. Verified stale conflicts and replay.
+- Interrupted Vietnamese import, duplicate replay, current head and exact 1074-byte interchange passed. Source 973 ms / 34 object calls including injected faults, restore 430 ms / 21, fresh identity 485 ms / 16. Captured 3 novels, 5 volumes, 8 chapters, 14 requests and 10 commits. Quarantine rollback and independent restore passed (13 objects, 4359 ms). LIBRARY_RESUMED_REVISION_OK confirmed the original pending revision. Clean import reproduced exact current bytes without old history or pending intent.
+- Restored shelf 16 reads in 1882 ms, 2721 projected bytes total, max view 251 bytes, max reader 795. Page-local filtering added zero reads and catalog traversal zero R2 calls. Clean empty view 40 bytes. Synthetic Chrome 13 calls, JS 7219 bytes, CSS 3377 Ubuntu / 3458 Windows. Automated accessibility only. These are isolated measurements.
+- Accepted 06.1–06.8 (100%), six of twelve phases and 54% weighted development. Demo snapshot remains 7/8. Stored covers deferred. Hosted security, independent operational recovery and real-data readiness remain open. Stop before Phase 07.
+- [Configuration retest 49058133864](https://github.com/Akai-Sin/NovelKioku/actions/runs/49058133864) on unchanged e21d12b failed before jobs. local_only still blocked all three actions even with SHA enforcement disabled. Neither OS, tests nor audit started. Restored the owner-approved three exact references and mandatory SHA pinning, verified via repository API. Recheck normal push with the synchronized documentation and policy.

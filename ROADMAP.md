@@ -123,3 +123,7 @@ Phase 04 accepted at isolated development scope, 8/8, on [CI 49007081185](https:
 ## Phase 05 closure and Phase 06 opening — 2026-12-13 ICT
 
 Phase 05 accepted 8/8 at synthetic presentation scope on [CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833). Five of twelve phases accepted, weighted development 42%. Open [Phase 06 Novel Library](docs/phase-06-novel-library.md) with eight proposed equal checkpoints in its existing 12% weight, starting with catalog capability and threat design. No 06.1 credit before review and CI. Preserve hosted security/recovery gates; UI continues evolving in functional phases. No real data or private production routes authorized.
+
+## Phase 06 closure — 2026-12-13 ICT
+
+[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](PROJECT_STATUS.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.
