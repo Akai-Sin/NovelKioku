@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 07 — Novel Reader (8/8 verified, 100% of Phase 07, isolated development). Phase 08 Translation Studio is in progress (6/8 verified, 75%). Hosted readiness remains open.
+- Last accepted software phase: 07 — Novel Reader (8/8 verified, 100% of Phase 07, isolated development). Phase 08 Translation Studio is in progress (7/8 verified, 87.5%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 7/12 at development scope
-- Verified overall milestone progress: 75% by roadmap weight at development scope
+- Verified overall milestone progress: 76.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1091,13 +1091,13 @@ The main history was reworded without changing file trees. Historical CI entries
 
 [CI 49076723168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49076723168) on a4010f89b31500afce4b33226c243498bd863810 passed Windows 150962335936 and Ubuntu 150962336198. Both passed 130/130 tests with no failures, cancellations or skipped tests, frozen install, lint, strict typecheck, benchmark, low audit (no known vulnerabilities), build, public isolation and Chrome smoke. Only OS-specific exclusions applied. Ubuntu passed PostgreSQL 17.12, disposable Supabase history, replay, access, 13-object independent restore, portable import and durable edition change.
 
-The owner authorized manual production deployment of the synthetic demo. Vercel built the tested SHA and promoted it after READY. The apex, www and project domain all resolved to that deployment in Vercel. Verified [novelkioku.com](https://novelkioku.com) in authenticated Chrome with Phase 07 at 8/8 and seven of twelve stages accepted (66% weighted). Git deployments remain disabled. No change to access protection, DNS, hosted Supabase or R2 data. Live data readiness remains open. Phase 08 Translation Studio is in progress (6/8 verified, 75%).
+The owner authorized manual production deployment of the synthetic demo. Vercel built the tested SHA and promoted it after READY. The apex, www and project domain all resolved to that deployment in Vercel. Verified [novelkioku.com](https://novelkioku.com) in authenticated Chrome with Phase 07 at 8/8 and seven of twelve stages accepted (66% weighted). Git deployments remain disabled. No change to access protection, DNS, hosted Supabase or R2 data. Live data readiness remains open. Phase 08 Translation Studio is in progress (7/8 verified, 87.5%).
 
 ### 2026-12-13 — Cloud synchronization recheck
 
 Rechecked [CI 49076723168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49076723168) directly: both jobs completed successfully, including Ubuntu standalone PostgreSQL and isolated Supabase; platform exclusions remain intentional. Compared tested SHA a4010f8 against HEAD 505fe41: one subsequent status-only commit, no application changes. No new run on that [skip ci] commit. Vercel production deployment dpl_BygXwRhkxRo5ZXSZCicNBYGhdfB8 remains READY at a4010f8. Authenticated apex homepage HTTP 200 shows Phase 07 at 8/8 and weighted 66%; health HTTP 200, www redirects with 308 to apex. No error/fatal runtime logs returned in the inspected 30-minute window. Repository vercel.json still disables Git deployments. No redundant deployment needed.
 
-Supabase hosted project remains ACTIVE_HEALTHY on PostgreSQL 17.12 in Singapore; security and health advisors returned no lints. Hosted ledger contains only restrict_rls_auto_enable_execute, not the nine isolated application migrations. Cloudflare DNSSEC now active, superseding earlier pending snapshots; both project R2 buckets remain private, with managed public access disabled, no custom domains and zero objects. Prior isolated test bucket is no longer listed. No live writes, credentials, billing or configuration changes; actual billing-period usage and private hosted runtime/recovery remain unverified. Do not apply production migrations or introduce real data without separate readiness and owner approval. Phase 07 remains 8/8, seven accepted phases and 66% weighted. Phase 08 Translation Studio is in progress (6/8 verified, 75%). Continue development under the existing roadmap; hosted activation remains a separately authorized infrastructure track.
+Supabase hosted project remains ACTIVE_HEALTHY on PostgreSQL 17.12 in Singapore; security and health advisors returned no lints. Hosted ledger contains only restrict_rls_auto_enable_execute, not the nine isolated application migrations. Cloudflare DNSSEC now active, superseding earlier pending snapshots; both project R2 buckets remain private, with managed public access disabled, no custom domains and zero objects. Prior isolated test bucket is no longer listed. No live writes, credentials, billing or configuration changes; actual billing-period usage and private hosted runtime/recovery remain unverified. Do not apply production migrations or introduce real data without separate readiness and owner approval. Phase 07 remains 8/8, seven accepted phases and 66% weighted. Phase 08 Translation Studio is in progress (7/8 verified, 87.5%). Continue development under the existing roadmap; hosted activation remains a separately authorized infrastructure track.
 
 ## Phase 07 final CI review and Phase 08 opening — 2026-12-13 ICT
 
@@ -1231,3 +1231,18 @@ Supabase hosted project remains ACTIVE_HEALTHY on PostgreSQL 17.12 in Singapore;
 The editor previews excess spaces, blank lines or literal case-sensitive non-overlapping substitutions for a selection or the full chapter. Explicit apply checks the text and range again. Cancel preserves the source and undo retains one previous buffer. Limits are 2 MiB UTF-8 before and after, 4,096 changes, three short samples and 16 in-memory term pairs of up to 64 UTF-16 units per side. No glossary persistence, migration, new endpoint, hosted writes or deployment. The synthetic source preview now reports accepted 08.6.
 
 Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, tests, storage benchmark, low audit, build and smoke including STUDIO_FORMAT_BROWSER_OK. PostgreSQL and disposable Supabase recovery run on Ubuntu CI. Hold overall progress at 75% pending fresh and restored integration evidence.
+
+## Phase 08.7 accepted for isolated development — 2026-12-14 ICT
+
+[CI 49158567828](https://github.com/Akai-Sin/NovelKioku/actions/runs/49158567828) on [c31157e](https://github.com/Akai-Sin/NovelKioku/commit/c31157e2c09ca8833d9b482393c06e2643647a88) passed from 03:17:04 to 03:22:44 ICT. Windows 151221810426 and Ubuntu 151221810831 each passed 142/142 tests with zero failures, cancellations or skipped tests. Both passed frozen install, lint, strict typecheck, storage benchmark, low audit with no known vulnerabilities reported, build and smoke including STUDIO_FORMAT_BROWSER_OK and public chunk isolation. Ubuntu skipped the Windows environment check. Windows skipped PostgreSQL and Supabase selection and verification by design. No failed gates.
+
+Ubuntu matched PostgreSQL 17.12, passed both schema runs, rollback, Supabase history, idempotent replay, access and draft replay rollback. Independent clean restore passed in 7,143 ms with 23 objects, 23 PUTs and 25 GETs. Fresh portable identity, reader switching, historical locators, draft stress and publication capacity passed. Separate 2 MiB publication took 259 ms.
+
+Both editor runs verified zero provider calls for local preview, cancellation, undo and apply, then saved and reopened exact transformed text through encrypted drafts. Fresh also published and restored previous text as a new revision. Admissions and SQL counts below follow history, drafts, publisher order. Each object group lists PUTs, GETs, bytes offered and bytes received.
+
+| Fixture | Catalog SQL | Auth admissions | SQL | History | Drafts | Publisher | Result bytes | Ready / preview and apply / total ms | Peak process RSS KiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FORMAT_RESTORED_OK | 2 | 3/3/0 | 3/5/0 | 0/1/0/127 | 1/2/138/276 | 0/0/0/0 | 56 | 219/13/600 | 297884 |
+| FORMAT_FRESH_OK | 4 | 10/6/2 | 10/8/4 | 0/6/0/598 | 1/3/107/321 | 2/2/203/203 | 25 | 225/15/805 | 311160 |
+
+These small fixtures measure keyboard interaction on one runner. Maximum-size tests cover bounds separately. Terms disappear on close and memory erasure cannot be guaranteed. Manual assistive technology, physical mobile and hosted readiness remain open. The synthetic source preview stays at accepted 08.6 (6/8, 75% overall). No hosted change or deployment. Phase 08 now has 7/8 verified (87.5%), seven complete phases and 76.5% weighted progress. Stop here. Phase 08.8 integration and acceptance awaits a separate handoff.
