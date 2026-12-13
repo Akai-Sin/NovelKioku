@@ -7,8 +7,8 @@ import { developmentProgress, project, projectIcon } from "@/lib/project";
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const { foundation, architecture, database, security, design, library, current, detailsUrl } = developmentProgress;
-  const accepted = [foundation, architecture, database, security, design, library];
+  const { foundation, architecture, database, security, design, library, reader, weightedPercent, detailsUrl } = developmentProgress;
+  const accepted = [foundation, architecture, database, security, design, library, reader];
 
   return (
     <main aria-label="NovelKioku" className="nk-shell nk-app-shell">
@@ -31,6 +31,7 @@ export default function Home() {
       <WorkspacePreview />
       <div className="nk-preview-details">
       <Panel id="development-progress" title="Tiến độ phát triển">
+        <p className="mt-4">{`Đã nghiệm thu ${accepted.length}/12 giai đoạn · ${weightedPercent}% theo trọng số lộ trình`}</p>
         <dl className="mt-4">
           {accepted.map(phase => (
             <div key={phase.phase} className="nk-progress-row">
@@ -38,10 +39,6 @@ export default function Home() {
               <dd className="nk-success nk-small">{`Đã nghiệm thu · ${phase.verified}/${phase.total}`}</dd>
             </div>
           ))}
-          <div className="nk-progress-row">
-            <dt>{`Phase ${current.phase} · ${current.name}`}</dt>
-            <dd className="nk-muted nk-small">{`Đang thực hiện · ${current.verified}/${current.total} mục`}</dd>
-          </div>
         </dl>
         <p className="nk-muted nk-small mt-4">Bản demo dùng dữ liệu mẫu. Nghiệm thu ở phạm vi phát triển, chưa mở dữ liệu thật.</p>
         <UiLink href={detailsUrl}>Xem tiến độ trên GitHub</UiLink>

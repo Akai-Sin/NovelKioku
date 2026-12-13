@@ -1082,3 +1082,7 @@ Post-fix Windows local verification passed frozen install, lint, typecheck, 130/
 GitHub now lists only CI 434143113. The tracked CI workflow, its history and the repository Actions permission settings are unchanged. Phase 07 remains accepted for isolated development at 66% overall.
 
 [CI 49075041791](https://github.com/Akai-Sin/NovelKioku/actions/runs/49075041791) on f187f30 passed Windows and Ubuntu, each with 130/130 tests, zero failures, cancellations or skipped tests, no known vulnerabilities reported by low audit and passing smoke. Both PostgreSQL cycles passed. Standard platform exclusions applied and the documentation-only path filter skipped disposable Supabase. Only CI ran on the push. No change to the Phase 07 acceptance boundary.
+
+### 2026-12-13 — Synchronize the synthetic demo with Phase 07 acceptance
+
+The main history was reworded without changing file trees. Historical CI entries retain the source SHAs tested at the time. Updated the synthetic demo to seven accepted phases, Phase 07 at 8/8 and 66% weighted. Windows Node 24.24.0 / pnpm 11.29.0 passed frozen install, lint, typecheck, 130/130 tests, storage benchmark, low audit (no known vulnerabilities), build and Chrome smoke. The owner authorized a manual Vercel production demo deployment after CI. Keep Git deployments disabled. Supabase and R2 were inspected read-only and remain outside the deployment. No real data, provider migration or Phase 08 work.
