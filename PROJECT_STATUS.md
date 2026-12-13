@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (5/8 verified, 62.5%). Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (6/8 verified, 75%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 61.5% by roadmap weight at development scope
+- Verified overall milestone progress: 63% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1010,3 +1010,10 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 ### 2026-12-13 — 07.6 implementation pending isolated verification
 
 [CodeQL 49066590818](https://github.com/Akai-Sin/NovelKioku/actions/runs/49066590818) on 0472416 passed both analyses. No active workflow at preflight. Added migration eight, explicit scoped progress checks/saves and authenticated recovery v2 with v1 dispatch. Preserved the seven accepted migrations and disabled legacy paths. Windows Node 24.24.0 / pnpm 11.29.0 frozen install, lint, typecheck, tests (129 passed, zero failed/cancelled/skipped), storage benchmark, low audit (no known vulnerabilities), build and Chrome smoke passed. Further rollback-only SQL capacity probes and legacy empty-progress integration branch await CI. Synthetic demo snapshot 5/8. Hold 61.5% pending full CI. No deployment or hosted changes.
+
+### 2026-12-13 — 07.6 accepted for isolated development
+
+- [CI 49067716397](https://github.com/Akai-Sin/NovelKioku/actions/runs/49067716397) on dcb7ccf87e9a97b131d5b5cd61a47147433a90ea succeeded on Windows (150933867005, 1m47s) and Ubuntu (150933867222, 4m17s). Each passed 129/129 tests with zero failures, cancellations or skips. Frozen install, lint, typecheck, storage benchmark, low audit (no known vulnerabilities), build, public route/chunk checks, browser smoke and accessibility checks passed. Only platform skips were Windows environment on Ubuntu and PostgreSQL/Supabase selection and execution on Windows. [CodeQL 49067715973](https://github.com/Akai-Sin/NovelKioku/actions/runs/49067715973) passed JavaScript/TypeScript and Actions analysis on the same SHA. Alert inventory not reviewed.
+- Ubuntu PostgreSQL 17.12 matched baseline, both standalone rollback cycles passed. Isolated Supabase passed eight-migration history, replay, rollback probe, generated types, access checks, 64-row/version limits and denied Auth with zero private I/O. Competing saves, lost response reconciliation and stale edition checks passed. The racing save won before publication in this run. Recovery v2 captured counts [3,5,8,14,10,3]. Clean restore verified all three positions including one historical row and 13 objects in 4592 ms. Portable fresh-identity round trip passed separately. Legacy manifest coverage is via contract tests.
+- Chrome verified logical resume, empty publication, unchanged saves, unpublished denial and handle revocation. Restored fixture used four progress calls including two write attempts. The separate 2 MiB EOF drill used three calls and one write. Layout changes added zero provider calls on both 45-byte and 2097152-byte fixtures. Logical UTF-8 positions do not promise pixel placement. No physical mobile or manual assistive-technology run. Server retains one active verified publication per enabled session as documented. Synthetic signed loopback only. No hosted migration, production data, deployment or Vercel setting change.
+- Phase 07 now 6/8 (75%), weighted overall 63%, six accepted phases. Demo snapshot 5/8. Stop here. Next pending milestone is 07.7 bookmarks, awaiting authorization. Keep legacy progress and bookmarks disabled. Review separate recovery coverage before enabling bookmarks.
