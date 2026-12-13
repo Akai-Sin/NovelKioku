@@ -1,3 +1,4 @@
+import { byteOffsetToUtf16 } from "../../src/modules/reader/contracts.ts";
 import { randomBytes } from "node:crypto";
 import { digest, equal, keyring, version, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
@@ -81,6 +82,8 @@ async function authenticate(catalog: Catalog, config: Configuration, items: unkn
     const text = await keys.open(r.kek,{owner:r.owner_id,chapter:r.chapter_id,revision:r.revision,object:r.object_id},
       body,r.bytes,sha);
     check(equal(r.fingerprint,await keys.fingerprint(r.mac,r.owner_id,r.chapter_id,r.request_id,r.parent,text)));
+    const saved=catalog.progress?.find(p=>p.revision===r.revision);
+    if (saved) byteOffsetToUtf16(text,saved.byte_offset);
     objects.set(path,body);
   }
   return objects;
@@ -105,7 +108,7 @@ export async function capture(ticket: Ticket, catalog: Catalog, config: Configur
   }
   await authenticate(catalog,config,items);
   const secret = randomBytes(32);
-  const manifest = await protect("manifest",ticket,secret,{catalog,items,versions});
+  const manifest = await protect("manifest",ticket,secret,catalog.progress ? {format:2,catalog,items,versions} : {catalog,items,versions});
   const packet = await protect("packet",ticket,offline,{secret:secret.toString("hex"),wrapping,fingerprints,
     manifest:digest(manifest)});
   return {manifest,packet};
@@ -118,8 +121,11 @@ export async function recover(ticket: Ticket, artifacts: Artifacts, offline: Buf
   check(typeof packet.secret === "string" && hash(packet.secret) && packet.manifest === digest(artifacts.manifest));
   const config = {wrapping:decodeRing(packet.wrapping),fingerprints:decodeRing(packet.fingerprints)};
   const data = await unpack("manifest",ticket,Buffer.from(packet.secret,"hex"),artifacts.manifest);
-  fields(data,"catalog items versions");
+  const extended=!!data && Object.hasOwn(data,"format");
+  fields(data,extended?"format catalog items versions":"catalog items versions");
+  check(!extended || data.format===2);
   validate(data.catalog,ticket.owner);
+  check(extended===Object.hasOwn(data.catalog,"progress"));
   check(canonical(data.versions) === canonical(inventory(config,data.catalog)));
   const objects = await authenticate(data.catalog,config,data.items);
   return {catalog:data.catalog,config,objects};

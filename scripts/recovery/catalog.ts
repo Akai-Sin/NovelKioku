@@ -1,3 +1,4 @@
+import { validSaved, type SavedProgress } from "../../src/modules/reader/progress.ts";
 import type { Database } from "../../src/infrastructure/postgres/database.types.ts";
 import type { Reservation, Commit } from "../../src/infrastructure/postgres/cipher-store.ts";
 import { version } from "../../src/infrastructure/postgres/envelope.ts";
@@ -10,6 +11,7 @@ export type Catalog = {
   chapters: Tables["chapters"]["Row"][];
   requests: Reservation[];
   commits: Commit[];
+  progress?:SavedProgress[];
   heads: (string | null)[];
   counts: number[];
   unsupported: boolean;
@@ -36,9 +38,10 @@ function unique(set: Set<string>, value: string) {
 // JSON boundary. All fields are checked before any operator writes or object reads.
 export function validate(data: unknown, owner: string): asserts data is Catalog {
   check(Buffer.byteLength(JSON.stringify(data)) <= 1024*1024);
-  fields(data,"novels volumes chapters requests commits heads counts unsupported");
+  const extended=!!data && Object.hasOwn(data,"progress");
+  fields(data,"novels volumes chapters requests commits heads counts unsupported"+(extended?" progress":""));
   check(isRevisionId(owner) && data.unsupported === false && Array.isArray(data.counts) &&
-    data.counts.length === 5 && Array.isArray(data.heads));
+    data.counts.length === (extended?6:5) && Array.isArray(data.heads));
   const rows = [data.novels,data.volumes,data.chapters,data.requests,data.commits];
   const counts: unknown[] = data.counts;
   for (const [i,list] of rows.entries()) {
@@ -103,6 +106,17 @@ export function validate(data: unknown, owner: string): asserts data is Catalog 
   for (const r of requests.values()) {
     if (r.parent !== null) check(committed.has(r.parent) && requests.get(r.parent)?.chapter === r.chapter);
     if (r.conflict) check((last.get(r.chapter) ?? null) !== r.parent);
+  }
+  if (extended) {
+    check(Array.isArray(data.progress) && data.progress.length<=64 && data.progress.length===counts[5]);
+    const seen=new Set<string>();
+    for(const entry of data.progress) {
+      const row:SavedProgress=entry;
+      fields(row,"owner_id chapter_id revision locator_version byte_offset row_version saved_at");
+      check(validSaved(row) && row.owner_id===owner && committed.has(row.revision) &&
+        requests.get(row.revision)?.chapter===row.chapter_id);
+      unique(seen,row.chapter_id);
+    }
   }
   let index = 0;
   for (const id of chapters) check(data.heads[index++] === (last.get(id) ?? null));

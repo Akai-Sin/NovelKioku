@@ -1,3 +1,4 @@
+import { progressStore } from "../../src/infrastructure/postgres/progress.ts";
 import { createChapterReader } from "../../src/infrastructure/server.ts";
 import { createCatalogOrganizer } from "../../src/infrastructure/postgres/catalog-order.ts";
 import { createCatalogWriter } from "../../src/infrastructure/postgres/catalog-writer.ts";
@@ -77,6 +78,12 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
         const before = snapshot();
         const calls = bucket.calls.length;
         // A new lazy pool with no connections must remain unused on both operations.
+        const progress=progressStore({auth,admittedOwner:a.id,progress:database});
+        try {
+          await assert.rejects(progress.run(token,{ownerId:a.id,novelId:a.id,volumeId:a.id,chapterId:target,
+            revisionId:randomUUID(),state:"published",byteLength:0,text:""},null,null),/PROGRESS_UNAVAILABLE/);
+          assert.equal(progress.usage().attempts,0);
+        } finally { await progress.close(); }
         const cold = open(a.id);
         const ring=()=>({active:1,keys:[{id:1,raw:randomBytes(32)}]});
         const readOnly=createChapterReader({auth,database,bucket:synthetic,admittedOwner:a.id,
@@ -217,6 +224,7 @@ export async function checkWorkflow(auth: AuthConfig, a: Identity, b: Identity, 
           await renewed.close();
         }
       });
+      console.log("PROGRESS_DENIED_ZERO_IO_OK");
       console.log("CHAPTER_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_LIVE_DENIALS_ZERO_IO_OK");
       console.log("CATALOG_WRITE_LIVE_DENIALS_ZERO_IO_OK");

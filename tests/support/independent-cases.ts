@@ -67,3 +67,18 @@ await assert.rejects(capture(ticket,unfinished,config,offline,async () => Buffer
 const absent = await capture(ticket,unfinished,config,offline,async () => null);
 assert.equal((await recover(ticket,absent,offline,new Set())).objects.size,0);
 console.log("INDEPENDENT_PREFLIGHT_OK");
+
+const location={owner_id:owner,chapter_id:chapter,revision,byte_offset:3,row_version:2147483647,
+  locator_version:1,saved_at:"2026-12-13T01:02:03.001+00:00"};
+const extended={...catalog,counts:[...catalog.counts,1],progress:[location]};
+const archive2=await capture(ticket,extended,config,offline,read);
+assert.deepEqual((await recover(ticket,archive2,offline,new Set())).catalog,extended);
+const corrupt=Buffer.from(archive2.manifest);
+corrupt[30]=corrupt.readUInt8(30)^1;
+await assert.rejects(recover(ticket,{...archive2,manifest:corrupt},offline,new Set()));
+for(const change of [{owner_id:randomUUID()},{chapter_id:randomUUID()},{revision:randomUUID()},
+  {byte_offset:1},{byte_offset:bytes.length},{byte_offset:-1},{row_version:0},{row_version:2147483648},
+  {saved_at:"2026-02-31T01:02:03+00:00"},{locator_version:2},{excerpt:"x"}])
+  await assert.rejects(capture(ticket,{...extended,progress:[{...location,...change}]},config,offline,read));
+await assert.rejects(capture(ticket,{...extended,progress:Array(65).fill(location),counts:[...catalog.counts,65]},config,offline,read));
+await assert.rejects(capture(ticket,{...unfinished,progress:[location],counts:[...unfinished.counts,1]},config,offline,read));

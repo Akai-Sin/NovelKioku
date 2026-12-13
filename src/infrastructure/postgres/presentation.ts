@@ -1,3 +1,4 @@
+import type { Published } from "../../modules/reader/progress.ts";
 import "server-only";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { parseCatalogPage, parseCatalogQuery, type CatalogListQuery, type CatalogPage }
@@ -11,13 +12,15 @@ type Read = (query: CatalogListQuery) => Promise<CatalogPage | null>;
 // No browser-supplied owner, SQL, parent ID, page size or raw cursor. The bound
 // reader verifies the live session on every request, including continuations.
 export function presentation(read: Read, owner: string, pageSize = 6,
-  chapter?:(selection:ChapterSelection)=>Promise<ReaderResult>) {
+  chapter?:(selection:ChapterSelection)=>Promise<ReaderResult>,
+  bind?:(choice?:{handle:string;source:Published})=>void) {
   let revisionKey=randomBytes(32);
   const choices=new Map<string,ChapterSelection>();
   let active=0, maxViewBytes=0, peakHandles=0;
   const handles = new Map<string,CatalogListQuery>();
   let generation = 0, calls = 0, maxBytes = 0, pending = 0;
   function reset() {
+    bind?.();
     generation++;
     revisionKey=randomBytes(32);
     handles.clear();
@@ -31,6 +34,7 @@ export function presentation(read: Read, owner: string, pageSize = 6,
   const first = query({ operation:"listNovels",pageSize });
   const load: LoadListing = async handle => {
     if (handle === null) reset();
+    bind?.();
     const q = handle === null ? first : handles.get(handle);
     if (!q || pending>=2 || handles.size+pageSize+1>256) throw new Error("LIST_UNAVAILABLE");
     choices.clear();
@@ -91,6 +95,7 @@ export function presentation(read: Read, owner: string, pageSize = 6,
     const selection=choices.get(handle);
     if (!chapter || !selection || active>=2) throw new Error("READ_FAILED");
     const request=++generation;
+    bind?.();
     active++;
     try {
       const raw=await chapter({...selection});
@@ -98,11 +103,12 @@ export function presentation(read: Read, owner: string, pageSize = 6,
       const result=parseReaderResult(raw,{...selection,ownerId:owner});
       // A session-bound, non-redeemable display token. Never send the immutable SQL ID.
       const view:ChapterView=result.state==="published"
-        ? {state:result.state,text:result.text,revision:createHmac("sha256",revisionKey)
+        ? {state:result.state,text:result.text,revision:createHmac("sha256",bind?randomBytes(32):revisionKey)
           .update(result.chapterId).update(result.revisionId).digest("base64url")}
         : {state:result.state};
       const bytes=Buffer.byteLength(JSON.stringify(view));
       if (bytes>6*MAX_CHAPTER_BYTES+128) throw new Error();
+      if(view.state==="published" && result.state==="published") bind?.({handle:view.revision,source:result});
       maxViewBytes=Math.max(maxViewBytes,bytes);
       return view;
     } catch { throw new Error("READ_FAILED"); }

@@ -24,6 +24,7 @@ const tables = [
   ["chapters","novelkioku_private.chapters","chapter_id"],
   ["requests","nk_cipher.requests","chapter_id,revision"],
   ["commits","nk_cipher.commits","chapter_id,seq"],
+  ["progress","nk_progress.locations","chapter_id"],
 ] as const;
 const excluded = ["chapter_objects","chapter_revisions","publish_requests","draft_objects",
   "drafts","cover_objects","reading_progress","bookmarks"];
@@ -44,10 +45,10 @@ function projection(owner: string) {
 const fence = `SET LOCAL statement_timeout='5s';
   SET LOCAL timezone='UTC';
   DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader'))
-      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader'))
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login'))
+      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login'))
       OR (SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations)
-         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634'
+         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005'
     THEN RAISE EXCEPTION 'Expected fenced generation'; END IF;
   END $$;`;
 
@@ -69,6 +70,7 @@ function literal(value: unknown) {
 }
 export function stage(owner: string, catalog: Catalog, interrupt = false) {
   validate(catalog,owner);
+  if(!catalog.progress) catalog={...catalog,progress:[],counts:[...catalog.counts,0]};
   empty();
   const statements: string[] = [];
   function insert(table: string, row: unknown) {
@@ -86,9 +88,10 @@ export function stage(owner: string, catalog: Catalog, interrupt = false) {
     reserved.delete(commit.revision);
   }
   for (const row of reserved.values()) insert("nk_cipher.requests",row);
+  for(const row of catalog.progress??[]) insert("nk_progress.locations",row);
   target(`BEGIN; ${fence}
     LOCK TABLE novelkioku_private.novels,novelkioku_private.volumes,novelkioku_private.chapters,
-      nk_cipher.requests,nk_cipher.commits IN ACCESS EXCLUSIVE MODE;
+      nk_cipher.requests,nk_cipher.commits,nk_progress.locations IN ACCESS EXCLUSIVE MODE;
     ${statements.join("\n")}
     DO $$ BEGIN IF ${projection(owner)} IS DISTINCT FROM ${literal(catalog)}
       THEN RAISE EXCEPTION 'Projection mismatch'; END IF; END $$;

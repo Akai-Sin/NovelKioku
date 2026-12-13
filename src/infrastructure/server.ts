@@ -1,3 +1,4 @@
+import { progressStore, progressSession } from "./postgres/progress.ts";
 import "server-only";
 import { keyring, digest, equal, encode, overhead, type Configuration } from "./postgres/envelope.ts";
 import { createR2Content } from "./r2/client.ts";
@@ -146,14 +147,16 @@ import { presentation } from "./postgres/presentation.ts";
 
 // Private, per-session composition. No public route consumes this entry.
 export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6,
-  reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket">) {
+  reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket"> & {progress?:DatabaseConfig}) {
+  const store=reading?.progress && progressStore({...config,progress:reading.progress});
+  const saved=store && progressSession((row,version,mark,live)=>store.run(token,row,version,mark,live));
   const chapters=reading && createChapterReader({...reading,auth:config.auth,admittedOwner:config.admittedOwner});
   const reader = createCatalogServer(config);
   const view = presentation(async q => {
     const result = await reader.read(token,q);
     if (result && !("rows" in result)) throw new Error();
     return result;
-  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined);
+  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined,saved?.bind);
   let closed = false;
   return {
     load(handle:string|null) {
@@ -164,7 +167,8 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
       if (closed) throw new Error("READ_FAILED");
       return view.open(handle);
     },
-    usage: () => ({ ...view.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
-    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close()]); },
+    progress:saved?.act,
+    usage: () => ({ ...view.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
+    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close(),store?.close()]); },
   };
 }

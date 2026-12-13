@@ -17,12 +17,17 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
   const novel=catalog.novels.find(n=>n.novel_id===q.novelId);
   const volume=catalog.volumes.find(v=>v.novel_id===q.novelId && v.volume_id===q.volumeId);
   check(novel && volume);
+  const progress={...database,password:randomBytes(32).toString("hex")};
   const browser=await chromium.launch({channel:"chrome"});
   sql(`BEGIN; CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
+    CREATE ROLE nk_progress_login LOGIN NOINHERIT PASSWORD '${progress.password}';
+    GRANT nk_progress_call TO nk_progress_login WITH INHERIT FALSE, SET TRUE;
     GRANT nk_catalog_call TO nk_reader WITH INHERIT FALSE, SET TRUE; COMMIT;`);
-  const session=createLibrarySession({auth,admittedOwner,reader},token,2,{database,encryption,bucket:synthetic});
+  const session=createLibrarySession({auth,admittedOwner,reader},token,2,{database,encryption,bucket:synthetic,progress});
   const start=performance.now();
-  let renderMs=0;
+  let renderMs=0,handle="";
+  const act=session.progress;
+  check(act);
   try {
     await shelfPage(browser,session.load,async page=>{
       const button=(name:string)=>page.getByRole("button",{name,exact:true});
@@ -77,15 +82,37 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       check(before===JSON.stringify(session.usage()));
       console.log("READING_LAYOUT_OK",JSON.stringify({bytes:Buffer.byteLength(expected),layoutMs,
         extraCalls:0,rssMaxKiB:process.resourceUsage().maxRSS}));
-      if (bucket) check(await next.isDisabled());
+      const inspect=button("Kiểm tra vị trí"),save=button("Lưu vị trí");
+      check(await save.isDisabled());
+      await inspect.focus();
+      await page.keyboard.press("Enter");
+      if (!bucket && catalog.progress?.length===0) {
+        await page.getByText(/Chưa lưu vị trí/).waitFor();
+      } else if (bucket) {
+        await page.getByText(/Chưa lưu vị trí/).waitFor();
+        await button("Cuối chương").click();
+        await save.click();
+        await page.getByText("Đã lưu vị trí.").waitFor();
+        await inspect.click();
+        await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+        check(await next.isDisabled());
+      }
       else {
+        await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+        check(await article.evaluate(el=>getSelection()?.focusNode===el.firstChild && getSelection()?.focusOffset===1));
+        await save.click();
+        await page.getByText("Vị trí không đổi.").waitFor();
         check(await prev.isDisabled());
         await next.click();
         await page.getByText("Chương chưa xuất bản.").waitFor();
-        check(!await article.count());
+        check(!await article.count() && !await inspect.count());
         await next.click();
         await page.getByText("Bản dịch đã xuất bản còn trống.").waitFor();
         check(await next.isDisabled());
+        await inspect.click();
+        await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+        await save.click();
+        await page.getByText("Vị trí không đổi.").waitFor();
         await prev.click();
         await page.getByText("Chương chưa xuất bản.").waitFor();
         await prev.click();
@@ -96,21 +123,26 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       await button("Làm mới thư viện").click();
       await ready();
       check(!await article.count());
-    },25000,async handle=>{
-      const result=await session.open(handle);
+    },25000,async selected=>{
+      const result=await session.open(selected);
       const keys=Object.keys(result).sort().join();
       check(keys===(result.state==="published"?"revision,state,text":"state"));
+      if(result.state==="published") handle=result.revision;
       if(result.state==="published") check(/^[\w-]{43}$/.test(result.revision));
       return result;
-    });
+    },false,act);
+    const calls=session.usage().progress?.calls;
+    check((await act(handle,0)).state==="unavailable" && calls===session.usage().progress?.calls);
+    check(calls===(bucket?3:catalog.progress?.length?4:1));
+    console.log("PROGRESS_BROWSER_OK",JSON.stringify(session.usage().progress));
     const stats=session.usage(), u=stats.chapters;
-    check(u && u.admissions===(bucket?2:5) && u.admissions===u.sql.calls && u.objects.putAttempts===0 &&
-      u.objects.getAttempts===(bucket?2:3) && stats.peakHandles<=256 && stats.calls<=12 && !stats.active);
+    check(u && u.admissions===(bucket?2:catalog.progress?.length?5:1) && u.admissions===u.sql.calls && u.objects.putAttempts===0 &&
+      u.objects.getAttempts===(bucket?2:catalog.progress?.length?3:1) && stats.peakHandles<=256 && stats.calls<=12 && !stats.active);
     console.log(bucket?"READING_MAX_OK":"READING_RESTORED_OK",JSON.stringify({...stats,renderMs,
       ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS}));
   } finally {
     await session.close();
     await browser.close();
-    sql("DROP ROLE nk_reader;");
+    sql("DROP ROLE nk_reader,nk_progress_login;");
   }
 }

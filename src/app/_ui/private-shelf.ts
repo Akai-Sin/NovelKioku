@@ -76,7 +76,8 @@ function preferences() {
 }
 
 /** Mounted only by the isolated harness. No URL, storage or provider access. */
-export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, read?:ReadChapter) {
+export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, read?:ReadChapter,
+  progress?:(article:HTMLElement,handle:string)=>HTMLElement) {
   const home:Frame = { handle:null, heading:"Thư viện", kind:"novels", page:1, returnIndex:-1 };
   const trail:Frame[]=[];
   let current=home, version=0, closed=false;
@@ -167,6 +168,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
         const article=element("article","private-reading nk-panel",result.text);
         article.setAttribute("aria-label",item.title);
         article.tabIndex=0;
+        if (progress) body.append(progress(article,result.revision));
         if (result.text.length) body.append(article);
         status.textContent=result.text.length ? "Đã tải chương." : "Bản dịch đã xuất bản còn trống.";
       } else status.textContent=result.state==="unpublished" ? "Chương chưa xuất bản." : "Không tìm thấy chương.";

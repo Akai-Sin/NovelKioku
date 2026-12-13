@@ -1,3 +1,4 @@
+import type { ProgressAction } from "../../src/modules/reader/progress.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Browser, Page } from "playwright-core";
@@ -10,13 +11,17 @@ const css = asset("_ui/private-shelf.css");
 const js = ts.transpileModule(asset("_ui/private-shelf.ts"),{
   compilerOptions:{ module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022 },
 }).outputText;
+const progressJS=ts.transpileModule(asset("_ui/reading-progress.ts"),{
+  compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022},
+}).outputText;
 const origin="https://shelf.invalid/";
 const bytes={ js:Buffer.byteLength(js),css:Buffer.byteLength(css) };
 
 // A Playwright binding supplies the typed data only. No listening socket,
 // credentials in browser code, real host, remote request or public route.
-export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter,touch=false) {
+export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter,touch=false,progress?:ProgressAction) {
   assert.ok(bytes.js<16384 && bytes.css<8192);
+  assert.ok(Buffer.byteLength(progressJS)<5120);
   const page=await browser.newPage({ hasTouch:touch,serviceWorkers:"block",viewport:{width:320,height:840} });
   page.setDefaultTimeout(5000);
   let unexpected=0, errors=0, assets=0;
@@ -27,7 +32,7 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
   const content=new Map([
     [origin,["text/html",html]],
     [origin+"style",["text/css",asset("globals.css").replace('@import "tailwindcss";',"")+css]],
-    [origin+"ui",["text/javascript",js+"\nwindow.mountTestShelf=()=>window.closeShelf=mountShelf(document.querySelector('main'),window.loadShelf,"+timeout+",window.readChapter);window.mountTestShelf();"]],
+    [origin+"ui",["text/javascript",js+(progress?progressJS:"")+"\nwindow.mountTestShelf=()=>window.closeShelf=mountShelf(document.querySelector('main'),window.loadShelf,"+timeout+",window.readChapter,window.progressAction?((el,id)=>readingProgress(el,id,window.progressAction)):undefined);window.mountTestShelf();"]],
   ]);
   try {
     await page.route("**/*",async route=>{
@@ -50,6 +55,12 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
     if (read) await page.exposeFunction("readChapter",async (handle:unknown)=>{
       if (typeof handle!=="string") throw new Error("Unavailable");
       try { return await read(handle); } catch { throw new Error("Unavailable"); }
+    });
+    if(progress) await page.exposeFunction("progressAction",async (...args:unknown[])=>{
+      const [handle,mark]=args;
+      if(args.length!==2 || typeof handle!=="string" || (mark!==null && typeof mark!=="number"))
+        return {state:"invalid"};
+      try { return await progress(handle,mark); } catch { return {state:"unavailable"}; }
     });
     await page.goto(origin);
     await exercise(page);
@@ -179,6 +190,37 @@ async function syntheticReading(browser:Browser) {
   let mode="ready",calls=0;
   let release:((view:ChapterView)=>void)|undefined;
   const ready:ChapterView={state:"published",text,revision:"opaque"};
+  const marks:(number|null)[]=[];
+  await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
+    await page.setViewportSize({width:320,height:640});
+    const button=(name:string)=>page.getByRole("button",{name,exact:true});
+    for(const label of ["Đêm","Tập 7 Mưa","Chương 1 Sông","Kiểm tra vị trí"]) await button(label).press("Enter");
+    await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+    assert.equal(await page.locator("article").evaluate(el=>getSelection()?.focusNode===el.firstChild && getSelection()?.focusOffset===1),true);
+    await button("Lưu vị trí").click();
+    await page.getByText("Vị trí không đổi.").waitFor();
+    await button("Cuối chương").click();
+    await button("Lưu vị trí").click();
+    await page.getByText("Chưa xác nhận được. Hãy kiểm tra lại.").waitFor();
+    assert.ok(await button("Lưu vị trí").isDisabled());
+    await button("Kiểm tra vị trí").click();
+    await button("Đầu chương").click();
+    await button("Thay vị trí cũ").click();
+    await page.getByText("Đã lưu vị trí.").waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  },12000,async()=>ready,false,async (id,mark)=>{
+    if(id!=="opaque") throw new Error();
+    marks.push(mark);
+    switch(marks.length) {
+      case 1:return {state:"current",byteOffset:3,index:1};
+      case 2:return {state:"unchanged"};
+      case 3:throw new Error();
+      case 4:return {state:"older"};
+      default:return {state:"saved"};
+    }
+  });
+  assert.deepEqual(marks,[null,3,Buffer.byteLength(text),null,0]);
+  console.log("SYNTHETIC_PROGRESS_OK");
   await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
     const button=(name:string)=>page.getByRole("button",{name,exact:true});
     const next=button("Chương sau"),prev=button("Chương trước"),retry=button("Thử lại");

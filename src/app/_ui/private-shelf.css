@@ -147,3 +147,6 @@
   .reader-options[data-theme] ~ article { color: CanvasText; background: Canvas; border-color: CanvasText; }
   .reader-fields select { border-color: ButtonText; }
 }
+
+.save-location { width: 100%; border-top: 1px solid var(--nk-border); padding-block-start: 1rem; }
+.save-location [role="status"] { flex-basis: 100%; margin: .4rem 0; }

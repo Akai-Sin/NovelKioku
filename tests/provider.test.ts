@@ -85,3 +85,10 @@ test("reader rejects mismatched, uncommitted and oversized head records before o
   assert.equal(result.status,0,result.stderr);
   assert.match(result.stdout,/CHAPTER_HEAD_BOUNDS_OK/);
 });
+
+test("progress requires scalar boundaries, live handles and explicit reconciliation",()=>{
+  const result=spawnSync(process.execPath,["--conditions=react-server","tests/support/progress-cases.ts"],
+    {encoding:"utf8",timeout:15000});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/PROGRESS_BOUNDS_OK/);
+});

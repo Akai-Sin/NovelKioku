@@ -16,7 +16,10 @@ const start = performance.now();
 const {ticket,artifacts} = files();
 const recoveryKey = offline();
 const {owner} = ticket;
-const {catalog,config,objects} = await recover(ticket,artifacts,recoveryKey,new Set());
+const recoveredArchive=await recover(ticket,artifacts,recoveryKey,new Set());
+const {config,objects}=recoveredArchive;
+const legacy=recoveredArchive.catalog;
+const catalog=legacy.progress ? legacy : {...legacy,progress:[],counts:[...legacy.counts,0]};
 empty();
 check(target("SELECT count(*) FROM auth.users") === "0");
 const { auth,token } = await localIdentity(owner);
@@ -60,6 +63,11 @@ try {
   stage(owner,catalog);
   const recovered=snapshot(target,owner);
   check(canonical(recovered) === canonical(catalog));
+  if (recoveredArchive.catalog.progress) {
+    const older=recovered.progress?.filter(p=>p.revision!==recovered.heads[recovered.chapters.findIndex(c=>c.chapter_id===p.chapter_id)]);
+    check(older?.length===1 && recovered.progress?.length===3);
+    console.log("PROGRESS_RESTORED_EXACT_OK");
+  }
   const pending=verifyPortableHistory(recovered,false);
   check(pending);
   check(catalog.novels.some(n => n.novel_id === owner && n.source_ref === "opaque/1") &&

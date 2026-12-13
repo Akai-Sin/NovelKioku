@@ -66,3 +66,7 @@ Do not interpret this documentation or a successful CI as permission to modify p
 - [Independent recovery](phase-04-independent-recovery.md)
 - [Architecture](../ARCHITECTURE.md) and [testing](../TESTING.md)
 - [Verified development status](../PROJECT_STATUS.md)
+
+### Reading progress (07.6, isolated)
+
+The separate NOINHERIT nk_progress_login may SET LOCAL ROLE nk_progress_call to execute only the fixed nk_progress.locate operation within this capability. Recheck Auth and the pinned owner before SQL. Check role and owner reset on checkout. The NOLOGIN definer has forced owner RLS, bounded column access, no deletes or recovery role. The composite FK targets encrypted commits exclusively. The function verifies novel, volume, chapter and current edition at READ COMMITTED under the publisher's chapter lock. First inserts also serialize per owner for the 64-row limit. SQL enforces byte length, version comparison and database timestamps. The trusted server checks actual scalar boundaries against verified content. A stolen database login could supply owner context and bypass application checks. Locator metadata is sensitive and visible to privileged database operators. No hosted rollout, public schema exposure, bookmark write or browser credentials.
