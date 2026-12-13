@@ -2,7 +2,7 @@
 
 This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../AGENTS.md), [project status](../PROJECT_STATUS.md), detailed phase documents or actual test results.
 
-**Scope at 2026-12-13:** pre-release development; Phase 07.3 has been accepted in isolated testing. The public repository contains software and synthetic fixtures only. Production authorization and real-content readiness remain open.
+**Scope at 2026-12-13:** pre-release development; Phase 07 has been accepted in isolated testing. See the [reader acceptance evidence](phase-07-novel-reader.md). The public repository contains software and synthetic fixtures only. Production authorization and real-content readiness remain open.
 
 ## Trust boundaries
 

@@ -1,6 +1,6 @@
 # Phase 07 — Novel Reader
 
-Opened 2026-12-13 ICT following owner request to continue from the accepted Phase 06. This plan retains the 12% roadmap weight, proposes eight equal checkpoints (1.5 percentage points each), and is not permission to activate hosted services. Current verified 0/8, overall 54%. The public demo remains synthetic. Follow AGENTS.md, Phase 04 readiness, Phase 06 acceptance, architecture and testing guides.
+Opened 2026-12-13 ICT following owner request to continue from the accepted Phase 06. This plan retains the 12% roadmap weight, proposes eight equal checkpoints (1.5 percentage points each), and is not permission to activate hosted services. Verified 8/8 at isolated development scope on [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694), overall 66%. The public demo remains synthetic. Follow AGENTS.md, Phase 04 readiness, Phase 06 acceptance, architecture and testing guides.
 
 ## Execution checkpoints
 
@@ -37,7 +37,7 @@ For 07.1 review the above against actual source, record assumptions and remainin
 
 CI 49059755264 on 8d6824c passed normal gates. Reviewed createChapterServer.read/load, cipherStore.head and validCipherRecord: the existing head is a single committed scoped row with digest, and load checks envelope scope and HMAC before returning text. Current publisher SQL grants are broader than reader-only needs; keep private and review a narrow read-only capability during 07.3. Existing cipher scope uses canonical v4 UUIDs (not the broader generic metadata UUID shape). Envelope encode validates well-formed strings and 2 MiB plaintext, open uses fatal UTF-8 with ignoreBOM=true to preserve BOM. Missing/foreign error mapping and full catalog ancestry need integration evidence in 07.3; do not derive revision from a second head query. Existing location helper is metadata-only and assumes already verified valid bytes; it does not authorize persistence. These are source-review findings, not a runtime reader test. Accept 07.1, 1/8 (12.5%), 55.5% weighted.
 
-## 07.2 typed contracts (pending CI)
+## 07.2 typed contracts
 
 Pure reader module uses a shared revision UUID/2 MiB bound extracted from storage validation; existing exports remain compatible, strict 36-character UUID check also rejects trailing newline. Reader requests are exact novel/volume/chapter canonical v4 IDs, with owner obtained only from trusted server context. Internal result includes exact scope, unavailable/unpublished or published with same-row revision ID, byteLength and exact well-formed text. This is not a wire/browser projection, proof of authorization or linguistic classifier. Unavailable includes missing/foreign; distinguish unpublished only after admitted ancestry verification. No provider fields, arbitrary content path or extra keys. Locators bind owner/novel/volume/chapter/revision and version 1; reject invalid, fractional and out-of-range offsets, map UTF-8 scalar boundaries to UTF-16 indices without normalization, and report outdated without reusing old offsets. Combining sequences are not grapheme or visual scroll positions. Empty committed text is valid. No storage, route, permission or persistence changes. Tests cover exact shapes, malformed records, scope substitution, max bytes, BOM/CRLF/combining/supplementary scalars, EOF and stale revision. Public synthetic snapshot advances to Phase 06 8/8 and Phase 07 1/8. Accept 07.2 only after normal CI and source review; next 07.3 requires CLI handoff.
 
@@ -92,3 +92,14 @@ A changed chapter head requires reopening. A historical bookmark shows Phiên b�
 The edition switch starts with saved EOF on the maximum chapter. The publisher changes its content while the chapter is still open. Both stale actions must fail. Returning through the same volume's contents revokes the display token. On explicit reopen the old bookmark can only be removed and progress offers replacement. A synthetic selection after a BOM, combining marks, supplementary character and CRLF is saved and resumed by both controls. The test compares a DOM text index with an independently encoded UTF-8 prefix. It does not infer a visual pixel position. Only a new explicit read fetches a new object.
 
 Reader sessions keep the current verified text and opaque handles only for the active selection. In-flight work may retain references until settlement. No secure erasure, latest-at-response or cross-provider atomicity guarantee. The restored fixture and separate stress generation use disposable Auth and signed loopback storage. Existing isolated tests cover delayed and corrupt reads, denied identities and replay limits. No hosted release, physical mobile performance or manual assistive technology claim follows from these checks.
+
+### Acceptance measurements — 2026-12-13 ICT
+
+[CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) verified the integrated lifecycle on 2283e90, including an Enter key release after focus has moved to the article. Both platform smoke jobs passed. Ubuntu used disposable Supabase and signed loopback storage. Each of 40 sequential verified reads per size used one admission, one SQL head and one GET. Nearest-rank p50/p95 were 8/9 ms for 21 bytes and 75/94 ms for 2 MiB. Ciphertext totals were 4120 and 83889360 bytes respectively.
+
+| Browser fixture | Open through DOM digest | Bookmark sequence | Peak process RSS | Admitted SQL operations (catalog / head / progress / bookmark) | GETs / reader PUTs |
+| --- | ---: | ---: | ---: | --- | --- |
+| Restored, 45 bytes | 90 ms | 215 ms | 284460 KiB | 8 / 5 / 4 / 5 | 3 / 0 |
+| Maximum and replacement | 649 ms | 1646 ms | 305908 KiB | 7 / 3 / 7 / 16 | 3 / 0 |
+
+Browser values describe single sequences including automation. The restored bookmark sequence includes accessibility probes. Peak process RSS includes earlier work. The maximum session includes a deliberately corrupt read, explicit retry and explicit reopen after publication. The edition change took 1581 ms including the publisher and one selected reader GET. Layout and bookmark controls issued no extra GETs. The maximum font change incurred 403.2 ms synchronous layout. Profile that work on representative hardware before setting performance targets. Hosted network behavior, mobile devices and manual screen-reader use remain unverified for this lifecycle.

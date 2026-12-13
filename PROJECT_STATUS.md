@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (7/8 verified, 87.5%). Hosted readiness remains open.
+- Last accepted software phase: 07 — Novel Reader (8/8 verified, 100% of Phase 07, isolated development). Phase 08 has not started. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 64.5% by roadmap weight at development scope
+- Accepted phases: 7/12 at development scope
+- Verified overall milestone progress: 66% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1065,3 +1065,10 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 Ubuntu timed out waiting for the resume announcement. Reproduced locally by holding Enter until the article received focus. The release replaced the announcement with a start-of-chapter selection. Restrict keyboard selection updates to navigation and select-all, retain pointer selection and assert the announcement immediately after delayed key release. Chrome failed this regression before the fix and passed afterward. Hold 64.5% pending a new full run.
 
 Post-fix Windows local verification passed frozen install, lint, typecheck, 130/130 tests, benchmark, low audit (no known vulnerabilities), build and Chrome smoke.
+
+### 2026-12-13 — Phase 07 accepted for isolated development
+
+- [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) on 2283e903a9236c1f06d5434aa882d7deb25cb731 passed Windows 150953000393 and Ubuntu 150953000604, each 130/130 tests with zero failures, cancellations or skips. Frozen install, lint, typecheck, benchmark, low audit (no known vulnerabilities), build, public chunk checks, HTTP and Chrome smoke passed including the delayed Enter release and edition switch. Only OS-specific exclusions applied (Windows environment on Linux and PostgreSQL/Supabase on Windows). [CodeQL 49073761096](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761096) passed Actions and JavaScript/TypeScript. Alert inventory not independently reviewed.
+- Ubuntu PostgreSQL 17.12 passed both standalone cycles. All nine migration hashes preserved. Disposable Supabase passed ledger/replay/rollback, generated types, access and role checks. Authenticated v3 counts [3,5,8,14,10,3,3], 18354-byte manifest, clean restore of 13 objects in 5888 ms with exact current and historical progress and bookmarks. Legacy formats covered by contract tests. Current-only portable fresh identity passed. READER_EDITION_SWITCH_OK and READER_DURABLE_SWITCH_OK confirm stale operation rejection, one explicit reopened read and matching final committed revision, progress version 2 and exact UTF-8 locator after teardown.
+- [Measured evidence](docs/phase-07-novel-reader.md) includes 40 verified reads per size, p50/p95 8/9 ms at 21 bytes and 75/94 ms at 2 MiB. Restored and maximum sessions recorded 22 and 33 admitted operations, three GETs each (336 and 4194583 bytes), zero reader PUTs and zero additional GETs on layout or bookmark interactions. Chrome keyboard focus, status, spacing, 44 px targets, 320/768/1440 widths, 200% text, forced colors and reduced motion passed. Minimum locator contrast ratios 6.56 text, 3.75 border and 5.98 focus. The maximum font change took 403.2 ms synchronous layout. Keep performance profiling, physical mobile, manual AT and hosted readiness open. No production resources, deployment or Vercel changes.
+- Phase 07 closed at 8/8 (100%), seven phases accepted and 66% weighted. Synthetic demo remains 7/8 as required before acceptance. Stop here. Phase 08 Translation Studio has not started.
