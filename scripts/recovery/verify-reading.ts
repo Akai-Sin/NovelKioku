@@ -4,14 +4,14 @@ import { createLibrarySession, type createChapterReader } from "../../src/infras
 import { digest } from "../../src/infrastructure/postgres/envelope.ts";
 import type { ChapterSelection } from "../../src/modules/reader/contracts.ts";
 import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
-import { adjustReading, shelfPage } from "../../tests/support/shelf-browser.ts";
+import { adjustReading, shelfPage, inspectLocatorControls, changeEdition } from "../../tests/support/shelf-browser.ts";
 import { check, type Catalog } from "./catalog.ts";
 
 type Options=Parameters<typeof createChapterReader>[0];
 
 export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options,"auth"|"admittedOwner"|"encryption">,
   database:Options["database"],token:string,catalog:Catalog,q:ChapterSelection,expected:string,
-  bucket?:Awaited<ReturnType<typeof loopback>>) {
+  bucket?:Awaited<ReturnType<typeof loopback>>,publish?:()=>Promise<string>) {
   const reader={...database,password:randomBytes(32).toString("hex")};
   const {auth,admittedOwner,encryption}=settings;
   const novel=catalog.novels.find(n=>n.novel_id===q.novelId);
@@ -95,6 +95,12 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
           await page.getByText("Đã thêm dấu trang.").waitFor();
         }
         await list.press("Enter");
+        if(!bucket) {
+          await resume.waitFor();
+          const idle=JSON.stringify(session.usage());
+          await inspectLocatorControls(page);
+          check(idle===JSON.stringify(session.usage()));
+        }
         await resume.press("Enter");
         await page.getByText("Đã đến dấu trang.").waitFor();
         const index=await article.evaluate(el=>getSelection()?.focusNode===el.firstChild?getSelection()?.focusOffset:-1);
@@ -124,6 +130,18 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
         await inspect.click();
         await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
         check(await next.isDisabled());
+        check(publish);
+        const prior=handle;
+        const before=session.usage().chapters?.objects.getAttempts;
+        const began=performance.now();
+        await changeEdition(page,publish,async()=>{
+          const at=JSON.stringify(session.usage());
+          check(handle!==prior && (await act(prior,0)).state==="unavailable" &&
+            (await books(prior,{op:"list"})).state==="unavailable" && at===JSON.stringify(session.usage()));
+        });
+        check(before===2 && session.usage().chapters?.objects.getAttempts===before+1);
+        console.log("READER_EDITION_SWITCH_OK",JSON.stringify({selectedGets:1,ms:Math.round(performance.now()-began),
+          rssMaxKiB:process.resourceUsage().maxRSS}));
       }
       else {
         await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
@@ -165,16 +183,21 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       return result;
     },false,act,books);
     const usage=session.usage().bookmarks;
-    check(usage && usage.calls===(bucket?6:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
+    check(usage && usage.calls===(bucket?16:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
     check((await books(handle,{op:"list"})).state==="unavailable" && session.usage().bookmarks?.calls===usage.calls);
     console.log("BOOKMARK_BROWSER_OK",JSON.stringify(usage));
     const calls=session.usage().progress?.calls;
     check((await act(handle,0)).state==="unavailable" && calls===session.usage().progress?.calls);
-    check(calls===(bucket?3:catalog.progress?.length?4:1));
+    check(calls===(bucket?7:catalog.progress?.length?4:1));
     console.log("PROGRESS_BROWSER_OK",JSON.stringify(session.usage().progress));
     const stats=session.usage(), u=stats.chapters;
-    check(u && u.admissions===(bucket?2:catalog.progress?.length?5:1) && u.admissions===u.sql.calls && u.objects.putAttempts===0 &&
-      u.objects.getAttempts===(bucket?2:catalog.progress?.length?3:1) && stats.peakHandles<=256 && stats.calls<=12 && !stats.active);
+    check(u && u.admissions===(bucket?3:catalog.progress?.length?5:1) && u.admissions===u.sql.calls && u.objects.putAttempts===0 &&
+      u.objects.getAttempts===(bucket?3:catalog.progress?.length?3:1) && stats.peakHandles<=256 && stats.calls<=12 && !stats.active);
+    check(stats.reader.calls===stats.reader.attempts && stats.reader.calls===stats.calls &&
+      stats.progress?.attempts===calls && usage.calls===usage.attempts);
+    console.log("READER_SESSION_OK",JSON.stringify({admitted:stats.reader.attempts+u.admissions+usage.admissions+calls,
+      catalog:stats.reader.calls,heads:u.sql.calls,progress:calls,bookmarks:usage.calls,
+      gets:u.objects.getAttempts,receivedBytes:u.objects.receivedBytes,puts:u.objects.putAttempts}));
     console.log(bucket?"READING_MAX_OK":"READING_RESTORED_OK",JSON.stringify({...stats,renderMs,
       ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS}));
   } finally {

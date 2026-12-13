@@ -6,7 +6,7 @@ import { createChapterPool } from "../../src/infrastructure/postgres/pool.ts";
 import { resolveReaderLocator, type ChapterSelection } from "../../src/modules/reader/contracts.ts";
 import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
 import { check, type Catalog } from "./catalog.ts";
-import { interchange, target } from "./operator.ts";
+import { interchange, snapshot, target } from "./operator.ts";
 
 type Settings=Pick<Parameters<typeof createChapterReader>[0],"auth"|"admittedOwner"|"encryption">;
 type Reader=ReturnType<typeof createChapterReader>;
@@ -88,6 +88,7 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
   check(c);
   const q:ChapterSelection={novelId:c.novel_id,volumeId:c.volume_id,chapterId:c.chapter_id};
   const database=login();
+  let finalRevision="",boundary=0;
   interchange(`BEGIN; CREATE ROLE nk_server LOGIN NOINHERIT PASSWORD '${database.password}';
     GRANT nk_publisher TO nk_server; COMMIT;`);
   const writer=createChapterServer({...settings,database,bucket:synthetic});
@@ -112,7 +113,8 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
       async function sample(expected:string,revision:string) {
         const before=reader.usage();
         const durations:number[]=[];
-        for(let i=0;i<10;i++) {
+        const n=40;
+        for(let i=0;i<n;i++) {
           const start=performance.now();
           const value=await read();
           durations.push(Math.round(performance.now()-start));
@@ -121,10 +123,11 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
         durations.sort((a,b)=>a-b);
         const after=reader.usage();
         const bytes=Buffer.byteLength(expected);
-        check(after.admissions-before.admissions===10 && after.sql.calls-before.sql.calls===10 &&
-          after.objects.getAttempts-before.objects.getAttempts===10 &&
-          after.objects.receivedBytes-before.objects.receivedBytes===10*(bytes+82));
-        console.log("READER_SAMPLE_OK",JSON.stringify({bytes,n:10,p50:durations[4],p95:durations[9],
+        check(after.admissions-before.admissions===n && after.sql.calls-before.sql.calls===n &&
+          after.objects.getAttempts-before.objects.getAttempts===n &&
+          after.objects.receivedBytes-before.objects.receivedBytes===n*(bytes+82));
+        console.log("READER_SAMPLE_OK",JSON.stringify({bytes,n,p50:durations[Math.ceil(n*0.50)-1],p95:durations[Math.ceil(n*0.95)-1],
+          admissions:n,sqlCalls:n,gets:n,receivedBytes:after.objects.receivedBytes-before.objects.receivedBytes,
           rssMaxKiB:process.resourceUsage().maxRSS}));
       }
       await sample(short,first.id);
@@ -170,11 +173,27 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
       check(current.state==="published" && current.revisionId===next.id && current.text===large &&
         resolveReaderLocator({...scope,revisionId:first.id,locatorVersion:1,byteOffset:0},current,scope).state==="outdated");
       await sample(large,next.id);
-      await verifyReading(interchange,settings,database,token,catalog,q,large,bucket);
+      await verifyReading(interchange,settings,database,token,catalog,q,large,bucket,async()=>{
+        const changed=short+"Ánh trăng.";
+        const final=await publish(next.id,changed,"replacement");
+        check(final.id!==next.id);
+        finalRevision=final.id;
+        boundary=Buffer.byteLength(short);
+        return changed;
+      });
       console.log("READER_RACE_LIMIT_OK",JSON.stringify(reader.usage()));
     });
   } finally {
     await writer.close();
     interchange("DROP ROLE nk_server;");
   }
+  // Only after every runtime login has closed, inspect the exact durable result.
+  const closed=snapshot(interchange,settings.admittedOwner);
+  const progress=closed.progress?.[0],bookmark=closed.bookmarks?.[0];
+  check(closed.progress?.length===1 && closed.bookmarks?.length===1 &&
+    progress?.row_version===2 && progress.chapter_id===q.chapterId && progress.revision===finalRevision &&
+    progress.byte_offset===boundary && bookmark?.chapter_id===q.chapterId &&
+    bookmark.revision===finalRevision && bookmark.byte_offset===boundary &&
+    closed.heads[closed.chapters.findIndex(row=>row.chapter_id===q.chapterId)]===finalRevision);
+  console.log("READER_DURABLE_SWITCH_OK");
 }

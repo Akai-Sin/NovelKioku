@@ -161,7 +161,7 @@ Require LIBRARY_RESUMED_REVISION_OK for the original reserved revision after aut
 
 Keep the seven checksum assertions and two PostgreSQL cycles. Require READER_ACL_OK, READER_HISTORY_REPLAY_ROLLBACK_OK and READER_GENERATED_TYPES_OK. Live denial cases run before the reader migration with a cold login and zero private IO. Mock Auth failures also exercise saturation and deadlines. READER_RESTORED_OK checks restored history, pending, empty and unavailable reads against the independently recovered catalog.
 
-Only after the fresh portable round trip, the third disposable stack tests foreign rows, signed loopback faults, incorrect proofs, missing keys and a GET held across publication. No large object enters the archive. READER_SAMPLE_OK reports nearest-rank p50/p95 for ten sequential verified reads at each size (including admission, SQL and loopback) and process peak RSS. READER_RACE_LIMIT_OK reports aggregate counts including faults. No mobile or cloud performance conclusion.
+Only after the fresh portable round trip, the third disposable stack tests foreign rows, signed loopback faults, incorrect proofs, missing keys and a GET held across publication. No large object enters the archive. READER_SAMPLE_OK reports nearest-rank p50/p95 for forty sequential verified reads at each size (including admission, SQL and loopback) and process peak RSS. READER_RACE_LIMIT_OK reports aggregate counts including faults. No mobile or cloud performance conclusion.
 
 ## Phase 07.4 browser integration
 
@@ -182,3 +182,9 @@ Exercise Unicode and session bounds, stale handles, explicit reconciliation, Chr
 ### 07.7 bookmark evidence
 
 Run the standard suite including BOOKMARK_SESSION_OK and the synthetic browser drill at 320, 768 and 1440 CSS pixels, with keyboard, forced colors, text scaling and storage checks. Ubuntu isolation adds BOOKMARK_ACL_OK, BOOKMARK_CAPACITY_OK, BOOKMARK_HISTORY_REPLAY_ROLLBACK_OK, BOOKMARK_GENERATED_TYPES_OK, BOOKMARK_DENIED_ZERO_IO_OK, BOOKMARK_HISTORY_RACE_OK, BOOKMARK_RESTORED_EXACT_OK, BOOKMARK_RESUME_OK and BOOKMARK_BROWSER_OK. Separate the 2 MiB stress case from the authenticated three-bookmark restore and the fresh current-only portable import. Byte counters measure decoded SQL result strings, excluding network overhead.
+
+### 07.8 reader acceptance
+
+Run the ordinary Windows and Ubuntu smoke suite for SYNTHETIC_EDITION_SWITCH_OK. In Ubuntu isolation the restored shelf exercises the same locator controls with keyboard focus, contrast, 44 CSS pixel targets, 320/768/1440 widths, forced colors, reduced motion, spacing and 200% text. READER_LOCATOR_ACCESS_OK reports minimum contrast ratios. Check both READER_SESSION_OK records for admitted operations, SQL function calls, ciphertext bytes and zero reader PUTs. Counts exclude publisher operations, SQL transaction setup and physical network framing.
+
+Only in the third stack, after the fresh portable round trip, keep a 2 MiB chapter open through a new publication. READER_EDITION_SWITCH_OK requires stale progress and bookmark rejection, one explicit reopened read, historical markers without applying old offsets, replacement, resume, and removal of the old bookmark. READER_DURABLE_SWITCH_OK compares the final chapter head, saved row version, revision references and byte boundaries after all runtime logins are dropped. A failure of either check blocks acceptance. Report independent restore and layout timing as single sequences, separate from the 40-read samples.

@@ -17,7 +17,7 @@ export const developmentProgress = {
   security: { phase: "04", name: "Security & Encryption", verified: 8, total: 8 },
   design: { phase: "05", name: "UI/UX & Design System", verified: 8, total: 8 },
   library: { phase: "06", name: "Novel Library", verified: 8, total: 8 },
-  current: { phase: "07", name: "Novel Reader", verified: 6, total: 8 },
+  current: { phase: "07", name: "Novel Reader", verified: 7, total: 8 },
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 

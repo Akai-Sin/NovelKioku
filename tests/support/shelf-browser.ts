@@ -199,6 +199,36 @@ async function syntheticReading(browser:Browser) {
   let mode="ready",calls=0;
   let release:((view:ChapterView)=>void)|undefined;
   const ready:ChapterView={state:"published",text,revision:"opaque"};
+  const replacement="\ufeffĐêm a\u0306\u0301 🌙\r\nÁnh trăng.";
+  const prefix=Buffer.byteLength(replacement.split("Ánh")[0]??"");
+  let changed=false,saved=false,marked=false,removed=false;
+  const prior={handle:"o".repeat(32),offset:null};
+  const latest={handle:"n".repeat(32),offset:prefix};
+  await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
+    for(const name of ["Đêm","Tập 7 Mưa","Chương 1 Sông","Kiểm tra vị trí"])
+      await page.getByRole("button",{name,exact:true}).press("Enter");
+    await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+    await changeEdition(page,async()=>{changed=true;return replacement;},async()=>{});
+  },12000,async()=>changed?{state:"published",text:replacement,revision:"new"}:ready,false,async(id,mark)=>{
+    if(!changed) return {state:"current",index:0,byteOffset:0};
+    if(id!=="new") return {state:"outdated"};
+    if(mark===null) return saved?{state:"current",index:replacement.indexOf("Ánh"),byteOffset:prefix}:{state:"older"};
+    saved=mark===prefix;
+    return {state:saved?"saved":"invalid"};
+  },async(id,c)=>{
+    if(!changed) return {state:"created"};
+    if(id!=="new") return {state:"outdated"};
+    if(c.op==="list") return {state:"list",items:removed?[latest]:marked?[prior,latest]:[prior]};
+    if(c.op==="create") {
+      marked=c.mark===prefix;
+      return {state:marked?"created":"invalid"};
+    }
+    if(c.op==="remove" && c.entry===prior.handle) { removed=true; return {state:"removed"}; }
+    if(c.op==="resume" && c.entry===latest.handle) return {state:"current",index:replacement.indexOf("Ánh")};
+    return {state:"invalid"};
+  });
+  assert.ok(saved && marked && removed);
+  console.log("SYNTHETIC_EDITION_SWITCH_OK");
   const marks:(number|null)[]=[];
   await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
     await page.setViewportSize({width:320,height:640});
@@ -237,15 +267,7 @@ async function syntheticReading(browser:Browser) {
     await page.getByText("Dấu 2 · Phiên bản cũ").waitFor();
     assert.equal(await button("Đọc từ dấu 2").count(),0);
     assert.equal(await page.locator("article img").count(),0);
-    for(const width of [320,768,1440]) {
-      await page.setViewportSize({width,height:800});
-      await reflow(page);
-    }
-    await page.setViewportSize({width:320,height:800});
-    await page.emulateMedia({forcedColors:"active"});
-    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
-    await spacing(page);
-    await reflow(page);
+    await inspectLocatorControls(page);
     await button("Đọc từ dấu 1").press("Enter");
     await page.getByText("Đã đến dấu trang.").waitFor();
     assert.ok(await page.locator("article").evaluate(el=>document.activeElement===el && getSelection()?.focusOffset===1));
@@ -465,4 +487,93 @@ async function checkPreferences(page:Page) {
   await toggle.tap();
   assert.equal(await toggle.getAttribute("aria-expanded"),"true");
   console.log("READING_PREFERENCES_OK",JSON.stringify({night,paper,timings}));
+}
+
+// Exercise the same browser interactions on the real disposable adapters and on both smoke runners.
+export async function inspectLocatorControls(page:Page) {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const jump=page.getByRole("button",{name:"Đọc từ dấu 1",exact:true});
+  await jump.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  assert.ok(await jump.evaluate(el=>el===document.activeElement && el.matches(":focus-visible")));
+  const ratios=await contrast(page);
+  assert.ok(ratios.focus<21);
+  for(const width of [320,768,1440]) {
+    await page.setViewportSize({width,height:840});
+    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await reflow(page);
+    assert.ok(await page.locator(".save-location button").evaluateAll(buttons=>buttons.length>=8 &&
+      buttons.every(b=>b.getBoundingClientRect().width>=44 && b.getBoundingClientRect().height>=44)));
+  }
+  await page.setViewportSize({width:320,height:840});
+  await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
+  await spacing(page);
+  await reflow(page);
+  assert.ok(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches && !document.getAnimations().length));
+  await page.evaluate(()=>document.documentElement.style.fontSize="");
+  await page.emulateMedia({forcedColors:"none",reducedMotion:"no-preference"});
+  console.log("READER_LOCATOR_ACCESS_OK",JSON.stringify(ratios));
+}
+
+export async function changeEdition(page:Page,publish:()=>Promise<string>,revoked:()=>Promise<void>) {
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  const wait=(message:string)=>page.getByText(message,{exact:true}).waitFor();
+  const article=page.locator("article");
+  const list=button("Dấu trang"),create=button("Đánh dấu vị trí"),inspect=button("Kiểm tra vị trí");
+  await create.click();
+  await wait("Đã thêm dấu trang.");
+  const expected=await publish();
+  await button("Lưu vị trí").click();
+  await wait("Chương đã thay đổi. Hãy mở lại.");
+  await create.click();
+  await wait("Chương đã đổi. Hãy mở lại chương.");
+  assert.ok(await create.isDisabled() && await button("Lưu vị trí").isDisabled());
+  await button("Mục lục").click();
+  await page.locator("li button").first().press("Enter");
+  await article.waitFor({timeout:20000});
+  assert.ok(await article.textContent()===expected);
+  await revoked();
+  await inspect.click();
+  await wait("Vị trí thuộc phiên bản cũ. Chọn vị trí mới nếu muốn thay thế.");
+  await list.click();
+  await wait("Dấu 1 · Phiên bản cũ");
+  assert.equal(await button("Đọc từ dấu 1").count(),0);
+  assert.ok(await article.evaluate(el=>!el.contains(getSelection()?.focusNode??null)));
+
+  // Choose the scalar boundary after the BOM, combining marks, supplementary scalar and CRLF.
+  const index=expected.indexOf("\r\n")+2;
+  assert.ok(index>1 && index<expected.length);
+  await article.evaluate((el,index)=>{
+    if(!el.firstChild) throw new Error("Missing text");
+    el.focus();
+    getSelection()?.collapse(el.firstChild,index);
+    el.dispatchEvent(new KeyboardEvent("keyup",{key:"ArrowRight"}));
+  },index);
+  await wait("Đã chọn vị trí trong chương.");
+  await button("Thay vị trí cũ").click();
+  await wait("Đã lưu vị trí.");
+  await create.click();
+  await wait("Đã thêm dấu trang.");
+  const exact=async()=>assert.ok(await article.evaluate((el,index)=>document.activeElement===el &&
+    getSelection()?.focusNode===el.firstChild && getSelection()?.focusOffset===index,index));
+  await button("Đầu chương").click();
+  await inspect.click();
+  await wait("Đã trở lại vị trí đã lưu.");
+  await exact();
+  await button("Cuối chương").click();
+  await list.click();
+  await wait("Dấu 2 · Byte "+Buffer.byteLength(expected.slice(0,index)));
+  await button("Đọc từ dấu 2").press("Enter");
+  await wait("Đã đến dấu trang.");
+  await exact();
+  await list.click();
+  await button("Xóa dấu 1").click();
+  await wait("Đã xóa dấu trang.");
+  await list.click();
+  await wait("Số dấu trong chương là 1.");
+  await button("Đọc từ dấu 1").click();
+  await wait("Đã đến dấu trang.");
+  await exact();
 }

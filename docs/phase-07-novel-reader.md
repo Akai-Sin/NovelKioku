@@ -78,3 +78,17 @@ Open a published chapter through the private shelf. Choose the start (initial po
 The server issues up to eight random handles per list. A refresh or mutation revokes earlier handles. Changing chapter, navigating the catalog or tearing down on logout drops the shared binding to the active verified chapter. Discard late results. One bookmark operation at a time, up to 128 per session. The database assigns a stable UUID and timestamp. Creation at an existing revision and offset is a no-op even at capacity. Removal targets that exact ID. A second removal reports missing and cannot delete a newly created replacement. An unknown response requires checking the list before another mutation. No durable request receipts or automatic retries. Recreating a removed location is a new explicit action.
 
 A changed chapter head requires reopening. A historical bookmark shows Phiên bản cũ with removal available and no offset or jump. The user may choose a new location on the current edition. Revalidate each resume against removal and publication under the same chapter lock. Publication or deletion may still follow a successful check. No global library crawl or additional chapter GET on list, resume, mutation or reflow.
+
+### 07.8 integrated acceptance contract
+
+| Scope | Evidence required |
+| --- | --- |
+| 07.1–07.2 | Reader scope and locator contract tests including invalid ancestry, exact Unicode boundaries and revision mismatch |
+| 07.3 | Live admission before private I/O, private roles, reset, missing and foreign parity, verified committed bytes, bounded faults and publication race |
+| 07.4–07.5 | Restored catalog traversal, empty volume, sparse pages, published empty and unavailable content, one-volume boundaries, keyboard, reflow and transient preference changes with no provider calls |
+| 07.6–07.7 | No-op and conflict semantics, lost response reconciliation, role and capacity checks, authenticated v3 restore of current and historical positions, v1/v2 compatibility tests |
+| 07.8 | A single admitted browser session across publication and an independent check of the final durable positions, plus both platform jobs and the full isolated recovery drill |
+
+The edition switch starts with saved EOF on the maximum chapter. The publisher changes its content while the chapter is still open. Both stale actions must fail. Returning through the same volume's contents revokes the display token. On explicit reopen the old bookmark can only be removed and progress offers replacement. A synthetic selection after a BOM, combining marks, supplementary character and CRLF is saved and resumed by both controls. The test compares a DOM text index with an independently encoded UTF-8 prefix. It does not infer a visual pixel position. Only a new explicit read fetches a new object.
+
+Reader sessions keep the current verified text and opaque handles only for the active selection. In-flight work may retain references until settlement. No secure erasure, latest-at-response or cross-provider atomicity guarantee. The restored fixture and separate stress generation use disposable Auth and signed loopback storage. Existing isolated tests cover delayed and corrupt reads, denied identities and replay limits. No hosted release, physical mobile performance or manual assistive technology claim follows from these checks.
