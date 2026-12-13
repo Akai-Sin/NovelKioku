@@ -127,3 +127,7 @@ Phase 05 accepted 8/8 at synthetic presentation scope on [CI 49020206833](https:
 ## Phase 06 closure — 2026-12-13 ICT
 
 [Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](PROJECT_STATUS.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.
+
+## Phase 07 opening — 2026-12-13 ICT
+
+Phase 06 remains accepted (six phases, 54% weighted). Owner requested continuation. Open [Phase 07 Novel Reader](docs/phase-07-novel-reader.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 07.1 credit yet. Keep hosted, real-data and recovery gates separate. No change to phase weights or release scope.

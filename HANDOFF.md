@@ -12,7 +12,7 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-13 ICT
 
-[Phase 06](docs/phase-06-novel-library.md) closed for isolated development on [CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) at e21d12b. Six phases accepted, 54% weighted. See the latest PROJECT_STATUS.md for subsequent workflow and policy verification. Public demo snapshot is 7/8. No stored covers, live data or hosted operations. Stop before Phase 07 until separately authorized.
+[Phase 06](docs/phase-06-novel-library.md) closed for isolated development on [CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) at e21d12b. Six phases accepted, 54% weighted. See the latest PROJECT_STATUS.md for subsequent workflow and policy verification. Public demo snapshot is 7/8. No stored covers, live data or hosted operations. Owner authorized continuation into Phase 07. See [Novel Reader plan](docs/phase-07-novel-reader.md) and the latest PROJECT_STATUS.md; 07.1 design review and CI pending, 0/8. No CLI-dependent implementation before the handoff boundary.
 
 ## Handoff report template
 
