@@ -104,3 +104,7 @@ The isolated editor processes terms and previews in bounded session memory. No g
 ## Admitted title search
 
 Provision nk_search_login independently as LOGIN NOINHERIT with SET-only membership in nk_search_call. The definer nk_search_owner has only the twelve identity, ancestry and title column grants under forced owner RLS. Never expose the login or owner setting to clients. The trusted server validates before live Auth. No published body, locator, provenance, draft, operator or object capability. Keep SQL parameters and errors out of telemetry and disable provider parameter logging before hosted use. Do not place queries or results in URLs or persistent caches. Search remains isolated.
+
+## Selected chapter find
+
+The term stays in the current process. No term, excerpt, token digest or normalized chapter goes to a database, URL, log or index. The trusted server binds search to the admitted reader and reuses its exact head, ancestry, key, context, digest, AEAD, fatal decoding and fingerprint checks. Failure never falls back to drafts, history or cached text. The shared reader value contract validates shapes and scalar offsets only. It confers no authority. The internal result includes private identifiers, revision and offsets. Do not serialize it to a public route. A local find within an open verified result has no independent admission or current-head guarantee. Discard on session teardown and revalidate before new access. Memory erasure is not guaranteed.

@@ -12,6 +12,7 @@ import { decideDraftSave, parseDraftRead, parseDraftSave, parseDraftSnapshot } f
 import { historyStore } from "./postgres/history.ts";
 import { parseHistoryQuery, parseRevisionQuery, parseRevisionResult,
   type StudioSelection, type StudioScope } from "../modules/studio/contracts.ts";
+import { findInVerifiedChapter, parseChapterTerm } from "../modules/search/chapter.ts";
 import { chapterHeads } from "./postgres/chapter-head.ts";
 import { parseChapterSelection, parseReaderResult } from "../modules/reader/contracts.ts";
 
@@ -82,6 +83,15 @@ export function createStudioHistory(config:Parameters<typeof createChapterServer
     usage:()=>({admissions,pending,plaintextBytes,sql:store.usage(),objects:content.usage()}),
     async close() { closed=true; content.close(); await store.close(); },
   };
+}
+
+// Server composition supplies the reader. The request selects only ancestry and a literal term.
+export async function searchCurrentChapter(reader:ReturnType<typeof createChapterReader>,
+  token:string,selection:unknown,input:unknown) {
+  const q=parseChapterSelection(selection);
+  const term=parseChapterTerm(input);
+  const opened=await reader.read(token,q);
+  return findInVerifiedChapter(opened,{...q,ownerId:opened.ownerId},term);
 }
 
 export function createChapterReader(config:Parameters<typeof createChapterServer>[0]) {

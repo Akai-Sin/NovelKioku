@@ -78,7 +78,7 @@ function folded(value: string): string {
   return preserving(value).normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").normalize("NFC");
 }
 
-function term(value: unknown): string {
+export function parseSearchTerm(value: unknown): string {
   if (!isMetadataText(value, MAX_SEARCH_SCALARS) ||
       new TextEncoder().encode(value).length > MAX_SEARCH_BYTES) return invalid();
   for (const scalar of value) {
@@ -104,7 +104,7 @@ function matchRank(title: string, query: string): SearchRank | null {
 /** Literal title matching reference. Neither collation nor a SQL index guarantee. */
 export function vietnameseTitleRank(title: unknown, query: unknown): SearchRank | null {
   if (!isMetadataText(title, 512) || !supportedSearchText(title)) return invalid();
-  return matchRank(title, term(query));
+  return matchRank(title, parseSearchTerm(query));
 }
 
 function filter(r: Record<string, unknown>): SearchFilter {
@@ -114,7 +114,7 @@ function filter(r: Record<string, unknown>): SearchFilter {
   const scopeVolumeId = nullableId(r.scopeVolumeId);
   if (kind === "novel" && (scopeNovelId !== null || scopeVolumeId !== null)) return invalid();
   if (scopeVolumeId !== null && (kind !== "chapter" || scopeNovelId === null)) return invalid();
-  return { kind, query: term(r.query), scopeNovelId, scopeVolumeId };
+  return { kind, query: parseSearchTerm(r.query), scopeNovelId, scopeVolumeId };
 }
 
 function identity(r: Record<string, unknown>, q: SearchFilter): Identity {

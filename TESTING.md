@@ -212,3 +212,7 @@ Run the normal test and browser gates. The pure tests exercise mixed line ending
 ## Phase 09.3 search checks
 
 Run both OS checks and the Ubuntu baseline and Supabase suite. search-checks.sql tests restricted privileges, cross-owner collisions, literal relevance and invalid input. search-plan.sql uses independent rolled-back 4,096-row fixtures and records EXPLAIN ANALYZE with buffers for seven query cases. Inspect SEARCH_SOURCE_OK, SEARCH_RESTORED_OK and SEARCH_FRESH_OK for full traversal versus original metadata, admission attempts including one invalid token, function calls, frame sizes, RSS and zero object traffic. The fresh generation also exercises title and ancestry changes and removal through isolated fixture administration. No runtime delete grant.
+
+## Phase 09.4 selected chapter find
+
+Run the standard application checks plus the existing Ubuntu disposable recovery suite. Verify CHAPTER_FIND_RESTORED_OK, CHAPTER_FIND_FRESH_OK and CHAPTER_FIND_MAX_OK for five samples per mode after a separate opening read. Compare fresh and open results for the same folded query and revision. CPU is process user plus system microseconds, RSS is process high-water KiB, timings are elapsed milliseconds and received bytes include envelope overhead. These are synthetic signed loopback measurements. Verify CHAPTER_FIND_DENIAL_INTEGRITY_RACE_OK, capped hits, exact decomposed byte spans, locator rejection and all existing recovery gates.

@@ -1,8 +1,9 @@
+import { measureFind } from "./verify-chapter-find.ts";
 import { restoredHistory, withHistory } from "./verify-history.ts";
 import { verifyReading } from "./verify-reading.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { createChapterReader, createChapterServer } from "../../src/infrastructure/server.ts";
+import { searchCurrentChapter, createChapterReader, createChapterServer } from "../../src/infrastructure/server.ts";
 import { createChapterPool } from "../../src/infrastructure/postgres/pool.ts";
 import { resolveReaderLocator, type ChapterSelection } from "../../src/modules/reader/contracts.ts";
 import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
@@ -79,6 +80,23 @@ export async function restoredRead(settings:Settings,token:string,catalog:Catalo
       check(result.state==="published" && result.revisionId===head && result.text===expected);
     }
     check(reader.usage().objects.getAttempts===2);
+    const restored=catalog.heads[catalog.chapters.findIndex(c=>c.chapter_id===q.chapterId)];
+    check(restored);
+    await measureFind(reader,token,q,owner,restored,text,"RESTORED");
+    const absent=await searchCurrentChapter(reader,token,{novelId:pending.novel_id,volumeId:pending.volume_id,
+      chapterId:pending.chapter_id},"dem");
+    check(absent.state==="unpublished");
+    const blank=selected(2147483647);
+    const empty=await searchCurrentChapter(reader,token,blank,"dem");
+    check(empty.state==="empty" && empty.revisionId===catalog.heads[catalog.chapters.findIndex(c=>c.chapter_id===blank.chapterId)]);
+    for (const row of catalog.requests.filter(r=>r.conflict)) {
+      const index=catalog.chapters.findIndex(c=>c.chapter_id===row.chapter_id);
+      const c=catalog.chapters[index];
+      check(c);
+      const actual=await searchCurrentChapter(reader,token,{novelId:c.novel_id,volumeId:c.volume_id,
+        chapterId:c.chapter_id},"dem");
+      check("revisionId" in actual && actual.revisionId===catalog.heads[index] && actual.revisionId!==row.revision);
+    }
     await verifyReading(target,settings,database,token,catalog,q,text);
     console.log("READER_RESTORED_OK",JSON.stringify({...reader.usage(),ms:Math.round(performance.now()-start)}));
   });
@@ -111,6 +129,19 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
           VALUES ('${peer}','${peer}','${peer}','${peer}',1,'Khác'); COMMIT;`);
       check((await reader.read(token,{novelId:peer,volumeId:peer,chapterId:peer})).state==="unavailable");
       check((await read()).state==="unpublished" && !reader.usage().objects.getAttempts);
+      const search=()=>searchCurrentChapter(reader,token,q,"dem");
+      const priorUsage=reader.usage();
+      for (const bad of [{...q,ownerId:peer},{...q,revisionId:peer},{...q,objectId:peer}])
+        await assert.rejects(searchCurrentChapter(reader,token,bad,"dem"),/INVALID_READER_CONTRACT/);
+      for (const term of ["",null,"\n","\u0301a","\u{1fae0}"])
+        await assert.rejects(searchCurrentChapter(reader,token,q,term),/INVALID_/);
+      check(reader.usage().admissions===priorUsage.admissions);
+      await assert.rejects(searchCurrentChapter(reader,token+"bad",q,"dem"),/SESSION_REQUIRED/);
+      check(reader.usage().sql.calls===priorUsage.sql.calls);
+      for (const other of [{...q,volumeId:peer},{...q,novelId:peer},{...q,chapterId:randomUUID()},
+        {novelId:peer,volumeId:peer,chapterId:peer}])
+        check((await searchCurrentChapter(reader,token,other,"dem")).state==="unavailable");
+      check((await search()).state==="unpublished" && !reader.usage().objects.getAttempts);
       const page=(before:number|null=null)=>history.page(token,{...q,pageSize:1,before});
       const selected=(revisionId:string)=>history.read(token,{...q,revisionId});
       const denied={message:"STUDIO_UNAVAILABLE"};
@@ -158,17 +189,23 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
           rssMaxKiB:process.resourceUsage().maxRSS}));
       }
       await sample(short,first.id);
+      await measureFind(reader,token,q,settings.admittedOwner,first.id,short,"FRESH");
       for (const fault of ["missing","tamper","unavailable","headers"]) {
         bucket.state.fault=fault;
         const before=reader.usage().objects.getAttempts;
         const prior=history.usage().objects.getAttempts;
         try {
           await Promise.all([assert.rejects(read(),failure),assert.rejects(selected(first.id),denied)]);
+          const boundary=reader.usage().objects.getAttempts;
+          const attempts=boundary-before;
+          check(attempts>=1 && attempts<=3 && (fault!=="unavailable" || attempts===3));
+          await assert.rejects(search(),failure);
+          const retries=reader.usage().objects.getAttempts-boundary;
+          check(retries>=1 && retries<=3 && (fault!=="unavailable" || retries===3));
           const gets=history.usage().objects.getAttempts-prior;
           check(gets>=1 && gets<=3 && (fault!=="unavailable" || gets===3));
         } finally { bucket.state.fault=""; }
-        const attempts=reader.usage().objects.getAttempts-before;
-        check(attempts>=1 && attempts<=3 && (fault!=="unavailable" || attempts===3));
+        check(!reader.usage().objects.putAttempts);
       }
       // Inject valid-shaped, incorrect evidence only in the third throwaway stack.
       for (const [table,column] of [["commits","digest"],["requests","fingerprint"]] as const) {
@@ -177,31 +214,31 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
         check(/^[0-9a-f]{64}$/.test(prior));
         const set=(hex:string)=>interchange(`UPDATE nk_cipher.${table} SET ${column}='${hex}' ${where}`);
         set("0".repeat(64));
-        try { await assert.rejects(read(),failure); await assert.rejects(selected(first.id),denied); } finally { set(prior); }
+        try { await assert.rejects(read(),failure); await assert.rejects(search(),failure); await assert.rejects(selected(first.id),denied); } finally { set(prior); }
       }
       const changeKey=(id:number)=>interchange(`UPDATE nk_cipher.requests SET kek=${id} WHERE revision='${first.id}'`);
       const calls=bucket.calls.length;
       changeKey(2);
-      try { await assert.rejects(read(),failure); await assert.rejects(selected(first.id),denied); } finally { changeKey(1); }
+      try { await assert.rejects(read(),failure); await assert.rejects(search(),failure); await assert.rejects(selected(first.id),denied); } finally { changeKey(1); }
       check(bucket.calls.length===calls);
       // Hold the original GET until the next revision is fully committed.
       const reached=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();
       let waiting=0;
       bucket.state.beforeGet=async()=>{
-        if (++waiting===2) {
+        if (++waiting===3) {
           bucket.state.beforeGet=undefined;
           reached.resolve();
         }
         await release.promise;
       };
-      const old=Promise.all([read(),selected(first.id)]);
+      const old=Promise.all([read(),selected(first.id),search()]);
       const next=await (async()=>{
         try {
           await Promise.race([reached.promise,old.then(()=>{throw new Error("RACE_MISSED");})]);
           return await publish(first.id,large,"maximum");
         } finally { release.resolve(); }
       })();
-      const [previous,historical]=await old;
+      const [previous,historical,found]=await old;
       check(historical.state==="committed" && historical.text===short && historical.revision.sequence===1);
       const cursor=await page();
       check(cursor.state==="available" && cursor.nextBefore===2 && cursor.rows[0]?.parent===first.id);
@@ -221,7 +258,12 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
       const scope={...q,ownerId:settings.admittedOwner};
       check(current.state==="published" && current.revisionId===next.id && current.text===large &&
         resolveReaderLocator({...scope,revisionId:first.id,locatorVersion:1,byteOffset:0},current,scope).state==="outdated");
+      check(found.state==="searched" && found.revisionId===first.id && found.matches[0] &&
+        resolveReaderLocator({...scope,revisionId:found.revisionId,locatorVersion:1,byteOffset:found.matches[0].start},
+          current,scope).state==="outdated");
+      console.log("CHAPTER_FIND_DENIAL_INTEGRITY_RACE_OK");
       await sample(large,next.id);
+      await measureFind(reader,token,q,settings.admittedOwner,next.id,large,"MAX");
       await verifyReading(interchange,settings,database,token,catalog,q,large,bucket,async()=>{
         const changed=short+"Ánh trăng.";
         const final=await publish(next.id,changed,"replacement");
