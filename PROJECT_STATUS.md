@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Hosted readiness remains open.
+- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (3/7 verified, 42.9%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 8/12 at development scope
-- Verified overall milestone progress: 80% by roadmap weight at development scope
+- Verified overall milestone progress: 81% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1321,3 +1321,29 @@ Starting at 46bd2f8, aligned the source preview and progress header with verifie
 [CI 49170112429](https://github.com/Akai-Sin/NovelKioku/actions/runs/49170112429) at [7b4a124](https://github.com/Akai-Sin/NovelKioku/commit/7b4a124ca6a5fe54b834e64dd2c1861a66661369) passed Windows 151258695134 including build and smoke. Both jobs passed 151/151 tests with zero failures, cancellations or skipped tests, benchmark and low audit with no known vulnerabilities reported. Ubuntu 151258695426 passed both 17.12 schema runs, all seven scale cases, Supabase history, replay, rollback, generated types, ACLs, source search (25 pages, 28 hits, zero object calls) and clean recovery. Restored search then failed at verify-search.ts:76 because catalog paging fixtures had already expanded the admitted title set. Ubuntu skipped build cache, build and smoke after failure. Normal OS exclusions were the Windows environment check on Ubuntu and the database steps on Windows.
 
 Compare the authenticated projection immediately after staging and before additive catalog tests. Keep the original completeness assertion. The typed search guard now checks the same repertoire before Auth, with interval parity against the migration. Windows passed 152/152 and full application checks with this guard. Hold overall progress at 80% until restored and portable fresh checks pass.
+
+## Phase 09.3 accepted for isolated metadata search — 2026-12-14 ICT
+
+[CI 49170807824](https://github.com/Akai-Sin/NovelKioku/actions/runs/49170807824) on [c2086f9](https://github.com/Akai-Sin/NovelKioku/commit/c2086f96a5d2548bcaec811e6e5aeba672bfef9a) passed Windows 151260923303 and Ubuntu 151260923666. Each passed 152/152 with no failures, cancellations or skipped tests, frozen install, lint, strict typecheck, benchmark, low audit with no known vulnerabilities reported, build, chunk isolation and browser smoke. The final local Windows suite also passed. Only planned OS exclusions applied. Ubuntu skipped Windows environment verification. Windows skipped PostgreSQL, Supabase selection and integration.
+
+PostgreSQL 17.12 passed both schema runs. Supabase verified the twelve-entry ledger, replay, rollback, generated types, root case and literal matching, ACLs, owner isolation and role reset. ICU collation versions were 153.120 standalone and 153.121 on isolated Supabase. Both offered pg_trgm and unaccent. Neither is needed. The scope probe used volumes_pkey. The rolled-back Supabase fixture measured 6,430,720 existing catalog index bytes with zero added search index bytes. With 4,096 chapters EXPLAIN ANALYZE on the function reported the following warm runner measurements with zero shared reads and zero temp blocks written. Payload estimates use JSONB text. The separate 4,097-title scope correctly refused a partial answer.
+
+| Query | ms | Shared hits | Bytes |
+| --- | ---: | ---: | ---: |
+| Exact | 48.640 | 538 | 323 |
+| Terminal prefix | 46.254 | 159 | 3103 |
+| Full prefix | 46.364 | 159 | 5933 |
+| Folded substring | 47.753 | 159 | 5894 |
+| Short | 47.257 | 151 | 5819 |
+| Common | 47.435 | 151 | 5822 |
+| Continuation | 48.246 | 184 | 5831 |
+
+| Search fixture | Auth attempts | SQL function calls | Pages / hits | Total / largest raw payload bytes | Elapsed ms | Peak RSS KiB |
+| --- | ---: | ---: | --- | --- | ---: | ---: |
+| Source | 32 | 31 | 25 / 28 | 10379 / 869 | 211 | 264720 |
+| Restored | 32 | 31 | 25 / 28 | 10379 / 869 | 272 | 283336 |
+| Portable fresh identity | 27 | 26 | 16 / 16 | 7153 / 869 | 430 | 265296 |
+
+Each fixture included one denied token, zero outstanding work and zero object GETs or PUTs. Timings include fixture setup and denial checks. Original titles and ranked identities matched the independent TypeScript traversal. Fresh checks showed why a rank change between reads requires a refresh. Separate v4 recovery restored 25 objects in 4,674 ms (25 PUTs, 27 GETs). Draft, publication, history, reader, locator and portable regressions passed.
+
+Accept 3/7 of Phase 09 (42.9%), eight completed phases and 81% weighted overall. The source demo reflects the prior accepted snapshot 09.2 as requested. The [search profile](docs/phase-09-search-sync-offline.md) limits the repertoire to Unicode 12.1 and refuses larger or unsupported scopes. No hosted activation, deployment, offline cache, browser search or body search. Stop before 09.4 verified chapter search evaluation and await a separate handoff.
