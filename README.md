@@ -15,6 +15,7 @@
     <a href="#the-novelkioku-workspace">Explore</a> ·
     <a href="#run-from-source">Run from source</a> ·
     <a href="ROADMAP.md">Roadmap</a> ·
+    <a href="SECURITY.md">Security</a> ·
     <a href="#license">License</a>
   </p>
 </div>
@@ -33,7 +34,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 ## Development status
 
-The website hosts a protected development demo with a landing page and an application health endpoint. **Phase 01 · Foundation** and **Phase 02 · System Architecture** are accepted (architecture at design/prototype scope). Software development continues in **Phase 03 · Database & Storage**. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+The website is a synthetic development preview with a landing page and an application health endpoint. Development milestones and their verified scope are recorded in the project status; hosted private-data readiness remains separate. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 
@@ -60,7 +61,7 @@ pnpm check
 
 ## Developer documentation
 
-[Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Codex handoff](HANDOFF.md) · [Engineering rules](AGENTS.md)
+[Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Codex handoff](HANDOFF.md) · [Engineering rules](AGENTS.md) · [Security overview](docs/security-overview.md)
 
 These root guides link to the detailed architecture, test gates and current project status.
 
@@ -69,6 +70,10 @@ These root guides link to the detailed architecture, test gates and current proj
 The source code is public on GitHub. The library is designed for private access to chapters and reading data. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
 
 The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phase-01-foundation.md)
+
+## Security
+
+Please report suspected vulnerabilities privately using the process in [SECURITY.md](SECURITY.md). For the current security architecture, verification scope and production-readiness boundaries, see the [security overview](docs/security-overview.md). Do not submit sensitive reports or private library contents through public issues.
 
 ## License
 

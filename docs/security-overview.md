@@ -1,0 +1,68 @@
+# Security overview
+
+This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../AGENTS.md), [project status](../PROJECT_STATUS.md), detailed phase documents or actual test results.
+
+**Scope at 2026-12-13:** pre-release development; Phase 07.3 has been accepted in isolated testing. The public repository contains software and synthetic fixtures only. Production authorization and real-content readiness remain open.
+
+## Trust boundaries
+
+| Boundary | Design and verified isolated controls | Limitations and outstanding checks |
+| --- | --- | --- |
+| Browser and preview | Synthetic public presentation; isolated browser tests for CSP, CSRF, session behavior, safe rendering and no-store handling | No production private-content endpoint or durable session custody verified |
+| Authentication | Fixed trusted Auth origin, online configured-owner admission, bounded responses and generic failures before private I/O | Hosted invite-only configuration, logout/revocation behavior and production session lifecycle require review |
+| PostgreSQL | Scoped parameterized capabilities, forced owner RLS, dedicated runtime roles and transaction-local context; catalog and chapter read are separate from write authority | A compromised trusted SQL credential can assert owner context; hosted privileges, TLS and credential provisioning remain unverified |
+| Chapter objects | Private R2 design, immutable encrypted revisions, bounded transport and verified reads in signed loopback tests | Hosted R2 configuration and end-to-end delivery are separate gates |
+| Recovery | Independently encrypted archive, integrity checks, quarantine rollback and clean restore in disposable environments | Real independent custody, recovery location, key recovery, operational drills and recovery objectives remain open |
+| Supply chain | Frozen lockfile, reviewed full-SHA workflow action references, read-only CI, strict types, audit and CodeQL analysis | Advisory scans do not prove absence of vulnerabilities; repository settings do not mandate full-SHA pins |
+
+## Data classification and handling
+
+Public: project-owned software, documentation, synthetic test data and sanitized verification results. Private: Vietnamese translations, catalog metadata and provenance, reading positions, revision history, backup contents and account identifiers. Sensitive credentials: authentication tokens, database credentials, storage credentials, encryption and recovery keys.
+
+Do not publish private or sensitive material in commits, issues, screenshots, PRs, CI, artifacts, caches or demo data. Optional source identifiers are metadata only; never fetch or retain Japanese original text as part of the translation workflow. Treat portable Vietnamese export files as readable private documents, not encrypted backups.
+
+## Authorization and encryption
+
+Authentication establishes an admitted identity; authorization must still validate the requested resource and exact ancestry. Missing and foreign resources must not reveal another owner's data. Keep the runtime reader read-only and separate from publication, metadata mutation and recovery privileges. Never expose privileged provider calls, raw provider responses or server secrets to the browser.
+
+The reviewed NKCE1 envelope uses server-side AES-GCM authenticated encryption, wrapped per-object content keys, scope binding, ciphertext integrity and request fingerprint verification. The server can decrypt content: this is **not end-to-end encryption**. Titles, metadata, linkage, approximate lengths and timing may be visible to trusted infrastructure. Runtime compromise and coherent historical rollback remain threats.
+
+The isolated reader binds decrypted text to the same verified committed revision, enforces the existing 2 MiB plaintext bound and does not prefetch or persist private plaintext. A concurrent publication can leave an in-flight read on an earlier verified revision; this is not a latest-at-response guarantee. Reading locators are revision-bound UTF-8 scalar offsets, not cross-revision positions.
+
+Detailed contracts: [admission](phase-04-admission.md), [authorization](phase-04-authorization.md), [encryption design](phase-04-encryption-design.md), [encrypted publication](phase-04-encrypted-publication.md), [Novel Library](phase-06-novel-library.md), [Novel Reader](phase-07-novel-reader.md).
+
+## Secrets and repository safety
+
+Keep actual credentials outside Git and browser-accessible environment variables. Use separate least-privilege credentials per capability and separate operational recovery authority. Never copy production values into local fixtures or CI. Review public changes, dependencies, workflow pins and build cache contents before pushing. Use synthetic-only cache inputs and never persist private runtime data in build caches.
+
+If a secret is suspected of exposure, restrict affected access, revoke or rotate the credential, invalidate related sessions when appropriate, preserve sanitized incident evidence, and inspect deployments, logs, caches and backups. Deleting a Git file or rewriting history is not sufficient to invalidate an exposed credential. For encryption keys, preserve an authorized recoverable key set and follow the reviewed recovery/rotation plan before retiring old keys. Avoid unapproved destructive actions.
+
+## Security verification
+
+Run the existing quality gates on Windows and Ubuntu: frozen installation, lint, strict type checking, tests, storage benchmark, dependency audit, build and smoke. Ubuntu additionally runs the PostgreSQL baseline and relevant disposable Supabase integration and recovery gates. Review CodeQL alerts separately from successful analysis execution. Keep test fixtures synthetic and reconcile every completed CI in PROJECT_STATUS.md.
+
+The [Phase 07.3 CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/49062765677) passed both OS jobs with 128/128 tests each and no known dependency vulnerabilities reported at that time. Its isolated reader authorization, immutable content verification, bounded retry, race and restored-read evidence does not certify the hosted application.
+
+## Production and real-data readiness
+
+Before authorizing real content, verify the applicable gates in the [readiness matrix](phase-04-readiness.md), including:
+
+- Hosted Auth onboarding, authorization, revocation and session custody.
+- Exact deployed schema, restricted runtime grants, trusted TLS and private object delivery.
+- Key custody, encryption integrity, recovery identity and independently stored recovery material.
+- Clean restore of every enabled entity and an operational recovery drill.
+- Browser/session privacy, cache isolation, public source compliance and sanitized observability.
+- Resource and cost limits, bounded retries and operational monitoring.
+
+Stored covers, durable reading progress and bookmarks remain disabled until their own authorization and exact recovery contracts are accepted. Delayed R2 billing telemetry alone is not a development blocker under AGENTS.md; known exhaustion or material cost risk still requires stopping or deferring. Budget alerts are not hard spending caps.
+
+Do not interpret this documentation or a successful CI as permission to modify production resources, expose private routes or import real translations.
+
+## Further reading
+
+- [Security policy and private vulnerability reporting](../SECURITY.md)
+- [Threat model and security phase](phase-04-security-encryption.md)
+- [Browser security](phase-04-browser.md)
+- [Independent recovery](phase-04-independent-recovery.md)
+- [Architecture](../ARCHITECTURE.md) and [testing](../TESTING.md)
+- [Verified development status](../PROJECT_STATUS.md)

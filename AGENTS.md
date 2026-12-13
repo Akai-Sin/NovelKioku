@@ -20,6 +20,10 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [HANDOFF.m
 
 - Keep dependency boundaries enforced by tests/architecture-boundaries.test.ts. Core feature modules cannot import UI, infrastructure, unreviewed external packages or other feature internals; shared code must not depend on higher layers. No source imports from test or script directories. During Phase 02, keep the storage prototype isolated from application composition. Review and document any necessary policy extension before changing the checks; use explicit literal imports. This test is a static architectural guard, not a replacement for runtime authorization or secret protection.
 
+## Security documentation
+
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [docs/security-overview.md](docs/security-overview.md) for the security architecture and readiness index. Keep these documents consistent with verified evidence and existing phase-level contracts; they do not authorize hosted changes or waive security gates.
+
 ## Repository synchronization (mandatory, cross-project policy)
 
 - After every completed CI run, including failures and cancellations, inspect its actual result and update the repository's canonical PROJECT_STATUS.md with the run link, tested commit, job/test/audit results, failed or skipped checks, verified progress, blockers and next action before the next implementation push. Reconcile any completed runs not yet recorded. Do not increase progress without evidence. If the next change is ready, combine the status update with it; otherwise use a strictly status-only documentation commit with [skip ci] to avoid an endless CI/reporting loop. Never skip CI for source, dependency, workflow, rule or other substantive changes. Keep CI read-only and never expose secrets in public reports.
