@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (3/7 verified, 42.9%). Hosted readiness remains open.
+- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (4/7 verified, 57.1%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 8/12 at development scope
-- Verified overall milestone progress: 81% by roadmap weight at development scope
+- Verified overall milestone progress: 82% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1362,3 +1362,26 @@ Accept 3/7 of Phase 09 (42.9%), eight completed phases and 81% weighted overall.
 ## Phase 09.4 selected chapter evaluation pending CI — 2026-12-14 ICT
 
 From 7a78579, the source preview reflects verified 09.3 (3/7, 81% overall). See [the evaluation profile](docs/phase-09-search-sync-offline.md) for literal unit matching, revision binding and hard limits. Moved the reader value contract to shared code after the local dependency boundary check caught a cross-feature import. Reader exports remain compatible. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 156/156 tests with zero failures, cancellations or skips, storage benchmark, low audit with no known vulnerabilities reported, build and smoke. Await isolated Ubuntu evidence. No schema changes, hosted writes, deployment or UI work.
+
+## Phase 09.4 accepted for isolated selected chapter evaluation — 2026-12-14 ICT
+
+[CI 49172840264](https://github.com/Akai-Sin/NovelKioku/actions/runs/49172840264) on [79b8a7f](https://github.com/Akai-Sin/NovelKioku/commit/79b8a7ffd0fb5222e2c503a1bbaff0ce97ade1c6) passed Windows 151267421401 and Ubuntu 151267421244. Both passed 156/156 with zero failed, cancelled or skipped tests, frozen install, lint, strict typecheck, storage benchmark, low audit with no known vulnerabilities reported, build, public bundle isolation and browser smoke. Only planned OS exclusions applied. Windows skipped PostgreSQL and both Supabase selection and execution. Ubuntu skipped Windows environment verification.
+
+PostgreSQL 17.12 schema passes 1 and 2, twelve pinned migrations, Supabase history, replay, rollback, generated types, access, signed loopback, independent recovery and portable fresh identity passed. Clean restore took 4,843 ms with 25 objects, 25 PUTs, 27 GETs and 2,605 bytes each way. Metadata search made zero object calls in each generation. Reader, history, Studio, draft and publication regressions passed.
+
+### Measurement on synthetic signed loopback
+
+Five samples per row after a separate opening read. Each returned one folded match at original bytes [3,8) and a 337-byte JSON result. The first two numeric timing columns are medians. CPU includes process user and system work. Peak RSS is the process high-water mark. Network counts and received ciphertext bytes are totals over five samples. All rows had zero PUTs.
+
+| Body and path | Elapsed ms | CPU µs | Peak RSS KiB | Auth / head SQL / GET | Bytes received |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Restored 45 B, open | 0.08 | 107 | 286084 | 0 / 0 / 0 | 0 |
+| Restored 45 B, fresh read | 4.66 | 3627 | 286084 | 5 / 5 / 5 | 635 |
+| Fresh identity 21 B, open | 0.04 | 42 | 258436 | 0 / 0 / 0 | 0 |
+| Fresh identity 21 B, fresh read | 4.59 | 3042 | 260068 | 5 / 5 / 5 | 515 |
+| Separate 2 MiB, open | 218.36 | 218728 | 299636 | 0 / 0 / 0 | 0 |
+| Separate 2 MiB, fresh read | 288.63 | 370782 | 299636 | 5 / 5 / 5 | 10486170 |
+
+CHAPTER_FIND_DENIAL_INTEGRITY_RACE_OK covered pre-I/O rejection, wrong ancestry, bad credentials, missing or altered objects, unavailable service, deadline and retry bounds, wrong digest, fingerprint and key, concurrent publication and stale locator rejection. The restored reader verified original composed and decomposed byte spans. The capped repeated-hit test reported truncation. See [the comparison profile](docs/phase-09-search-sync-offline.md) for whole-unit semantics, the 32-mark bound, Unicode 12.1, 20-hit cap and freshness limits. Prefer explicit find on already admitted text in the same active session. Maximum-size CPU time remains material. No per-keystroke scan, global index, durable offline search or current-at-response guarantee. Hosted and physical device performance remain unverified.
+
+Phase 09 now has 4/7 verified (57.1%), eight complete phases and 82% weighted overall. The synthetic source preview displays the requested 09.3 snapshot (3/7, 81%). No hosted changes or deployment. Stop before 09.5 Search UI & Refresh and await a separate handoff.
