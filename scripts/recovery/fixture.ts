@@ -1,7 +1,7 @@
 import { verifyPortableHistory } from "./portable.ts";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { capture, limits, type Ticket } from "./archive.ts";
+import { inventoryObjects, capture, limits, type Ticket } from "./archive.ts";
 import { check } from "./catalog.ts";
 import { snapshot } from "./operator.ts";
 import { digest, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
@@ -33,14 +33,14 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
   check(catalog.progress?.length===3 && catalog.bookmarks?.length===3);
   const inventory = () => JSON.stringify([...bucket.objects].map(([path,body]) => [path,digest(body)]));
   const baseline = inventory();
-  check(bucket.objects.size === catalog.requests.length - 1 &&
+  check(bucket.objects.size === inventoryObjects(catalog).length - 2 &&
     catalog.requests.every(r => bucket.objects.has("revisions/"+r.object_id) === (r.request_id !== "absent")));
   const before = bucket.content.usage();
   const archive = await capture(ticket,catalog,config,key,(path,len) => bucket.content.getEnvelope(path,len));
   check(JSON.stringify(catalog) === JSON.stringify(snapshot(sql,owner)));
   const after = bucket.content.usage();
   check(baseline === inventory());
-  check(after.putAttempts === before.putAttempts && after.getAttempts-before.getAttempts === catalog.requests.length);
+  check(after.putAttempts === before.putAttempts && after.getAttempts-before.getAttempts === inventoryObjects(catalog).length);
   const options = {flag:"wx",mode:0o600};
   writeFileSync("generation.nkr",archive.manifest,options);
   writeFileSync("keys.nkr",archive.packet,options);

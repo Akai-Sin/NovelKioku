@@ -7,6 +7,8 @@ import { createPool, type DatabaseConfig } from "./postgres/pool.ts";
 import { cipherStore } from "./postgres/cipher-store.ts";
 import { createAdmission, type AuthConfig } from "./postgres/session.ts";
 
+import { draftStore, openDraft, type DraftRow } from "./postgres/drafts.ts";
+import { decideDraftSave, parseDraftRead, parseDraftSave, parseDraftSnapshot } from "../modules/studio/contracts.ts";
 import { historyStore } from "./postgres/history.ts";
 import { parseHistoryQuery, parseRevisionQuery, parseRevisionResult,
   type StudioSelection, type StudioScope } from "../modules/studio/contracts.ts";
@@ -224,5 +226,94 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
     progress:saved?.act,
     usage: () => ({ ...view.usage(),bookmarks:books?.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
     async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close(),store?.close(),books?.close()]); },
+  };
+}
+
+export function createDraftServer(config:Parameters<typeof createChapterServer>[0]) {
+  const admit=createAdmission(config.auth,config.admittedOwner);
+  const host=config.auth.origin==="http://127.0.0.1:54321" ? "127.0.0.1" : "db."+new URL(config.auth.origin).hostname;
+  if (config.database.host!==host) throw new Error("DATABASE_CONFIG");
+  const keys=keyring(config.encryption);
+  const store=draftStore(config.database);
+  const content=createR2Content(config.bucket);
+  let pending=0,admissions=0,closed=false;
+  async function admitted<T>({novelId,volumeId,chapterId}:StudioSelection,token:string,
+    run:(scope:StudioScope)=>Promise<T>) {
+    if (closed || pending>=2) throw new Error("DRAFT_UNAVAILABLE");
+    pending++;
+    try {
+      admissions++;
+      const ownerId=await admit(token);
+      if (closed) throw new Error();
+      return await run({ownerId,novelId,volumeId,chapterId});
+    } catch { throw new Error("DRAFT_UNAVAILABLE"); }
+    finally { pending--; }
+  }
+  async function load(row:DraftRow) {
+    if (!row.object_id || closed) throw new Error();
+    keys.requireKeys(row.kek,row.mac);
+    const bytes=await content.getEnvelope("drafts/"+row.object_id,row.bytes);
+    if (!bytes) throw new Error();
+    return openDraft(keys,row,bytes);
+  }
+  async function snapshot(scope:StudioScope,row:DraftRow) {
+    const {text}=await load(row);
+    return parseDraftSnapshot({...scope,draftId:row.draft_id,baseRevision:row.base,
+      version:row.expected+1,text},scope,row.draft_id);
+  }
+  return {
+    async read(token:string,input:unknown) {
+      const q=parseDraftRead(input);
+      return admitted(q,token,async scope=>{
+        const row=await store.run("read",{...scope,draftId:q.draftId,requestId:q.requestId});
+        if (typeof row==="string") return {state:row};
+        if (row.state==="saved") return {state:"saved",snapshot:await snapshot(scope,row),reservedAt:row.reserved_at};
+        if (row.state==="conflict" || row.state==="pending") {
+          const {text}=await load(row);
+          return {state:row.state,text,baseRevision:row.base,expectedVersion:row.expected};
+        }
+        return {state:"unchanged",version:row.expected};
+      });
+    },
+    async save(token:string,input:unknown) {
+      const q=parseDraftSave(input);
+      return admitted(q,token,async scope=>{
+        const query={...scope,draftId:q.draftId,requestId:q.requestId};
+        const intent={owner_id:scope.ownerId,chapter_id:q.chapterId,draft_id:q.draftId,request_id:q.requestId,
+          base:q.baseRevision,expected:q.expectedVersion,kek:keys.kek,mac:keys.mac};
+        const evidence={...intent,bytes:encode(q.text).length+overhead,fingerprint:await keys.draftProof(intent,q.text)};
+        let row=await store.run("probe",query,evidence);
+        if (typeof row==="string" && row!=="absent") return {state:row};
+        if (row==="absent" || row.request_id!==q.requestId) {
+          const current=row==="absent"?null:await snapshot(scope,row);
+          // The probe verified the head. Reserve repeats that check under the publication lock.
+          const decision=decideDraftSave(q,current,q.baseRevision,scope);
+          if (decision!=="ready" && decision!=="unchanged") return {state:decision};
+          row=await store.run(decision==="ready"?"reserve":"same",query,evidence);
+        }
+        if (typeof row==="string") return {state:row};
+        keys.requireKeys(row.kek,row.mac);
+        if (row.base!==q.baseRevision || row.expected!==q.expectedVersion || row.bytes!==evidence.bytes ||
+          !equal(row.fingerprint,await keys.draftProof(row,q.text))) return {state:"mismatch"};
+        if (row.state==="unchanged") return {state:"unchanged",version:row.expected};
+        if (!row.object_id) throw new Error();
+        if (row.state==="pending") {
+          const sealed=await keys.seal(row.kek,{...row,object_id:row.object_id},q.text);
+          await content.createEnvelope("drafts/"+row.object_id,sealed);
+        }
+        const {text,hash}=await load(row);
+        if (text!==q.text) throw new Error();
+        if (row.state==="pending") {
+          const final=await store.run("finish",query,row,hash);
+          if (typeof final==="string" || final.digest!==hash || final.object_id!==row.object_id ||
+            final.fingerprint!==row.fingerprint || final.expected!==row.expected ||
+            (final.state!=="saved" && final.state!=="conflict")) throw new Error();
+          row=final;
+        }
+        return row.state==="saved"?{state:"saved",version:row.expected+1}:{state:"conflict",retained:true};
+      });
+    },
+    usage:()=>({admissions,pending,sql:store.usage(),objects:content.usage()}),
+    async close() { closed=true; content.close(); await store.close(); },
   };
 }

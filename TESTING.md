@@ -192,3 +192,7 @@ Only in the third stack, after the fresh portable round trip, keep a 2 MiB chapt
 ## Phase 08.3 history
 
 The normal Ubuntu gate adds the tenth migration, ACL and rollback checks, exact ledger replay and generated history function types. The independent restore compares every synthetic chapter with the authenticated inventory using the restricted reader. It checks pending and conflicting reservations, committed empty content and both versions of the portable sample. After the fresh-identity roundtrip, the third stack tests invalid input, admission, ancestry, direct access denial, pool reset, bigint overflow, broken lineage, object faults, concurrent publication, exact Unicode and 2 MiB bodies, then pages 21 commits as 20 + 1 with zero metadata GETs. STUDIO_* counters describe disposable Auth/Postgres and signed loopback object traffic only. The history capability must make zero PUTs. Keep these fixtures outside the backup and production environments.
+
+## Phase 08.4 drafts
+
+The existing disposable Ubuntu gate checks migration 11, replay, generated types, access, rollback, draft save races and authenticated v4 capture. The second generation verifies rollback, complete restore and pending replay. The portable generation tests publication races, exact 2 MiB draft reads, capacity refusal and object faults separately. Local independent archive tests cover formats 1–4, domain separation, malformed bodies and metadata and aggregate bounds. Measure server counters separately from other adapters and operator traffic.

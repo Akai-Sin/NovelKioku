@@ -1,3 +1,4 @@
+import { restoreDrafts } from "./verify-drafts.ts";
 import { restoredRead } from "./verify-reader.ts";
 import { normalize } from "./operator.ts";
 import { verifyCatalog } from "./verify-catalog.ts";
@@ -8,7 +9,7 @@ import { digest } from "../../src/infrastructure/postgres/envelope.ts";
 import { localIdentity } from "./identity.ts";
 import { portableDrill, verifyPortableHistory } from "./portable.ts";
 import { loopback, synthetic } from "../../tests/support/r2-loopback.ts";
-import { canonical, recover } from "./archive.ts";
+import { inventoryObjects, canonical, recover } from "./archive.ts";
 import { check } from "./catalog.ts";
 import { files, offline } from "./fixture.ts";
 import { empty, snapshot, stage, target } from "./operator.ts";
@@ -34,8 +35,8 @@ async function upload(bucket: Awaited<ReturnType<typeof loopback>>, fail: boolea
     check(read && bytes.equals(read));
   }
   check(bucket.objects.size === objects.size);
-  for (const r of catalog.requests) {
-    const path = "revisions/"+r.object_id;
+  for (const r of inventoryObjects(catalog)) {
+    const path=r.path;
     if (!objects.has(path)) check(await bucket.content.getEnvelope(path,r.bytes) === null);
   }
 }
@@ -86,7 +87,7 @@ try {
   console.log("CATALOG_ORDER_RESTORED_EXACT_OK");
   console.log("CATALOG_WRITE_RESTORED_EXACT_OK");
   const usage = bucket.content.usage();
-  check(usage.getAttempts === catalog.requests.length && usage.putAttempts === objects.size);
+  check(usage.getAttempts === inventoryObjects(catalog).length && usage.putAttempts === objects.size);
   const password = randomBytes(32).toString("hex");
   target(`BEGIN; CREATE ROLE nk_server LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '${password}';
     GRANT nk_publisher TO nk_server; COMMIT;`);
@@ -123,6 +124,7 @@ try {
     await server.close();
     target("DROP ROLE nk_server;");
   }
+  if (legacy.drafts?.length) await restoreDrafts({auth,admittedOwner:owner,encryption:config},token,catalog);
   await portableDrill({ sql:target, auth, token, owner, encryption:config, bucket },"restore");
   // The restored reservation and owner were validated as canonical UUIDs.
   check(target(`SELECT revision FROM nk_cipher.commits WHERE owner_id='${owner}'

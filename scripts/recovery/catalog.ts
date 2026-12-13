@@ -1,3 +1,4 @@
+import { validDraft, type DraftRow } from "../../src/infrastructure/postgres/drafts.ts";
 import type { SavedBookmark } from "../../src/modules/reader/bookmarks.ts";
 import { validSaved, type SavedProgress } from "../../src/modules/reader/progress.ts";
 import type { Database } from "../../src/infrastructure/postgres/database.types.ts";
@@ -12,6 +13,7 @@ export type Catalog = {
   chapters: Tables["chapters"]["Row"][];
   requests: Reservation[];
   commits: Commit[];
+  drafts?:DraftRow[];
   bookmarks?:SavedBookmark[];
   progress?:SavedProgress[];
   heads: (string | null)[];
@@ -42,10 +44,11 @@ export function validate(data: unknown, owner: string): asserts data is Catalog 
   check(Buffer.byteLength(JSON.stringify(data)) <= 1024*1024);
   const extended=!!data && Object.hasOwn(data,"progress");
   const marked=!!data && Object.hasOwn(data,"bookmarks");
-  check(!marked || extended);
-  fields(data,"novels volumes chapters requests commits heads counts unsupported"+(extended?" progress":"")+(marked?" bookmarks":""));
+  const drafted=!!data && Object.hasOwn(data,"drafts");
+  check((!drafted || marked) && (!marked || extended));
+  fields(data,"novels volumes chapters requests commits heads counts unsupported"+(extended?" progress":"")+(marked?" bookmarks":"")+(drafted?" drafts":""));
   check(isRevisionId(owner) && data.unsupported === false && Array.isArray(data.counts) &&
-    data.counts.length === (marked?7:extended?6:5) && Array.isArray(data.heads));
+    data.counts.length === (drafted?8:marked?7:extended?6:5) && Array.isArray(data.heads));
   const rows = [data.novels,data.volumes,data.chapters,data.requests,data.commits];
   const counts: unknown[] = data.counts;
   for (const [i,list] of rows.entries()) {
@@ -135,6 +138,37 @@ export function validate(data: unknown, owner: string): asserts data is Catalog 
       const count=(sizes.get(row.chapter_id)??0)+1;
       check(count<=8);
       sizes.set(row.chapter_id,count);
+    }
+  }
+  if (drafted) {
+    check(Array.isArray(data.drafts) && data.drafts.length<=64 && data.drafts.length===counts[7]);
+    const saved=new Map<string,DraftRow>();
+    const drafts:DraftRow[]=[];
+    let objects=data.requests.length;
+    for (const entry of data.drafts) {
+      check(validDraft(entry) && entry.owner_id===owner && chapters.has(entry.chapter_id));
+      const r=entry;
+      check(r.base===null || (committed.has(r.base) && requests.get(r.base)?.chapter===r.chapter_id));
+      const key=r.chapter_id+"/"+r.draft_id+"/";
+      unique(identities,key+r.request_id);
+      if (r.object_id) {
+        unique(identities,r.object_id);
+        total+=r.bytes;
+        check(total<=maxTotal && ++objects<=64);
+      }
+      if (r.state==="saved") {
+        const step=key+(r.expected+1);
+        check(!saved.has(step));
+        saved.set(step,r);
+      }
+      drafts.push(r);
+    }
+    for (const r of drafts) {
+      const key=r.chapter_id+"/"+r.draft_id+"/";
+      const parent=saved.get(key+r.expected);
+      if (r.expected>0) check(parent && parent.base===r.base);
+      if (r.state==="unchanged") check(parent?.bytes===r.bytes);
+      if (r.state==="conflict") check(saved.has(key+(r.expected+1)) || (last.get(r.chapter_id)??null)!==r.base);
     }
   }
   let index = 0;

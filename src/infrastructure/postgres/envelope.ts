@@ -28,7 +28,23 @@ export function encode(text: string) {
       !text.isWellFormed() || Buffer.byteLength(text) > MAX_CHAPTER_BYTES) throw new Error("INVALID_TEXT");
   return Buffer.from(text);
 }
-function aad(scope: Scope, header: Buffer) {
+export type DraftIntent = {
+  owner_id:string; chapter_id:string; draft_id:string; request_id:string;
+  base:string|null; expected:number; kek:number; mac:number;
+};
+type EnvelopeScope = Scope | (DraftIntent & {object_id:string});
+function draftContext(d:DraftIntent) {
+  if (!Number.isInteger(d.expected) || d.expected<0 || d.expected>2147483647 ||
+    !version(d.kek) || !version(d.mac)) throw new Error("INVALID_SCOPE");
+  return Buffer.concat([uuid(d.owner_id),uuid(d.chapter_id),uuid(d.draft_id),uuid(d.request_id),
+    d.base===null?Buffer.alloc(16):uuid(d.base),numberBytes(d.expected),numberBytes(d.kek),numberBytes(d.mac)]);
+}
+function prefix(scope:EnvelopeScope) {
+  return Buffer.from("draft_id" in scope?"NKDE\x01\x01":"NKCE\x01\x01");
+}
+function aad(scope: EnvelopeScope, header: Buffer) {
+  if ("draft_id" in scope) return Buffer.concat([Buffer.from("NKDE/v1/draft-utf8\0"),
+    draftContext(scope),uuid(scope.object_id),header]);
   return Buffer.concat([Buffer.from("NKCE/v1/chapter-utf8\0"), uuid(scope.owner), uuid(scope.chapter),
     uuid(scope.revision), uuid(scope.object), header]);
 }
@@ -65,24 +81,28 @@ export function keyring(config: Configuration) {
       const data = Buffer.concat([Buffer.from("NKFP/v1\0"), ...parts.flatMap(p => [numberBytes(p.length), p])]);
       return Buffer.from(await subtle.sign("HMAC", await fingerprints.get(id), data)).toString("hex");
     },
-    async seal(id: number, scope: Scope, text: string) {
+    async draftProof(d:DraftIntent,text:string) {
+      const data=Buffer.concat([Buffer.from("NKDF/v1\0"),draftContext(d),encode(text)]);
+      return Buffer.from(await subtle.sign("HMAC",await fingerprints.get(d.mac),data)).toString("hex");
+    },
+    async seal(id: number, scope: EnvelopeScope, text: string) {
       const bytes = encode(text);
       const key = wrapping.get(id);
-      const prefix = Buffer.from("NKCE\x01\x01");
+      const magic = prefix(scope);
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const context = { ...scope };
       const dek = await subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
       const wrapped = await subtle.wrapKey("raw", dek, await key, "AES-KW");
-      const header = Buffer.concat([prefix, numberBytes(id), numberBytes(bytes.length), iv, Buffer.from(wrapped)]);
+      const header = Buffer.concat([magic, numberBytes(id), numberBytes(bytes.length), iv, Buffer.from(wrapped)]);
       const body = await subtle.encrypt({ name: "AES-GCM", iv, tagLength: 128,
         additionalData: aad(context, header) }, dek, bytes);
       return Buffer.concat([header, Buffer.from(body)]);
     },
-    async open(id: number, scope: Scope, source: Uint8Array, length: number, expected: string) {
+    async open(id: number, scope: EnvelopeScope, source: Uint8Array, length: number, expected: string) {
       if (!version(id) || !(source instanceof Uint8Array) || source.length !== length ||
           length < overhead || length > MAX_CHAPTER_BYTES + overhead) throw new Error("INVALID_ENVELOPE");
       const bytes = Buffer.from(source);
-      if (!equal(digest(bytes), expected) || !bytes.subarray(0, 6).equals(Buffer.from("NKCE\x01\x01")) ||
+      if (!equal(digest(bytes), expected) || !bytes.subarray(0, 6).equals(prefix(scope)) ||
           bytes.readUInt32BE(6) !== id || bytes.readUInt32BE(10) !== length - overhead) throw new Error("INVALID_ENVELOPE");
       const additionalData = aad(scope, bytes.subarray(0, 66));
       const key = await wrapping.get(id);

@@ -55,9 +55,10 @@ function open({ sql, auth, owner, encryption }:Stack) {
 // Pessimistic headroom for this fixed tiny fixture, including pending and competing writes.
 function capacity({ sql,owner }:Stack) {
   const prior = snapshot(sql,owner);
-  check(prior.counts.every((n,i)=>n+([1,2,5,8,8,3,3][i] ?? 64)<=64));
+  check(prior.counts.every((n,i)=>n+([1,2,5,8,8,3,3,0][i] ?? 64)<=64));
   check(Buffer.byteLength(JSON.stringify(prior))+65536<=1048576 &&
-    prior.requests.reduce((n,r)=>n+r.bytes,0)+65536<=8*1048576 && finalBytes().length<4096);
+    prior.requests.length+(prior.drafts?.length??0)+8<=64 &&
+    [...prior.requests,...(prior.drafts??[])].reduce((n,r)=>n+r.bytes,0)+65536<=8*1048576 && finalBytes().length<4096);
   console.log("PORTABLE_PREFLIGHT_OK",prior.counts);
 }
 

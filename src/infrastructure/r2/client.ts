@@ -68,6 +68,11 @@ function checkKey(key: string) {
       !isRevisionId(key.slice(10))) throw new Error("INVALID_OBJECT_KEY");
 }
 
+function checkEnvelopeKey(key:string) {
+  if (typeof key==="string" && key.length===43 && key.startsWith("drafts/") && isRevisionId(key.slice(7))) return;
+  checkKey(key);
+}
+
 function status(error: unknown): number | undefined {
   if (!error || typeof error !== "object" || !("$metadata" in error)) return;
   const meta = error.$metadata;
@@ -202,14 +207,14 @@ class PrivateContent implements ChapterContentPort {
   }
 
   async getEnvelope(key: string, length: number) {
-    checkKey(key);
+    checkEnvelopeKey(key);
     if (!Number.isInteger(length) || length < 82 || length > MAX_CHAPTER_BYTES + 82)
       throw new Error("INVALID_CONTENT_READ_LIMIT");
     return this.#run(undefined, total => this.#read(key, length, total));
   }
 
   async createEnvelope(key: string, bytes: Uint8Array) {
-    checkKey(key);
+    checkEnvelopeKey(key);
     if (!(bytes instanceof Uint8Array) || bytes.length < 82 || bytes.length > MAX_CHAPTER_BYTES + 82)
       throw new Error("INVALID_ENVELOPE");
     return this.#write(key, bytes, true);

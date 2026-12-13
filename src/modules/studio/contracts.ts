@@ -160,6 +160,10 @@ export function parseRevisionResult(value: unknown, query: RevisionQuery, expect
   return { ...scope, state, revision: summary, text: content.text };
 }
 
+export function parseDraftRead(value:unknown) {
+  const r=record(value,[...selectionKeys,"draftId","requestId"]);
+  return {...selection(r),draftId:id(r.draftId),requestId:nullableId(r.requestId)};
+}
 export function parseDraftSave(value: unknown): DraftSave {
   const r = record(value, [...selectionKeys, "draftId", "requestId", "baseRevision", "expectedVersion", "text"]);
   return { ...selection(r), draftId: id(r.draftId), requestId: id(r.requestId),

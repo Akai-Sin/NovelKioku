@@ -1,3 +1,4 @@
+import { openDraft } from "../../src/infrastructure/postgres/drafts.ts";
 import { byteOffsetToUtf16 } from "../../src/modules/reader/contracts.ts";
 import { randomBytes } from "node:crypto";
 import { digest, equal, keyring, version, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
@@ -56,13 +57,19 @@ function decodeRing(ring: unknown) {
 }
 function inventory(config: Configuration, catalog: Catalog) {
   const rings = [config.wrapping,config.fingerprints];
-  for (const r of catalog.requests) check(rings[0]?.keys.some(k => k.id === r.kek) &&
+  for (const r of [...catalog.requests,...(catalog.drafts??[])]) check(rings[0]?.keys.some(k => k.id === r.kek) &&
     rings[1]?.keys.some(k => k.id === r.mac));
   return rings.map(r => [r.active,...r.keys.map(k => k.id).sort((a,b) => a-b)]);
 }
 type ObjectRow = { path: string; body: string | null; digest: string | null };
+export function inventoryObjects(catalog:Catalog) {
+  return [
+    ...catalog.requests.map(r=>({path:"revisions/"+r.object_id,bytes:r.bytes})),
+    ...(catalog.drafts??[]).filter(r=>r.object_id!==null).map(r=>({path:"drafts/"+r.object_id,bytes:r.bytes})),
+  ];
+}
 async function authenticate(catalog: Catalog, config: Configuration, items: unknown) {
-  check(Array.isArray(items) && items.length === catalog.requests.length);
+  check(Array.isArray(items) && items.length === inventoryObjects(catalog).length);
   const keys = keyring(config);
   const objects = new Map<string,Buffer>();
   for (const [i,r] of catalog.requests.entries()) {
@@ -87,6 +94,31 @@ async function authenticate(catalog: Catalog, config: Configuration, items: unkn
     for(const b of catalog.bookmarks??[]) if(b.revision===r.revision) byteOffsetToUtf16(text,b.byte_offset);
     objects.set(path,body);
   }
+  let index=catalog.requests.length;
+  const drafts=catalog.drafts??[];
+  for (const r of drafts) {
+    if (!r.object_id) continue;
+    const row:unknown=items[index++];
+    const path="drafts/"+r.object_id;
+    fields(row,"path body digest");
+    check(row.path===path);
+    if (row.body===null) {
+      check(r.state==="pending" && row.digest===null);
+      continue;
+    }
+    check(typeof row.body==="string" && row.body.length===Math.ceil(r.bytes/3)*4);
+    const body=Buffer.from(row.body,"base64");
+    check(body.toString("base64")===row.body && digest(body)===row.digest);
+    const {text}=await openDraft(keys,r,body);
+    if (r.state==="saved") {
+      for (const receipt of drafts) {
+        if (receipt.state==="unchanged" && receipt.chapter_id===r.chapter_id &&
+            receipt.draft_id===r.draft_id && receipt.expected===r.expected+1)
+          check(equal(receipt.fingerprint,await keys.draftProof(receipt,text)));
+      }
+    }
+    objects.set(path,body);
+  }
   return objects;
 }
 
@@ -101,15 +133,15 @@ export async function capture(ticket: Ticket, catalog: Catalog, config: Configur
   const versions = inventory(config,catalog);
   keyring(config);
   const items: ObjectRow[] = [];
-  for (const row of catalog.requests) {
-    const path = "revisions/" + row.object_id;
+  for (const row of inventoryObjects(catalog)) {
+    const path=row.path;
     const bytes = await read(path,row.bytes);
     check(bytes === null || bytes.length === row.bytes);
     items.push({path,body:bytes ? Buffer.from(bytes).toString("base64") : null,digest:bytes ? digest(bytes) : null});
   }
   await authenticate(catalog,config,items);
   const secret = randomBytes(32);
-  const manifest = await protect("manifest",ticket,secret,catalog.progress ? {format:catalog.bookmarks?3:2,catalog,items,versions} : {catalog,items,versions});
+  const manifest = await protect("manifest",ticket,secret,catalog.progress ? {format:catalog.drafts?4:catalog.bookmarks?3:2,catalog,items,versions} : {catalog,items,versions});
   const packet = await protect("packet",ticket,offline,{secret:secret.toString("hex"),wrapping,fingerprints,
     manifest:digest(manifest)});
   return {manifest,packet};
@@ -124,9 +156,10 @@ export async function recover(ticket: Ticket, artifacts: Artifacts, offline: Buf
   const data = await unpack("manifest",ticket,Buffer.from(packet.secret,"hex"),artifacts.manifest);
   const extended=!!data && Object.hasOwn(data,"format");
   fields(data,extended?"format catalog items versions":"catalog items versions");
-  check(!extended || data.format===2 || data.format===3);
+  check(!extended || data.format===2 || data.format===3 || data.format===4);
   validate(data.catalog,ticket.owner);
-  check((data.format===3)===Object.hasOwn(data.catalog,"bookmarks"));
+  check((data.format===4)===Object.hasOwn(data.catalog,"drafts"));
+  check((data.format===3 || data.format===4)===Object.hasOwn(data.catalog,"bookmarks"));
   check(extended===Object.hasOwn(data.catalog,"progress"));
   check(canonical(data.versions) === canonical(inventory(config,data.catalog)));
   const objects = await authenticate(data.catalog,config,data.items);

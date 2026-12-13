@@ -26,6 +26,7 @@ const tables = [
   ["commits","nk_cipher.commits","chapter_id,seq"],
   ["progress","nk_progress.locations","chapter_id"],
   ["bookmarks","nk_book.locations","bookmark_id"],
+  ["drafts","nk_draft.attempts","chapter_id,draft_id,expected,request_id"],
 ] as const;
 const excluded = ["chapter_objects","chapter_revisions","publish_requests","draft_objects",
   "drafts","cover_objects","reading_progress","bookmarks"];
@@ -46,10 +47,10 @@ function projection(owner: string) {
 const fence = `SET LOCAL statement_timeout='5s';
   SET LOCAL timezone='UTC';
   DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login'))
-      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login'))
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login'))
+      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login'))
       OR (SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations)
-         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150'
+         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150,20261213172044'
     THEN RAISE EXCEPTION 'Expected fenced generation'; END IF;
   END $$;`;
 
@@ -71,7 +72,8 @@ function literal(value: unknown) {
 }
 export function normalize(catalog:Catalog):Catalog {
   if(!catalog.progress) catalog={...catalog,progress:[],counts:[...catalog.counts,0]};
-  return catalog.bookmarks ? catalog : {...catalog,bookmarks:[],counts:[...catalog.counts,0]};
+  if(!catalog.bookmarks) catalog={...catalog,bookmarks:[],counts:[...catalog.counts,0]};
+  return catalog.drafts ? catalog : {...catalog,drafts:[],counts:[...catalog.counts,0]};
 }
 export function stage(owner: string, catalog: Catalog, interrupt = false) {
   validate(catalog,owner);
@@ -95,9 +97,10 @@ export function stage(owner: string, catalog: Catalog, interrupt = false) {
   for (const row of reserved.values()) insert("nk_cipher.requests",row);
   for(const row of catalog.progress??[]) insert("nk_progress.locations",row);
   for(const row of catalog.bookmarks??[]) insert("nk_book.locations",row);
+  for(const row of catalog.drafts??[]) insert("nk_draft.attempts",row);
   target(`BEGIN; ${fence}
     LOCK TABLE novelkioku_private.novels,novelkioku_private.volumes,novelkioku_private.chapters,
-      nk_cipher.requests,nk_cipher.commits,nk_progress.locations,nk_book.locations IN ACCESS EXCLUSIVE MODE;
+      nk_cipher.requests,nk_cipher.commits,nk_progress.locations,nk_book.locations,nk_draft.attempts IN ACCESS EXCLUSIVE MODE;
     ${statements.join("\n")}
     DO $$ BEGIN IF ${projection(owner)} IS DISTINCT FROM ${literal(catalog)}
       THEN RAISE EXCEPTION 'Projection mismatch'; END IF; END $$;
