@@ -1057,3 +1057,11 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 ### 2026-12-13 — 07.8 integrated reader evidence pending
 
 [CodeQL 49072519533](https://github.com/Akai-Sin/NovelKioku/actions/runs/49072519533) passed both analyses on 3bb8519. Latest application CI and its first failed attempt recorded above. No active runs at preflight. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 130 tests (none failed, cancelled or skipped), storage benchmark, low audit with no known vulnerabilities, build and Chrome smoke. Synthetic publication switch and locator control checks passed locally. Added an admitted cross-publication lifecycle with a fenced durable check and increased sequential read samples to 40 per size. Nine migrations unchanged. Public demo snapshot 7/8. Hold 64.5% until full isolated CI. No hosted operations.
+
+### 2026-12-13 — Reader focus regression found in 07.8
+
+[CI 49073212818](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073212818) on 59472cafede900cf77b416f761175ab64ba663f8 failed at Ubuntu browser smoke (150951288708). Windows 150951288482 passed. Both passed 130/130 tests with zero failures/cancellations/skips, benchmark, low audit (no known vulnerabilities) and build. Platform exclusions as usual. Ubuntu skipped post-cache and setup-node cleanup after failure. Both PostgreSQL cycles and full isolated Supabase passed including nine migrations, access, independent restore (13 objects in 10621 ms), fresh portable import, READER_EDITION_SWITCH_OK and READER_DURABLE_SWITCH_OK. [CodeQL 49073212142](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073212142) passed both analyses.
+
+Ubuntu timed out waiting for the resume announcement. Reproduced locally by holding Enter until the article received focus. The release replaced the announcement with a start-of-chapter selection. Restrict keyboard selection updates to navigation and select-all, retain pointer selection and assert the announcement immediately after delayed key release. Chrome failed this regression before the fix and passed afterward. Hold 64.5% pending a new full run.
+
+Post-fix Windows local verification passed frozen install, lint, typecheck, 130/130 tests, benchmark, low audit (no known vulnerabilities), build and Chrome smoke.

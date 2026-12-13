@@ -51,7 +51,11 @@ export function readingProgress(article:HTMLElement,handle:string,act:ProgressAc
     if(selection?.focusNode && selection.focusNode===article.firstChild) choose(selection.focusOffset);
   }
   article.onpointerup=capture;
-  article.onkeyup=capture;
+  // A resume button may move focus here before its activation key is released.
+  article.onkeyup=event=>{
+    if(event.key.startsWith("Arrow") || ["Home","End","PageUp","PageDown"].includes(event.key) ||
+      ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==="a")) capture();
+  };
   function resume(at:number) {
     index=at;
     if(!article.firstChild) return;

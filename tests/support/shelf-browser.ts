@@ -205,9 +205,14 @@ async function syntheticReading(browser:Browser) {
   const prior={handle:"o".repeat(32),offset:null};
   const latest={handle:"n".repeat(32),offset:prefix};
   await shelfPage(browser,async h=>pages[h??"root"]??null,async page=>{
-    for(const name of ["Đêm","Tập 7 Mưa","Chương 1 Sông","Kiểm tra vị trí"])
+    for(const name of ["Đêm","Tập 7 Mưa","Chương 1 Sông"])
       await page.getByRole("button",{name,exact:true}).press("Enter");
-    await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+    // Force the reply to move focus before the activating key is released.
+    await page.getByRole("button",{name:"Kiểm tra vị trí",exact:true}).focus();
+    await page.keyboard.down("Enter");
+    await page.locator("article:focus").waitFor();
+    await page.keyboard.up("Enter");
+    assert.equal(await page.locator(".save-location > p").first().textContent(),"Đã trở lại vị trí đã lưu.");
     await changeEdition(page,async()=>{changed=true;return replacement;},async()=>{});
   },12000,async()=>changed?{state:"published",text:replacement,revision:"new"}:ready,false,async(id,mark)=>{
     if(!changed) return {state:"current",index:0,byteOffset:0};
