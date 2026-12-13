@@ -19,6 +19,10 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
   check(novel && volume);
   const progress={...database,password:randomBytes(32).toString("hex")};
   const bookmarks={...database,password:randomBytes(32).toString('hex')};
+  const emptyIndex=catalog.chapters.findIndex(c=>c.novel_id===q.novelId && c.position===2147483647);
+  const emptyId=catalog.chapters[emptyIndex]?.chapter_id;
+  const oldMark=catalog.bookmarks?.some(b=>b.chapter_id===emptyId && b.revision!==catalog.heads[emptyIndex]);
+  const oldPosition=catalog.progress?.some(p=>p.chapter_id===emptyId && p.revision!==catalog.heads[emptyIndex]);
   const browser=await chromium.launch({channel:"chrome"});
   sql(`BEGIN; CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
     CREATE ROLE nk_book_login LOGIN NOINHERIT PASSWORD '${bookmarks.password}';
@@ -156,14 +160,25 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
         await page.getByText("Bản dịch đã xuất bản còn trống.").waitFor();
         if(catalog.bookmarks?.length) {
           await list.click();
-          await resume.click();
-          await page.getByText("Đã đến dấu trang.").waitFor();
+          if (oldMark) {
+            await page.getByText("Dấu 1 · Phiên bản cũ",{exact:true}).waitFor();
+            check(!await resume.count());
+          } else {
+            await resume.click();
+            await page.getByText("Đã đến dấu trang.").waitFor();
+          }
         }
         check(await next.isDisabled());
         await inspect.click();
-        await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
-        await save.click();
-        await page.getByText("Vị trí không đổi.").waitFor();
+        if (oldPosition) {
+          await page.getByText(/Vị trí thuộc phiên bản cũ/).waitFor();
+          check(await button("Thay vị trí cũ").isEnabled() && !await save.count());
+          console.log("PUBLICATION_HISTORICAL_LOCATORS_OK");
+        } else {
+          await page.getByText("Đã trở lại vị trí đã lưu.").waitFor();
+          await save.click();
+          await page.getByText("Vị trí không đổi.").waitFor();
+        }
         await prev.click();
         await page.getByText("Chương chưa xuất bản.").waitFor();
         await prev.click();
@@ -183,12 +198,12 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       return result;
     },false,act,books);
     const usage=session.usage().bookmarks;
-    check(usage && usage.calls===(bucket?16:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
+    check(usage && usage.calls===(bucket?16:oldMark?4:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
     check((await books(handle,{op:"list"})).state==="unavailable" && session.usage().bookmarks?.calls===usage.calls);
     console.log("BOOKMARK_BROWSER_OK",JSON.stringify(usage));
     const calls=session.usage().progress?.calls;
     check((await act(handle,0)).state==="unavailable" && calls===session.usage().progress?.calls);
-    check(calls===(bucket?7:catalog.progress?.length?4:1));
+    check(calls===(bucket?7:oldPosition?3:catalog.progress?.length?4:1));
     console.log("PROGRESS_BROWSER_OK",JSON.stringify(session.usage().progress));
     const stats=session.usage(), u=stats.chapters;
     check(u && u.admissions===(bucket?3:catalog.progress?.length?5:1) && u.admissions===u.sql.calls && u.objects.putAttempts===0 &&
