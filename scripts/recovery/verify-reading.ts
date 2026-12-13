@@ -4,7 +4,7 @@ import { createLibrarySession, type createChapterReader } from "../../src/infras
 import { digest } from "../../src/infrastructure/postgres/envelope.ts";
 import type { ChapterSelection } from "../../src/modules/reader/contracts.ts";
 import { synthetic, type loopback } from "../../tests/support/r2-loopback.ts";
-import { shelfPage } from "../../tests/support/shelf-browser.ts";
+import { adjustReading, shelfPage } from "../../tests/support/shelf-browser.ts";
 import { check, type Catalog } from "./catalog.ts";
 
 type Options=Parameters<typeof createChapterReader>[0];
@@ -72,6 +72,11 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       });
       renderMs=Math.round(performance.now()-began);
       check(hash===digest(Buffer.from(expected)) && !await page.locator("img,iframe").count());
+      const before=JSON.stringify(session.usage());
+      const layoutMs=await adjustReading(page);
+      check(before===JSON.stringify(session.usage()));
+      console.log("READING_LAYOUT_OK",JSON.stringify({bytes:Buffer.byteLength(expected),layoutMs,
+        extraCalls:0,rssMaxKiB:process.resourceUsage().maxRSS}));
       if (bucket) check(await next.isDisabled());
       else {
         check(await prev.isDisabled());
@@ -86,6 +91,7 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
         await prev.click();
         await article.waitFor();
         check(await article.textContent()===expected);
+        check(await page.getByRole("combobox",{name:"Màu trang"}).inputValue()==="paper");
       }
       await button("Làm mới thư viện").click();
       await ready();

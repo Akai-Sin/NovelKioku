@@ -84,7 +84,7 @@
   width: min(100%, 68ch);
   justify-self: center;
   padding: clamp(1rem, 4vw, 3rem);
-  font: clamp(1.125rem, 1rem + .45vw, 1.4rem)/1.85 Georgia, serif;
+  font: clamp(1.125rem, 1rem + .45vw, 1.4rem)/1.85 "Times New Roman", "Noto Serif", serif;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
@@ -96,4 +96,54 @@
 .reader-actions button:disabled { color: var(--nk-muted); cursor: default; }
 @media (forced-colors: active) {
   .private-reading:focus-visible { outline-color: Highlight; }
+}
+
+.reader-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: center;
+  width: 100%;
+}
+.reader-options > span { flex: 1 1 10rem; min-width: 0; }
+.reader-options button[aria-expanded="true"] { border-color: var(--nk-primary); }
+.reader-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  align-items: end;
+  gap: 1rem;
+  width: 100%;
+  padding-block: 1rem;
+  border-block: 1px solid var(--nk-border);
+}
+.reader-fields label { gap: .375rem; }
+.reader-fields select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--nk-text);
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-control-border);
+  border-radius: .6rem;
+  padding: .5rem .25rem;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+.reader-options :is(button,select) { min-height: 44px; min-width: 44px; }
+.reader-options[data-size="small"] ~ article { font-size: 1rem; }
+.reader-options[data-size="large"] ~ article { font-size: 1.5rem; }
+.reader-options[data-size="xl"] ~ article { font-size: 1.75rem; }
+.reader-options[data-leading="tight"] ~ article { line-height: 1.5; }
+.reader-options[data-leading="loose"] ~ article { line-height: 2.1; }
+.reader-options[data-measure="narrow"] ~ article { width: min(100%,52ch); }
+.reader-options[data-measure="wide"] ~ article { width: min(100%,80ch); }
+.reader-options[data-face="sans"] ~ article { font-family: var(--nk-font-ui); }
+.reader-options[data-theme="paper"] ~ article {
+  color: #352a22;
+  background: #faf3e2;
+  border-top-color: #c09357;
+}
+@media (forced-colors: active) {
+  .reader-options[data-theme] ~ article { color: CanvasText; background: Canvas; border-color: CanvasText; }
+  .reader-fields select { border-color: ButtonText; }
 }

@@ -15,9 +15,9 @@ const bytes={ js:Buffer.byteLength(js),css:Buffer.byteLength(css) };
 
 // A Playwright binding supplies the typed data only. No listening socket,
 // credentials in browser code, real host, remote request or public route.
-export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter) {
+export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter,touch=false) {
   assert.ok(bytes.js<16384 && bytes.css<8192);
-  const page=await browser.newPage({ serviceWorkers:"block",viewport:{width:320,height:840} });
+  const page=await browser.newPage({ hasTouch:touch,serviceWorkers:"block",viewport:{width:320,height:840} });
   page.setDefaultTimeout(5000);
   let unexpected=0, errors=0, assets=0;
   page.on("pageerror",()=>errors++);
@@ -27,7 +27,7 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
   const content=new Map([
     [origin,["text/html",html]],
     [origin+"style",["text/css",asset("globals.css").replace('@import "tailwindcss";',"")+css]],
-    [origin+"ui",["text/javascript",js+"\nwindow.closeShelf=mountShelf(document.querySelector('main'),window.loadShelf,"+timeout+",window.readChapter);"]],
+    [origin+"ui",["text/javascript",js+"\nwindow.mountTestShelf=()=>window.closeShelf=mountShelf(document.querySelector('main'),window.loadShelf,"+timeout+",window.readChapter);window.mountTestShelf();"]],
   ]);
   try {
     await page.route("**/*",async route=>{
@@ -199,6 +199,8 @@ async function syntheticReading(browser:Browser) {
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.keyboard.press("Tab");
     const ratios=await contrast(page);
+    await checkPreferences(page);
+    assert.ok(calls===1 && await article.textContent()===text);
     for(const width of [320,768,1440]) {
       await page.setViewportSize({width,height:820});
       await reflow(page);
@@ -230,6 +232,7 @@ async function syntheticReading(browser:Browser) {
     mode="ready";
     await retry.click();
     await wait("Chương chưa xuất bản");
+    assert.equal(await page.getByRole("combobox",{name:"Màu trang"}).inputValue(),"paper");
     release?.(ready);
     await button("Mục lục").click();
     await button("Chương 8 Biển").waitFor();
@@ -254,6 +257,12 @@ async function syntheticReading(browser:Browser) {
     release?.(ready);
     await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>r())));
     assert.equal(await page.locator("main *").count(),0);
+    await page.evaluate(()=>Reflect.get(window,"mountTestShelf")());
+    mode="ready";
+    await start();
+    await article.waitFor();
+    await button("Tùy chỉnh đọc").click();
+    assert.equal(await page.getByRole("combobox",{name:"Màu trang"}).inputValue(),"midnight");
     console.log("PRIVATE_READING_BROWSER_OK",JSON.stringify({calls,ratios,bytes}));
   },900,async handle=>{
     calls++;
@@ -262,5 +271,112 @@ async function syntheticReading(browser:Browser) {
     if(mode==="missing") return {state:"unavailable"};
     if(handle==="b") return {state:"unpublished"};
     return handle==="a" ? ready : {...ready,text:""};
+  },true);
+}
+
+
+// Measure only change dispatch through synchronous layout, excluding digest verification.
+export async function adjustReading(page:Page) {
+  const toggle=page.getByRole("button",{name:"Tùy chỉnh đọc"});
+  if(await toggle.getAttribute("aria-expanded")==="false") await toggle.click();
+  const measurements=await page.evaluate(async()=>{
+    const article=document.querySelector("article");
+    if (!article) throw new Error("Missing reading surface");
+    const original=article.firstChild;
+    const hash=async()=>{
+      const bytes=new TextEncoder().encode(article.textContent??"");
+      return new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)).join();
+    };
+    const initial=await hash();
+    const changes=[...document.querySelectorAll<HTMLSelectElement>(".reader-fields select")];
+    const values=["xl","loose","wide","sans","paper"];
+    const ms:number[]=[];
+    if(changes.length!==values.length) throw new Error("Preference count");
+    for(const [i,select] of changes.entries()) {
+      select.focus({preventScroll:true});
+      const start=performance.now();
+      select.value=values[i]??"";
+      select.dispatchEvent(new Event("change",{bubbles:true}));
+      void article.offsetHeight;
+      ms.push(Math.round((performance.now()-start)*10)/10);
+      if(document.activeElement!==select || !article.isConnected || article.firstChild!==original ||
+         select.value!==values[i] || await hash()!==initial) throw new Error("Reading layout changed selection");
+    }
+    return ms;
   });
+  return measurements;
+}
+
+async function checkPreferences(page:Page) {
+  const toggle=page.getByRole("button",{name:"Tùy chỉnh đọc"});
+  const controls=page.getByRole("combobox");
+  const values=()=>controls.evaluateAll(items=>items.map(el=>(el as HTMLSelectElement).value));
+  const defaults=["normal","normal","normal","serif","midnight"];
+  const style=()=>page.locator("article").evaluate(el=>{
+    const s=getComputedStyle(el);
+    return [s.fontSize,s.lineHeight,s.width,s.fontFamily,s.color,s.backgroundColor];
+  });
+  await page.setViewportSize({width:1440,height:840});
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+  assert.deepEqual(await values(),defaults);
+  const original=await style();
+  const allowed=[["small","normal","large","xl"],["tight","normal","loose"],
+    ["narrow","normal","wide"],["serif","sans"],["midnight","paper"]];
+  assert.deepEqual(await controls.evaluateAll(els=>els.map(el=>
+    Array.from(el.querySelectorAll("option"),o=>o.value))),allowed);
+  for (const [i,name] of ["Cỡ chữ","Giãn dòng","Độ rộng trang","Phông chữ","Màu trang"].entries()) {
+    const field=page.getByRole("combobox",{name,exact:true});
+    for(const value of allowed[i]??[]) {
+      await field.selectOption(value);
+      assert.equal(await field.inputValue(),value);
+    }
+    await field.evaluate(el=>{
+      if(!(el instanceof HTMLSelectElement)) throw new Error();
+      el.add(new Option("Invalid","url(https://example.invalid)"));
+      el.selectedIndex=el.length-1;
+      el.dispatchEvent(new Event("change"));
+      el.remove(el.length-1);
+    });
+    assert.equal(await field.inputValue(),defaults[i]);
+  }
+  assert.deepEqual(await style(),original);
+  await toggle.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await controls.first().inputValue(),"large");
+  assert.ok(await controls.first().evaluate(el=>el.matches(":focus-visible")));
+  await page.getByText("Cỡ chữ · Lớn").waitFor();
+  const night=await contrast(page);
+  const width=controls.nth(2);
+  await width.selectOption("narrow");
+  assert.notEqual((await style())[2],original[2]);
+  await width.selectOption("normal");
+  const timings=await adjustReading(page);
+  const changed=await style();
+  for(const i of [0,1,3,4,5]) assert.notEqual(changed[i],original[i]);
+  const paper=await contrast(page);
+  const reset=page.getByRole("button",{name:"Đặt lại"});
+  await reset.focus();
+  await page.keyboard.press("Space");
+  assert.deepEqual(await values(),defaults);
+  assert.deepEqual(await style(),original);
+  await page.getByText("Đã đặt lại tùy chọn đọc.").waitFor();
+  assert.ok(await reset.evaluate(el=>el===document.activeElement));
+  await adjustReading(page);
+  for(const w of [320,768,1440]) {
+    await page.setViewportSize({width:w,height:840});
+    await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+    await reflow(page);
+    assert.ok(await page.locator(".reader-options :is(button,select)").evaluateAll(els=>els.length===7 &&
+      els.every(el=>el.clientWidth>=42 && el.clientHeight>=42 && el.getBoundingClientRect().height>=44 &&
+        el.getBoundingClientRect().width>=44 && el.scrollWidth<=el.clientWidth+1)));
+    await page.evaluate(()=>{document.documentElement.style.fontSize="";});
+  }
+  await toggle.tap();
+  assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+  await toggle.tap();
+  assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+  console.log("READING_PREFERENCES_OK",JSON.stringify({night,paper,timings}));
 }

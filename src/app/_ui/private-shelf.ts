@@ -25,6 +25,56 @@ function jacket(title:string) {
   return cover;
 }
 
+// Only the fixed keys below can reach CSS. No chapter data or provider callbacks.
+const choices=[
+  ["size","Cỡ chữ","normal",[["small","Nhỏ"],["normal","Vừa"],["large","Lớn"],["xl","Rất lớn"]]],
+  ["leading","Giãn dòng","normal",[["tight","Gọn"],["normal","Vừa"],["loose","Thoáng"]]],
+  ["measure","Độ rộng trang","normal",[["narrow","Hẹp"],["normal","Vừa"],["wide","Rộng"]]],
+  ["face","Phông chữ","serif",[["serif","Có chân"],["sans","Không chân"]]],
+  ["theme","Màu trang","midnight",[["midnight","Đêm"],["paper","Giấy"]]],
+] as const;
+
+function preferences() {
+  const panel=element("div","reader-options");
+  const toggle=button("Tùy chỉnh đọc",()=>{
+    fields.hidden=!fields.hidden;
+    toggle.setAttribute("aria-expanded",String(!fields.hidden));
+  });
+  const fields=element("div","reader-fields");
+  fields.id="reading-fields";
+  fields.hidden=true;
+  fields.setAttribute("role","group");
+  fields.setAttribute("aria-label","Tùy chỉnh đọc");
+  toggle.setAttribute("aria-controls",fields.id);
+  toggle.setAttribute("aria-expanded","false");
+  const notice=element("span","nk-small nk-muted");
+  notice.setAttribute("aria-live","polite");
+  const defaults=choices.map(([key,name,initial,options])=>{
+    const label=element("label","nk-field nk-small",name);
+    const select=element("select","");
+    select.autocomplete="off";
+    for (const [value,title] of options) select.add(new Option(title,value));
+    function apply(raw:string) {
+      const option=options.find(([value])=>value===raw);
+      const value=option?.[0]??initial;
+      panel.dataset[key]=select.value=value;
+      return select.selectedOptions[0]?.text;
+    }
+    select.onchange=()=>{ notice.textContent=name+" · "+apply(select.value); };
+    label.append(select);
+    fields.append(label);
+    return ()=>apply(initial);
+  });
+  const reset=()=>defaults.forEach(restore=>restore());
+  reset();
+  fields.append(button("Đặt lại",()=>{
+    reset();
+    notice.textContent="Đã đặt lại tùy chọn đọc.";
+  }));
+  panel.append(toggle,notice,fields);
+  return panel;
+}
+
 /** Mounted only by the isolated harness. No URL, storage or provider access. */
 export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, read?:ReadChapter) {
   const home:Frame = { handle:null, heading:"Thư viện", kind:"novels", page:1, returnIndex:-1 };
@@ -35,6 +85,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   const heading=element("h1","nk-title");
   heading.tabIndex=-1;
   let reading=-1;
+  const options=preferences();
   const back=button("Quay lại",()=>{
     if (reading>=0) return void show(current,reading);
     const parent=trail.pop();
@@ -101,7 +152,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     const edge=element("span","nk-muted nk-small",end ? "Cuối tập" :
       next.disabled ? "Hãy làm mới thư viện" : prior.disabled ? "Đầu tập" : "");
     controls.append(prior,edge,next);
-    body.append(context,controls);
+    body.append(context,controls,options);
     status.textContent="Đang tải chương…";
     let expired=false;
     let timer:ReturnType<typeof setTimeout>|undefined;
@@ -242,6 +293,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     version++;
     cancel?.();
     trail.length=0;
+    options.replaceChildren();
     root.replaceChildren();
   };
 }
