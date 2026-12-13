@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Phase 07 is unopened. Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (3/8 verified, 37.5%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 54% by roadmap weight at development scope
+- Verified overall milestone progress: 58.5% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -929,3 +929,11 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 
 - [CodeQL 49061523503](https://github.com/Akai-Sin/NovelKioku/actions/runs/49061523503) on aafc123 passed both analyses. Prior CI 49060744814 recorded above. Phase 07 remains 2/8 and 57% weighted until the Ubuntu evidence is verified. Public synthetic snapshot now 2/8.
 - Added CLI 3.6.0 migration 20261213033634, separate reader login and one committed snapshot, shared envelope verification, denial, restore and signed loopback race probes. No hosted changes. Local Windows Node 24.24.0 / pnpm 11.29.0 initially caught the new migration outside the checksum list. Extended the list preserving all six hashes. Full rerun passed frozen install, lint, strict typecheck, 128/128 tests with no skips, storage benchmark, low audit (no known vulnerabilities reported), build and Chrome 159 smoke including accessibility. PostgreSQL and Supabase run only in Ubuntu CI.
+
+## Phase 07.3 accepted — isolated authenticated chapter read — 2026-12-13 ICT
+
+- [CI 49062765677](https://github.com/Akai-Sin/NovelKioku/actions/runs/49062765677) on [2685a58](https://github.com/Akai-Sin/NovelKioku/commit/2685a58d967bcbe2d5107d90950290b70dfd4189) succeeded in 4m21s. Windows 150917996156 (1m47s) and Ubuntu 150917995953 (4m19s) each passed 128/128 tests with zero failed, cancelled or skipped. Both passed frozen install, lint, strict typecheck, storage benchmark, low audit (no known vulnerabilities reported), cache, build, public isolation, Chrome smoke, security and accessibility. Only intended platform-specific steps skipped. [CodeQL 49062765210](https://github.com/Akai-Sin/NovelKioku/actions/runs/49062765210) passed Actions and JavaScript/TypeScript analyses. Alert inventory not assessed.
+- Ubuntu PostgreSQL 17.12 both rollback/reapply cycles, seven checksums, disposable Supabase ledger, replay, rollback, ACL and generated contracts passed. Live Auth (60s expiry, rotation, logout denial 403, malformed and foreign sessions) rejected before private SQL/object attempts. Simulated Auth outage, saturation and timeout tested separately. Reader login denied direct table, owner, edit and publisher access. Connection role and owner reset checked. No runtime recovery privileges.
+- Independent capture, quarantine rollback, clean restore (13 objects in 14328 ms), restored library, pending resume and fresh portable identity passed. READER_RESTORED_OK measured seven admissions and seven completed head calls (max 763 bytes) in 44 ms. Three unavailable and two unpublished including a pending first request produced no GET. Two verified publications including empty text used two GETs, 209 ciphertext bytes, 45 plaintext bytes and zero PUTs. Verified exact restored revision IDs and text.
+- Third disposable stack after portable recovery, signed loopback only. Ten sequential reads per size each used one admission, one SQL head and one GET. Nearest-rank p50/p95 for 21 bytes were 4/5 ms (process peak 139476 KiB), for 2097152 bytes 36/45 ms (210428 KiB). READER_RACE_LIMIT_OK across faults and race recorded 31 admissions and completed heads, 32 GET attempts including retries, 23071016 received bytes, 22 successful publications read, 23068903 plaintext bytes returned, no PUTs by reader. Verified missing, corrupt, timeout, retry, digest, HMAC and key rejection. A held GET returned its exact older revision after concurrent publication, the next read verified the new head and rejected the stale locator. No latest-at-response or ABA guarantee.
+- Accepted at isolated development scope only. Phase 07 3/8 (37.5%), weighted progress 58.5%, six fully accepted phases. Public demo remains synthetic 2/8. No production endpoint, hosted access, actual mobile measurements, real data or durable progress/bookmarks. SQL credential compromise, key custody, live-provider readiness and operational recovery remain separate risks. Stop before 07.4 pending further authorization.
