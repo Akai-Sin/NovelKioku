@@ -1086,3 +1086,9 @@ GitHub now lists only CI 434143113. The tracked CI workflow, its history and the
 ### 2026-12-13 — Synchronize the synthetic demo with Phase 07 acceptance
 
 The main history was reworded without changing file trees. Historical CI entries retain the source SHAs tested at the time. Updated the synthetic demo to seven accepted phases, Phase 07 at 8/8 and 66% weighted. Windows Node 24.24.0 / pnpm 11.29.0 passed frozen install, lint, typecheck, 130/130 tests, storage benchmark, low audit (no known vulnerabilities), build and Chrome smoke. The owner authorized a manual Vercel production demo deployment after CI. Keep Git deployments disabled. Supabase and R2 were inspected read-only and remain outside the deployment. No real data, provider migration or Phase 08 work.
+
+### 2026-12-13 — Phase 07 demo deployed and verified
+
+[CI 49076723168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49076723168) on a4010f89b31500afce4b33226c243498bd863810 passed Windows 150962335936 and Ubuntu 150962336198. Both passed 130/130 tests with no failures, cancellations or skipped tests, frozen install, lint, strict typecheck, benchmark, low audit (no known vulnerabilities), build, public isolation and Chrome smoke. Only OS-specific exclusions applied. Ubuntu passed PostgreSQL 17.12, disposable Supabase history, replay, access, 13-object independent restore, portable import and durable edition change.
+
+The owner authorized manual production deployment of the synthetic demo. Vercel built the tested SHA and promoted it after READY. The apex, www and project domain all resolved to that deployment in Vercel. Verified [novelkioku.com](https://novelkioku.com) in authenticated Chrome with Phase 07 at 8/8 and seven of twelve stages accepted (66% weighted). Git deployments remain disabled. No change to access protection, DNS, hosted Supabase or R2 data. Live data readiness remains open. Phase 08 has not started.
