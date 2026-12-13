@@ -1,3 +1,4 @@
+import {verifyEditor} from "./verify-editor.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createDraftServer, createChapterServer } from "../../src/infrastructure/server.ts";
@@ -132,6 +133,7 @@ export async function seedDrafts(sql:(s:string)=>string,settings:Settings,token:
 export async function restoreDrafts(settings:Settings,token:string,catalog:Catalog) {
   const {scope,save}=sample(catalog,1,settings.admittedOwner);
   const empty=sample(catalog,3,settings.admittedOwner);
+  await verifyEditor(settings,token,catalog);
   await withDraft(target,settings,token,"RESTORED",async service=>{
     const read=(requestId:string|null)=>service.read(token,{...scope,requestId});
     check((await read(null)).snapshot?.text==="Bản mới" && (await read(id(2))).snapshot?.text===text);
@@ -198,5 +200,6 @@ export async function stressDrafts(settings:Settings,token:string,bucket:Bucket)
       const calls=bucket.calls.length;
       check((await submit(22)).state==="limit" && bucket.calls.length===calls);
     });
+    await verifyEditor(settings,token,catalog,{writer,bucket});
   } finally { await writer.close(); interchange("DROP ROLE nk_server;"); }
 }

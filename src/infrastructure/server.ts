@@ -317,3 +317,119 @@ export function createDraftServer(config:Parameters<typeof createChapterServer>[
     async close() { closed=true; content.close(); await store.close(); },
   };
 }
+
+import { automaticBudget, intervalMs, type EditorAction, type EditorReply, type EditorView } from "../modules/studio/editor.ts";
+import { boundedChapterByteLength } from "../shared/revision-values.ts";
+import type { DraftSave } from "../modules/studio/contracts.ts";
+
+// Trusted caller owns the provider lifetimes and the bounded draft/attempt references.
+// Only view and action cross the isolated presentation boundary.
+export async function openEditorSession(services:{
+  catalog:Pick<ReturnType<typeof createCatalogServer>,"read">;
+  history:Pick<ReturnType<typeof createStudioHistory>,"page"|"read">;
+  drafts:Pick<ReturnType<typeof createDraftServer>,"read"|"save">;
+},token:string,selection:unknown) {
+  const {novelId,volumeId,chapterId,draftId,requestId}=parseDraftRead(selection);
+  const scope={novelId,volumeId,chapterId};
+  const {catalog,history,drafts}=services;
+  const book=await catalog.read(token,{operation:"getNovel",novelId});
+  if (!book || !("title" in book)) throw new Error("EDITOR_UNAVAILABLE");
+  const page=await history.page(token,{...scope,before:null,pageSize:5});
+  if (page.state!=="available") throw new Error("EDITOR_UNAVAILABLE");
+  let baseRevision=page.rows[0]?.revisionId??null;
+  let active=draftId,version=0,baseline:string|null=null;
+  const current=await drafts.read(token,{...scope,draftId,requestId:null});
+  if (current.state==="saved" && current.snapshot) {
+    baseline=current.snapshot.text;
+    version=current.snapshot.version;
+  } else if (current.state==="absent") {
+    if (baseRevision) {
+      const head=await history.read(token,{...scope,revisionId:baseRevision});
+      if (head.state!=="committed") throw new Error("EDITOR_UNAVAILABLE");
+      baseline=head.text;
+    } else baseline="";
+  } else throw new Error("EDITOR_UNAVAILABLE");
+  const outdated=!!current.snapshot && current.snapshot.baseRevision!==baseRevision;
+  const opaque=()=>String(crypto.randomUUID());
+  const choices=new Map<string,string|null>();
+  const list=page.rows.map(row=>{
+    const handle=opaque();
+    choices.set(handle,row.revisionId);
+    return {handle,label:"Bản xuất bản "+row.sequence};
+  });
+  if (requestId) {
+    const handle=opaque();
+    choices.set(handle,null);
+    list.push({handle,label:"Lần lưu cần đối chiếu"});
+  }
+  let handle=opaque(),closed=false,busy=false,blocked=outdated,remaining=automaticBudget,last=-Infinity;
+  let lastRequest=requestId;
+  let frozen:DraftSave|null=null;
+  let acknowledged:{handle:string;text:string;reply:EditorReply}|null=null;
+  const view:EditorView={title:book.title,text:baseline,version,published:!!baseRevision,outdated,handle,choices:list};
+  const unavailable:EditorReply={state:"unavailable"};
+  const close=()=>{closed=true; choices.clear(); frozen=null; acknowledged=null; baseline=null;};
+  const action:EditorAction=async (key,op,text)=>{
+    if (closed) return unavailable;
+    if (op==="close" && text===null && (key===handle || key===acknowledged?.handle)) {
+      close(); return unavailable;
+    }
+    if (busy) return unavailable;
+    busy=true;
+    try {
+      if (op==="compare" && text===null) {
+        const revisionId=choices.get(key);
+        if (revisionId===undefined) return unavailable;
+        if (revisionId===null) {
+          const result=await drafts.read(token,{...scope,draftId,requestId});
+          const body=result.state==="unchanged"?"Không đổi · Phiên bản "+result.version:result.snapshot?.text??result.text;
+          return closed || body===undefined?unavailable:{state:"reference",text:body};
+        }
+        const result=await history.read(token,{...scope,revisionId});
+        return closed || result.state!=="committed"?unavailable:{state:"reference",text:result.text};
+      }
+      if (op==="fork" && key===handle && text===null && blocked && !frozen) {
+        const latest=await history.page(token,{...scope,before:null,pageSize:1});
+        if (closed || latest.state!=="available") return unavailable;
+        baseRevision=latest.rows[0]?.revisionId??null;
+        active=opaque(); lastRequest=null; version=0; blocked=false; baseline=null; acknowledged=null; handle=opaque();
+        return {state:"fork",handle};
+      }
+      if ((op!=="save" && op!=="auto") || typeof text!=="string" || boundedChapterByteLength(text)===null)
+        return unavailable;
+      if (key===acknowledged?.handle && text===acknowledged.text) return acknowledged.reply;
+      if (key!==handle || blocked) return unavailable;
+      if (frozen && frozen.text!==text) return {state:"mismatch"};
+      if (!frozen) {
+        if (text===baseline) return {state:"unchanged",version,handle};
+        if (op==="auto") {
+          const now=performance.now();
+          if (remaining<=0 || now-last<intervalMs) return {state:"limit"};
+          remaining--; last=now;
+        }
+        frozen=parseDraftSave({...scope,draftId:active,requestId:opaque(),expectedVersion:version,baseRevision,text});
+      }
+      lastRequest=frozen.requestId;
+      const result=await drafts.save(token,frozen);
+      if (closed) return unavailable;
+      if (result.state==="saved" || result.state==="unchanged") {
+        if (result.version!==version+(result.state==="saved"?1:0)) return {state:"uncertain"};
+        version=result.version; baseline=text; frozen=null; handle=opaque();
+        const reply:EditorReply={state:result.state,version,handle};
+        acknowledged={handle:key,text,reply};
+        return reply;
+      }
+      if (result.state==="conflict" || result.state==="outdated") {
+        frozen=null; blocked=true;
+        return {state:result.retained?"retained":result.state};
+      }
+      if (result.state==="limit" || result.state==="mismatch") {
+        frozen=null;
+        return {state:result.state};
+      }
+      return {state:"uncertain"};
+    } catch { return frozen && !closed?{state:"uncertain"}:unavailable; }
+    finally { busy=false; }
+  };
+  return {view,action,close,identity:()=>closed?null:{...scope,draftId:active,requestId:lastRequest}};
+}

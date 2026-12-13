@@ -65,9 +65,9 @@ async function preview(browser: Browser) {
     ["Phase 05 · UI/UX & Design System", "Đã nghiệm thu · 8/8"],
     ["Phase 06 · Novel Library", "Đã nghiệm thu · 8/8"],
     ["Phase 07 · Novel Reader", "Đã nghiệm thu · 8/8"],
-    ["Phase 08 · Translation Studio", "Đang thực hiện · 3/8 mục"],
+    ["Phase 08 · Translation Studio", "Đang thực hiện · 4/8 mục"],
   ];
-  assert.ok(await page.getByText("Đã nghiệm thu 7/12 giai đoạn · 70.5% theo trọng số lộ trình",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Đã nghiệm thu 7/12 giai đoạn · 72% theo trọng số lộ trình",{exact:true}).isVisible());
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
     const row = rows.nth(index);
@@ -569,11 +569,13 @@ async function exercise(browser: Browser, sibling: string) {
   console.log("HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK");
 }
 
+import { syntheticEditor } from "./editor-browser.ts";
 const browser = await chromium.launch({ channel: "chrome" });
 const other = createServer((_, res) => res.end("sibling"));
 try {
   await preview(browser);
   await syntheticShelf(browser);
+  await syntheticEditor(browser);
   await accessibility(browser, "http://127.0.0.1:3100");
   origin = await listen(fixture);
   await exercise(browser, await listen(other));
