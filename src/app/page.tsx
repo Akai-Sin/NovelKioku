@@ -7,7 +7,7 @@ import { developmentProgress, project, projectIcon } from "@/lib/project";
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const { foundation, architecture, database, security, design, library, reader, studio, weightedPercent, detailsUrl } = developmentProgress;
+  const { foundation, architecture, database, security, design, library, reader, studio, current, weightedPercent, detailsUrl } = developmentProgress;
   const accepted = [foundation, architecture, database, security, design, library, reader, studio];
 
   return (
@@ -39,6 +39,10 @@ export default function Home() {
               <dd className="nk-success nk-small">{`Đã nghiệm thu · ${phase.verified}/${phase.total}`}</dd>
             </div>
           ))}
+          <div className="nk-progress-row">
+            <dt>{`Phase ${current.phase} · ${current.name}`}</dt>
+            <dd className="nk-muted nk-small">{`Đang thực hiện · ${current.verified}/${current.total} mục`}</dd>
+          </div>
         </dl>
         <p className="nk-muted nk-small mt-4">Bản demo dùng dữ liệu mẫu. Nghiệm thu ở phạm vi phát triển, chưa mở dữ liệu thật.</p>
         <UiLink href={detailsUrl}>Xem tiến độ trên GitHub</UiLink>
