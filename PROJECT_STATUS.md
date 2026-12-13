@@ -1080,3 +1080,5 @@ Post-fix Windows local verification passed frozen install, lint, typecheck, 130/
 ### 2026-12-13 — GitHub Actions cleanup
 
 The owner disabled CodeQL default setup. The last dynamic CodeQL run 49074466339 on 4b172d2 passed both analyses before cleanup. Removed all 31 completed runs for the generated CodeQL workflow 451782385 at the owner's request. Historical CodeQL run links above may no longer resolve. GitHub now lists only CI 434143113. The tracked CI workflow, its history and the repository Actions permission settings are unchanged. Phase 07 remains accepted for isolated development at 66% overall.
+
+[CI 49075041791](https://github.com/Akai-Sin/NovelKioku/actions/runs/49075041791) on f187f30 passed Windows and Ubuntu, each with 130/130 tests, zero failures, cancellations or skipped tests, no known vulnerabilities reported by low audit and passing smoke. Both PostgreSQL cycles passed. Standard platform exclusions applied and the documentation-only path filter skipped disposable Supabase. Only CI ran on the push. No change to the Phase 07 acceptance boundary.
