@@ -1076,3 +1076,7 @@ Post-fix Windows local verification passed frozen install, lint, typecheck, 130/
 ### 2026-12-13 — Closure documentation verified
 
 [CI 49074268218](https://github.com/Akai-Sin/NovelKioku/actions/runs/49074268218) on 3636a2564110e3e790af009a79897134b1df4726 passed Ubuntu 150954587096 and Windows 150954587391. Each passed 130 tests with zero failures, cancellations or skips, storage benchmark, low audit (no known vulnerabilities), build and smoke including the edition switch. Ubuntu passed both PostgreSQL 17.12 cycles. OS exclusions applied and the documentation-only path filter skipped isolated Supabase. Full Supabase acceptance remains on 2283e90 above. [CodeQL 49074267593](https://github.com/Akai-Sin/NovelKioku/actions/runs/49074267593) passed both analyses. No new blocker or milestone. Phase 07 remains accepted at 8/8, seven phases, 66% weighted. Await authorization before Phase 08.
+
+### 2026-12-13 — GitHub Actions cleanup
+
+The owner disabled CodeQL default setup. The last dynamic CodeQL run 49074466339 on 4b172d2 passed both analyses before cleanup. Removed all 31 completed runs for the generated CodeQL workflow 451782385 at the owner's request. Historical CodeQL run links above may no longer resolve. GitHub now lists only CI 434143113. The tracked CI workflow, its history and the repository Actions permission settings are unchanged. Phase 07 remains accepted for isolated development at 66% overall.

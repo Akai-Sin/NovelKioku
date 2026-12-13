@@ -13,7 +13,7 @@ This document summarizes NovelKioku's security architecture and operational expe
 | PostgreSQL | Scoped parameterized capabilities, forced owner RLS, dedicated runtime roles and transaction-local context; catalog and chapter read are separate from write authority | A compromised trusted SQL credential can assert owner context; hosted privileges, TLS and credential provisioning remain unverified |
 | Chapter objects | Private R2 design, immutable encrypted revisions, bounded transport and verified reads in signed loopback tests | Hosted R2 configuration and end-to-end delivery are separate gates |
 | Recovery | Independently encrypted archive, integrity checks, quarantine rollback and clean restore in disposable environments | Real independent custody, recovery location, key recovery, operational drills and recovery objectives remain open |
-| Supply chain | Frozen lockfile, reviewed full-SHA workflow action references, read-only CI, strict types, audit and CodeQL analysis | Advisory scans do not prove absence of vulnerabilities; repository settings do not mandate full-SHA pins |
+| Supply chain | Frozen lockfile, reviewed full-SHA workflow action references, read-only CI, strict types and dependency audit | Advisory scans do not prove absence of vulnerabilities; repository settings do not mandate full-SHA pins |
 
 ## Data classification and handling
 
@@ -39,7 +39,7 @@ If a secret is suspected of exposure, restrict affected access, revoke or rotate
 
 ## Security verification
 
-Run the existing quality gates on Windows and Ubuntu: frozen installation, lint, strict type checking, tests, storage benchmark, dependency audit, build and smoke. Ubuntu additionally runs the PostgreSQL baseline and relevant disposable Supabase integration and recovery gates. Review CodeQL alerts separately from successful analysis execution. Keep test fixtures synthetic and reconcile every completed CI in PROJECT_STATUS.md.
+Run the existing quality gates on Windows and Ubuntu: frozen installation, lint, strict type checking, tests, storage benchmark, dependency audit, build and smoke. Ubuntu additionally runs the PostgreSQL baseline and relevant disposable Supabase integration and recovery gates. Keep test fixtures synthetic and reconcile every completed CI in PROJECT_STATUS.md.
 
 The [Phase 07.3 CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/49062765677) passed both OS jobs with 128/128 tests each and no known dependency vulnerabilities reported at that time. Its isolated reader authorization, immutable content verification, bounded retry, race and restored-read evidence does not certify the hosted application.
 
