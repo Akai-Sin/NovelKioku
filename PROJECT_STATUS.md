@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (3/8 verified, 37.5%). Hosted readiness remains open.
+- Last accepted software phase: 06 — Novel Library (8/8 verified, 100% of Phase 06, isolated development). Current phase 07 — Novel Reader (4/8 verified, 50%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 6/12 at development scope
-- Verified overall milestone progress: 58.5% by roadmap weight at development scope
+- Verified overall milestone progress: 60% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -957,3 +957,12 @@ Resumed from 6986100 and successful CI 49030445619. Added canonical Vietnamese i
 
 - Reconciled [CodeQL 49064038395](https://github.com/Akai-Sin/NovelKioku/actions/runs/49064038395) on d88a3b9, both analyses successful. Application CI 49063637465 recorded above. No schema, dependency or workflow changes. Added scoped handles and one-volume navigation with explicit page transitions in the isolated shelf. Public synthetic snapshot now 3/8.
 - Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 128/128 tests (zero failures, cancellations or skips), benchmark, low audit with no known vulnerabilities reported, build and Chrome 159 smoke. Reader 12 synthetic calls, 11463 JS and 4114 CSS bytes, contrast minima 6.56 text, 3.75 border, 5.98 focus. Local Chrome also rendered a synthetic 2097152-byte view. Worst-case escaping fixture measured 12583000 JSON bytes. Hold 58.5% until verified Ubuntu PostgreSQL, disposable Supabase and independent restore/browser integration.
+
+## Phase 07.4 accepted — isolated reader presentation and navigation — 2026-12-13 ICT
+
+- [CI 49064531170](https://github.com/Akai-Sin/NovelKioku/actions/runs/49064531170) on [ae79db9](https://github.com/Akai-Sin/NovelKioku/commit/ae79db97e35ffa70e41b451c9a2c8cfedcdd8b2c) succeeded in 4m56s. Windows 150923617280 (1m48s) and Ubuntu 150923616987 (4m53s) each passed 128/128 tests with zero failures, cancellations or skipped tests. Frozen install, lint, strict typecheck, benchmark, low audit (no known vulnerabilities reported), cache, build, public isolation, Chrome smoke, accessibility and session/CSP/CSRF/XSS checks passed. Platform-specific skips only. [CodeQL 49064530709](https://github.com/Akai-Sin/NovelKioku/actions/runs/49064530709) both analyses passed. Alert inventory not evaluated.
+- Seven migration hashes unchanged. Ubuntu PostgreSQL 17.12 both cycles, disposable Supabase history, replay, rollback, generated types, access, live denial with zero private IO, independent recovery (13 objects, 7589 ms), fresh portable identity and concurrent publication/read checks passed.
+- READING_RESTORED_OK on the Ubuntu Chrome harness used 8 catalog calls, peak 11 handles, 5 admitted chapter head calls, 3 signed GETs (336 bytes), 0 PUTs. Empty volume, sparse page crossing in both directions, unpublished and published empty verified. Initial click through exact DOM digest 279 ms, scenario 2463 ms, Node peak RSS 275132 KiB. No metadata-only content reads.
+- READING_MAX_OK in the separate third stack used 6 catalog calls, peak 7 handles, 2 admitted head calls, 2 GETs (corrupt then explicit retry, 4194468 bytes), 0 PUTs. Exact 2097152-byte body, 2123456 bytes serialized, retry click through DOM digest 705 ms, scenario 1470 ms, Node peak RSS 283188 KiB excluding Chrome. Direct read p50/p95 over 10 samples per size 10/11 ms at 21 bytes and 73/87 ms at 2 MiB. Signed loopback and synthetic data only.
+- Both browser regressions recorded 12 synthetic chapter intents, 11463 JS bytes and 4032 Ubuntu / 4131 Windows CSS bytes. Contrast minima 6.56 text, 3.75 border, 5.98 focus. Verified keyboard, focus, status, reflow, spacing, forced colors, reduced motion, inert hostile text, timeout, retry, refresh, stale response and close. Invalid and foreign session handles fail before private calls. Two outstanding reads, 256 handles and 64 trail entries maximum. Choose other volumes explicitly through the catalog. Refresh from root after ordering changes. No latest-at-response or memory erasure guarantee.
+- Phase 07 now 4/8 (50%), 60% weighted development and six fully accepted phases. Demo remains synthetic 3/8. Manual assistive technology, real mobile devices, hosted performance and production readiness remain unverified. No route, persistent progress, bookmarks or preferences added. Stop before 07.5 pending authorization.
