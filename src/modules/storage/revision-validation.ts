@@ -1,13 +1,10 @@
 import type { PublishRequest, RevisionRef } from "./contracts";
 
 /** Prototype limits and canonical reference shape shared by publication and recovery. */
-export const MAX_CHAPTER_BYTES = 2 * 1024 * 1024;
-const revisionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+import { MAX_CHAPTER_BYTES, isRevisionId } from "../../shared/revision-values.ts";
+export { MAX_CHAPTER_BYTES, isRevisionId } from "../../shared/revision-values.ts";
 const digestPattern = /^[0-9a-f]{64}$/;
 
-export function isRevisionId(value: unknown): value is string {
-  return typeof value === "string" && revisionIdPattern.test(value);
-}
 
 export function isRevisionRef(value: unknown): value is RevisionRef {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
