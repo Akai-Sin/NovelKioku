@@ -177,6 +177,7 @@ export function createChapterServer(config: {
 
 import { createCatalogServer } from "./postgres/catalog.ts";
 import { createCatalogWriter } from "./postgres/catalog-writer.ts";
+export { createSearchServer } from "./postgres/search.ts";
 export { createCatalogOrganizer } from "./postgres/catalog-order.ts";
 
 import { importVietnamese, exportVietnamese } from "./postgres/portable.ts";

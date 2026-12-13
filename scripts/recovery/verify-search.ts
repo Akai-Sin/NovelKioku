@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { randomBytes,randomUUID } from "node:crypto";
+import { createSearchServer } from "../../src/infrastructure/server.ts";
+import { createSearchPool } from "../../src/infrastructure/postgres/pool.ts";
+import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
+import { vietnameseTitleRank,type SearchHit,type SearchQuery } from "../../src/modules/search/contracts.ts";
+import { check,type Catalog } from "./catalog.ts";
+
+export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfig,token:string,owner:string,
+  data:Catalog,objects:()=>number,stage:"SOURCE"|"RESTORED"|"FRESH") {
+  const database={host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")};
+  const server=createSearchServer({database,auth,admittedOwner:owner});
+  const pool=createSearchPool(database);
+  const count=objects(),start=performance.now();
+  sql(`BEGIN; CREATE ROLE nk_search_login LOGIN NOINHERIT PASSWORD '${database.password}';
+    GRANT nk_search_call TO nk_search_login WITH INHERIT FALSE, SET TRUE; COMMIT;`);
+  const base:SearchQuery={kind:"novel",query:"thử",pageSize:2,scopeNovelId:null,scopeVolumeId:null,cursor:null};
+  const run=(changes:Partial<SearchQuery>)=>server.search(token,{...base,...changes});
+  try {
+    const denied={code:"42501"};
+    await assert.rejects(pool`set role nk_search_owner`,denied);
+    await assert.rejects(pool`set role nk_read_call`,denied);
+    await assert.rejects(pool`set role nk_publisher`,denied);
+    await assert.rejects(pool`set role nk_draft_call`,denied);
+    await assert.rejects(pool`select nk_search.find_titles('novel','x',null,null,1,null)`,denied);
+    await assert.rejects(pool.begin(async tx=>{
+      await tx`set local role nk_search_call`;
+      await tx`select title from novelkioku_private.novels limit 0`;
+    }),denied);
+    await assert.rejects(pool.begin(async tx=>{
+      await tx`set local role nk_search_call`;
+      await tx`select set_config('novelkioku.verified_owner',${owner},true)`;
+      await tx`set local statement_timeout='25ms'`;
+      await tx`select pg_sleep(1)`;
+    }),{code:"57014"});
+    const [reset]=await pool`select current_user as role,nullif(current_setting('novelkioku.verified_owner',true),'') as prior`;
+    check(reset?.role==="nk_search_login" && reset.prior===null);
+    for (const bearer of [auth.apiKey,token]) {
+      const reply=await fetch(auth.origin+"/rest/v1/rpc/find_titles",{method:"POST",body:"{}",redirect:"error",
+        headers:{apikey:auth.apiKey,Authorization:"Bearer "+bearer,"Content-Profile":"nk_search",
+          "Content-Type":"application/json"},signal:AbortSignal.timeout(5000)});
+      check(reply.status===406);
+    }
+    await assert.rejects(server.search(token,{...base,ownerId:owner}),/INVALID_SEARCH_CONTRACT/);
+    await assert.rejects(run({cursor:{...base,query:"x",rank:0,novelId:owner,volumeId:null,chapterId:null}}),/INVALID_SEARCH_CONTRACT/);
+    check(!server.usage().admissions);
+    await assert.rejects(server.search(token+"bad",base),/SEARCH_UNAVAILABLE/);
+    check(!server.usage().attempts);
+    const volume=data.volumes.find(v=>data.chapters.some(c=>c.novel_id===v.novel_id && c.volume_id===v.volume_id));
+    check(volume);
+    const scope={scopeNovelId:volume.novel_id,scopeVolumeId:volume.volume_id};
+    for (const query of [{...scope,scopeVolumeId:randomUUID()},{scopeNovelId:randomUUID()}])
+      check((await run({kind:"chapter",...query})).state==="unavailable");
+    const key=(r:SearchHit)=>[r.rank,r.novelId,r.volumeId,r.chapterId].join("/");
+    let pages=0,hits=0;
+    for (const kind of ["novel","volume","chapter"] as const) {
+      const rows=kind==="novel"?data.novels:kind==="volume"?data.volumes:data.chapters;
+      const queries=new Set(["%_\\",kind==="novel"?"thu":kind==="volume"?"tap":"chuong",...rows.map(r=>r.title)]);
+      for (const query of queries) {
+        const filter=kind==="chapter" && query==="chuong" ? scope : {};
+        const expected:SearchHit[]=[];
+        for (const r of rows) {
+          const volumeId="volume_id" in r && typeof r.volume_id==="string"?r.volume_id:null;
+          const chapterId="chapter_id" in r && typeof r.chapter_id==="string"?r.chapter_id:null;
+          if ("scopeNovelId" in filter && (scope.scopeNovelId!==r.novel_id || scope.scopeVolumeId!==volumeId)) continue;
+          const rank=vietnameseTitleRank(r.title,query);
+          if (rank!==null) expected.push({ownerId:owner,novelId:r.novel_id,volumeId,chapterId,rank,title:r.title});
+        }
+        expected.sort((a,b)=>key(a)<key(b)?-1:1);
+        const actual:SearchHit[]=[];
+        let cursor:SearchQuery["cursor"]=null;
+        do {
+          const page=await run({kind,query,...filter,cursor});
+          check(page.state==="available");
+          actual.push(...page.rows);
+          check(actual.length<=expected.length);
+          cursor=page.next;
+          pages++;
+        } while(cursor);
+        check(actual.length===expected.length && expected.every((r,i)=>{
+          const found=actual[i];
+          return found && key(r)===key(found) && found.title===r.title && found.ownerId===owner;
+        }));
+        hits+=actual.length;
+      }
+    }
+    const parallel=Array.from({length:4},()=>run({}));
+    await assert.rejects(run({}),/SEARCH_UNAVAILABLE/);
+    check((await Promise.all(parallel)).every(p=>p.state==="available"));
+    if (stage==="FRESH") {
+      // This separate synthetic generation is discarded. No application delete authority.
+      const n=randomUUID(),v=randomUUID(),w=randomUUID(),c=randomUUID();
+      sql(`BEGIN;
+        INSERT INTO novelkioku_private.novels(owner_id,novel_id,title) VALUES ('${owner}','${n}','Mẫu');
+        INSERT INTO novelkioku_private.volumes(owner_id,novel_id,volume_id,position,title)
+          VALUES ('${owner}','${n}','${v}',1,'Tập'),('${owner}','${n}','${w}',2,'Tập');
+        INSERT INTO novelkioku_private.chapters(owner_id,novel_id,volume_id,chapter_id,position,title)
+          VALUES ('${owner}','${n}','${v}','${c}',1,'Một đêm'),('${owner}','${n}','${v}',gen_random_uuid(),2,'đêm hai');
+        COMMIT;`);
+      const q={...base,kind:"chapter",scopeNovelId:n,query:"đêm",pageSize:1} as const;
+      const first=await run(q);
+      check(first.state==="available" && first.next && first.rows[0]?.rank===1);
+      sql(`UPDATE novelkioku_private.chapters SET title='Đêm',volume_id='${w}'
+        WHERE owner_id='${owner}' AND chapter_id='${c}'`);
+      const stale=await run({...q,cursor:first.next});
+      const refreshed=await run({...q,scopeVolumeId:w});
+      check(stale.state==="available" && !stale.rows.length && refreshed.state==="available" &&
+        refreshed.rows[0]?.chapterId===c && refreshed.rows[0].rank===0);
+      sql(`DELETE FROM novelkioku_private.chapters WHERE owner_id='${owner}' AND chapter_id='${c}'`);
+      const removed=await run({...q,scopeVolumeId:w});
+      check(removed.state==="available" && !removed.rows.length);
+      sql(`BEGIN;
+        DELETE FROM novelkioku_private.chapters WHERE owner_id='${owner}' AND novel_id='${n}';
+        DELETE FROM novelkioku_private.volumes WHERE owner_id='${owner}' AND novel_id='${n}';
+        DELETE FROM novelkioku_private.novels WHERE owner_id='${owner}' AND novel_id='${n}';
+        COMMIT;`);
+    }
+    const u=server.usage();
+    check(!u.pending && u.attempts===u.calls && u.admissions===u.calls+1 && objects()===count);
+    console.log("SEARCH_"+stage+"_OK",JSON.stringify({...u,pages,hits,objectCalls:0,
+      ms:Math.round(performance.now()-start),rssMaxKiB:process.resourceUsage().maxRSS}));
+  } finally {
+    await Promise.all([server.close(),pool.end()]);
+    sql("DROP ROLE nk_search_login");
+  }
+  await assert.rejects(run({}),/SEARCH_UNAVAILABLE/);
+}

@@ -12,6 +12,11 @@ export function createPool(config: DatabaseConfig) {
   return connect(config, "nk_server");
 }
 
+export function createSearchPool(config: DatabaseConfig) {
+  if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
+  return connect(config, "nk_search_login");
+}
+
 export function createCatalogPool(config: DatabaseConfig) {
   if (config.host !== "127.0.0.1" && config.port !== 5432) throw new Error("DATABASE_CONFIG");
   return connect(config, "nk_reader");
@@ -51,7 +56,7 @@ export function createBookmarkPool(config:DatabaseConfig) {
   return connect(config,"nk_book_login");
 }
 
-function connect(config: DatabaseConfig, user: "nk_server" | "nk_reader" | "nk_catalog_writer" | "nk_organizer" | "nk_chapter_reader" | "nk_progress_login" | "nk_book_login" | "nk_history_login" | "nk_draft_login") {
+function connect(config: DatabaseConfig, user: "nk_search_login" | "nk_server" | "nk_reader" | "nk_catalog_writer" | "nk_organizer" | "nk_chapter_reader" | "nk_progress_login" | "nk_book_login" | "nk_history_login" | "nk_draft_login") {
   const local = config.host === "127.0.0.1";
   if (
     typeof config.password !== "string" || !config.password.trim() ||

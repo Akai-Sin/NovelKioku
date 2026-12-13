@@ -1,3 +1,5 @@
+import {verifySearch} from "./recovery/verify-search.ts";
+import {snapshot} from "./recovery/operator.ts";
 import {seedPublications} from "./recovery/verify-publication.ts";
 import { seedDrafts } from "./recovery/verify-drafts.ts";
 import { portableDrill } from "./recovery/portable.ts";
@@ -154,6 +156,7 @@ try {
   await portableDrill({ sql:inspect,auth,token,owner,encryption,bucket },"source");
   await seedDrafts(inspect,{auth,admittedOwner:owner,encryption},token,bucket);
   await seedPublications(inspect,{auth,admittedOwner:owner,encryption},token,bucket);
+  await verifySearch(inspect,auth,token,owner,snapshot(inspect,owner),()=>bucket.calls.length,"SOURCE");
   await backup(owner,encryption,inspect,bucket);
 } finally {
   bucket.close();

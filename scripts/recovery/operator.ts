@@ -47,10 +47,10 @@ function projection(owner: string) {
 const fence = `SET LOCAL statement_timeout='5s';
   SET LOCAL timezone='UTC';
   DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login'))
-      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login'))
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login','nk_search_login'))
+      OR EXISTS (SELECT FROM pg_stat_activity WHERE usename IN ('nk_server','nk_reader','nk_catalog_writer','nk_organizer','nk_chapter_reader','nk_progress_login','nk_book_login','nk_history_login','nk_draft_login','nk_search_login'))
       OR (SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations)
-         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150,20261213172044'
+         IS DISTINCT FROM '20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150,20261213172044,20261213215718'
     THEN RAISE EXCEPTION 'Expected fenced generation'; END IF;
   END $$;`;
 

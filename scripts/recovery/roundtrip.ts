@@ -1,3 +1,4 @@
+import {verifySearch} from "./verify-search.ts";
 import { stressDrafts } from "./verify-drafts.ts";
 import { stressRead } from "./verify-reader.ts";
 import { randomBytes } from "node:crypto";
@@ -23,6 +24,7 @@ try {
   verifyPortableHistory(clean,true);
   check(clean.counts.join(",")==="1,2,5,4,4,0,0,0");
   console.log("PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK");
+  await verifySearch(interchange,auth,token,owner,clean,()=>bucket.calls.length,"FRESH");
   await stressRead({auth,admittedOwner:owner,encryption},token,clean,bucket);
   await stressDrafts({auth,admittedOwner:owner,encryption},token,bucket);
 } finally { bucket.close(); }

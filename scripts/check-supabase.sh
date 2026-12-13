@@ -248,6 +248,31 @@ done
 cli migration list
 { echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/draft-rollback.sql"; } | sql
 echo DRAFT_HISTORY_REPLAY_ROLLBACK_OK
+cp "$root/supabase/migrations/20261213215718_catalog_search.sql" supabase/migrations/
+for pass in 1 2; do
+  cli migration up
+  sql < "$root/tests/sql/search-checks.sql"
+  sql < "$root/tests/sql/draft-checks.sql"
+  sql < "$root/tests/sql/history-checks.sql"
+  sql < "$root/tests/sql/bookmark-checks.sql"
+  sql < "$root/tests/sql/progress-checks.sql"
+  sql < "$root/tests/sql/reader-checks.sql"
+  sql < "$root/tests/sql/order-checks.sql"
+  sql < "$root/tests/sql/edit-checks.sql"
+  sql < "$root/tests/sql/catalog-checks.sql"
+  sql < "$root/tests/sql/cipher-checks.sql"
+  [[ "$(sql -Atc "SELECT string_agg(version,',' ORDER BY version) FROM supabase_migrations.schema_migrations")" == "20261212100105,20261212105132,20261212170803,20261212203904,20261212211044,20261212214340,20261213033634,20261213043005,20261213052056,20261213155150,20261213172044,20261213215718" ]]
+  [[ "$(sql -Atc "SELECT name FROM supabase_migrations.schema_migrations WHERE version='20261213215718' AND cardinality(statements)>0")" == catalog_search ]]
+  ledger="$(sql -Atc "SELECT xmin, version, name, md5(statements::text),
+    'nk_search.find_titles(text,text,uuid,uuid,integer,text)'::regprocedure::oid,
+    'nk_search_owner'::regrole::oid FROM supabase_migrations.schema_migrations ORDER BY version")"
+  if [[ "$pass" == 1 ]]; then first="$ledger"; else [[ "$first" == "$ledger" ]]; fi
+done
+cli migration list
+sql < "$root/tests/sql/search-plan.sql"
+{ echo "CREATE TEMP TABLE nk_isolated_stack (id int);"; cat "$root/tests/sql/search-rollback.sql"; } | sql
+echo SEARCH_HISTORY_REPLAY_ROLLBACK_OK
+cli gen types --lang typescript --schema nk_search > "$work/search.ts"
 cli gen types --lang typescript --schema nk_draft > "$work/draft.ts"
 cli gen types --lang typescript --schema nk_history > "$work/history.ts"
 cli gen types --lang typescript --schema nk_book > "$work/book.ts"
@@ -268,7 +293,8 @@ cli gen types --lang typescript --schema nk_cipher > "$work/cipher.ts"
   cp "$work/order.ts" order-generated.ts
   cp "$work/history.ts" history-generated.ts
   cp "$work/draft.ts" draft-generated.ts
-  trap 'rm -f draft-generated.ts history-generated.ts book-generated.ts progress-generated.ts head-generated.ts order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
+  cp "$work/search.ts" search-generated.ts
+  trap 'rm -f search-generated.ts draft-generated.ts history-generated.ts book-generated.ts progress-generated.ts head-generated.ts order-generated.ts edit-generated.ts catalog-generated.ts cipher-generated.ts cipher-contract.ts' EXIT
   cat > cipher-contract.ts <<'TS'
 import type { Database } from "./cipher-generated.ts";
 import type { Reservation, Commit, Arguments } from "./src/infrastructure/postgres/cipher-store.ts";
@@ -289,6 +315,9 @@ import type { Database as HistoryDB } from "./history-generated.ts";
 import type { HistoryArguments } from "./src/infrastructure/postgres/history.ts";
 import type { Database as DraftDB } from "./draft-generated.ts";
 import type { DraftArguments, DraftRow } from "./src/infrastructure/postgres/drafts.ts";
+import type { Database as SearchDB } from "./search-generated.ts";
+import type { SearchArguments } from "./src/infrastructure/postgres/search.ts";
+type Search = SearchDB["nk_search"]["Functions"]["find_titles"];
 type Draft = DraftDB["nk_draft"]["Functions"]["manage"];
 type Inspect = HistoryDB["nk_history"]["Functions"]["inspect_revision"];
 type Manage = BookDB["nk_book"]["Functions"]["manage"];
@@ -300,6 +329,7 @@ type ReadPage = ReadDatabase["nk_catalog"]["Functions"]["read_page"];
 type D = Database["nk_cipher"];
 type Exact<A,B> = [A,B] extends [B,A] ? true : false;
 const check: [
+  Exact<Search["Args"],SearchArguments>, Exact<Search["Returns"],string>,
   Exact<Draft["Args"],DraftArguments>, Exact<Draft["Returns"],string>,
   Exact<DraftDB["nk_draft"]["Tables"]["attempts"]["Row"],DraftRow>,
   Exact<Inspect["Args"],HistoryArguments>, Exact<Inspect["Returns"],string>,
@@ -317,11 +347,12 @@ const check: [
   Exact<ReadPage["Args"],CatalogArguments>,
   Exact<ReadPage["Returns"],string>,
   Exact<D["Functions"]["publish"]["Args"],Arguments>
-] = [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true];
+] = [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true];
 void check;
 TS
   pnpm exec tsc --noEmit --incremental false
 )
+echo SEARCH_GENERATED_TYPES_OK
 echo DRAFT_GENERATED_TYPES_OK
 echo STUDIO_GENERATED_TYPES_OK
 echo BOOKMARK_GENERATED_TYPES_OK
@@ -357,6 +388,7 @@ docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/bookmark-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/history-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/draft-checks.sql"
+docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/search-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/progress-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/cipher-checks.sql"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/catalog-checks.sql"
@@ -386,6 +418,7 @@ docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v O
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/bookmark-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/history-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/draft-checks.sql"
+docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/search-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/progress-checks.sql"
 cli status -o env > "$work/portable-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/portable-status")"

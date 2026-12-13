@@ -1,3 +1,4 @@
+import {verifySearch} from "./verify-search.ts";
 import {restoredPublications} from "./verify-publication.ts";
 import { restoreDrafts } from "./verify-drafts.ts";
 import { restoredRead } from "./verify-reader.ts";
@@ -127,6 +128,7 @@ try {
     await server.close();
     target("DROP ROLE nk_server;");
   }
+  await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED");
   if (legacy.drafts?.length) await restoreDrafts({auth,admittedOwner:owner,encryption:config},token,catalog);
   await portableDrill({ sql:target, auth, token, owner, encryption:config, bucket },"restore");
   // The restored reservation and owner were validated as canonical UUIDs.
