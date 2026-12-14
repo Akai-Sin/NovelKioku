@@ -282,3 +282,56 @@ Run pnpm smoke after the production build. Preserve BASELINE_PREVIEW_V1 for the 
 On a Windows Chrome 159 fixture with the active middle match of a 64 KiB chapter, the selected text survived rotation but its top moved to −1580 CSS px in an 844×390 viewport. At 320 px and enlarged text it was far below the viewport. The active match now follows reflow only when it would disappear. Release its observer on user navigation, blur, search reset or teardown. The same local probe measured 130 px after rotation and 267 px at the narrow enlarged setting. Verify the original text-node offset and selected marker, viewport intersection, then keyboard navigation to the beginning followed by another resize without jumping back. No reading progress is written by this behavior.
 
 Keep latency diagnostic. Compare only like inputs, Chrome versions and interaction methods. Investigate repeated regressions against the same profile and existing preview budget. Stop before 11.6.
+
+### 11.5 measured status — 2026-12-14 ICT
+
+[CI #146](https://github.com/Akai-Sin/NovelKioku/actions/runs/49264230295) passed on d74b320. Ubuntu x64 Node 24.22.3 and Chromium 158.0.8127.88, Windows x64 Node 24.23.0 and Chromium 158.0.8127.108. Eight series, each with three warmups and 30 measured contexts, plus eight 256 KiB regression visits. All latency pairs are p50/p95 in milliseconds. Mobile denotes touch emulation. The separate warm HTTP preview load was 53.212/65.333 ms on Ubuntu and 59.682/72.485 ms on Windows.
+
+| OS | Profile | Area | Load | Ready | FCP | Teardown | DOM elements |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| linux | desktop | shelf | 29.2/35.6 | 69/78.5 | 52/72 | 2.267/3.692 | 178/178 |
+| linux | desktop | studio | 38.6/42.9 | 104.3/115.3 | 108/116 | 3.52/4.38 | 61/61 |
+| linux | mobile | shelf | 27.3/34.2 | 64.8/72.8 | 44/64 | 1.968/2.577 | 178/178 |
+| linux | mobile | studio | 36.6/43.5 | 105/121.4 | 104/124 | 3.53/3.991 | 61/61 |
+| win32 | desktop | shelf | 23.2/27 | 68/78.3 | 48/68 | 2.459/3.41 | 178/178 |
+| win32 | desktop | studio | 30.4/33.9 | 110.7/117.7 | 112/128 | 3.672/5.057 | 61/61 |
+| win32 | mobile | shelf | 24.5/27 | 70.2/76.5 | 48/60 | 2.404/3.207 | 178/178 |
+| win32 | mobile | studio | 31.8/50.2 | 115.5/139.1 | 116/136 | 4.27/5.008 | 61/61 |
+
+| OS | Profile | Page | Refresh | Title search | Open chapter | Scroll | Warm reload | Find and select |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| linux | desktop | 16.076/19.282 | 21.05/29.71 | 12.967/16.545 | 23.928/31.893 | 13.151/20.649 | 14.56/18.114 | 11.258/12.445 |
+| linux | mobile | 14.191/20.9 | 16.364/19.326 | 12.643/15.085 | 70.415/73.101 | 9.873/11.405 | 14.774/15.144 | 10.044/11.007 |
+| win32 | desktop | 13.569/36.16 | 11.841/15.566 | 10.254/15.668 | 32.652/41.558 | 11.357/19.821 | 14.265/15.584 | 12.746/17.204 |
+| win32 | mobile | 13.856/16.387 | 12.654/16.605 | 11.103/13.911 | 73.109/97.956 | 12.712/17.027 | 15.675/17.796 | 14.723/18.715 |
+
+| OS | Profile | Input | Preview | Save | Warm save | Conflict |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| linux | desktop | 15.759/19.816 | 19.903/24.749 | 14.452/18.408 | 12.369/18.369 | 10.384/12.99 |
+| linux | mobile | 15.305/19.571 | 16.557/22.4 | 14.916/19.071 | 11.366/18.927 | 10.328/11.846 |
+| win32 | desktop | 14.04/15.691 | 16.175/17.508 | 13.342/15.205 | 12.684/15.245 | 11.673/13.492 |
+| win32 | mobile | 15.038/17.073 | 16.156/17.478 | 13.49/15.272 | 13.306/15.166 | 12.617/14.169 |
+
+| OS | Profile | Area | Task CPU ms | Script ms | Layout ms | JS heap bytes | Node CPU µs | Node peak KiB |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| linux | desktop | shelf | 132.56/137.226 | 6.586/7.156 | 21.643/24.044 | 7464928/7505504 | 2646887 | 282208 |
+| linux | desktop | studio | 135.967/140.951 | 19.689/21.82 | 19.772/24.24 | 4698044/4871520 | 2125770 | 353520 |
+| linux | mobile | shelf | 133.988/140.816 | 6.869/7.241 | 22.214/23.178 | 7553720/7579404 | 2206513 | 370296 |
+| linux | mobile | studio | 135.221/143.207 | 19.222/21.488 | 19.36/24.002 | 4672504/4841140 | 2031273 | 376300 |
+| win32 | desktop | shelf | 165.661/195.861 | 7.528/9.013 | 52.783/64.599 | 4639040/7499844 | 2828000 | 232460 |
+| win32 | desktop | studio | 164.186/189.1 | 16.753/17.913 | 46.723/50.335 | 4736356/4821440 | 2438000 | 314496 |
+| win32 | mobile | shelf | 181.22/223.948 | 8.492/10.359 | 55.059/63.84 | 5045696/7540660 | 2656000 | 333892 |
+| win32 | mobile | studio | 174.521/186.754 | 16.435/17.88 | 48.272/50.944 | 4810680/4952064 | 2501000 | 344368 |
+
+| OS | Profile | Area | Requests | Responses | Asset bytes | Binding calls | Argument bytes | Result bytes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| linux | desktop | shelf | 90 | 90 | 1336830 | 210 | 3090 | 4160206 |
+| linux | desktop | studio | 240 | 240 | 1325940 | 120 | 6081354 | 2033138 |
+| linux | mobile | shelf | 90 | 90 | 1336830 | 210 | 3090 | 4160206 |
+| linux | mobile | studio | 240 | 240 | 1325940 | 120 | 6081354 | 2033138 |
+| win32 | desktop | shelf | 90 | 90 | 1348110 | 210 | 3090 | 4160206 |
+| win32 | desktop | studio | 240 | 240 | 1333620 | 120 | 6081354 | 2033138 |
+| win32 | mobile | shelf | 90 | 90 | 1348110 | 210 | 3090 | 4160206 |
+| win32 | mobile | studio | 240 | 240 | 1333620 | 120 | 6081354 | 2033138 |
+
+FCP was available in all 240 measured contexts. No long tasks were reported in the observed intervals. The slower touch open includes a Playwright tap while desktop uses Enter, so the difference does not isolate device speed. No evidence supports a broader styling or rendering change. The active match regression passed in both orientations, at enlarged text and after manual navigation. All Studio conflicts preserved unsaved edits. Warm preview minimum normal contrast ratios were 4.90 for text, 3.07 for borders and 5.98 for focus. Browser storage, CSP, no-store, offline behavior and teardown checks passed. No physical device or manual accessibility acceptance is claimed.

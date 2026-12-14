@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.4 verified in isolation (4/7, 57.14%). Phase 11.5 browser regression awaits isolated CI. Hosted readiness remains open.
+- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.5 verified in isolation (5/7, 71.43%). Stop before 11.6. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 10/12 at development scope
-- Verified overall milestone progress: 94% by roadmap weight at development scope
+- Verified overall milestone progress: 95% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1699,3 +1699,10 @@ From 65bb14c after successful #144. Added isolated raw, gzip and Zstandard measu
 ## Phase 11.5 implementation — 2026-12-14 ICT
 
 From 1e20a04 after verified #145. Added paired desktop and touch Chromium profiles for shelf, Reader and Studio. Fixed an active search range moving off screen on reflow. A local 64 KiB rotation probe went from −1580 px to 130 px in a 390 px tall viewport. Navigation releases the anchor. Windows local Node 24.24.0, pnpm 11.29.0 and Chrome 159.0.8154.59 passed frozen install, lint, strict typecheck, 167/167 tests, storage benchmark, low audit, build, HTTP and four private UI profile smoke checks including 256 KiB regressions. Warm preview p50/p95 59.876/69.037 ms. Awaiting both CI jobs. Preserve 94% pending acceptance and stop before 11.6.
+
+## Phase 11.5 accepted in isolation — 2026-12-14 ICT
+
+- [CI #146](https://github.com/Akai-Sin/NovelKioku/actions/runs/49264230295) succeeded on [d74b320](https://github.com/Akai-Sin/NovelKioku/commit/d74b320ba3d825a390fc485b23cf1c4b0aa9a92b). [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49264230295/job/151565683403) 7m20s and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49264230295/job/151565683792) 3m07s each passed frozen install, lint, strict typecheck, 167/167 tests with zero failed/cancelled/skipped tests, benchmarks, low audit with no known vulnerabilities, build and smoke. Ubuntu omitted Windows environment verification. Windows omitted Linux-only PostgreSQL baseline, Supabase selection and integration. No failed gates.
+- PostgreSQL 17.12 baseline/rollback, isolated migration history/replay/access, recovery, 693 scale probes and rollback, portable fresh identity, 132-object service and prior regressions passed. No migration, recovery format, storage or hosted changes.
+- [Browser measurements](docs/phase-11-performance-testing-audit.md) cover eight series, 240 measured contexts, all FCP samples, zero recorded long tasks and eight additional long-content passes. Active match stayed visible on reflow and released on manual navigation. Desktop chapter open p95 31.893/41.558 ms and simulated touch 73.101/97.956 ms (Ubuntu/Windows). Mobile-profile first save p95 19.071/15.272 ms. Automated contrast, keyboard, focus, reduced motion, exact draft conflict retention, CSP, no-store and teardown checks passed. Physical hardware, manual screen readers and hosted performance remain unverified.
+- Phase 11 now 5/7 (71.43%), ten completed phases, 95% weighted development progress. No deployment. Stop before 11.6 pending separate direction.
