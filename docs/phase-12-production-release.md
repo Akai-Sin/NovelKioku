@@ -4,13 +4,13 @@ Execution scope — 2026-12-14 ICT. The owner approved adding **12.1 — Final U
 
 ## 12.1 — Final UI/UX Polish
 
-Goal: deliver a cohesive, reading-first, polished Vietnamese private archive rather than a development demonstration. The owner-requested completed-interface concept is visual inspiration: calm dark Midnight Memory, desktop sidebar, clear search, a continue-reading feature, cover-led library cards where approved, restrained indigo/violet accents and spacious typography. It is not a screenshot, implementation specification, new product capability or proof of readiness. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
+Follow the [approved multi-page Midnight Memory direction](phase-12-design-direction.md) for a reading-first Vietnamese private library. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
 
 ### Scope
 
 | Area | Required review |
 | --- | --- |
-| App shell | Cohesive brand, sidebar and responsive navigation, clear active state, semantic landmarks, desktop/tablet/mobile layouts. |
+| App shell | Cohesive brand, top menu, prominent search and responsive page navigation, clear active state, semantic landmarks, desktop/tablet/mobile layouts. |
 | Novel Library | Catalog cards/list, continue reading, search/filter and progress presentation for capabilities already supported. Honest empty/loading/error/locked states. |
 | Novel Reader | Comfortable reading width, Vietnamese typography, text size/spacing controls, chapter navigation, scroll and search match reflow, keyboard and touch operation. |
 | Translation Studio | Editor, preview, save/conflict/recovery and revision history clarity; preserve exact text, unsaved edits and existing bounds. |
@@ -41,6 +41,8 @@ Require separate direction and evidence for operational security, custody, rollb
 Require explicit approval for cutover, deployment verification and official release. No automatic provider writes or import.
 
 ## 12.1 review candidate
+
+Historical baseline from CI #151. The approved multi-page direction supersedes this layout. Capture new evidence after implementation.
 
 The public development page keeps synthetic data and scenario controls. The sidebar follows the current section. Compact navigation stays above content and releases sticky positioning on short or very narrow screens. Original local SVG illustrations belong to the two demo titles only. Reading resumes the displayed chapter within the same page lifetime. No tracking, remote font or persistent reading record.
 

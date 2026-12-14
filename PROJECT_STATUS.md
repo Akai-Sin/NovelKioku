@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; CI #151 passed, owner visual acceptance pending. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. Revised implementation, CI and visual acceptance are pending. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -1781,3 +1781,7 @@ Only isolated visual polish under the [Phase 12 plan](docs/phase-12-production-r
 ## Phase 12.1 — Protected domain promotion verified (2026-12-14 ICT)
 
 The earlier deployment was Ready but Staged. The branch alias had the new UI while [novelkioku.com](https://novelkioku.com) still displayed 10/12 and 90%. On the owner's request, promoted the existing [deployment](https://vercel.com/akai-sin/novelkioku/7i364LS8zHLxgkhc1U9dEDGYHbKo) of [CI #151](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533) commit 070fb2796879bb911204f4bb87a97c4cfb09f365 to novelkioku.com and novelkioku.vercel.app. Vercel now shows Ready and Current. Authenticated Chrome verified the development preview on novelkioku.com at 11/12 and 97%, opening a sample, advancing to chapter two, the resume link and selecting revision one in Studio. Anonymous GET requests to both domains returned HTTP 302 to Vercel SSO. No rebuild, protection change, private data activation or official release. Visual acceptance remains pending. Stop before 12.2.
+
+## Phase 12.1 — Design direction approved (2026-12-14 ICT)
+
+The owner selected the [approved Midnight Memory direction](docs/phase-12-design-direction.md) with a cover-led home page, top menu, search and dedicated URLs. CI #151 and the protected demo represent the earlier interface. Next implement the home page and navigation in isolation and gather fresh regression and owner review evidence. Progress remains 97%, 11/12 phases and Phase 12 at 0/3. No deployment or production changes.

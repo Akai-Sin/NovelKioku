@@ -35,4 +35,4 @@ Never include passwords, tokens, connection strings, private content or other se
 
 ## Current design review
 
-The owner added [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md) to Phase 12. Review the complete UI against Midnight Memory and the concept direction, implement only scoped refinements, verify visual/functional/accessibility and security regressions and obtain owner visual acceptance before release. Review the synthetic screenshot set with the owner. Retain 97% until both CI and owner approval. No production or deployment permission. Use PROJECT_STATUS.md for current authorization and evidence.
+Follow the [approved Midnight Memory direction](docs/phase-12-design-direction.md) for Phase 12.1. Start with the responsive home page, top menu and distinct destinations using isolated synthetic data. CI #151 and its screenshots cover the earlier layout. Verify the revised journeys and collect fresh screenshots for owner review. Keep 97% until the revised UI passes regression checks and receives visual acceptance. Stop before 12.2. No deployment or production changes.
