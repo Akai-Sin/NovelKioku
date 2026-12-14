@@ -1,6 +1,6 @@
 # Phase 09 — Search, Sync & Offline
 
-Opened 2026-12-14 ICT on owner continuation after Phase 08 acceptance. Proposed seven equal checkpoints within the existing 7% roadmap weight (one overall percentage point each). Initial verified status 0/7, 78% weighted, eight completed phases. No change to release scope, privacy boundary or free-tier target. The public preview stays synthetic.
+Opened 2026-12-14 ICT on owner continuation after Phase 08 acceptance. Accepted seven equal checkpoints within the existing 7% roadmap weight (one overall percentage point each). Initial verified status 0/7, 78% weighted, eight completed phases. No change to release scope, privacy boundary or free-tier target. The public preview stays synthetic.
 
 ## Execution checkpoints
 
@@ -42,15 +42,15 @@ Private durable offline plaintext, Cache Storage, IndexedDB, localStorage and se
 
 Preserve eleven accepted migrations, authenticated archive v4 (older formats 1–3), exact canonical catalog/committed/draft/locator projection, independent operator fence and clean restore. If new restricted login is needed, extend ledger/replay/rollback/generated types and fence; verify search against restored original titles and selected exact bodies. Keep combined 64 object reservations, 8 MiB declared ciphertext, 64 draft receipts and existing recovery budgets. Scale/search fixtures separate from bounded archive. No hosted schema/index, live R2, paid service or deployment. Record actual query plan, Auth/SQL/GET/PUT attempts, byte counts, response/storage size, latency and RSS with synthetic data. Report relevance cases, privacy and accessibility including keyboard/focus, reflow, forced colors, 200% text and inert snippets. Physical mobile, manual AT, hosted readiness, key custody and operational retention remain separate.
 
-## Review and next action
+## Historical design handoff
 
-09.1 is design-only and pending review/normal CI. Next 09.2 may proceed as pure typed repository-only contracts after verification. Stop before CLI-dependent SQL/provider/browser work under AGENTS.md. CodeQL remains disabled; do not change settings or deploy Vercel. The checkpoint plan deliberately separates implemented search from evaluated/deferred offline and broader search scope; do not claim unsupported capabilities or change roadmap weights.
+At opening, 09.1 required design review and CI before the typed contracts in 09.2. The final evidence matrix below records the implemented scope. CodeQL remains disabled; do not change settings or deploy Vercel. The checkpoint plan deliberately separates implemented search from evaluated/deferred offline and broader search scope; do not claim unsupported capabilities or change roadmap weights.
 
 ## 09.1 reviewed and accepted at design scope
 
 CI 49162934696 passed both OS gates and the PostgreSQL baseline. The reviewed catalog scope is owner-private titles and IDs only, not chapter plaintext. Current no-store policy, v4 recovery and admission rules remain unchanged. Accept the design milestone (1/7, 14.3%, 79% overall), not search implementation or offline access.
 
-## 09.2 typed contracts and matching (pending CI)
+## 09.2 typed contracts and matching
 
 The provider-neutral search module accepts one kind (novel, volume or chapter), exact query, optional explicit novel scope and chapter-only volume scope, page size 1–20 and a nullable internal cursor. Novel searches are owner-wide. Volume/chapter searches can be owner-wide or restricted to a novel; chapter queries can additionally name a volume in that novel. The query must be well-formed, nonblank, 1–128 Unicode scalars and at most 512 UTF-8 bytes, with no C0/C1 controls or folded-empty value. Leading/trailing ordinary spaces are literal, not silently trimmed. The original spelling is retained. No original body or provider reference is accepted.
 
@@ -108,3 +108,19 @@ The isolated secure Chrome origin exposed Worker, WebAssembly and the OPFS entry
 | Conflicts | Explicit reread, version check and exact reconciliation | Multi-device edits need authenticated device identity, durable deduplication and user-visible conflict recovery across interrupted sync. |
 
 Defer persistent offline reading, offline writes, SQLite, downloadable private indexes and background cross-device sync. No physical mobile support inferred from desktop emulation.
+
+## 09.7 — Integration evidence and limits
+
+| Checkpoint | Evidence exercised | Boundary |
+| --- | --- | --- |
+| 09.1 | [Design review](https://github.com/Akai-Sin/NovelKioku/actions/runs/49162934696), public route and bundle exclusions in scripts/smoke.ts | Owner-only metadata, one selected verified chapter, no plaintext index or downloadable search dataset |
+| 09.2 | tests/search-contracts.test.ts and tests/search-frame.test.ts cover six ranks, contextual lowercase, Unicode 12.1 repertoire parity, malformed input, original titles, scope and deterministic continuation | Literal terms, up to 128 scalars and 512 bytes. No regex or wildcard interpretation |
+| 09.3 | tests/sql/search-checks.sql, search-plan.sql, search-rollback.sql and scripts/recovery/verify-search.ts check restricted roles, owner and ancestry, exact ordered pages before and after restore, oversize scope and empty results | 4,096 candidates, 20 rows, 128 KiB raw frame. No object reads for title search. Separate rollback fixture, four-second SQL deadline |
+| 09.4 | tests/chapter-find.test.ts and scripts/recovery/verify-chapter-find.ts compare in-memory and newly admitted reads, including unsupported, empty, unpublished and no-match outcomes | Streaming KMP over whole units with isolated casing, up to 32 marks, first 20 matches, half-open original UTF-8 byte spans, 2 MiB input and 2,048-byte result. No global body search |
+| 09.5 | tests/support/shelf-browser.ts and verify-reading.ts exercise keyboard focus, status, original text selection, inert hostile input, bounded navigation, stale result suppression and revision changes | Explicit submit only. Local selection uses UTF-16 DOM offsets converted from byte boundaries. Desktop Chrome emulates widths, 200% text, forced colors and reduced motion |
+| 09.6 | Two grants in verify-search.ts, verify-editor.ts and verify-publication.ts. Browser-security, editor and shelf drills cover expiry, replacement, outages, frozen retry, version and base conflicts, 5 s idle, 30 s interval and three auto attempts | Already-open verified text can remain during transport loss. No automatic replay, remote wipe or real-time freshness promise. A known invalidation closes the trusted view |
+| 09.7 | accept-search.ts combines literal paged title selection, one verified open, local find, a peer publication during offline emulation, manual reload, identical-byte restore and retirement. verify-reading.ts reopens an exact title after clean restore | The isolated operator changes fixture titles. The peer publishes through Studio and reads the changed order with independent admission. A changed title does not authorize a write. The first and third versions have equal content and distinct histories |
+
+The v4 authenticated archive and legacy v1–v3 compatibility retain the same inventory. Twelve accepted migrations include the restricted search capability. Preserve the search login fence, exact catalog projection, encrypted NKCE1/NKDE1 separation, 64 combined object reservations, 8 MiB declared ciphertext and 64 draft receipts. Portable import remains current-only under a fresh identity. The 4,096-row plan and 2 MiB stress cases are outside the archive. Browser transport emulation, disposable Auth/PostgreSQL and signed object loopback measure separate layers. They establish no hosted SLA, physical device support or production key custody.
+
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. Stop before Phase 10. See [project status](../PROJECT_STATUS.md) for measurements and closing regression.

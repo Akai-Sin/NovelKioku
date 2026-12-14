@@ -147,3 +147,7 @@ Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continua
 ## Phase 09 opening — 2026-12-14 ICT
 
 Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). Owner requested continuation. Open [Phase 09 Search, Sync & Offline](docs/phase-09-search-sync-offline.md) with seven proposed equal checkpoints within the existing 7% weight. Start with metadata search; evaluate bounded Vietnamese chapter search and sync/offline policy without introducing unsupported durable offline storage. No credit until evidence. Design review and CI pending, 0/7. Release scope and separate hosted readiness gates unchanged.
+
+## Phase 09 closure — 2026-12-14 ICT
+
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. [Accepted scope](docs/phase-09-search-sync-offline.md) covers scoped metadata search, bounded find within a verified chapter, manual online refresh and the offline policy evaluation. Durable offline storage and background sync remain deferred. Stop before Phase 10 pending owner direction.

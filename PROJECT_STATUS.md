@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (6/7 verified, 85.7%). Hosted readiness remains open.
+- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 has not started. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 8/12 at development scope
-- Verified overall milestone progress: 84% by roadmap weight at development scope
+- Accepted phases: 9/12 at development scope
+- Verified overall milestone progress: 85% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1470,3 +1470,14 @@ Accept 09.6 at 6/7 (85.7%), eight completed phases and 84% overall. Source previ
 ## Phase 09.7 integration pending · 2026-12-14 ICT
 
 Started from 3c081e9 with prior runs reconciled. Added restored title-to-body selection and a fresh browser lifecycle through peer publication, refresh, restore and retirement. Preview reflects 09.6 (6/7, 84%). Local Windows Node 24/pnpm 11.29.0 frozen install, lint, strict typecheck, 156/156 tests, storage benchmark (2 MiB seal/open medians 7.074/4.055 ms), low audit with no known vulnerabilities, build and HTTP/Chrome smoke passed. Hold acceptance for full isolated CI evidence and closing regression. No hosted change.
+
+## Phase 09.7 accepted — 2026-12-14 ICT
+
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399/job/151370323640) 1m57s and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399/job/151370323935) 6m32s passed frozen install, lint, strict typecheck, 156/156 tests each (zero failures, cancellations or skipped tests), storage benchmark, low audit with no known vulnerabilities, build and HTTP/Chrome smoke including public route and chunk isolation. Windows omitted Linux baseline, Supabase selection and isolated checks. Ubuntu omitted Windows environment verification. No failed gates.
+
+- The [evidence matrix](docs/phase-09-search-sync-offline.md) maps 09.1–09.7. PostgreSQL 17.12 passed both baseline cycles. Disposable Supabase passed twelve migration checks, replay, rollback, generated types, owner restrictions and Auth lifecycle. The 4,096-candidate common plan took 74.632 ms, 5,822 bytes and zero temporary blocks on Supabase. Over-limit scope was refused.
+- Independent restore took 8,372 ms for 25 objects (25 PUTs/27 GETs, 2,605 bytes each way). Restored restricted selection used one catalog, one search (291 bytes) and one head call, then one 127-byte GET for 45 plaintext bytes. Exact text and original span matched. Fresh identity portable import and earlier Reader, Studio, history, draft, publication and locator checks passed.
+- SEARCH_LIFECYCLE_OK covered an offline peer publication, explicit empty revision read, identical-byte restore and offline retirement. Reader made 4 catalog, 6 search and 3 chapter admissions/SQL calls, 2,792 search bytes, 3 GETs (310 bytes), no PUTs or progress writes. Peer search made 3 admissions/calls (1,529 bytes). Wrong owner made 1 admission and zero SQL attempts. The panel exercise counted 58 main descendants. Elapsed 2,269 ms including Studio actions, Node CPU 654,232 µs, process peak 359,436 KiB. Publisher counters are separate.
+- Five open 2 MiB finds took 334.55–349.17 ms each without provider I/O. Five fresh finds took 408.64–424.40 ms each, 5 admissions, 5 SQL calls, 5 GETs totaling 10,486,170 bytes and zero PUTs. Results were 337 bytes. Keep synchronous scans explicit. Synthetic desktop and loopback observations do not establish hosted performance, physical mobile, manual AT or immediate remote revocation. Durable offline storage and background sync remain deferred.
+
+Closing preview updated to 7/7 and 85% with nine accepted rows. Local Windows repeated the full application suite successfully (156/156, low audit clean, 2 MiB seal/open medians 7.321/4.159 ms). Verify the normal closing regression. Stop before Phase 10. No deployment, schema change or hosted writes.

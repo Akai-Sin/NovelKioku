@@ -67,9 +67,9 @@ async function preview(browser: Browser) {
     ["Phase 06 · Novel Library", "Đã nghiệm thu · 8/8"],
     ["Phase 07 · Novel Reader", "Đã nghiệm thu · 8/8"],
     ["Phase 08 · Translation Studio", "Đã nghiệm thu · 8/8"],
-    ["Phase 09 · Search, Sync & Offline", "Đang thực hiện · 6/7 mục"],
+    ["Phase 09 · Search, Sync & Offline", "Đã nghiệm thu · 7/7"],
   ];
-  assert.ok(await page.getByText("Đã nghiệm thu 8/12 giai đoạn · 84% theo trọng số lộ trình",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Đã nghiệm thu 9/12 giai đoạn · 85% theo trọng số lộ trình",{exact:true}).isVisible());
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
     const row = rows.nth(index);

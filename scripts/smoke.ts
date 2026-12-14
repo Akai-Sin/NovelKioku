@@ -84,9 +84,9 @@ try {
   assert.match(html, /Novel Reader/);
   assert.match(html, /Phase 08 · Translation Studio/);
   assert.match(html, /Phase 09 · Search, Sync &amp; Offline/);
-  assert.match(html, /Đang thực hiện · 6\/7 mục/);
-  assert.doesNotMatch(html, /Đang thực hiện · 7\/8 mục/);
-  assert.match(html, /Đã nghiệm thu 8\/12 giai đoạn · 84% theo trọng số lộ trình/);
+  assert.match(html, /Đã nghiệm thu · 7\/7/);
+  assert.doesNotMatch(html, /Đang thực hiện ·/);
+  assert.match(html, /Đã nghiệm thu 9\/12 giai đoạn · 85% theo trọng số lộ trình/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
