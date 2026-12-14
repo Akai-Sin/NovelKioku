@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.3 accepted in isolated scope (3/5, 60%). Phase 10.4 implementation awaits isolated CI. Hosted readiness remains open.
+- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.4 accepted in isolated scope (4/5, 80%). Phase 10.5 has not started. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 9/12 at development scope
-- Verified overall milestone progress: 88% by roadmap weight at development scope
+- Verified overall milestone progress: 89% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1566,3 +1566,10 @@ Accept Phase 10.3 at 3/5 (60%), nine completed phases, 88% overall. Public sourc
 
 - From 784a749 after successful CI #138. Added three-generation retention and lost-key drills with independent reserve readback, scoped historical authorization, protected latest and rollback generations, failed and interrupted pruning and a conflicting successor. Existing Ubuntu restore now rechecks the original checkpoint around a separate synthetic drill.
 - Windows local Node 24.24.0 / pnpm 11.29.0 passed frozen install, lint, typecheck, 156/156 tests, storage benchmark (2 MiB seal/open medians 7.009/3.936 ms), low audit, build and smoke. Standalone fixture started at 11400 bytes. Clean retained 7600, interrupted 10819 with ambiguous state, conflict 11400. Latest remained G3 throughout. No hosted operations, real pruning, paid changes, migration or format changes. Acceptance pending both CI jobs. Stop before 10.5.
+
+## Phase 10.4 accepted in isolation — 2026-12-14
+
+- [CI #139](https://github.com/Akai-Sin/NovelKioku/actions/runs/49227893950) succeeded on [b6e586f](https://github.com/Akai-Sin/NovelKioku/commit/b6e586f20bac6af5e6672549c5b205b3e738554d). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49227893950/job/151444564261) 2m00s and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49227893950/job/151444564612) 6m38s each passed 156/156 tests with zero failed, cancelled or skipped tests. Frozen install, lint, typecheck, benchmark, low audit (no known vulnerabilities), build and smoke passed. Windows skipped Linux-only baseline, Supabase selection and integration. Ubuntu skipped Windows environment verification. No failed gates.
+- PostgreSQL 17.12 matched baseline. Both schema passes, rollback, isolated Supabase history and idempotent replay, generated types and access passed. All twelve migrations and v1–v4 formats unchanged. Capture 565 ms, transfer 48 ms, quarantine and rollback verified, clean restore 25 objects in 8963 ms, portable fresh identity round trip passed.
+- Ubuntu RETENTION_DRILL_OK recorded 92637 bytes across three generations, 61758 retained after pruning G1 (61758 projected byte-days for one day), 31 supervisor reads, 13 verification attempts, 21 expected refusals, four required ring versions, 234 ms elapsed, 359031 CPU microseconds and 305532 KiB process peak RSS. Zero provider GET/PUT operations for retention. G2 recovered with explicit authorization while G3 remained current. Both OS suites also covered interruption and late claim conflict.
+- Phase 10 now 4/5 (80%), nine phases accepted, 89% overall development progress. Synthetic evidence only. Durable independent custody, restart reconciliation, hosted readiness and R2 telemetry remain open. No real backup removal, production revocation, cloud writes or deployment. Stop before 10.5.
