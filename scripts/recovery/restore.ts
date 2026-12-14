@@ -1,3 +1,4 @@
+import { retentionDrill } from "./retention.ts";
 import {verifySearch} from "./verify-search.ts";
 import {restoredPublications} from "./verify-publication.ts";
 import { restoreDrafts } from "./verify-drafts.ts";
@@ -162,6 +163,10 @@ try {
   check(target(`SELECT revision FROM nk_cipher.commits WHERE owner_id='${owner}'
     AND chapter_id='${pending.chapter_id}' AND seq=1`)===pending.revision);
   console.log("LIBRARY_RESUMED_REVISION_OK");
+  check(process.env.NK_RETENTION_DRILL==="synthetic-only");
+  await verify();
+  await retentionDrill(owner,recoveredArchive,process.env.NK_RETENTION_DRILL);
+  await verify();
 } finally {
   bucket.close();
 }

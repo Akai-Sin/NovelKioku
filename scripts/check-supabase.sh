@@ -405,7 +405,7 @@ anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 [[ -n "$anon" && -n "$admin" ]]
 mkdir -m 700 archives
-{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_RETENTION_DRILL=synthetic-only NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
 unset offline anchor anon admin
 

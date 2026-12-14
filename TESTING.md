@@ -242,3 +242,9 @@ On the existing isolated Ubuntu gate require GENERATION_COMMITTED_OK, GENERATION
 The existing independent provider case also requires RECOVERY_CONTROL_OK on both OSes. It checks concurrent admission, drain after cancellation, blocked writes, inventory mutation, missing and damaged objects, 503 retries, lost PUT acknowledgement, collisions and local budget refusal. An interrupted pre-claim check must leave the prior generation readable.
 
 In the Ubuntu disposable suite require successful RECOVERY_RUN records for capture, verify and stage, plus separate quarantine records for contamination, lost response, denied upload and SQL rollback. The SQL administrator writer probes run under the held table locks. A successful rollback test alone is insufficient. Also require the verified independent clean restore, portable fresh identity and previous regressions. See [run limits](docs/phase-10-backup-disaster-recovery.md).
+
+## Phase 10.4 retention
+
+Run pnpm test for three RETENTION_DRILL_OK results from independent-cases.ts. Check the interrupted packet unlink leaves ambiguous state, a late claim-4 prevents removal, and clean pruning keeps G2 readable with G3 current. Cases include bounded admission, wrong scope, forged or reused intent, busy operation, missing reserve, primary loss, rotation, wrong key and revocation. Each run allocates its own synthetic directory and accepts no deletion path.
+
+The existing isolated Ubuntu restore passes NK_RETENTION_DRILL=synthetic-only, verifies the received checkpoint before and after the clean scenario and reports retained bytes, one-day projection, refusals, reads, verification counts, elapsed time, CPU and process peak RSS. Require successful process completion as well as the marker. Never point this test at real backup storage.

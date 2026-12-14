@@ -1,3 +1,4 @@
+import { retentionDrill } from "../../scripts/recovery/retention.ts";
 import { runCases } from "./run-cases.ts";
 import { generationCases } from "./generation-cases.ts";
 import assert from "node:assert/strict";
@@ -117,6 +118,9 @@ await generationCases(ticket,offline,[sealed,archive2,v3,v4],value=>
   capture(value,v4catalog,config,offline,objectsFor(candidate)));
 const unpacked=await recover(ticket,v4,offline,new Set());
 assert.deepEqual(unpacked.catalog,v4catalog);
+await retentionDrill(owner,unpacked,"synthetic-only","interrupt");
+await retentionDrill(owner,unpacked,"synthetic-only","conflict");
+await retentionDrill(owner,unpacked,"synthetic-only");
 assert.ok(unpacked.objects.get("drafts/"+draft.object_id)?.equals(candidate));
 const altered=Buffer.from(v4.manifest);
 altered[32]=altered.readUInt8(32)^1;
