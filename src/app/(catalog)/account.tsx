@@ -4,14 +4,17 @@ import {
   useContext,
   useState,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 import type { Listing } from "@/lib/story";
 import { Destination } from "./destination";
-type Member = { name: string; books: number[] };
+type Member = { name: string; books: number[]; loading?: boolean };
 type State = Member | "pending" | "disabled" | "guest" | "error";
 const PublicBooks = createContext<Listing[]>([]);
 export const usePublicBooks = () => useContext(PublicBooks);
+const SignedIn = createContext<(name: string) => void>(() => {});
+export const useSignedIn = () => useContext(SignedIn);
 const Context = createContext<State>("pending");
 export function useMember() {
   return useContext(Context);
@@ -35,6 +38,12 @@ export function AccountProvider({
   stories: Listing[];
 }) {
   const [member, set] = useState<State>("pending");
+  const reload = useRef<(() => Promise<void>) | null>(null);
+  function signedIn(name: string) {
+    // Login has set the HttpOnly cookie. Private data still requires a live session.
+    set({ name, books: [], loading: true });
+    void reload.current?.();
+  }
   useEffect(() => {
     let active = true;
     let generation = 0;
@@ -83,9 +92,11 @@ export function AccountProvider({
     function reset(e: PageTransitionEvent) {
       if (e.persisted) location.reload();
     }
+    reload.current = load;
     void load();
     window.addEventListener("pageshow", reset);
     return () => {
+      reload.current = null;
       active = false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
@@ -94,7 +105,9 @@ export function AccountProvider({
   }, []);
   return (
     <PublicBooks.Provider value={stories}>
-      <Context.Provider value={member}>{children}</Context.Provider>
+      <SignedIn.Provider value={signedIn}>
+        <Context.Provider value={member}>{children}</Context.Provider>
+      </SignedIn.Provider>
     </PublicBooks.Provider>
   );
 }

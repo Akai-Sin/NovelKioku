@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
-import { account, useMember } from "../account";
+import Library from "../library-view";
+import { account, useMember, useSignedIn } from "../account";
 import { Destination } from "../destination";
 export default function Login() {
   const member = useMember();
+  const signedIn = useSignedIn();
+  const [library, openLibrary] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, message] = useState("");
   const [visible, show] = useState(false);
@@ -16,7 +19,16 @@ export default function Login() {
     try {
       const result = await account(data);
       if (result.ok) {
-        window.location.replace(data.action === "logout" ? "/" : "/library");
+        if (data.action === "logout") {
+          window.location.replace("/");
+          return;
+        }
+        if (!data.name) throw new Error();
+        // Reuse the public layout and library view. Reloads resolve the normal route.
+        window.history.replaceState(null, "", "/library");
+        signedIn(data.name);
+        openLibrary(true);
+        window.scrollTo(0, 0);
         return;
       }
     } catch {}
@@ -27,6 +39,7 @@ export default function Login() {
     );
     setBusy(false);
   }
+  if (library) return <Library />;
   if (typeof member === "object")
     return (
       <section className="sheet account">

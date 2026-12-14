@@ -43,6 +43,64 @@ export async function catalog(browser: Browser, origin: string) {
   );
   assert.equal(await page.locator("main input").count(), 2);
   assert.ok(await page.locator("input[name=password]").isDisabled());
+  // The library must open on confirmed login, even if both private reads stall.
+  let loggedIn = false;
+  let attempts = 0;
+  let documents = 0;
+  const pending = new Set<string>();
+  let release = () => {};
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documents++;
+  });
+  await page.route(origin + "/api/account", async (route) => {
+    const { action } = JSON.parse(route.request().postData() ?? "{}") as {
+      action: string;
+    };
+    if (action === "login" && ++attempts === 2) {
+      loggedIn = true;
+      return route.fulfill({ json: {} });
+    }
+    if (!loggedIn) return route.fulfill({ status: 401, json: {} });
+    pending.add(action);
+    await blocked;
+    return route.fulfill({
+      json: action === "list" ? { name: "editor_test", books: [1001] } : [],
+    });
+  });
+  await page.reload();
+  const login = async () => {
+    await page.locator("input[name=username]").fill("editor_test");
+    await page
+      .locator("input[name=password]")
+      .fill("a synthetic browser input");
+    await page.locator("main button[type=submit]").click();
+  };
+  await login();
+  await page.getByRole("alert").waitFor();
+  assert.equal(page.url(), origin + "/login");
+  const list = page.waitForRequest(
+    (r) => r.postData() === JSON.stringify({ action: "list" }),
+  );
+  const mine = page.waitForRequest(
+    (r) => r.postData() === JSON.stringify({ action: "mine" }),
+  );
+  try {
+    await login();
+    await check("/library");
+    await page.locator("main a[href='/import-novel']").waitFor();
+    await Promise.all([list, mine]);
+    assert.equal(documents, 1);
+    assert.equal(await page.locator("input[name=password]").count(), 0);
+  } finally {
+    release();
+  }
+  await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
+  assert.deepEqual(pending, new Set(["list", "mine"]));
+  await page.unroute(origin + "/api/account");
+  console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
   await page.goto(origin);
   for (const [width, count] of [
     [1440, 6],

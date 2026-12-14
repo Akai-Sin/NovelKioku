@@ -300,3 +300,7 @@ Run pnpm smoke on the production build. The route allowlist covers the synthetic
 ## Member publication
 
 The Ubuntu isolated stack replays the member installer twice after archive tests. scripts/check-accounts.ts exercises two real local Auth sessions and private Storage with a fault-injected in-memory primary. Verify cross-member denial before object access, retry, hidden listings, stale writes, corruption refusal and authenticated recovery after primary loss. scripts/review-ui.ts uses a simulated member response to check a two-chapter conflict at 390px. Verify real R2 separately with a bounded synthetic hosted check.
+
+## Login latency
+
+The catalog browser smoke test rejects the first simulated login, accepts the second and holds both private requests open. It requires /library and the posting link before releasing either response, with no additional document load. Measure hosted click-to-link time separately from Auth response time.

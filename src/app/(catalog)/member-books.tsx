@@ -49,11 +49,12 @@ export function MemberBooks({
 }
 export function Mine({ book }: { book?: number }) {
   const member = useMember();
+  const name = typeof member === "object" ? member.name : null;
   const [rows, set] = useState<Listing[]>([]);
   const [error, failed] = useState(false);
   useEffect(() => {
     let active = true;
-    if (typeof member === "object")
+    if (name)
       void account({ action: "mine" })
         .then(async (r) => {
           if (!r.ok) throw new Error();
@@ -69,7 +70,7 @@ export function Mine({ book }: { book?: number }) {
     return () => {
       active = false;
     };
-  }, [member]);
+  }, [name]);
   if (typeof member !== "object") return null;
   if (book)
     return rows.some((row) => row.id === book) ? (
