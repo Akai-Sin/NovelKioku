@@ -47,3 +47,18 @@ The public development page keeps synthetic data and scenario controls. The side
 The isolated Library keeps initial-based jackets and uses compact rows for volumes and chapters. Reader retains theme, measure, search and location contracts. Studio shows comparison beside editing on wide screens and stacks it on narrow ones. Status distinguishes unsaved edits, successful operations and blocked changes. No private route is exposed. See [local capture procedure](../TESTING.md) and [current evidence](../PROJECT_STATUS.md).
 
 Require owner review of the separate preview and isolated views. Until accepted, Phase 12 is 0/3, 97% weighted. Stop before 12.2.
+
+## Technical review evidence
+
+[CI #151](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533) on 070fb27 passed on both platforms. Compare [Phase 11.5 and #150](phase-11-acceptance.md) against like samples, 30 observations per profile after three warmups. Times below are p95 ms, Ubuntu / Windows. All runs used Node 24 and Chromium 158 in CI.
+
+| Check | #146 | #150 | #151 |
+| --- | --- | --- | --- |
+| Warm preview load | 65.333 / 72.485 | 70.922 / 78.721 | 75.898 / 86.444 |
+| Desktop chapter open | 31.893 / 41.558 | 40.796 / 38.348 | 38.686 / 39.758 |
+| Emulated touch open | 73.101 / 97.956 | 75.578 / 92.463 | 74.393 / 84.580 |
+| Emulated touch first save | 19.071 / 15.272 | 21.966 / 14.283 | 20.589 / 15.375 |
+
+Across 240 measured contexts, all returned FCP and zero long tasks were observed. Warm load rose 7.0% / 9.8% against #150, below the 200 ms review trigger. The change to a client workspace and shared chapter state added 3,270 raw JS bytes per OS. Raw CSS grew from 19,204 to 25,287 bytes for responsive navigation, typography, covers and status styles. File counts remained ten JS and one CSS. Local SVGs are separate assets. Decoded HTML fell from 31,562 to 28,569 B per navigation. These observations do not isolate latency causes or predict hosted transfer. Monitor CSS growth. No private provider or selector in the public bundle matched the smoke guard.
+
+Windows Chrome 159 rendered 37 synthetic PNGs using the [local review procedure](../TESTING.md). Nine public screenshots and 21 isolated screenshots span desktop, tablet and mobile sizes. Seven tablet cases show empty, loading, load failure, locked, expired, save failure and recovery-required states. Isolated conflict captures verify unchanged unsaved text, and historical comparison remains read-only. Review the heading and navigation clearance, Vietnamese text, chapter controls, history and conflict hierarchy. The owner receives the images separately from Git. Automated browser checks included 320 px, 390 px, tablet, desktop, landscape, 200% text, pinch, reduced motion, forced colors, keyboard and focus checks. No physical device or manual screen-reader acceptance. Await owner review.

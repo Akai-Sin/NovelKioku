@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; review candidate prepared, CI and owner visual acceptance pending. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; CI #151 passed, owner visual acceptance pending. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -1766,3 +1766,9 @@ The source preview now presents the successful isolated regression as 7/7, 11/12
 ## Phase 12.1 — Review candidate
 
 Only isolated visual polish under the [Phase 12 plan](docs/phase-12-production-release.md). The public synthetic workspace and separate private fixtures retain distinct security boundaries. Local review found detached Vietnamese marks with Georgia, a private selector leaking into public CSS, lingering transitions during reduced-motion testing and redundant conflict copy. Corrected font fallback, stylesheet scope, transition targeting and feedback. The original icon, eight core colors, storage formats, CSP, session boundaries and migration checksums remain unchanged. The [screenshot procedure](TESTING.md) exercises three viewports and seven additional simulated states. Local Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, typecheck, 168/168 tests, storage benchmarks, low audit, license listing, build and smoke. Chrome 159 captured and decoded 37 local PNGs. Await cross-OS CI and owner review. Keep 97%, 0/3 Phase 12. Stop before 12.2.
+
+## Phase 12.1 — Technical verification complete, visual review pending
+
+[CI #151](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533) verified 070fb2796879bb911204f4bb87a97c4cfb09f365 on [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533/job/151617257598) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533/job/151617258095). Both passed frozen install, lint, typecheck, 168/168 tests each with zero failures, cancellations or skipped tests, storage benchmarks, 36 codec series, low audit with no known vulnerabilities reported, license listing, production build and browser smoke. Ubuntu skipped Windows environment verification only. Windows omitted the three Linux database steps. PostgreSQL 17.12 baseline and rollback, isolated Supabase history, replay, access, 693 EXPLAIN calls, recovery v1–v4, 25 restored objects, portable fresh identity and 132-object service drain passed on Ubuntu.
+
+[Performance and review evidence](docs/phase-12-production-release.md#technical-review-evidence) covers all eight profiles, the preview asset delta and the local 37-image review set. No physical-device, manual assistive technology or hosted verification. Preserve 11/12 phases, 97% weighted, 0/3 Phase 12. Await explicit owner visual approval before 12.1 credit. No deployment. Stop before 12.2.
