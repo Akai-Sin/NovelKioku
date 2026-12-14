@@ -2,7 +2,7 @@
 
 This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../AGENTS.md), [project status](../PROJECT_STATUS.md), detailed phase documents or actual test results.
 
-**Scope at 2026-12-14** — pre-release development through Phase 10 with partial Phase 11 evidence. See the [11.6 audit and production blockers](phase-11-security-audit.md). The public repository contains software and synthetic fixtures only. Production authorization and real-content readiness remain open.
+**Scope at 2026-12-14** — pre-release development through [Phase 11 in isolation](phase-11-acceptance.md). See the [11.6 audit and production blockers](phase-11-security-audit.md). The public repository contains software and synthetic fixtures only. Production authorization and real-content readiness remain open.
 
 ## Trust boundaries
 

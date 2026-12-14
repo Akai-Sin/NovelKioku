@@ -160,9 +160,9 @@ Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). 
 
 [CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolated development. All five checkpoints passed. Ten of twelve phases are complete, 90% by roadmap weight. Independent hosted custody, recovery activation and operational rollback remain open. See Phase 11 below for subsequent work.
 
-## Phase 11 opening — 2026-12-14 ICT
+## Phase 11 acceptance — 2026-12-14 ICT
 
-The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance, 11.4 compression experiments, 11.5 browser performance and 11.6 security, license and resource audit](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. [11.7 final regression](docs/phase-11-acceptance.md) includes source preview verification. See PROJECT_STATUS.md for verified progress. Stop before Phase 12.1.
+The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance, 11.4 compression experiments, 11.5 browser performance and 11.6 security, license and resource audit](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. [11.7 final regression](docs/phase-11-acceptance.md) includes source preview verification. All seven checkpoints passed in isolation, bringing progress to 11/12 phases and 97% weighted. See PROJECT_STATUS.md for evidence. Stop before Phase 12.1.
 
 
 ## Phase 12 planning update — Final UI/UX Polish (2026-12-14 ICT)

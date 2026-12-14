@@ -12,7 +12,7 @@ Isolated development only. See the [measurement protocol](phase-11-performance-t
 | 11.4 Codecs | [#145 a83b680](https://github.com/Akai-Sin/NovelKioku/actions/runs/49259383756) | 36 series per OS with byte-exact restore and bounded rejection. Compare matched corpora, including noisy data. Keep raw storage. Compression remains experimental. |
 | 11.5 Browser | [#146 d74b320](https://github.com/Akai-Sin/NovelKioku/actions/runs/49264230295) | Verify active find on reflow, manual navigation, long text, keyboard and touch, accessibility, exact conflict draft preservation and teardown. [#148 d11b003](https://github.com/Akai-Sin/NovelKioku/actions/runs/49270316930) adds a recent UI comparison only. |
 | 11.6 Security | [#147 c011e7f](https://github.com/Akai-Sin/NovelKioku/actions/runs/49267942568) | Recheck empty and oversized input cleanup, mixed-meter defer precedence, migration hashes, CI pins and cache scope, private session, access, crypto and recovery controls below. |
-| 11.7 Regression | [#149 73f8118](https://github.com/Akai-Sin/NovelKioku/actions/runs/49272581064) | Compare full manual run with the normal preview push. Require both OS jobs, isolated integration on Ubuntu and a visible Phase 11 row at 7/7 before recording closure. |
+| 11.7 Regression | [#149 73f8118](https://github.com/Akai-Sin/NovelKioku/actions/runs/49272581064) | Compare full manual run with the normal preview push. [Preview push #150](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318) passed both OS jobs, isolated Ubuntu integration and the visible 7/7 row. |
 
 ## Matched measurements
 
@@ -38,6 +38,8 @@ At 2 MiB, seal and open include the raw authenticated envelope. PUT and GET use 
 | 148 | win32 | v24.23.0 | 158.0.8127.108 | 62.756/71.535 | 31126 | 6.845/16.171 | 3.869/11.789 | 6.116/16.947 | 3.991/11.009 |
 | 149 | linux | v24.22.3 | 158.0.8127.88 | 52.21/80.732 | 31126 | 7.402/12.506 | 4.55/8.209 | 4.743/10.502 | 2.667/3.272 |
 | 149 | win32 | v24.23.0 | 158.0.8127.108 | 80.1/104.968 | 31126 | 11.129/22.616 | 6.331/15.91 | 9.132/22.507 | 5.948/13.601 |
+| 150 | linux | v24.22.3 | 158.0.8127.88 | 56.762/70.922 | 31562 | 6.019/10.652 | 2.793/8.616 | 4.404/8.846 | 2.159/6.719 |
+| 150 | win32 | v24.23.0 | 158.0.8127.108 | 62.287/78.721 | 31562 | 6.819/16.066 | 3.952/12.202 | 6.61/16.952 | 4.041/14.558 |
 
 ### Concurrency, service and codec
 
@@ -57,6 +59,8 @@ At 2 MiB, seal and open include the raw authenticated envelope. PUT and GET use 
 | 148 | win32 | 21.479/24.87 | 11.318/12.067 | - | - | - | - | 16.09/17.973 |
 | 149 | linux | 12.422/15.564 | 12.961/14.269 | 76.16/89.789 | 22.567/30.319 | 28.907/38.566 | 49.802/78.462 | 15.295/17.039 |
 | 149 | win32 | 21.068/22.507 | 24.064/26.435 | - | - | - | - | 22.644/25.464 |
+| 150 | linux | 10.599/13.864 | 11.953/13.223 | 63.677/73.494 | 20.485/32.098 | 24.819/33.042 | 44.719/66.706 | 14.28/18.445 |
+| 150 | win32 | 14.266/15.033 | 17.113/17.727 | - | - | - | - | 15.979/18.251 |
 
 ### Reader and Studio
 
@@ -72,14 +76,28 @@ Desktop opens with Enter. Touch uses Chromium emulation. The difference includes
 | 148 | win32 | 34.973/39.564 | 79.279/88.65 | 12.469/13.486 |
 | 149 | linux | 24.814/33.332 | 61.477/68.54 | 16.779/20.363 |
 | 149 | win32 | 47.683/56.199 | 85.719/96.827 | 17.312/19.659 |
+| 150 | linux | 31.869/40.796 | 65.762/75.578 | 15.989/21.966 |
+| 150 | win32 | 34.516/38.348 | 76.717/92.463 | 12.551/14.283 |
 
 ## Isolated regression evidence
 
 [CI #149](https://github.com/Akai-Sin/NovelKioku/actions/runs/49272581064) on 73f8118 passed on Ubuntu 151594393632 and Windows 151594394190. Both passed frozen install, lint, typecheck, 168/168 tests each (zero failed, cancelled or skipped), storage benchmarks, low audit with no known vulnerabilities reported, license inventory, build and smoke. Manual dispatch skipped push-only caching on both platforms. Ubuntu skipped Windows setup and passed PostgreSQL 17.12 baseline and rollback, Supabase history, replay, access, recovery and portable fresh identity. Windows skipped the three Linux database steps. Local Windows Node 24.24.0 with pnpm 11.29.0 passed all application gates.
 
-The Ubuntu lookup p95 was 0.239 ms planning and 0.088 ms execution across 30 lookups. At 1,504 chapters, 763,662 logical bytes matched #143. Allocation changed from 2,318,336 B to 2,301,952 B with index page variation. The 693-probe run rolled back. Service drain confirmed 132 objects, 80,570,952 B retained across 11 owners and 31 refusals. Fault counts matched the matrix. At 2 MiB the 30-pair loopback runs used 1,182,195/2,017,000 µs CPU and process peaks 317,876/265,096 KiB on Ubuntu/Windows. Both stayed inside the initial diagnostic budgets. All 240 measured browser visits returned FCP and zero observed long tasks. Windows warm load and desktop open p95 rose over 25% from #148 on unchanged application code. Recheck on the preview push before attributing a regression.
+The Ubuntu lookup p95 was 0.239 ms planning and 0.088 ms execution across 30 lookups. At 1,504 chapters, 763,662 logical bytes matched #143. Allocation changed from 2,318,336 B to 2,301,952 B with index page variation. The 693-probe run rolled back. Service drain confirmed 132 objects, 80,570,952 B retained across 11 owners and 31 refusals. Fault counts matched the matrix. At 2 MiB the 30-pair loopback runs used 1,182,195/2,017,000 µs CPU and process peaks 317,876/265,096 KiB on Ubuntu/Windows. Both stayed inside the initial diagnostic budgets. All 240 measured browser visits returned FCP and zero observed long tasks. Windows warm load and desktop open p95 rose over 25% from #148 on unchanged application code. The preview push repeated both measurements below.
 
 The clean restore verified 25 objects and two expected absences. Exactly one deliberately later edit fell outside the snapshot. End-to-end recovery was 21,865 ms in one trial. Retention kept two generations after 21 refusals, reducing 92,640 B to 61,760 B. No production recovery objective follows.
+
+## Verified preview and closure — 2026-12-14 ICT
+
+[CI #150](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318) verified 4bf08608bc63d828f4441f78ac74ceb6e896860e on [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318/job/151601382402) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318/job/151601383158). Both passed frozen install, lint, strict typecheck, 168/168 tests each (zero failures, cancellations or skipped tests), storage and codec benchmarks, low audit with no known vulnerabilities reported, license listing, build, HTTP and browser smoke. Ubuntu skipped only Windows environment verification. Windows skipped only the three Linux database steps. Ubuntu passed PostgreSQL 17.12 baseline and rollback, isolated Supabase migration history, idempotent replay, access and recovery including portable fresh identity. The built preview passed the eleven-row check with 7/7 for Phase 11 and 97% weighted progress. Local Windows Node 24.24.0 and pnpm 11.29.0 passed all application checks again.
+
+- The preview grew by 436 decoded bytes to 31,562 B. Windows load and desktop open p95 returned to 78.721 and 38.348 ms after the #149 increase. The rise did not persist. Both OSes passed reflow at 320, 768 and 1440 px, all eight browser profiles, 240 FCP observations and zero observed long tasks. Local synthetic sessions exercised CSP nonces, no-store, CSRF, inert text, rotation, expiry and teardown.
+- The restored single-row diagnostic measured 0.290/0.105 ms planning/execution p95 and 704,512 B allocated. Scale totals were 499,712 / 958,464 / 2,318,336 B with 693 EXPLAIN calls, no temporary blocks and a clean rollback. The largest common/selective searches measured 5.244/5.052 ms p95 against 5.459/5.254 in #143. These wider searches are distinct from the single-row budget. No reproducible change requiring an index or policy edit emerged.
+- Serial 2 MiB CPU was 950,641/1,780,000 µs and peak 314,076/274,128 KiB on Ubuntu/Windows. All four healthy sizes passed with zero retries, including the concurrent adapter. Fault attempts matched 1/1/3/3/3/1/1. Service drain matched #149. The 2 MiB varied corpus stored 62,917,020 / 5,755,880 / 8,737,787 B for raw/gzip/Zstandard over 30 samples, matching #145. Keep raw authenticated storage.
+- The twelve migration hashes, restricted SQL role and RLS denials, login and owner scope, exact UTF-8 replay, key rotation, authenticated envelope digest and fingerprint, concurrent publication and historical locators passed. The v1–v4 recovery suite retained wrong or unavailable key rejection, rollback and quarantine. The final single recovery sample took 26,273 ms end to end, restoring 25 objects with two expected absences and one post-snapshot edit missed by design. Retention kept two generations, rejected 21 unsafe cases and reduced 92,691 B to 61,794 B. Fresh-identity portable restore passed separately.
+- HTTP early cleanup and quota stop precedence passed alongside workflow SHA and cache guards. The license categories matched #147 per platform and the local Windows graph still reported 384 package versions. No credential pattern matched the two #150 job streams, 11 local browser assets or nine local check logs. Pattern screening and advisory results cannot prove absence of secrets or defects. The unchanged synthetic capacity case still reserves 36 PUT and 72 GET attempts plus separate backup traffic, with 975,696,720 projected byte-days over 30 days including two archive ceilings. No cloud balance inferred.
+
+All seven checkpoints passed for isolated development. Stop before Phase 12.1.
 
 ## Outstanding release conditions
 

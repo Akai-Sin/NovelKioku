@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.6 verified in isolation (6/7, 85.71%). Phase 11.7 regression passed, source preview verification pending. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Stop before 12.1 — Final UI/UX Polish. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 10/12 at development scope
-- Verified overall milestone progress: 96% by roadmap weight at development scope
+- Accepted phases: 11/12 at development scope
+- Verified overall milestone progress: 97% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1748,3 +1748,9 @@ See [review and release blockers](docs/phase-11-security-audit.md). HTTP non-pro
 [CI #149](https://github.com/Akai-Sin/NovelKioku/actions/runs/49272581064) on 73f8118 passed on Ubuntu 151594393632 and Windows 151594394190. Both passed frozen install, lint, typecheck, 168/168 tests each (zero failed, cancelled or skipped), storage benchmarks, low audit with no known vulnerabilities reported, license inventory, build and smoke. Manual dispatch skipped push-only caching on both platforms. Ubuntu skipped Windows setup and passed PostgreSQL 17.12 baseline and rollback, Supabase history, replay, access, recovery and portable fresh identity. Windows skipped the three Linux database steps. Local Windows Node 24.24.0 with pnpm 11.29.0 passed all application gates. See [matched evidence](docs/phase-11-acceptance.md).
 
 The source preview now presents the successful isolated regression as 7/7, 11/12 and 97%. Hold formal progress at 96% pending CI on the preview change. No deployment. Stop before Phase 12.1.
+
+## Phase 11 accepted — 2026-12-14 ICT
+
+[CI #150](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318) verified 4bf08608bc63d828f4441f78ac74ceb6e896860e on [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318/job/151601382402) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49274612318/job/151601383158). Both passed frozen install, lint, strict typecheck, 168/168 tests each (zero failures, cancellations or skipped tests), storage and codec benchmarks, low audit with no known vulnerabilities reported, license listing, build, HTTP and browser smoke. Ubuntu skipped only Windows environment verification. Windows skipped only the three Linux database steps. Ubuntu passed PostgreSQL 17.12 baseline and rollback, isolated Supabase migration history, idempotent replay, access and recovery including portable fresh identity. The built preview passed the eleven-row check with 7/7 for Phase 11 and 97% weighted progress. Local Windows Node 24.24.0 and pnpm 11.29.0 passed all application checks again.
+
+[Final regression report](docs/phase-11-acceptance.md) records CI #142–150, scope, measurements and release blockers. Phase 11 complete in isolation, 7/7 (100%), 11/12 phases and 97% weighted development progress. No deployment or hosted changes. Stop before mandatory Phase 12.1 Final UI/UX Polish. Separate owner direction and later visual acceptance required.

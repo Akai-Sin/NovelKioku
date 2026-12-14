@@ -1,6 +1,6 @@
 # Phase 12 — Production & Release
 
-Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. Require verified Phase 11.7 closure and obtain the separate Phase 12 execution direction before implementation.
+Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. [Phase 11.7](phase-11-acceptance.md) is verified in isolation. Obtain separate Phase 12 execution direction before implementation.
 
 ## 12.1 — Final UI/UX Polish
 

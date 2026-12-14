@@ -1,6 +1,6 @@
 # Phase 11 — Performance, Testing & Audit
 
-The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. See the [11.7 acceptance matrix](phase-11-acceptance.md). Stop before Phase 12.1.
+The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. All seven checkpoints passed in isolation. See the [11.7 acceptance matrix](phase-11-acceptance.md). Stop before Phase 12.1.
 
 | Step | Evidence required |
 | --- | --- |

@@ -41,3 +41,5 @@ Reviewed [Next data boundaries](https://nextjs.org/docs/app/guides/data-security
 ## Phase 11.6 reassessment
 
 The [audit](phase-11-security-audit.md) revisits these controls through Phase 10 recovery v1–v4 and Phase 11 measurements. The original Phase 04 exclusions describe the earlier fixture. Hosted identity, custody, cutover, quota and release evidence remain open.
+
+[Phase 11 closure](phase-11-acceptance.md) verified these regression gates in isolation only. Production readiness remains open.
