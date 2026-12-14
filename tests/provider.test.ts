@@ -1,3 +1,4 @@
+import { summarize } from "./support/pg-plans.ts";
 import { latencyMs } from "./support/baseline.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,6 +13,19 @@ test("baseline uses nearest ranks and rejects incomplete or invalid samples",()=
   assert.equal(values[0],30);
   assert.throws(()=>latencyMs(values.slice(1)));
   for(const invalid of [NaN,Infinity,-1]) assert.throws(()=>latencyMs([...values.slice(1),invalid]));
+});
+
+test("PostgreSQL summaries omit parameters, exclude warmups and count inclusive root buffers once",()=>{
+  const plan={"Node Type":"Limit","Actual Rows":1,"Actual Loops":1,"Shared Hit Blocks":2,
+    "Shared Read Blocks":1,"Temp Read Blocks":0,"Temp Written Blocks":1,
+    Plans:[{"Node Type":"Index Scan","Index Cond":"hidden","Shared Hit Blocks":2}]};
+  const batch=Array.from({length:33},(_,i)=>[{Plan:plan,"Planning Time":1,"Execution Time":i<3?100:2}]);
+  const result=summarize(batch,1);
+  assert.deepEqual(result,{rows:1,loops:1,nodes:["Limit/Index Scan"],hits:60,reads:30,temp:30,
+    execution:{p50:2,p95:2},planning:{p50:1,p95:1}});
+  assert.throws(()=>summarize(batch,2));
+  assert.throws(()=>summarize(batch.slice(1),1));
+  assert.throws(()=>summarize([null,...batch.slice(1)],1));
 });
 
 const owner = randomUUID();

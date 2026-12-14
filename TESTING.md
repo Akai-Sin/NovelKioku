@@ -258,3 +258,7 @@ The Phase 10 source preview regression checks all ten rendered rows, 5/5 for Bac
 ## Phase 11.1
 
 Follow the [baseline protocol and review budgets](docs/phase-11-performance-testing-audit.md). Require four BASELINE_LOOPBACK_V1 records from pnpm benchmark:storage and one BASELINE_PREVIEW_V1 from pnpm smoke per OS. Require BASELINE_POSTGRES_V1 after the isolated restore on Ubuntu. Preserve the existing controls and complete failure, portable and recovery gates. Compare matching series only. Do not gate on runner latency.
+
+## Phase 11.2
+
+Require three PG_SCALE_V1 records and PG_SCALE_ROLLBACK_OK before fresh portable import on Ubuntu. Follow the [fixture and measurement protocol](docs/phase-11-performance-testing-audit.md). Both OS suites verify plan summary redaction, inclusive counters, warmup exclusion and malformed input rejection. Inspect actual latency and allocation trends without gating on absolute times. Keep all existing access, rollback and recovery checks.

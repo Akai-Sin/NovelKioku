@@ -423,6 +423,7 @@ docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v O
 mkdir -p supabase/migrations
 cp "$root"/supabase/migrations/*.sql supabase/migrations/
 cli migration up
+timeout 110s node --max-old-space-size=256 "$root/scripts/benchmark-postgres.ts"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/reader-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/bookmark-checks.sql"
 docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$root/tests/sql/history-checks.sql"

@@ -12,7 +12,7 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Resume snapshot — 2026-12-14 ICT
 
-[CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Phase 10 — Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolation on 0bd1e1a. All five checkpoints passed, bringing development progress to 10/12 phases and 90% weighted. See [project status](PROJECT_STATUS.md) for the latest preview regression. No deployment or hosted writes. Independent durable custody, operational recovery, persistent offline reading, background synchronization, manual assistive technology and physical devices remain open. Phase 11.1 opens the [performance baseline](docs/phase-11-performance-testing-audit.md). Check PROJECT_STATUS.md for verified evidence and stop before 11.2.
+[CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Phase 10 — Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolation on 0bd1e1a. All five checkpoints passed, bringing development progress to 10/12 phases and 90% weighted. See [project status](PROJECT_STATUS.md) for the latest preview regression. No deployment or hosted writes. Independent durable custody, operational recovery, persistent offline reading, background synchronization, manual assistive technology and physical devices remain open. Phase 11.1 opens the [performance baseline](docs/phase-11-performance-testing-audit.md). Phase 11.2 measures isolated PostgreSQL growth. Check PROJECT_STATUS.md for verified evidence and stop before 11.3.
 
 ## Handoff report template
 
