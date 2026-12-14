@@ -34,7 +34,11 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 ## Development status
 
-The website is a synthetic development preview with a landing page and an application health endpoint. Development milestones and their verified scope are recorded in the project status; hosted private-data readiness remains separate. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+**98% of weighted development milestones verified** as of 2026-12-15. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Version 0.1.0 remains unreleased.
+
+[Read six sample stories](https://novelkioku.com) without an account, or [sign up or sign in](https://novelkioku.com/login) to manage your private shelf. Registration requires only a username and password. Sessions last 15 minutes. Email recovery is unavailable.
+
+New story uploads remain disabled while publishing, storage and recovery checks are pending. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 

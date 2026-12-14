@@ -1,13 +1,18 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish accepted by the owner after CI #153 and protected deployment (1/3 checkpoints). Hosted readiness remains open.
-- Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
-- Foundation: Phase 01 accepted on 2026-12-12 (10/10)
-- Status: In progress
-- Target milestone: v0.1.0 (not released)
-- System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 11/12 at development scope
-- Verified overall milestone progress: 98% by roadmap weight at development scope
+## Current status — 2026-12-15 ICT
+
+**98% weighted development progress** · 11/12 phases complete · Phase 12 at 1/3 · v0.1.0 unreleased
+
+| Area | Verified status |
+| --- | --- |
+| Design | The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
+| Public reading | Visitors can read six sample titles on [novelkioku.com](https://novelkioku.com) without signing in. Preview deployments remain protected. |
+| Accounts | [Registration and sign-in](https://novelkioku.com/login) use a username and password. Members can add or remove sample titles on their own private shelf. Sessions last 15 minutes. Email recovery is unavailable. |
+| Deployment | Vercel serves [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0). [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354) passed 170/170 tests on each of Windows and Ubuntu. [CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified isolated Supabase history, replay, access and two-account separation. |
+| Remaining work | Phase 12.2 operational readiness and 12.3 release remain open. Uploads are disabled. Verify publication rights, separation of public chapters from private drafts, encrypted storage and independent recovery before accepting real stories. Physical-device and manual screen-reader checks remain outstanding. |
+
+See the [hosted verification report](#hosted-username-accounts-and-private-shelves--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
 
 ## Phase 01 acceptance — 2026-12-12
 

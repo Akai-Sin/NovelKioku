@@ -165,16 +165,14 @@ Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). 
 The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance, 11.4 compression experiments, 11.5 browser performance and 11.6 security, license and resource audit](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. [11.7 final regression](docs/phase-11-acceptance.md) includes source preview verification. All seven checkpoints passed in isolation, bringing progress to 11/12 phases and 97% weighted. See PROJECT_STATUS.md for evidence. See Phase 12 below.
 
 
-## Phase 12 opening — Final UI/UX Polish (2026-12-14 ICT)
+## Phase 12 — Production and release (2026-12-15 ICT)
 
-Owner approved adding [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md#121--final-uiux-polish) as a mandatory pre-release checkpoint after Phase 11 acceptance. Refine the complete Library, Reader, Translation Studio, navigation, responsive/accessibility, visual consistency and interaction states using the Midnight Memory design system and owner-requested concept direction. Require owner visual review and verified regression evidence before credit; preserve security, recovery, privacy and all hosted readiness gates. The existing 12 phases and 3% Phase 12 weight are unchanged; do not grant progress for planning. Only 12.1 implementation is open. The three equal checkpoints are 12.1 visual polish and owner acceptance, 12.2 operational readiness, and 12.3 explicitly authorized cutover and release. Each earns one overall point on acceptance. Keep 97% until CI passes and the owner approves the rendered UI. Stop before 12.2.
+**98% overall** · 11/12 phases complete · 1/3 Phase 12 checkpoints accepted. Each checkpoint carries one percentage point.
 
-On 2026-12-14 ICT the owner selected the [approved Midnight Memory direction](docs/phase-12-design-direction.md) for 12.1. Replace the single-page sidebar with a responsive home page, top navigation and dedicated URLs. The synthetic catalog is implemented. Visual acceptance remains pending.
+| Checkpoint | Progress |
+| --- | --- |
+| [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md#121--final-uiux-polish) | Accepted on 2026-12-14 after the owner reviewed the deployed [Midnight Memory interface](docs/phase-12-design-direction.md). |
+| 12.2 — Operational readiness | In progress. [Accounts and private shelves](docs/account-access.md) are live for the public sample catalog. Real story publication, storage, recovery, device and accessibility evidence remain open. |
+| 12.3 — Cutover and release | Pending readiness verification and explicit release authorization. |
 
-## Phase 12.1 accepted — 2026-12-14 ICT
-
-The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The next requested work is username and password login and registration on /login. No release credit for this work.
-
-### Multi-account update — 2026-12-14 ICT
-
-The owner authorized [username accounts and private shelves](docs/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+[CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified account isolation. [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354) verified the deployed application at [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0). See [project status](PROJECT_STATUS.md) for hosted checks and outstanding work.

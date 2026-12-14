@@ -1,6 +1,6 @@
 # Phase 12 — Production & Release
 
-Execution scope — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. The three checkpoints each carry one overall percentage point. [Phase 11.7](phase-11-acceptance.md) is verified in isolation. Only 12.1 implementation and isolated regression are authorized.
+**Status on 2026-12-15 ICT** — Phase 12.1 accepted, Phase 12.2 in progress, Phase 12.3 pending. Overall weighted progress is 98%. The [account rollout](account-access.md) covers public sample reading and member shelves. Uploads and release remain pending. See [current evidence](../PROJECT_STATUS.md).
 
 ## 12.1 — Final UI/UX Polish
 
@@ -48,7 +48,7 @@ The public development page keeps synthetic data and scenario controls. The side
 
 The isolated Library keeps initial-based jackets and uses compact rows for volumes and chapters. Reader retains theme, measure, search and location contracts. Studio shows comparison beside editing on wide screens and stacks it on narrow ones. Status distinguishes unsaved edits, successful operations and blocked changes. No private route is exposed. See [local capture procedure](../TESTING.md) and [current evidence](../PROJECT_STATUS.md).
 
-Require owner review of the separate preview and isolated views. Until accepted, Phase 12 is 0/3, 97% weighted. Stop before 12.2.
+This earlier candidate remained at 97% pending owner review. The owner subsequently accepted the revised catalog after CI #153.
 
 ## Technical review evidence
 
@@ -63,12 +63,12 @@ Require owner review of the separate preview and isolated views. Until accepted,
 
 Across 240 measured contexts, all returned FCP and zero long tasks were observed. Warm load rose 7.0% / 9.8% against #150, below the 200 ms review trigger. The change to a client workspace and shared chapter state added 3,270 raw JS bytes per OS. Raw CSS grew from 19,204 to 25,287 bytes for responsive navigation, typography, covers and status styles. File counts remained ten JS and one CSS. Local SVGs are separate assets. Decoded HTML fell from 31,562 to 28,569 B per navigation. These observations do not isolate latency causes or predict hosted transfer. Monitor CSS growth. No private provider or selector in the public bundle matched the smoke guard.
 
-Windows Chrome 159 rendered 37 synthetic PNGs using the [local review procedure](../TESTING.md). Nine public screenshots and 21 isolated screenshots span desktop, tablet and mobile sizes. Seven tablet cases show empty, loading, load failure, locked, expired, save failure and recovery-required states. Isolated conflict captures verify unchanged unsaved text, and historical comparison remains read-only. Review the heading and navigation clearance, Vietnamese text, chapter controls, history and conflict hierarchy. The owner receives the images separately from Git. Automated browser checks included 320 px, 390 px, tablet, desktop, landscape, 200% text, pinch, reduced motion, forced colors, keyboard and focus checks. No physical device or manual screen-reader acceptance. Await owner review.
+Windows Chrome 159 rendered 37 synthetic PNGs using the [local review procedure](../TESTING.md). Nine public screenshots and 21 isolated screenshots span desktop, tablet and mobile sizes. Seven tablet cases show empty, loading, load failure, locked, expired, save failure and recovery-required states. Isolated conflict captures verify unchanged unsaved text, and historical comparison remains read-only. Review the heading and navigation clearance, Vietnamese text, chapter controls, history and conflict hierarchy. The owner receives the images separately from Git. Automated browser checks included 320 px, 390 px, tablet, desktop, landscape, 200% text, pinch, reduced motion, forced colors, keyboard and focus checks. No physical device or manual screen-reader acceptance. The later review covered the revised multi-page catalog.
 
 ## Phase 12.1 accepted — 2026-12-14 ICT
 
-The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The next requested work is username and password login and registration on /login. No release credit for this work.
+The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The later account rollout carries no additional release credit.
 
 ### Multi-account update — 2026-12-14 ICT
 
-The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. CI #154 verified isolated Supabase before deployment. CI #155 verified the deployed build. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
