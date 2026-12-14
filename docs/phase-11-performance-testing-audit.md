@@ -1,6 +1,6 @@
 # Phase 11 — Performance, Testing & Audit
 
-The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.5 is verified. Authorization extends through 11.6.
+The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.6 is verified in isolation. Stop before 11.7.
 
 | Step | Evidence required |
 | --- | --- |
