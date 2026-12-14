@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49401911268) verified [9333e33](https://github.com/Akai-Sin/NovelKioku/commit/9333e33862e297b978f01cf6fe94f6f2c154538b), live on [novelkioku.com](https://novelkioku.com/login) in Singapore with the simplified login form. |
+| Deployment | [CI #169](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895) verified [4d92763](https://github.com/Akai-Sin/NovelKioku/commit/4d927633a07e319bdab864223b4b2ab0ef753714), live on [novelkioku.com](https://novelkioku.com) in Singapore with versioned banner and cover artwork. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1927,3 +1927,9 @@ The authorized deployment matched the tested commit. The first request still ret
 [CI #168](https://github.com/Akai-Sin/NovelKioku/actions/runs/49401911268) passed on 9333e33862e297b978f01cf6fe94f6f2c154538b. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49401911268/job/152053735094) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49401911268/job/152053735669) passed 173 tests each, lint, types, benchmark, audit, build and smoke. No failures. Windows skipped the three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase history, replay and access checks.
 
 The authorized deployment matched the tested commit. Chrome verified the “Đăng nhập” heading, removal of three notes, password visibility toggle and no horizontal overflow on the live form at 320, 390 and 1440 CSS pixels. Validation and sign-in behavior remain unchanged. Phase 12.2 remains open.
+
+### Homepage image reloads — 2026-12-15 ICT
+
+[CI #169](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895) passed on 4d927633a07e319bdab864223b4b2ab0ef753714. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895/job/152073963208) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895/job/152073963396) passed 173 tests each, lint, types, benchmark, audit, build and smoke including the reload cache check. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase history, replay and access checks.
+
+Before the change, three public images finished 102–132 ms after first paint on a desktop reload. The authorized deployment serves these assets through content-hashed static URLs without changing private caching rules. Across 12 ordinary Chrome reloads at 390 and 1440 CSS pixels with 1x and 2x pixel densities, all three resources transferred zero network bytes and finished 17–61 ms before first paint. Cold loads and cache bypasses still require downloads. Phase 12.2 remains open.
