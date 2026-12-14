@@ -172,7 +172,7 @@ The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object perform
 | Checkpoint | Progress |
 | --- | --- |
 | [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md#121--final-uiux-polish) | Accepted on 2026-12-14 after the owner reviewed the deployed [Midnight Memory interface](docs/phase-12-design-direction.md). |
-| 12.2 — Operational readiness | In progress. [Accounts and private shelves](docs/account-access.md) are live for the public sample catalog. [Member publication](docs/member-publication.md) is in verification. Full disaster recovery, device and accessibility evidence remain open. |
+| 12.2 — Operational readiness | In progress. [Accounts and private shelves](docs/account-access.md) are live for the public sample catalog. [Member publication](docs/member-publication.md) is live after CI #157 and hosted two-account verification. Full disaster recovery, device and accessibility evidence remain open. |
 | 12.3 — Cutover and release | Pending readiness verification and explicit release authorization. |
 
 [CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified account isolation. [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354) verified the deployed application at [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0). See [project status](PROJECT_STATUS.md) for hosted checks and outstanding work.

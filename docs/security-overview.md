@@ -132,3 +132,7 @@ The owner authorized [username accounts and private shelves](account-access.md) 
 ## Member publication
 
 See [member publication](member-publication.md) for the separate account-scoped public projection, author checks, storage restrictions and recovery limits. The historical archive stays private.
+
+### Hosted member publication — 2026-12-15 ICT
+
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.

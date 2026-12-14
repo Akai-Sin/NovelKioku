@@ -7,10 +7,11 @@
 | Area | Verified status |
 | --- | --- |
 | Design | The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
-| Public reading | Visitors can read six sample titles on [novelkioku.com](https://novelkioku.com) without signing in. Preview deployments remain protected. |
-| Accounts | [Registration and sign-in](https://novelkioku.com/login) use a username and password. Members can add or remove sample titles on their own private shelf. Sessions last 15 minutes. Email recovery is unavailable. |
-| Deployment | Vercel serves [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0). [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354) passed 170/170 tests on each of Windows and Ubuntu. [CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified isolated Supabase history, replay, access and two-account separation. |
-| Remaining work | Phase 12.2 operational readiness and 12.3 release remain open. Uploads are disabled. Verify publication rights, separation of public chapters from private drafts, encrypted storage and independent recovery before accepting real stories. Physical-device and manual screen-reader checks remain outstanding. |
+| Public reading | Guests can read six samples and all [public member stories](https://novelkioku.com/catalog). Previews stay protected. |
+| Accounts | [Registration and sign-in](https://novelkioku.com/login) use a username and password. Members can add or remove sample and published titles on their own private shelf. Sessions last 15 minutes. Email recovery is unavailable. |
+| Publication | [Post a story](https://novelkioku.com/import-novel) or manage your own works under [Truyện của tôi](https://novelkioku.com/library). Only the original poster may edit or withdraw. |
+| Deployment | [CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). Windows and Ubuntu passed 173/173 tests each. Ubuntu verified Supabase isolation, replay and object recovery. |
+| Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#hosted-username-accounts-and-private-shelves--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
 
@@ -1840,3 +1841,11 @@ Owner authorized author-only management, anonymous reading of published works an
 ### CI #156 — 2026-12-15 ICT
 
 [Run #156](https://github.com/Akai-Sin/NovelKioku/actions/runs/49346428524) on cc35e24d0016b045744793539d12f74382eea441 passed Windows including build and smoke, skipping the three Linux-only DB steps. Ubuntu passed application tests, benchmark, audit and PostgreSQL, then failed isolated Supabase after both installer passes. The valid editor request was rejected before the simulated lost acknowledgement because the expected sorted field list was out of order. Ubuntu skipped Windows setup and downstream cache, build and smoke. No rollout. Replaced positional matching with exact own-field checks and added a regression. Local tests now pass 173/173.
+
+### Hosted member publication — 2026-12-15 ICT
+
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified fef185bed322b2f1c34e08ded18750436de43cce. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672/job/151860284702) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672/job/151860285297) passed 173/173 tests each, lint, typecheck, storage benchmarks, dependency audit, build and HTTP/browser smoke. No failures. Windows skipped the three Ubuntu-only database steps. Ubuntu skipped Windows environment verification and passed PostgreSQL baseline and rollback, Supabase migration history, idempotent replay, access and account separation. The story test exercised concurrent updates, interrupted writes, corruption refusal and recovery from a real isolated Supabase Storage copy after removing the simulated primary.
+
+After approval and green checks, installed the separate member migration on Supabase Cloud and verified the private bucket and direct access restrictions. Existing archive migrations were untouched. Manual Vercel deployment and custom-domain verification matched the tested SHA. No upgrade. Two synthetic accounts verified anonymous write refusal, owner editing, same-request replay, cross-account denial on private and public stories, public catalog and guest chapter reading, stale update refusal, shelf separation and withdrawal. Both sessions logged out. One hidden test story remains with three checksummed encrypted editions and three matching backup entries (953 bytes per store). No public test works remain. No production object was deleted for recovery testing.
+
+See [operations and limits](docs/member-publication.md). Preserve encrypted key backups separately from the deployment. Hosted database and key disaster recovery, shared free-quota monitoring, physical devices and manual screen-reader validation remain open. Phase 12.2 is in progress, 98% overall. No release.

@@ -38,7 +38,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 [Read six sample stories](https://novelkioku.com) without an account, or [sign up or sign in](https://novelkioku.com/login) to manage your private shelf. Registration requires only a username and password. Sessions last 15 minutes. Email recovery is unavailable.
 
-[Member publication](docs/member-publication.md) supports public reading and author-only editing. See the latest status for deployment evidence. [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+[Post a story](https://novelkioku.com/import-novel) or [manage your works](https://novelkioku.com/library). Everyone can read published chapters. Only the poster can edit or withdraw a work. [Limits and recovery](docs/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 
