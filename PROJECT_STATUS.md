@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (5/7 verified, 71.4%). Hosted readiness remains open.
+- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (6/7 verified, 85.7%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 8/12 at development scope
-- Verified overall milestone progress: 83% by roadmap weight at development scope
+- Verified overall milestone progress: 84% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1446,3 +1446,13 @@ Started at 8c704e3 after the recorded green 09.5 run. Added two-grant refresh an
 [CI 49195613443](https://github.com/Akai-Sin/NovelKioku/actions/runs/49195613443) on [ed576c4](https://github.com/Akai-Sin/NovelKioku/commit/ed576c48fc51870fe0cba286784540dbde784c7b) failed. Both jobs passed install, lint, typecheck, 156/156 tests (zero skipped), storage benchmark, low audit and build. Ubuntu 151340707991 passed smoke, PostgreSQL 17.12, isolated Supabase history/replay/access, clean 25-object restore, portable roundtrip and both two-session checks (225/240 ms, zero object calls). Only the Windows environment check was inapplicable there. Windows 151340708345 timed out waiting for the first shelf item in smoke. The three Linux database steps did not apply and post-cache/setup steps were skipped after failure.
 
 The initial navigator hint could suppress the first load on a reachable host. The failed log does not establish the adapter state. Start with the trusted mount, pause on subsequent offline events and control transport and connection status independently in Chrome tests. Keep 5/7 and 83% until the correction passes both jobs.
+
+## Phase 09.6 verified — Sync & Offline Policy Evaluation · 2026-12-14 ICT
+
+[CI 49196528990](https://github.com/Akai-Sin/NovelKioku/actions/runs/49196528990) passed on [52deb24](https://github.com/Akai-Sin/NovelKioku/commit/52deb247fc966f26739696ad3a5c8e424b05fb0b). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49196528990/job/151343728860) 1m32s and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49196528990/job/151343729094) 6m20s each passed frozen install, lint, strict typecheck, 156/156 tests (zero failed, cancelled or skipped), storage benchmark, low audit (no known vulnerabilities), build and HTTP/Chrome smoke. Windows skipped the Linux PostgreSQL baseline, Supabase selection and isolated checks. Ubuntu skipped Windows environment verification. No failed gates. The same local suite passed after correction (2 MiB seal/open medians 6.877/4.047 ms).
+
+- Ubuntu matched PostgreSQL 17.12, both schema passes, twelve migration hashes, isolated history, replay, rollback, access and Auth lifecycle (403 after logout, 7 ms). Clean restore took 7,461 ms for 25 objects, 25 PUTs and 27 GETs, 2,605 bytes each way. Fresh identity portable roundtrip passed.
+- Two independent grants per environment. Restored/fresh refresh took 259/292 ms with process peak RSS 295,216/280,220 KiB. Each pair made four catalog and four search calls with live admission, 1,640 search response bytes and zero object requests. Title order changed only after explicit refresh. Reader edition switch selected one GET in 1,547 ms. Revision-bound find and locators, competing edits, lost acknowledgements, publication and restore passed. Draft stress recorded 22 admissions, 31 SQL calls, 4 PUTs/16 GETs, 2,097,533/10,486,850 bytes, 12,679 ms, peak 375,432 KiB. Signed loopback only.
+- Both Chrome runs reported secure context, no cross-origin isolation, Worker, WASM, OPFS API and non-exportable key generation, zero databases or service-worker registrations. Storage and route checks passed. Two manual attempts of one frozen save, zero automatic submissions in the outage drill. Custody retirement suppressed late results. These are isolated tests with emulated connectivity and separate provider failures. No physical mobile, production revocation delivery or durable offline guarantee. [Policy and limitations](docs/phase-09-search-sync-offline.md) defer persistent copies and background sync.
+
+Accept 09.6 at 6/7 (85.7%), eight completed phases and 84% overall. Source preview intentionally stays at accepted 09.5 (5/7, 83%). No hosted data or deployment changes. Stop before 09.7 integration and acceptance pending separate handoff.
