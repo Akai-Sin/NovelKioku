@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #165](https://github.com/Akai-Sin/NovelKioku/actions/runs/49385854919) verified [966066b](https://github.com/Akai-Sin/NovelKioku/commit/966066b726f359c40f61b68013ba4baf3b268649), live on [novelkioku.com](https://novelkioku.com) in Singapore. Local catalog views switch without new page requests. |
+| Deployment | [CI #166](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941) verified [db38692](https://github.com/Akai-Sin/NovelKioku/commit/db3869263a944101b7a903a64fc41fbe1c9c7b27), live on [novelkioku.com](https://novelkioku.com) in Singapore. The homepage serves responsive artwork from the same origin. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1909,3 +1909,9 @@ The manual deployment matched the verified SHA. Hosted Chrome checks with simula
 The approved manual deployment matched the tested SHA. Chrome on the live domain at 1336 × 900 ran two loops from home to library, sample detail, chapter one, chapter two and home. From scripted click to the frame after target layout, the median of ten transitions fell from 196 ms on 9b42566 (180–267 ms) to 29 ms (27–30 ms). Document and route requests fell from ten to zero during the loops. This sample excludes first load, hard reload, editor navigation and hosted publication reads.
 
 Nine live-domain routes passed reload checks using a synthetic cookie and 500 ms simulated account responses. Home, catalog, login, library, sample detail, reader, sample studio, new story and story editing showed no transient login form or loading message. Separate navigation checks passed at 1336, 390 and 320 px. Private data still requires verified access. Published works retain server visibility checks and editors preserve unsaved changes protection. No database changes. Phase 12.2 remains in progress at 98% overall.
+
+### Responsive homepage banner — 2026-12-15 ICT
+
+[CI #166](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941) passed on db3869263a944101b7a903a64fc41fbe1c9c7b27. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941/job/152017269808) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941/job/152017267073) passed 173 tests each, types, lint, storage benchmarks, audit, build and browser smoke. Ubuntu initially timed out waiting for the simulated login alert and passed on retry without changes. Windows skipped three Linux database steps. Ubuntu skipped Windows setup, passed PostgreSQL baseline and rollback, and skipped isolated Supabase checks because no database files changed.
+
+The owner authorized publication and the manual deployment matched the tested SHA. The homepage keeps its title and tagline over locally served WebP variants without original EXIF data. Chrome verified the live banner at 320, 390, 510, 768 and 1440 CSS pixels, including high density checks at 390 and 1440. Phase 12.2 remains open at 98% overall progress.
