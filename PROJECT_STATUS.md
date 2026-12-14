@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit is authorized; baseline implementation pending CI verification. Hosted readiness remains open.
+- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.1 verified (1/7, 14.29%). Stop before 11.2. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 10/12 at development scope
-- Verified overall milestone progress: 90% by roadmap weight at development scope
+- Verified overall milestone progress: 91% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1613,3 +1613,24 @@ PostgreSQL 17.12, isolated history, replay, access, fault refusal, retention, in
 ## Phase 11.1 baseline implementation — 2026-12-14 ICT
 
 From d82e8f0 after successful CI #141 attempt 2. Reviewed the [seven-checkpoint plan](docs/phase-11-performance-testing-audit.md) within the 7% roadmap weight. Added bounded V1 measurements and percentile tests, preserving existing workload controls. Windows local Node 24.24.0 / pnpm 11.29.0 passed frozen install, lint, typecheck, 157/157 tests, benchmark, low audit, build and smoke. Local 2 MiB p50/p95 ms seal 9.383/13.333, open 5.576/11.773, loopback PUT 7.038/15.182, GET 5.285/10.512. CPU 1309000 µs, process peak 283260 KiB, 30 PUT and 30 GET attempts, zero retries. Chromium 159 preview load 59.693/73.297 ms. Awaiting both CI jobs and isolated PostgreSQL. No changes to production, ports, workflow, migrations or data formats. Stop before 11.2.
+
+## Phase 11.1 accepted — baseline and budget, 2026-12-14 ICT
+
+[CI #142](https://github.com/Akai-Sin/NovelKioku/actions/runs/49242413588) on [d27be64](https://github.com/Akai-Sin/NovelKioku/commit/d27be64a76ab2708ca2207de48bcc021530b4319) passed. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49242413588/job/151491896204) 6m38s, x64 Node 24.22.3, Chromium 158.0.8127.88. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49242413588/job/151491896697) 2m16s, x64 Node 24.23.0, Chromium 158.0.8127.108. Both passed frozen install, lint, typecheck, 157/157 tests with zero failed/cancelled/skipped, all benchmark series, low audit with no known vulnerabilities, build and smoke. Ubuntu skipped Windows environment verification. Windows omitted Linux-only PostgreSQL baseline, Supabase selection and integration. No failed gates.
+
+[Protocol and review budgets](docs/phase-11-performance-testing-audit.md). Three warmups and 30 measured samples per series. Times p50/p95 in ms. Signed loopback, 30 PUTs and 30 GETs per row, zero retries, 82 bytes of overhead per envelope. Payload column is per direction across all measured pairs.
+
+| OS | KiB | Seal | Open | PUT | GET | CPU µs | Peak KiB | Payload bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| linux | 16 | 0.391/0.578 | 0.302/0.988 | 1.441/2.108 | 1.204/2.16 | 148195 | 120136 | 493980 |
+| linux | 64 | 0.595/1.447 | 0.467/0.55 | 1.348/1.719 | 1.145/1.586 | 140326 | 132680 | 1968540 |
+| linux | 256 | 1.444/1.686 | 1.333/3.371 | 1.871/2.507 | 1.459/2.445 | 286239 | 199796 | 7866780 |
+| linux | 2048 | 8.922/13.359 | 4.235/9.011 | 5.737/12.18 | 3.061/7.993 | 1283023 | 329956 | 62917020 |
+| win32 | 16 | 0.318/0.582 | 0.287/0.368 | 1.361/2.4 | 1.102/1.912 | 140000 | 95008 | 493980 |
+| win32 | 64 | 0.537/1.478 | 0.509/0.582 | 1.239/1.551 | 1.033/1.657 | 126000 | 104988 | 1968540 |
+| win32 | 256 | 1.376/2.509 | 1.17/8.44 | 1.706/2.689 | 1.354/2.084 | 407000 | 177356 | 7866780 |
+| win32 | 2048 | 8.96/18.199 | 5.713/13.586 | 7.68/18.552 | 4.733/16.654 | 1813000 | 266000 | 62917020 |
+
+- PostgreSQL 17.12 matched baseline, schema rollback, isolated migration history, replay, access and complete recovery passed. Clean restore 25 objects, retention G3 latest and G2 retained, fresh identity round trip passed. One-row commit lookup execution 0.098/0.140 ms and planning 0.291/0.354 ms. Eight relations after validation fixtures used 294912 table bytes and 401408 index bytes.
+- Preview load 73.187/85.050 ms Linux and 74.956/97.217 ms Windows. Each OS received 933780 decoded HTML bytes over 30 measured navigations. No review threshold exceeded. Single-run results have different runtime patch versions and do not establish an OS ranking. No optimization justified. No 54322 collision on this run. The cause beyond the earlier bind conflict remains unknown.
+- Phase 11 now 1/7, 91% weighted, 10/12 completed phases. Preview remains at the last fully accepted phase. Hosted R2, growth, compression, physical mobile and operational security evidence remain open. No hosted operations, deployments, migrations or format changes. Stop before 11.2.
