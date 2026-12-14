@@ -89,3 +89,19 @@ One trial per Ubuntu integration run. Record a monotonic timestamp immediately b
 RTO runs from that loss mark through source shutdown, clean target provisioning and migrations, transfer, damage and key refusal tests, fresh authorization, four failed staging trials, successful retry and validation through pending revision resumption and checkpoint recheck. The recovery account preserves the owner UUID with fresh credentials. Compare exact ordered metadata and encrypted object inventory before adding validation fixtures. Sum table and index allocations across the eight target relations at this point. The metadata projection is measured separately as canonical UTF-8 JSON. Stage counters cover the loopback transfer adapter. Process CPU excludes SQL and container children. Peak RSS is a process high-water mark including retention. Report retention separately after the timed recovery. The third project checks current-only Vietnamese interchange with a different identity outside RTO.
 
 Require all assertions and final process exits. A passing run does not demonstrate independent provider or key custody, Windows ACL enforcement, power-loss persistence, restart reconciliation, real activation or rollback to a live source. Operator approval and a tested cutover and rollback plan remain necessary. No hosted SLA, schedule, billing measurement or production readiness follows from this sample.
+
+## Acceptance matrix — 2026-12-14 ICT
+
+| Checkpoint | Verified evidence | Scope |
+| --- | --- | --- |
+| 10.1 | [#136](https://github.com/Akai-Sin/NovelKioku/actions/runs/49218081773) | Threat model, custody, budget and recovery design review |
+| 10.2 | [#137](https://github.com/Akai-Sin/NovelKioku/actions/runs/49220410906) | Bounded staging, readback, checkpoint lineage and v1–v4 regression |
+| 10.3 | [#138](https://github.com/Akai-Sin/NovelKioku/actions/runs/49224895855) | Writer fencing, drain, retry limits, quarantine and rollback |
+| 10.4 | [#139](https://github.com/Akai-Sin/NovelKioku/actions/runs/49227893950) | G3 current, G2 historical recovery, G1 pruning, loss, revocation, interruption and late claim refusal |
+| 10.5 | [#140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) | Independent restore and refusal paths, exact inventory, current-only portable round trip and full regression |
+
+Ubuntu #140 sample (n=1, milliseconds). Snapshot age at loss 1718, latest edit acknowledged 603 after snapshot and 1115 before loss. Exactly one title edit missed. End-to-end 31098 = 18827 setup + 62 receive and fault checks + 412 identity + 1297 failed trials + 494 staging + 10006 validation. Restore process 12271 ms, CPU 3206191 µs, peak 283204 KiB. Capture 666 ms including 212 ms verification, 27 GETs, 2605 bytes read, 30261 manifest bytes and 617 packet bytes.
+
+Inventory in the order above was 3 novels, 5 volumes, 8 chapters, 18 reservations, 14 commits, 3 progress rows, 3 bookmarks and 10 draft attempts. Metadata 22870 bytes, table storage 253952 bytes and indexes 376832 bytes. Verified 25 encrypted objects and 2 expected absences. Five staging attempts together used 54 PUT and 55 GET attempts, 5596 offered bytes and 5305 received bytes including one transport retry. The clean attempt accounted for 25 PUTs and 27 GETs with 2605 bytes each way. Retention reduced 92637 bytes to 61758 (61758 projected byte-days over one day), 31 reads, 13 verification attempts, 21 refusals, 268 ms, 394154 µs CPU, no provider calls. Portable interchange passed separately.
+
+All five steps accepted for isolated development. See PROJECT_STATUS.md for the final source preview regression. Stop before Phase 11.

@@ -20,7 +20,8 @@ export const developmentProgress = {
   reader: { phase: "07", name: "Novel Reader", verified: 8, total: 8 },
   studio: { phase: "08", name: "Translation Studio", verified: 8, total: 8 },
   search: { phase: "09", name: "Search, Sync & Offline", verified: 7, total: 7 },
-  weightedPercent: 85,
+  recovery: { phase: "10", name: "Backup & Disaster Recovery", verified: 5, total: 5 },
+  weightedPercent: 90,
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 

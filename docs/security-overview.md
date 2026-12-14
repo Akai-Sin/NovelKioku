@@ -120,3 +120,7 @@ Private responses remain no-store with strict CSP, cookie and CSRF controls. Pub
 ## Phase 09 acceptance boundary
 
 [CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. A wrong configured owner stopped before SQL. Title searches and open-page find issued no object requests. New chapter selections used restricted live reads. Keep the [offline and access limits](phase-09-search-sync-offline.md), no-store responses and independent recovery fence. Production, real content, device custody and physical accessibility validation remain separate.
+
+## Phase 10 acceptance boundary
+
+[Isolated recovery evidence](phase-10-backup-disaster-recovery.md) covers exact encrypted inventory, independent checkpoint validation, failure quarantine, lost-key refusal and authorized historical reads. The supervisor and disposable targets share one runner. Independent provider custody, durable key recovery, Windows ACL verification, crash reconciliation, real activation and rollback remain open. No new production endpoint or permission is granted.

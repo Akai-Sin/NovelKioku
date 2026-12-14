@@ -155,3 +155,7 @@ Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). 
 ## Phase 10 opening — 2026-12-14 ICT
 
 Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). Owner requested continuation. [Phase 10 Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) opened with five equal checkpoints within its existing 5% weight. Harden the already verified independent encrypted archive, generation custody, bounded orchestration, retention/lost-key and restore drills; measure RPO/RTO without inventing production guarantees. Design review passed CI #136. Track implementation evidence and verified weights in PROJECT_STATUS.md. No change to release scope, manual deployment policy or separate hosted readiness and key custody gates.
+
+## Phase 10 acceptance — 2026-12-14 ICT
+
+[CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolated development. All five checkpoints passed. Ten of twelve phases are complete, 90% by roadmap weight. Independent hosted custody, recovery activation and operational rollback remain open. Stop before Phase 11 until separately authorized.

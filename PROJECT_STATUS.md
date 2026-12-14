@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.4 accepted in isolated scope (4/5, 80%). Phase 10.5 awaits isolated regression evidence. Hosted readiness remains open.
+- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Stop before Phase 11. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
-- Accepted phases: 9/12 at development scope
-- Verified overall milestone progress: 89% by roadmap weight at development scope
+- Accepted phases: 10/12 at development scope
+- Verified overall milestone progress: 90% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1585,3 +1585,9 @@ Accept Phase 10.3 at 3/5 (60%), nine completed phases, 88% overall. Public sourc
 ## Phase 10.5 integrated drill — 2026-12-14
 
 From a19ef18 after CI #139. Added a single post-checkpoint synthetic edit, monotonic loss and recovery timing, target footprint and received-artifact fault checks. Windows Node 24 / pnpm 11.29.0 frozen install, lint, typecheck, 156/156 tests, storage benchmark (2 MiB seal/open medians 7.543/4.152 ms), low audit, build and smoke passed after correcting the timestamp conversion for the existing TypeScript target. Awaiting isolated regression before preview and acceptance. No changes to migrations, archive formats, workflow or hosted services.
+
+## Phase 10 acceptance — 2026-12-14 ICT
+
+- [CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) passed on [0bd1e1a](https://github.com/Akai-Sin/NovelKioku/commit/0bd1e1a2ef5d9646e826cfc03cc8b96ca06c3617). [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520/job/151476462533) 6m58s and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520/job/151476462799) 1m34s each passed 156/156 tests, zero failed/cancelled/skipped, frozen install, lint, typecheck, storage benchmark, low audit with no known vulnerabilities, build and smoke. Ubuntu omitted Windows environment verification. Windows omitted Linux baseline, Supabase selection and integration. No failed gates.
+- Ubuntu matched PostgreSQL 17.12, passed baseline rollback, history, replay, generated types, access and all independent recovery checks through PHASE_10_INTEGRATION_OK. Twelve migrations and v1–v4 unchanged. One snapshot measured 1718 ms old at loss. Exactly one later title edit fell outside recovery. RTO 31098 ms including setup and four failed attempts. See the [acceptance matrix](docs/phase-10-backup-disaster-recovery.md) for metrics and limitations.
+- Phase 10 verified 5/5, 10/12 phases and 90% weighted development progress. Source preview updated for regression. No hosted readiness, deployment, paid services, real pruning or key retirement. Stop before Phase 11.
