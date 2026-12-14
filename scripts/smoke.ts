@@ -113,6 +113,7 @@ try {
   assert.equal(iconBytes.readUInt32BE(16), 192);
   assert.equal(iconBytes.readUInt32BE(20), 192);
   assert.deepEqual(iconBytes, readFileSync(new URL("../public/icon.png", import.meta.url)));
+  assert.deepEqual(iconBytes, readFileSync(new URL("../src/app/art/logo.png", import.meta.url)));
   assert.match(html, /rel="icon"[^>]*href="\/favicon\.ico"/);
   const favicon = await fetch(origin + "/favicon.ico", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(favicon.status, 200);

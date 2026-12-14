@@ -24,6 +24,18 @@ export async function catalog(browser: Browser, origin: string) {
     );
     assert.ok(art.every((item) => item.bytes === 0), JSON.stringify(art));
     console.log("CATALOG_ART_RELOAD_CACHE_OK");
+    const logo = await home.locator(".brand img").evaluate(async (image) => {
+      if (!(image instanceof HTMLImageElement)) throw new Error("Missing logo");
+      await image.decode();
+      const entries = performance.getEntriesByName(image.currentSrc, "resource");
+      return {
+        loading: image.loading,
+        decoding: image.decoding,
+        bytes: entries.map((entry) => (entry as PerformanceResourceTiming).transferSize),
+      };
+    });
+    assert.deepEqual(logo, { loading: "eager", decoding: "sync", bytes: [0] });
+    console.log("HEADER_LOGO_RELOAD_CACHE_OK");
   } finally {
     await home.close();
   }

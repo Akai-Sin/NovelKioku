@@ -3,7 +3,7 @@ import { AccountLink, useMember, usePublicBooks } from "./account";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { projectIcon } from "@/lib/project";
+import logo from "../art/logo.png";
 import { books, searchKey } from "./books";
 import { Destination } from "./destination";
 
@@ -78,7 +78,10 @@ export function Header() {
         </details>
         <Destination href="/" className="brand" current={path === "/"}>
           <Image
-            src={projectIcon.url}
+            src={logo}
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
             width={42}
             height={42}
             alt=""
