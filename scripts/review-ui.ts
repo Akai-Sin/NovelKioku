@@ -113,6 +113,31 @@ try {
         await shot(editor,"conflict"+suffix);
       },false,undefined,viewport.width<1024);
   }
+  const form = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
+  form.setDefaultTimeout(6000);
+  await form.route("**/*", route=>{
+    const req=route.request();
+    if(req.url()===origin+"/api/account"){
+      const data=JSON.parse(req.postData()??"{}") as {action:string};
+      return data.action==="list"?route.fulfill({json:{name:"tacgia",books:[]}}):route.fulfill({status:409,json:{}});
+    }
+    return new URL(req.url()).origin===origin && req.method()==="GET"?route.continue():route.abort();
+  });
+  await form.goto(origin+"/import-novel");
+  await form.getByLabel("Tên truyện",{exact:true}).fill("Một buổi sáng");
+  await form.getByLabel("Tiêu đề chương 1").fill("Hoa nở");
+  await form.getByLabel("Nội dung tiếng Việt").fill(text);
+  await form.getByText("+ Thêm chương").click();
+  await form.getByLabel("Tiêu đề chương 2").fill("Trời xanh");
+  await form.getByLabel("Nội dung tiếng Việt").fill(text);
+  await form.locator(".author input[type=checkbox]").first().check();
+  await form.getByLabel("Công khai để mọi người đọc").uncheck();
+  await form.getByRole("button",{name:"Lưu và ẩn truyện"}).click();
+  await form.getByText(/Truyện đã được sửa/).waitFor();
+  assert.equal(await form.getByLabel("Nội dung tiếng Việt").inputValue(),text);
+  await shot(form,"author-conflict-390");
+  await form.close();
+  console.log("STORY_EDITOR_OK");
   console.log("UI_REVIEW_OK",browser.version());
 } finally {
   server.kill();

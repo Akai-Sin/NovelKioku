@@ -1,5 +1,5 @@
 "use client";
-import { AccountLink } from "./account";
+import { AccountLink, usePublicBooks } from "./account";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +14,9 @@ export function Header() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const key = searchKey(query);
-  const matches = books.filter((book) => searchKey(book.title).includes(key));
+  const matches = [...usePublicBooks(), ...books].filter((book) =>
+    searchKey(book.title).includes(key),
+  );
   useEffect(() => {
     function dismiss(event: Event) {
       if (!(event.target instanceof Node)) return;

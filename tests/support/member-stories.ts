@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes } from "node:crypto";
+import {
+  accounts,
+  type AccountConfig,
+} from "../../src/infrastructure/postgres/accounts.ts";
+import { storyService } from "../../src/infrastructure/postgres/stories.ts";
+import { keyring } from "../../src/infrastructure/postgres/envelope.ts";
+
+export async function checkStories(
+  config: AccountConfig,
+  a: string,
+  b: string,
+) {
+  const source = new Map<string, Buffer>();
+  let touches = 0,
+    interrupt = true;
+  const objects = {
+    async createEnvelope(path: string, bytes: Uint8Array) {
+      touches++;
+      if (!source.has(path)) source.set(path, Buffer.from(bytes));
+      if (interrupt) {
+        interrupt = false;
+        throw new Error("INJECTED_LOST_ACK");
+      }
+    },
+    async getEnvelope(path: string) {
+      touches++;
+      return source.get(path) ?? null;
+    },
+  };
+  const ring = () => ({ active: 1, keys: [{ id: 1, raw: randomBytes(32) }] });
+  const keys = { wrapping: ring(), fingerprints: ring() };
+  const service = storyService(config, objects, keyring(keys));
+  const auth = accounts(config);
+  const content = {
+    title: "Đèn trên đồi",
+    summary: "Một buổi tối.",
+    chapters: [
+      {
+        title: "Mưa",
+        text: "\ufeffTôi nghe tiếng mưa.\r\n\nĐèn sáng a\u0306\u0301.",
+      },
+    ],
+    visible: true,
+  };
+  const create = {
+    action: "publish",
+    account: (await auth.identity(a))?.name,
+    request: randomUUID(),
+    rights: true,
+    base: null,
+    book: null,
+    content,
+  };
+  assert.equal(await service.write("", create), undefined);
+  assert.equal(await service.write(a, { ...create, rights: false }), undefined);
+  assert.equal(touches, 0);
+  await assert.rejects(service.write(a, create), /INJECTED_LOST_ACK/);
+  assert.deepEqual(await service.catalog(), []);
+  const published = await service.write(a, create);
+  assert.ok(published && typeof published === "object");
+  const { id, version } = published;
+  assert.deepEqual(await service.write(a, create), published);
+  assert.equal(source.size, 1);
+  assert.equal((await service.catalog())[0]?.id, id);
+  assert.deepEqual((await service.read(id))?.chapters, content.chapters);
+  assert.deepEqual(await service.mine(b), []);
+  const update = {
+    ...create,
+    book: id,
+    base: version,
+    request: randomUUID(),
+    content: { ...content, title: "Đèn đêm" },
+  };
+  const before = touches;
+  assert.equal(await service.read(id, b), undefined);
+  assert.equal(await service.write(b, create), undefined);
+  assert.equal(
+    await service.write(b, {
+      ...update,
+      account: (await auth.identity(b))?.name,
+    }),
+    undefined,
+  );
+  await assert.rejects(
+    service.write(a, { ...create, content: update.content }),
+  );
+  assert.equal(touches, before);
+  const other = await auth.identity(b);
+  const key = Array.from(source.keys())[0];
+  assert.ok(key && other);
+  const forbidden = await fetch(
+    config.origin +
+      "/storage/v1/object/authenticated/nk-editions/" +
+      key.slice(10),
+    {
+      headers: {
+        apikey: config.apiKey,
+        authorization: "Bearer " + other.token,
+      },
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+  assert.ok(!forbidden.ok);
+  await forbidden.body?.cancel();
+  const original = source.get(key);
+  assert.ok(original && !original.includes("Tôi nghe"));
+  source.set(key, Buffer.alloc(original.length));
+  await assert.rejects(service.read(id));
+  source.clear();
+  await assert.rejects(service.read(id));
+  const restored = storyService(config, objects, keyring(keys));
+  assert.deepEqual(
+    (await restored.read(id, a, true))?.chapters,
+    content.chapters,
+  );
+  assert.ok(source.get(key)?.equals(original));
+  assert.deepEqual((await service.read(id))?.chapters, content.chapters);
+  assert.ok((await auth.shelf(b, "add", id))?.books.includes(id));
+  const changes = await Promise.all([
+    service.write(a, update),
+    service.write(a, { ...update, request: randomUUID() }),
+  ]);
+  assert.equal(changes.filter((v) => v === "conflict").length, 1);
+  const current = await service.read(id, a);
+  assert.equal(current?.title, "Đèn đêm");
+  const hidden = await service.write(a, {
+    ...update,
+    request: randomUUID(),
+    base: current?.version,
+    content: { ...content, visible: false },
+  });
+  assert.ok(hidden && typeof hidden === "object");
+  assert.equal(await service.read(id), undefined);
+  assert.equal(await service.read(id, b), undefined);
+  assert.deepEqual(await service.catalog(), []);
+  assert.equal((await service.mine(a))?.[0]?.visible, false);
+  assert.equal((await service.read(id, a))?.visible, false);
+  await assert.rejects(auth.shelf(b, "add", id));
+  assert.deepEqual((await auth.shelf(b, "remove", id))?.books, []);
+  console.log("MEMBER_STORY_OWNER_REPLAY_RECOVERY_OK");
+}

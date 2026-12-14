@@ -1,0 +1,107 @@
+"use client";
+import { useEffect, useState } from "react";
+import { ShelfControl, account, useMember, usePublicBooks } from "./account";
+import { listings, type Listing } from "@/lib/story";
+import { Destination } from "./destination";
+import { Cover } from "./shelves";
+
+export function MemberBooks({
+  ids,
+  home = false,
+}: {
+  ids?: number[];
+  home?: boolean;
+}) {
+  const entries = usePublicBooks().filter(
+    (row) => !ids || ids.includes(row.id),
+  );
+  const unavailable = ids?.filter(
+    (id) => id >= 10001 && !entries.some((row) => row.id === id),
+  );
+  if (!entries.length && !unavailable?.length)
+    return home || ids ? null : <p>Chưa có truyện thành viên công khai.</p>;
+  return (
+    <>
+      {unavailable?.map((id) => (
+        <p key={id}>
+          Truyện #{id} hiện không khả dụng. <ShelfControl book={id} />
+        </p>
+      ))}
+      {home && (
+        <div className="line">
+          <h2>Truyện thành viên</h2>
+          <Destination className="back" href="/catalog">
+            Xem tất cả →
+          </Destination>
+        </div>
+      )}
+      <div className="shelves">
+        {entries.slice(0, home ? 6 : entries.length).map((item) => (
+          <Destination key={item.id} href={"/novel/" + item.id}>
+            <Cover book={{ art: item.id % 6 }} />
+            <strong>{item.title}</strong>
+            <small>{item.count} chương</small>
+          </Destination>
+        ))}
+      </div>
+    </>
+  );
+}
+export function Mine({ book }: { book?: number }) {
+  const member = useMember();
+  const [rows, set] = useState<Listing[]>([]);
+  const [error, failed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (typeof member === "object")
+      void account({ action: "mine" })
+        .then(async (r) => {
+          if (!r.ok) throw new Error();
+          const data = listings(await r.json());
+          if (active) {
+            set(data);
+            failed(false);
+          }
+        })
+        .catch(() => {
+          if (active) failed(true);
+        });
+    return () => {
+      active = false;
+    };
+  }, [member]);
+  if (typeof member !== "object") return null;
+  if (book)
+    return rows.some((row) => row.id === book) ? (
+      <Destination className="back" href={"/novel/" + book + "/studio"}>
+        Quản lý truyện
+      </Destination>
+    ) : null;
+  return (
+    <section>
+      <div className="line">
+        <h2>Truyện của tôi</h2>
+        <Destination className="back" href="/import-novel">
+          Đăng truyện →
+        </Destination>
+      </div>
+      {error ? (
+        <p role="alert">Chưa tải được truyện của bạn.</p>
+      ) : (
+        rows.map((row) => (
+          <Destination
+            key={row.id}
+            className="row"
+            href={"/novel/" + row.id + "/studio"}
+          >
+            <b>{row.title}</b>
+            <small>
+              {row.visible ? "Công khai" : "Đã ẩn"} · {row.count} chương
+            </small>
+            <span>Quản lý →</span>
+          </Destination>
+        ))
+      )}
+    </section>
+  );
+}

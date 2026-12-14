@@ -1,3 +1,4 @@
+import { MemberBooks } from "./member-books";
 import { Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
 
@@ -8,8 +9,9 @@ export default function Home() {
         <h1>NovelKioku</h1>
         <p>Không gian lưu giữ những câu chuyện.</p>
       </section>
+      <MemberBooks home />
       <div className="line">
-        <h2>Truyện mới thêm</h2>
+        <h2>Truyện mẫu</h2>
         <Destination href="/library">Xem thư viện →</Destination>
       </div>
       <Shelves />

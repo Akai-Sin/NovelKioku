@@ -6,6 +6,7 @@ import {
   createCipheriv,
   createDecipheriv,
 } from "node:crypto";
+import { storyId } from "../../lib/story.ts";
 import { verifyOwner, type AuthConfig } from "./session.ts";
 import { username, passwordAllowed } from "../../lib/credentials.ts";
 
@@ -52,7 +53,7 @@ export function accounts(config: AccountConfig) {
     if (response.status === 204) return;
     const reader = response.body?.getReader();
     if (!reader) throw new Error("ACCOUNT_EMPTY");
-    const bytes = Buffer.alloc(65536);
+    const bytes = Buffer.alloc(131072);
     let used = 0;
     try {
       while (true) {
@@ -62,6 +63,7 @@ export function accounts(config: AccountConfig) {
         bytes.set(value, used);
         used += value.length;
       }
+      if (!used) return undefined;
       return JSON.parse(bytes.subarray(0, used).toString("utf8"));
     } finally {
       await reader.cancel().catch(() => undefined);
@@ -120,7 +122,26 @@ export function accounts(config: AccountConfig) {
         () => undefined,
       );
   }
+  async function identity(handle: string) {
+    const session = await open(handle);
+    if (!session) return;
+    return { ...session, id: await verifyOwner(config, session.token) };
+  }
+  function storyRpc(
+    op: string,
+    handle: string,
+    payload: Record<string, unknown>,
+  ) {
+    return post("/rest/v1/rpc/nk_story_v1", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle,
+      payload,
+    });
+  }
   return {
+    identity,
+    storyRpc,
     logout,
     async enter(
       action: "register" | "login",
@@ -179,21 +200,27 @@ export function accounts(config: AccountConfig) {
     ) {
       if (
         action !== "list" &&
-        (!book || !Number.isInteger(book) || book < 1001 || book > 1006)
+        (!book ||
+          !Number.isInteger(book) ||
+          (!storyId(book) && (book < 1001 || book > 1006)))
       )
         return;
       const session = await open(handle);
       if (!session) return;
       const id = await verifyOwner(config, session.token);
-      const books = await rpc(action, session.digest, { id, book });
+      const save = action === "add" && storyId(book);
+      if (save) await storyRpc("save", session.digest, { id, story: book });
+      const books = await rpc(save ? "list" : action, session.digest, {
+        id,
+        book,
+      });
       if (
         Array.isArray(books) &&
         books.every(
           (v: unknown) =>
             typeof v === "number" &&
             Number.isInteger(v) &&
-            v >= 1001 &&
-            v <= 1006,
+            (storyId(v) || (v >= 1001 && v <= 1006)),
         )
       )
         return { name: session.name, books: books as number[] };

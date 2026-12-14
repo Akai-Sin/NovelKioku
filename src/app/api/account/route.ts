@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publication } from "@/infrastructure/publication";
+import { storyId, record } from "@/lib/story";
 import { accounts } from "@/infrastructure/postgres/accounts.ts";
 
 const cookie = "__Host-nk-account";
@@ -52,7 +54,7 @@ export async function POST(request: NextRequest) {
   )
     return reply(403);
   const size = Number(headers.get("content-length"));
-  if (!Number.isInteger(size) || size < 2 || size > 2048) return reply(400);
+  if (!Number.isInteger(size) || size < 2 || size > 264192) return reply(400);
   const secret = process.env.NK_ACCOUNT_SECRET;
   const origin = process.env.NK_ACCOUNT_ORIGIN;
   const apiKey = process.env.NK_ACCOUNT_KEY;
@@ -66,9 +68,30 @@ export async function POST(request: NextRequest) {
   const handle = request.cookies.get(cookie)?.value ?? "";
   try {
     const data: unknown = await request.json();
-    if (!data || typeof data !== "object" || !("action" in data))
-      return reply(400);
+    if (!record(data)) return reply(400);
     const { action } = data;
+    if (action !== "publish" && size > 2048) return reply(400);
+    if (action === "publish" || action === "edit" || action === "mine") {
+      if (!handle) return reply(401);
+      try {
+        const stories = publication();
+        if (!stories) return reply(503);
+        if (action === "mine")
+          return reply(200, (await stories.mine(handle)) ?? []);
+        if (action === "edit") {
+          if (!storyId(data.book) || Object.keys(data).length !== 2)
+            return reply(400);
+          const owned = await stories.read(data.book, handle);
+          return owned ? reply(200, owned) : reply(403);
+        }
+        const result = await stories.write(handle, data);
+        if (result === "conflict") return reply(409);
+        if (result === "limit") return reply(429);
+        return result ? reply(200, result) : reply(403);
+      } catch {
+        return reply(503);
+      }
+    }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
     if (action === "logout" && fields === "action") {

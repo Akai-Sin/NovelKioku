@@ -6,9 +6,12 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
+import type { Listing } from "@/lib/story";
 import { Destination } from "./destination";
 type Member = { name: string; books: number[] };
 type State = Member | "pending" | "disabled" | "guest" | "error";
+const PublicBooks = createContext<Listing[]>([]);
+export const usePublicBooks = () => useContext(PublicBooks);
 const Context = createContext<State>("pending");
 export function useMember() {
   return useContext(Context);
@@ -21,10 +24,16 @@ export async function account(data: Record<string, unknown>) {
     redirect: "error",
     headers: { "content-type": "application/json", "x-nk-account": "1" },
     body: JSON.stringify(data),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(data.action === "publish" ? 55000 : 20000),
   });
 }
-export function AccountProvider({ children }: { children: ReactNode }) {
+export function AccountProvider({
+  children,
+  stories,
+}: {
+  children: ReactNode;
+  stories: Listing[];
+}) {
   const [member, set] = useState<State>("pending");
   useEffect(() => {
     let active = true;
@@ -83,7 +92,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("pageshow", reset);
     };
   }, []);
-  return <Context.Provider value={member}>{children}</Context.Provider>;
+  return (
+    <PublicBooks.Provider value={stories}>
+      <Context.Provider value={member}>{children}</Context.Provider>
+    </PublicBooks.Provider>
+  );
 }
 export function AccountLink({ current }: { current: boolean }) {
   const member = useMember();

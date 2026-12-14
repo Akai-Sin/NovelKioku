@@ -603,3 +603,73 @@
     color: var(--nk-danger);
   }
 }
+
+.nk-catalog .story-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nk-catalog .author {
+  max-width: 800px;
+  margin: 0 auto;
+  fieldset {
+    min-width: 0;
+  }
+  label {
+    display: block;
+    margin: 20px 0 6px;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    display: block;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  textarea {
+    background: #19253c;
+    border: 1px solid #7486a6;
+    border-radius: 12px;
+    padding: 14px;
+    width: 100%;
+    resize: vertical;
+  }
+  .body-copy {
+    font:
+      1.2rem/1.8 Georgia,
+      serif;
+  }
+  select {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    min-height: 44px;
+    margin: 8px 0;
+  }
+  .check input {
+    width: 20px;
+    min-height: 20px;
+    margin: 0;
+    accent-color: #a5b4fc;
+    flex-shrink: 0;
+  }
+  [role="alert"] {
+    color: var(--nk-danger);
+    margin-top: 16px;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  button[type="submit"] {
+    margin-top: 22px;
+  }
+}
+.nk-catalog .shelves + .shelves {
+  margin-top: 24px;
+}

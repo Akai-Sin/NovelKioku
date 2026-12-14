@@ -1,4 +1,5 @@
 "use client";
+import { Mine, MemberBooks } from "../member-books";
 import { useMember } from "../account";
 import { Shelves } from "../shelves";
 import { books } from "../books";
@@ -20,6 +21,7 @@ export default function Library() {
           {ids ? ids.length + " truyện đã lưu" : books.length + " truyện mẫu"}
         </small>
       </div>
+      {ids ? <MemberBooks ids={ids} /> : <MemberBooks />}
       {ids?.length === 0 ? (
         <p>
           Thư viện của bạn còn trống.{" "}
@@ -32,6 +34,7 @@ export default function Library() {
       ) : (
         <Shelves />
       )}
+      <Mine />
     </>
   );
 }

@@ -31,7 +31,7 @@ grep -q '"jwt_expiry": 60,' supabase/config.jsonc
 grep -q '"enable_anonymous_sign_ins": true' supabase/config.jsonc
 grep -q '"enable_refresh_token_rotation": true' supabase/config.jsonc
 # Keep Auth, gateway and PostgREST. Never print local credentials.
-cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
+cli start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/start.log"
 sql() {
   docker exec -i supabase_db_nkverify psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 "$@"
 }
@@ -383,6 +383,9 @@ echo SUPABASE_ACCESS_OK
 # Account gateway on the disposable source only, after legacy Auth fixtures.
 sql < "$root/supabase/accounts/install.sql"
 sql < "$root/supabase/accounts/install.sql"
+for pass in 1 2; do
+  sql < "$root/supabase/accounts/supabase/migrations/20261214170955_member_stories.sql"
+done
 account_test="$(openssl rand -hex 32)"
 fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
 sql -c "insert into nk_accounts.settings values (true,'$fingerprint')"

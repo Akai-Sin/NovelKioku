@@ -6,11 +6,13 @@ import { Destination } from "../../../../destination";
 export function Reader({
   paragraphs,
   root,
-  first,
+  position,
+  count,
 }: {
   paragraphs: string[];
   root: string;
-  first: boolean;
+  position: number;
+  count: number;
 }) {
   const params = useSearchParams();
   const [large, setLarge] = useState(params.get("size") === "large");
@@ -38,19 +40,30 @@ export function Reader({
       </div>
       <div className={(large ? "large " : "") + (relaxed ? "relaxed" : "")}>
         {paragraphs.map((p, i) => (
-          <p key={i}>{p}</p>
+          <p className="story-text" key={i}>
+            {p}
+          </p>
         ))}
       </div>
-      <Destination
-        className="btn"
-        href={
-          root +
-          (first ? "2" : "1") +
-          (preferences.size ? "?" + preferences.toString() : "")
-        }
-      >
-        {first ? "Chương sau" : "Chương trước"}
-      </Destination>
+      <div className="tools">
+        {[-1, 1].map((step) => {
+          const next = position + step;
+          if (next < 1 || next > count) return null;
+          return (
+            <Destination
+              key={next}
+              className="btn"
+              href={
+                root +
+                next +
+                (preferences.size ? "?" + preferences.toString() : "")
+              }
+            >
+              {step === 1 ? "Chương sau" : "Chương trước"}
+            </Destination>
+          );
+        })}
+      </div>
     </>
   );
 }

@@ -74,3 +74,7 @@ The [approved navigation](docs/phase-12-design-direction.md) lives in the App Ro
 ## Account boundary — 2026-12-14 ICT
 
 Only src/app/api/account/route.ts may import the server-only postgres/accounts.ts facade. It has no driver, R2, archive or administrative credentials. The facade uses the existing live Supabase identity verifier for each shelf operation. The new shelf binds sample references to a verified account independently of the original single-owner archive. No user can select a subject in the request. The API requires same-origin POST and a custom request header, disallows redirects, and never returns provider tokens. Public reads must only use a published projection. Drafts, revisions and membership remain private. Publishing real text still requires approved encrypted storage and recovery.
+
+## Member publication boundary
+
+The catalog server pages and the account route use the server-only publication facade. Only this facade additionally imports the R2 client, story service and NKCE keyring. Shared input validation has no provider dependencies. The account route retains the host, origin, custom-header and live session gates. Public reads resolve only visible committed heads. The story database adapter never imports the object provider. The account extension keeps its own CLI migration directory separate from the twelve immutable archive migrations.

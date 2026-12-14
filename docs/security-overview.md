@@ -128,3 +128,7 @@ Private responses remain no-store with strict CSP, cookie and CSRF controls. Pub
 ### Multi-account update — 2026-12-14 ICT
 
 The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. CI #154 verified isolated Supabase before the hosted rollout. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+
+## Member publication
+
+See [member publication](member-publication.md) for the separate account-scoped public projection, author checks, storage restrictions and recovery limits. The historical archive stays private.

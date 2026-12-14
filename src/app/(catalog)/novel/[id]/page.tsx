@@ -1,8 +1,12 @@
+import { memberId, Published } from "../../published";
 import { ShelfControl } from "../../account";
 import { Cover, lookup } from "../../shelves";
 import { Destination } from "../../destination";
 export default async function Novel({ params }: PageProps<"/novel/[id]">) {
-  const book = lookup((await params).id);
+  const raw = (await params).id;
+  const id = memberId(raw);
+  if (id) return <Published id={id} />;
+  const book = lookup(raw);
   const root = "/novel/" + book.id;
   return (
     <>

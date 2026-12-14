@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
+import { checkStories } from "../tests/support/member-stories.ts";
 import { accounts } from "../src/infrastructure/postgres/accounts.ts";
 
 const apiKey = process.env.NK_TEST_KEY;
@@ -51,6 +52,7 @@ for (let i = 0; i < 8; i++)
     .enter("login", "attempt", randomUUID(), "limited")
     .catch(() => undefined);
 assert.ok(!(await service.enter("login", "reader_one", password, "limited")));
+await checkStories({ origin, apiKey, secret }, fresh, b);
 await service.logout(b);
 await service.logout(fresh);
 console.log("ACCOUNT_ISOLATION_OK");

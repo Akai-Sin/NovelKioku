@@ -1,11 +1,11 @@
-import { books, type Book } from "./books";
+import { books } from "./books";
 import { notFound } from "next/navigation";
 import { Destination } from "./destination";
 
 export function lookup(id: string) {
   return books.find((book) => book.id === id) ?? notFound();
 }
-export function Cover({ book }: { book: Book }) {
+export function Cover({ book }: { book: { art: number } }) {
   return (
     <span aria-hidden="true" className={"cover c" + book.art}>
       {book.art > 1 && (

@@ -1,0 +1,341 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { edition, story, storyId, record, type Story } from "@/lib/story";
+import { isRevisionId } from "@/shared/revision-values";
+import { useMember, account } from "./account";
+import { Destination } from "./destination";
+
+const blank = () => ({ title: "", text: "" });
+const empty: Story = {
+  title: "",
+  summary: "",
+  visible: true,
+  chapters: [blank()],
+};
+
+export function Author({ id }: { id?: number }) {
+  const member = useMember();
+  const name = typeof member === "object" ? member.name : null;
+  const [author, bind] = useState("");
+  const [data, set] = useState<Story>(empty);
+  const [version, base] = useState<string | null>(null);
+  const [selected, select] = useState(0);
+  const [rights, confirm] = useState(false);
+  const [error, message] = useState("");
+  const [busy, saving] = useState(false);
+  const [dirty, touch] = useState(false);
+  const pending = useRef<{ request: string; content: Story } | null>(null);
+  const lock = useRef(false);
+  const leaving = useRef(false);
+  useEffect(() => {
+    if (!name || author) return;
+    let active = true;
+    if (!id) return;
+    void account({ action: "edit", book: id })
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        const item = edition(await r.json());
+        if (!item || item.id !== id) throw new Error();
+        if (active) {
+          set({
+            title: item.title,
+            summary: item.summary,
+            chapters: item.chapters,
+            visible: item.visible,
+          });
+          base(item.version);
+          bind(name);
+          message("");
+        }
+      })
+      .catch(() => {
+        if (active)
+          message(
+            "Không thể mở trình chỉnh sửa. Chỉ người đăng mới được quản lý truyện này.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, name, author]);
+  useEffect(() => {
+    if (!dirty && !busy) return;
+    function warn(event: BeforeUnloadEvent) {
+      if (!leaving.current) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, busy]);
+  const heading = id ? "Quản lý truyện" : "Đăng truyện";
+  if (!name)
+    return (
+      <section className="sheet">
+        <h1>{heading}</h1>
+        {member === "pending" ? (
+          <p role="status">Đang kiểm tra tài khoản…</p>
+        ) : (
+          <>
+            {dirty && (
+              <p>
+                Giữ tab này mở. Đăng nhập lại ở tab mới rồi quay lại để tiếp
+                tục.
+              </p>
+            )}
+            <p>Đăng nhập để đăng và quản lý truyện của bạn.</p>
+            <a
+              href="/login"
+              className="btn"
+              target={dirty ? "_blank" : "_self"}
+              rel="noopener noreferrer"
+            >
+              Đăng nhập / Đăng ký
+            </a>
+          </>
+        )}
+      </section>
+    );
+  if ((id || author) && author !== name)
+    return (
+      <section className="sheet">
+        <h1>{heading}</h1>
+        <p role="status">
+          {error ||
+            (author
+              ? "Hãy đăng nhập lại bằng tài khoản ban đầu."
+              : "Đang mở truyện…")}
+        </p>
+        <Destination href="/library" className="back">
+          Về thư viện
+        </Destination>
+      </section>
+    );
+  const chapter = data.chapters[selected];
+  if (!chapter) return null;
+  function update(change: Partial<Story>) {
+    if (!author && name) bind(name);
+    touch(true);
+    message("");
+    set({ ...data, ...change });
+  }
+  function changeChapter(change: { title?: string; text?: string }) {
+    update({
+      chapters: data.chapters.map((c, i) =>
+        i === selected ? { ...c, ...change } : c,
+      ),
+    });
+  }
+  async function submit() {
+    if (lock.current) return;
+    if (!story(data) || !rights) {
+      message(
+        "Nhập tên truyện, tiêu đề và nội dung từng chương, kiểm tra dung lượng và xác nhận quyền đăng.",
+      );
+      return;
+    }
+    if (pending.current && pending.current.content !== data) {
+      message(
+        "Lần lưu trước chưa rõ kết quả. Kiểm tra Truyện của tôi trước khi gửi bản khác.",
+      );
+      return;
+    }
+    const request = pending.current?.request ?? crypto.randomUUID();
+    pending.current = { request, content: data };
+    lock.current = true;
+    saving(true);
+    message("");
+    try {
+      const result = await account({
+        action: "publish",
+        account: name,
+        request,
+        base: version,
+        book: id ?? null,
+        content: data,
+        rights: true,
+      });
+      if (result.status === 409) {
+        message(
+          "Truyện đã được sửa ở tab khác. Bản của bạn vẫn ở đây. Hãy sao chép phần cần giữ trước khi tải lại.",
+        );
+        return;
+      }
+      if (result.status === 429) {
+        pending.current = null;
+        message(
+          "Đã đạt giới hạn lưu trữ hoặc số lần lưu. Vui lòng thử lại sau.",
+        );
+        return;
+      }
+      if (result.status === 403) {
+        pending.current = null;
+        message("Chưa lưu. Kiểm tra tài khoản và quyền đăng truyện.");
+        return;
+      }
+      if (!result.ok) throw new Error();
+      const response: unknown = await result.json();
+      if (
+        !record(response) ||
+        !storyId(response.id) ||
+        !isRevisionId(response.version)
+      )
+        throw new Error();
+      leaving.current = true;
+      window.location.replace(
+        data.visible ? "/novel/" + response.id : "/library",
+      );
+    } catch {
+      message(
+        "Chưa xác nhận được kết quả. Giữ nguyên nội dung và nhấn lại để thử cùng lần lưu.",
+      );
+    } finally {
+      lock.current = false;
+      saving(false);
+    }
+  }
+  const bytes = new TextEncoder().encode(JSON.stringify(data)).length;
+  return (
+    <section className="author">
+      <Destination className="back" href="/library">
+        ← Thư viện của tôi
+      </Destination>
+      <div className="line">
+        <h1>{heading}</h1>
+        <small>{Math.ceil(bytes / 1024)} / 256 KiB</small>
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <fieldset disabled={busy}>
+          <label>
+            Tên truyện
+            <input
+              required
+              maxLength={120}
+              value={data.title}
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </label>
+          <label>
+            Giới thiệu
+            <textarea
+              rows={3}
+              maxLength={1200}
+              value={data.summary}
+              onChange={(e) => update({ summary: e.target.value })}
+            />
+          </label>
+          <div className="line">
+            <h2>Chương truyện</h2>
+            <small>{data.chapters.length} / 30 chương</small>
+          </div>
+          <div className="tools">
+            <select
+              aria-label="Chọn chương"
+              value={selected}
+              onChange={(e) => select(Number(e.target.value))}
+            >
+              {data.chapters.map((c, i) => (
+                <option key={i} value={i}>
+                  Chương {i + 1} · {c.title || "Chưa đặt tên"}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="control"
+              disabled={data.chapters.length >= 30}
+              onClick={() => {
+                select(data.chapters.length);
+                update({ chapters: [...data.chapters, blank()] });
+              }}
+            >
+              + Thêm chương
+            </button>
+            {selected > 0 &&
+              selected === data.chapters.length - 1 &&
+              !chapter.title &&
+              !chapter.text && (
+                <button
+                  type="button"
+                  className="control"
+                  onClick={() => {
+                    select(selected - 1);
+                    update({ chapters: data.chapters.slice(0, -1) });
+                  }}
+                >
+                  Bỏ chương trống
+                </button>
+              )}
+          </div>
+          <label>
+            Tiêu đề chương {selected + 1}
+            <input
+              required
+              maxLength={120}
+              value={chapter.title}
+              onChange={(e) => changeChapter({ title: e.target.value })}
+            />
+          </label>
+          <label>
+            Nội dung tiếng Việt
+            <textarea
+              className="body-copy"
+              required
+              rows={14}
+              maxLength={262144}
+              placeholder="Chỉ nhập bản dịch tiếng Việt"
+              value={chapter.text}
+              onChange={(e) => changeChapter({ text: e.target.value })}
+            />
+          </label>
+          <small>
+            Thay đổi chưa lưu chỉ có trong tab này. Tổng dung lượng bao gồm tất
+            cả các chương.
+          </small>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={rights}
+              onChange={(e) => confirm(e.target.checked)}
+              required
+            />
+            Tôi có quyền đăng nội dung này và chỉ gửi bản tiếng Việt.
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={data.visible}
+              onChange={(e) => update({ visible: e.target.checked })}
+            />
+            Công khai để mọi người đọc
+          </label>
+          <p>
+            {data.visible
+              ? "Người đọc không cần tài khoản."
+              : "Chỉ bạn xem được truyện trong mục Truyện của tôi."}
+          </p>
+          {error && <p role="alert">{error}</p>}
+          <button
+            className="control"
+            type="submit"
+            disabled={busy || !rights || bytes > 262144}
+          >
+            {busy
+              ? "Đang xác minh bản lưu…"
+              : data.visible
+                ? id
+                  ? "Cập nhật công khai"
+                  : "Đăng công khai"
+                : "Lưu và ẩn truyện"}
+          </button>
+        </fieldset>
+      </form>
+    </section>
+  );
+}

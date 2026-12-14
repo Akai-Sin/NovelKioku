@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const routes: unknown = JSON.parse(readFileSync(".next/server/app-paths-manifest.json","utf8"));
 assert.ok(routes && typeof routes === "object");
 assert.deepEqual(Object.keys(routes).sort(), [
-  "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
+  "/(catalog)/catalog/page", "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
   "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
   "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/_global-error/page",
   "/_not-found/page", "/api/account/route", "/api/health/route", "/preview/page",
@@ -74,7 +74,7 @@ try {
   assert.equal(home.status, 200);
   assert.match(home.headers.get("content-type") ?? "", /text\/html/);
   const landing = await home.text();
-  assert.match(landing, /Truyện mới thêm/);
+  assert.match(landing, /Truyện mẫu/);
   assert.match(landing, /Chương mới cập nhật/);
   assert.doesNotMatch(landing, /DEVELOPMENT PREVIEW|studio-demo-state|development-progress/);
   const preview = await fetch(origin + "/preview", { signal: AbortSignal.timeout(5000), redirect: "manual" });
