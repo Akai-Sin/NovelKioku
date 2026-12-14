@@ -104,4 +104,4 @@ Ubuntu #140 sample (n=1, milliseconds). Snapshot age at loss 1718, latest edit a
 
 Inventory in the order above was 3 novels, 5 volumes, 8 chapters, 18 reservations, 14 commits, 3 progress rows, 3 bookmarks and 10 draft attempts. Metadata 22870 bytes, table storage 253952 bytes and indexes 376832 bytes. Verified 25 encrypted objects and 2 expected absences. Five staging attempts together used 54 PUT and 55 GET attempts, 5596 offered bytes and 5305 received bytes including one transport retry. The clean attempt accounted for 25 PUTs and 27 GETs with 2605 bytes each way. Retention reduced 92637 bytes to 61758 (61758 projected byte-days over one day), 31 reads, 13 verification attempts, 21 refusals, 268 ms, 394154 µs CPU, no provider calls. Portable interchange passed separately.
 
-All five steps accepted for isolated development. See PROJECT_STATUS.md for the final source preview regression. Stop before Phase 11.
+All five steps accepted for isolated development. See PROJECT_STATUS.md for the final source preview regression. See the [Phase 11 regression](phase-11-acceptance.md) for subsequent recovery evidence.

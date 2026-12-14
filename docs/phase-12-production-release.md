@@ -1,6 +1,6 @@
 # Phase 12 — Production & Release
 
-Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. Finish Phase 11.7 and obtain the separate Phase 12 execution direction before implementation.
+Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. Require verified Phase 11.7 closure and obtain the separate Phase 12 execution direction before implementation.
 
 ## 12.1 — Final UI/UX Polish
 
@@ -32,4 +32,4 @@ Follow the CLI handoff policy for hands-on browser/design verification. This is 
 
 After Final UI/UX Polish, enforce all existing security, recoverability, private delivery, key/checkpoint custody, operational cutover/rollback, quota/cost, portability, licensing/source notices and release verification gates in ROADMAP.md and the readiness and security audit documents. Independently review hosted and physical-device limitations. Keep the zero-recurring-cloud-cost target and R2 telemetry policy. Production and deployment each require explicit owner authorization; do not import real content before the security and recovery gates pass. Define the remaining Phase 12 checkpoint breakdown on opening the phase without changing its weight.
 
-Current execution remains stopped before 11.7 until separately authorized. This document adds a future mandatory milestone only.
+Stop before 12.1 until separately authorized. This document adds a future mandatory milestone only.

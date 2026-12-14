@@ -253,7 +253,7 @@ The existing isolated Ubuntu restore passes NK_RETENTION_DRILL=synthetic-only, v
 
 Run the standard suite and existing isolated Ubuntu Supabase job. Require RECEIVED_FAULTS_REJECTED_OK, quarantine and rollback, independent clean restore, exact history and resumed revision, RETENTION_DRILL_OK, ISOLATED_RECOVERY_SAMPLE_OK, PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK and PHASE_10_INTEGRATION_OK. Verify the CI exit status. A missing or unordered monotonic sample fails the run. Both OS suites test invalid timestamps and component accounting with deterministic inputs. Use the [measurement boundaries](docs/phase-10-backup-disaster-recovery.md) when reporting results. The synthetic edit runs only on the disposable source after the checkpoint has been verified.
 
-The Phase 10 source preview regression checks all ten rendered rows, 5/5 for Backup & Disaster Recovery and 90% weighted progress in HTTP and browser smoke checks. See PROJECT_STATUS.md for CI results.
+The historical Phase 10 source preview regression checked all ten rendered rows, 5/5 for Backup & Disaster Recovery and 90% weighted progress in HTTP and browser smoke checks. See PROJECT_STATUS.md for CI results.
 
 ## Phase 11.1
 
@@ -279,6 +279,10 @@ Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP
 
 Run the complete matrix above. Check mixed missing and blocked meters in both orders in tests/quota.test.ts, trusted cache scope in tests/security.test.ts and HTTP iterator cleanup and byte-wise input in the browser smoke suite. Review pnpm licenses list on both platforms and pnpm licenses list --prod --json locally. Avoid publishing absolute inventory paths. Compare with the [audit](docs/phase-11-security-audit.md) and record platform differences. Require the isolated Ubuntu database and recovery job.
 
+
+## Phase 11.7
+
+Require [matched evidence](docs/phase-11-acceptance.md) for every checkpoint and the existing full Ubuntu integration gate. The built preview must show exactly eleven ordered rows through Performance, Testing & Audit at 7/7 with 11/12 and 97% weighted. Verify visible text, accessible layout at narrow widths, source link, CSP and private route exclusions. Preserve all earlier assertions.
 
 ## Phase 12.1 — Final UI/UX Polish (planned)
 

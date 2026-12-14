@@ -87,8 +87,9 @@ try {
   assert.match(html, /Đã nghiệm thu · 7\/7/);
   assert.match(html, /Phase 10 · Backup &amp; Disaster Recovery/);
   assert.match(html, /Đã nghiệm thu · 5\/5/);
+  assert.match(html, /Phase 11 · Performance, Testing &amp; Audit/);
   assert.doesNotMatch(html, /Đang thực hiện ·/);
-  assert.match(html, /Đã nghiệm thu 10\/12 giai đoạn · 90% theo trọng số lộ trình/);
+  assert.match(html, /Đã nghiệm thu 11\/12 giai đoạn · 97% theo trọng số lộ trình/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);

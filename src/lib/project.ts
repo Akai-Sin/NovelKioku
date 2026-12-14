@@ -21,7 +21,8 @@ export const developmentProgress = {
   studio: { phase: "08", name: "Translation Studio", verified: 8, total: 8 },
   search: { phase: "09", name: "Search, Sync & Offline", verified: 7, total: 7 },
   recovery: { phase: "10", name: "Backup & Disaster Recovery", verified: 5, total: 5 },
-  weightedPercent: 90,
+  audit: { phase: "11", name: "Performance, Testing & Audit", verified: 7, total: 7 },
+  weightedPercent: 97,
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 
