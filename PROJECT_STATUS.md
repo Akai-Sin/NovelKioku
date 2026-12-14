@@ -1836,3 +1836,7 @@ Changed Vercel Authentication to Standard as authorized. Anonymous requests to [
 ### Member publication implementation — 2026-12-15 ICT
 
 Owner authorized author-only management, anonymous reading of published works and a manual free-tier rollout after CI, isolation and recovery checks. See [publication guide](docs/member-publication.md). Windows local checks passed with 172 tests, typecheck, lint, storage benchmarks, audit, production build, browser smoke and Chrome review including a mobile two-chapter conflict. Ubuntu isolated tests and hosted verification pending. Phase 12.2 remains in progress at 98% overall.
+
+### CI #156 — 2026-12-15 ICT
+
+[Run #156](https://github.com/Akai-Sin/NovelKioku/actions/runs/49346428524) on cc35e24d0016b045744793539d12f74382eea441 passed Windows including build and smoke, skipping the three Linux-only DB steps. Ubuntu passed application tests, benchmark, audit and PostgreSQL, then failed isolated Supabase after both installer passes. The valid editor request was rejected before the simulated lost acknowledgement because the expected sorted field list was out of order. Ubuntu skipped Windows setup and downstream cache, build and smoke. No rollout. Replaced positional matching with exact own-field checks and added a regression. Local tests now pass 173/173.

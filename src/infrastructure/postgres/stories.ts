@@ -1,7 +1,13 @@
 import "server-only";
 import { accounts, type AccountConfig } from "./accounts.ts";
 import { digest, keyring, overhead, type Scope } from "./envelope.ts";
-import { story, storyId, record, listings } from "../../lib/story.ts";
+import {
+  publicationFields,
+  story,
+  storyId,
+  record,
+  listings,
+} from "../../lib/story.ts";
 import { isRevisionId } from "../../shared/revision-values.ts";
 
 export interface Objects {
@@ -151,8 +157,7 @@ export function storyService(
     const { request, base, book } = data;
     const parsed = story(data.content);
     if (
-      Object.keys(data).sort().join() !==
-        "action,account,base,book,content,request,rights" ||
+      !publicationFields(data) ||
       data.rights !== true ||
       !isRevisionId(request) ||
       !parsed ||

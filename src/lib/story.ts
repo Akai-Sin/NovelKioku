@@ -91,3 +91,20 @@ export function edition(value: unknown): Edition | undefined {
   const parsed = story(rest);
   return parsed ? { ...parsed, id, version } : undefined;
 }
+
+export function publicationFields(data: Record<string, unknown>) {
+  const required = [
+    "action",
+    "account",
+    "base",
+    "book",
+    "content",
+    "request",
+    "rights",
+  ];
+  return (
+    data.action === "publish" &&
+    Object.keys(data).length === required.length &&
+    required.every((key) => Object.hasOwn(data, key))
+  );
+}

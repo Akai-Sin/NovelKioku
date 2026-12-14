@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { story, storyId, listings } from "../src/lib/story.ts";
+import {
+  publicationFields,
+  story,
+  storyId,
+  listings,
+} from "../src/lib/story.ts";
 import { boundaryRule } from "./support/architecture-boundaries.ts";
 
 test("publication validates the complete UTF-8 document without altering Vietnamese text", () => {
@@ -47,4 +52,23 @@ test("member story UI cannot import storage or verification internals", () => {
       undefined,
     );
   }
+});
+
+test("publication accepts the editor fields in any order and rejects extra owner fields", () => {
+  const fields = {
+    action: "publish",
+    account: "reader_one",
+    request: "example",
+    base: null,
+    book: null,
+    content: {},
+    rights: true,
+  };
+  assert.ok(publicationFields(fields));
+  assert.ok(
+    publicationFields(Object.fromEntries(Object.entries(fields).reverse())),
+  );
+  assert.ok(!publicationFields({ ...fields, owner: "other" }));
+  assert.ok(!publicationFields({ ...fields, action: "edit" }));
+  assert.ok(!publicationFields({ action: "publish" }));
 });
