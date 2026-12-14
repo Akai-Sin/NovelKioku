@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. The synthetic catalog awaits verification and visual acceptance. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. The synthetic catalog passed CI #153 and awaits owner visual acceptance. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -1795,3 +1795,11 @@ The owner selected the [approved Midnight Memory direction](docs/phase-12-design
 Implemented the approved [design direction](docs/phase-12-design-direction.md) in the App Router. Home and library use six fixed sample titles with local artwork and Vietnamese title search. Details, reading and first-chapter Studio have separate numeric sample URLs. Reading preferences follow chapter links. Studio warns on unsaved navigation. The previous scenarios and progress panel moved to /preview. Login is informational and import is disabled. No private binding, signed-in progress, credential flow, persistence, deployment or production change.
 
 Local Windows Node 24.24.0 and pnpm 11.25.0 passed lint, strict typecheck, 168/168 tests, storage benchmarks, low-threshold audit, production build, smoke and long-content browser checks. Chrome 159 exercised 320/390/768/1440 px, keyboard navigation, title search, history, chapter preferences and draft preservation. Mobile chapter arrows now align with the title. Raw local build assets totaled 633,082 JS bytes and 33,487 CSS bytes across routes. See [testing](TESTING.md) for review coverage. CI uses the pinned pnpm 11.29.0 and frozen install. Await CI and owner review, including visual acceptance of the rendered implementation. Physical device and manual screen reader checks remain open. Stay at 97%, Phase 12 at 0/3. Stop before 12.2.
+
+### Phase 12.1 — Catalog verification (2026-12-14 ICT)
+
+[CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799) verified 51f6207dea8c979d9c3f6f00f9f293b812396301. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799/job/151791241181) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799/job/151791240519) passed frozen install, lint, typecheck, 168/168 tests each, storage benchmarks, audit, build, HTTP smoke, catalog navigation and draft retention, existing isolated security and long-content checks. No failures. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase migration history, replay, access, verified owner and private types. Only the Windows environment check was skipped on Ubuntu. Windows skipped the three Ubuntu-only database steps.
+
+Across the two platforms the isolated shelf and Studio workloads produced 240/240 FCP samples with zero long tasks. Warm /preview load p95 was 82.002 ms on Ubuntu and 97.456 ms on Windows, below the 200 ms review trigger. The earlier #151 workspace measured 75.898 and 86.444 ms at root. Neither result measures the new home page. Raw build JS totaled 633,146 / 633,082 bytes respectively. CSS grew from 25,287 to 33,487 bytes across routes. Monitor this separately from network transfer.
+
+Chrome 159 on Windows captured 58 synthetic views including 21 revised catalog screenshots across 1440, 768 and 390 px. Review the seven new pages with the owner before closing 12.1. Physical devices and manual screen reader verification remain open. No hosted change. Progress remains 11/12 phases, 97% overall and Phase 12 at 0/3.
