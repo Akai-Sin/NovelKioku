@@ -61,3 +61,43 @@ Six restricted function calls use SET LOCAL ROLE and owner context. Verify peer 
 Each of seven probes runs 3 warmups and 30 measured EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) statements per scale. Report server planning and execution p50/p95, root rows/loops, operator names and inclusive root hits, reads and temporary blocks summed over measured executions. Scalar functions return a single Result row. Their internal plans are opaque. Inspect the separately asserted payloads for page sizes. Avoid summing child buffers twice. No raw plans, queries or parameter values in logs.
 
 Record container cgroup v2 CPU delta and current memory before and after the whole batch including seeding, statistics, psql and background activity. Node peak RSS covers the harness. These are not per-query resource readings. Five-second statement and two-second lock timeouts, 90-second client deadline, 8 MiB output limit and 110-second outer timeout bound execution. Verify empty counts before and after rollback, a separate deliberate statement timeout and a final clean connection. Rollback restores logical contents but may leave allocated pages in the disposable database. No new indexes, policies or schema changes. See PROJECT_STATUS.md for measured results.
+
+### 11.2 measured status — 2026-12-14 ICT
+
+[CI #143](https://github.com/Akai-Sin/NovelKioku/actions/runs/49244981393) verified 11.2 on 4638d69, Ubuntu x64 Node 24.22.3 and PostgreSQL 17.12. All sizes in bytes. Last column gives marginal allocation per added chapter.
+
+| Owners | Chapters | Commits | Logical | Tables | Indexes | Total | Per chapter | Per commit | Per row | Marginal |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 64 | 80 | 44239 | 188416 | 311296 | 499712 | 7808 | 6246 | 1711 |  |
+| 8 | 352 | 320 | 188070 | 417792 | 540672 | 958464 | 2723 | 2995 | 758 | 1593 |
+| 32 | 1504 | 1280 | 763662 | 1048576 | 1269760 | 2318336 | 1541 | 1811 | 450 | 1180 |
+
+Planning and execution p50/p95 in ms. All roots returned one row in one loop. Hits and reads are shared blocks. Temp combines blocks read and written. Three warmups and 30 measured executions per row, 693 EXPLAIN calls including warmups.
+
+| Owners | Probe | Operators | Planning | Execution | Hits | Reads | Temp |
+| ---: | --- | --- | --- | --- | ---: | ---: | ---: |
+| 2 | catalog | Result | 0.007/0.019 | 0.243/0.286 | 90 | 0 | 0 |
+| 2 | common | Result | 0.009/0.019 | 0.877/0.92 | 90 | 0 | 0 |
+| 2 | selective | Result | 0.009/0.012 | 0.833/0.885 | 90 | 0 | 0 |
+| 2 | head | Result | 0.007/0.013 | 0.087/0.142 | 184 | 0 | 0 |
+| 2 | history | Result | 0.006/0.011 | 0.125/0.245 | 507 | 0 | 0 |
+| 2 | progress | Result | 0.015/0.029 | 0.079/0.135 | 214 | 0 | 0 |
+| 2 | direct | Limit/Index Scan | 0.033/0.061 | 0.01/0.027 | 60 | 0 | 0 |
+| 8 | catalog | Result | 0.007/0.021 | 0.295/0.356 | 270 | 0 | 0 |
+| 8 | common | Result | 0.013/0.027 | 1.874/1.955 | 270 | 0 | 0 |
+| 8 | selective | Result | 0.011/0.023 | 1.784/1.849 | 270 | 0 | 0 |
+| 8 | head | Result | 0.005/0.007 | 0.068/0.086 | 270 | 0 | 0 |
+| 8 | history | Result | 0.006/0.019 | 0.111/0.141 | 660 | 0 | 0 |
+| 8 | progress | Result | 0.014/0.022 | 0.071/0.092 | 360 | 0 | 0 |
+| 8 | direct | Limit/Index Scan | 0.036/0.054 | 0.011/0.014 | 90 | 0 | 0 |
+| 32 | catalog | Result | 0.006/0.009 | 0.239/0.256 | 150 | 0 | 0 |
+| 32 | common | Result | 0.014/0.023 | 5.264/5.459 | 660 | 0 | 0 |
+| 32 | selective | Result | 0.014/0.027 | 5.071/5.254 | 660 | 0 | 0 |
+| 32 | head | Result | 0.006/0.008 | 0.086/0.104 | 270 | 0 | 0 |
+| 32 | history | Result | 0.006/0.018 | 0.117/0.141 | 660 | 0 | 0 |
+| 32 | progress | Result | 0.016/0.029 | 0.128/0.165 | 660 | 0 | 0 |
+| 32 | direct | Limit/Index Scan | 0.04/0.068 | 0.012/0.021 | 90 | 0 | 0 |
+
+Container CPU was 965428 µs. Memory went from 130785280 to 152784896 bytes. Harness peak RSS was 86136 KiB. The batch passed peer denial, ordering, cursor, access, timeout and rollback assertions. Portable import then passed on the clean logical target.
+
+Common and selective searches grew together as the scoped title count went from 32 to 512. Both touched 660 shared blocks over the largest series. The function normalizes the bounded candidate set before ranking and limiting matches. Selectivity alone therefore offers little relief in this sample. The single-row 11.1 threshold applies to the direct lookup, which stayed below 0.03 ms execution p95 and used an index at every scale. No measured temporary I/O or shared reads occurred after warmup. Cold-cache behavior remains unknown. Existing indexes occupied about 55% of the largest footprint. Adding an index would also raise write and storage costs. This trial does not establish a benefit or justify changing search semantics. The falling allocation ratios reflect fixed overhead and the changing chapter mix. Do not extrapolate them to hosted capacity.
