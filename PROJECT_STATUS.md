@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (4/7 verified, 57.1%). Hosted readiness remains open.
+- Last accepted software phase: 08 — Translation Studio (8/8 verified, 100% of Phase 08, isolated development). Phase 09 Search, Sync & Offline is in progress (5/7 verified, 71.4%). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 8/12 at development scope
-- Verified overall milestone progress: 82% by roadmap weight at development scope
+- Verified overall milestone progress: 83% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1400,3 +1400,29 @@ Phase 09 now has 4/7 verified (57.1%), eight complete phases and 82% weighted ov
 ## Phase 09.5 search presentation pending admitted browser evidence — 2026-12-14 ICT
 
 Starting from 32df05f, the source demo now reflects accepted 09.4 (4/7, 82% overall). Optional private shelf bindings expose explicit title search and current-edition find. No schema, public route, hosted write, deployment or offline feature. Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 156/156 tests with zero failures, cancellations or skips, storage benchmark, low audit with no known vulnerabilities reported, build and smoke. Chrome passed SHELF_SEARCH_BROWSER_OK with 8 synthetic title submissions, 2 finds and 2 opens. The optional test module measured 8,993 transpiled bytes. Await Ubuntu PostgreSQL, Supabase and admitted browser measurements. Hold overall progress at 82%.
+
+## Phase 09.5 accepted for isolated search UI and refresh — 2026-12-14 ICT
+
+[CI 49181939518](https://github.com/Akai-Sin/NovelKioku/actions/runs/49181939518) on [9cae800](https://github.com/Akai-Sin/NovelKioku/commit/9cae800c086b7bca7056e3332b29bfbe0a6ba881) passed Windows 151296671026 and Ubuntu 151296671339. Each passed frozen install, lint, strict typecheck, 156/156 tests with zero failures, cancellations or skips, storage benchmark, low audit with no known vulnerabilities reported, build, public chunk isolation and browser smoke. Only planned platform exclusions applied. Windows skipped PostgreSQL and Supabase selection and integration. Ubuntu skipped Windows environment verification.
+
+Both runners passed SHELF_SEARCH_BROWSER_OK. The isolated Chrome harness exercised explicit submission, keyboard and focus, late responses and refresh, invalid and unavailable states, timeout, inert hostile titles, 320/768/1440 widths, 200% text, forced colors, reduced motion, revision change and teardown. Session tests exercised cursor reuse denial, out-of-order results, overlapping original spans and stale tokens even after reopening identical text. [Search design and limits](docs/phase-09-search-sync-offline.md) describe the 4,096-candidate refusal, server-held scope, 20-hit cap and first-page refresh.
+
+### Admitted browser evidence
+
+Each metadata scenario made five Auth checks and five search SQL function calls for five requests with zero object access and zero outstanding requests. Raw responses totaled 2,156 bytes per scenario, maximum 620 bytes. The result panel had 19 descendants. Timings below cover the first four explicit actions, in order of initial novel, scoped volume, continuation and restart. The fifth verified the chapter scope. Ordinary library listing calls are independent.
+
+| Scenario | Elapsed per action (ms) | Process CPU (µs) | Peak RSS (KiB) |
+| --- | --- | ---: | ---: |
+| Clean restored | 61, 42, 35, 40 | 310810 | 289836 |
+| Portable fresh identity | 101, 42, 37, 41 | 299689 | 271784 |
+
+Open-chapter find and selection added zero Auth, SQL, object, progress or bookmark calls. The panel had 13 descendants. Chrome verified the original text node, folded match, decomposed span, explicit truncation and stale-token rejection after publication. Timing includes automation. CPU covers the two-query scenario in the harness process and RSS is its process high-water mark.
+
+| Body | First result (ms) | First jump (ms) | CPU (µs) | Peak RSS (KiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Restored 45 bytes | 27 | 15 | 36151 | 297480 |
+| Separate 2 MiB | 416 | 98 | 701555 | 329296 |
+
+Ubuntu matched PostgreSQL 17.12, passed both schema runs, twelve migration hashes, Supabase history, replay, rollback, generated types and restricted access. Clean v4 recovery restored 25 objects in 8,149 ms with 25 PUTs, 27 GETs and 2,603 bytes each way. Catalog, Reader, history, Studio, publication, draft, locator and portable regressions passed. No hosted activation or deployment. These are individual synthetic runner observations. Large synchronous searches still cost CPU. No per-keystroke scan or independent freshness guarantee. Manual assistive technology, physical devices and production remain unverified.
+
+Accept Phase 09 at 5/7 (71.4%), eight completed phases and 83% weighted overall. The public source demo remains at the requested 09.4 snapshot (4/7, 82%). Stop before 09.6 Sync & Offline Evaluation and await a separate handoff.
