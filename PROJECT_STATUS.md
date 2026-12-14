@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.2 accepted in isolated scope (2/5, 40%). Phase 10.3 implementation awaits isolated CI. Hosted readiness remains open.
+- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.3 accepted in isolated scope (3/5, 60%). Phase 10.4 has not started. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 9/12 at development scope
-- Verified overall milestone progress: 87% by roadmap weight at development scope
+- Verified overall milestone progress: 88% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1533,3 +1533,23 @@ Accept Phase 10.2 at 2/5 (40%), nine completed phases and 87% weighted developme
 Started at c1ffb79 after verified CI #137. Added explicit disposable modes, single-flight control, SQL writer locks, loopback upload fencing, preflight reservations, measured stages and quarantine tests. [Run contract and limits](docs/phase-10-backup-disaster-recovery.md) preserve the independent authority, migration ledger and bounded archive.
 
 Windows Node 24.24.0 and pnpm 11.29.0 passed frozen install, lint, strict typecheck, 156/156 tests including expanded recovery controls, storage benchmark, low audit with no known vulnerabilities, build and HTTP/Chrome smoke. Local 2 MiB envelope seal/open medians 7.242/4.112 ms. A synthetic 503 stopped after three GET attempts. Lost response after a 96-byte write produced two PUT attempts and quarantine. Keep 2/5 and 87% until Ubuntu verifies the held transaction, independent staging and rollback and both jobs pass. No activation, schedule or hosted changes.
+
+## Phase 10.3 verified — Controlled Backup/Restore Orchestration and Budget · 2026-12-14 ICT
+
+[CI #138 / 49224895855](https://github.com/Akai-Sin/NovelKioku/actions/runs/49224895855) passed on [6cd1ab0](https://github.com/Akai-Sin/NovelKioku/commit/6cd1ab0733ea90675d16464ec911bd78a9a6321e). [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49224895855/job/151434835830) 5m55s and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49224895855/job/151434836184) 1m50s passed frozen install, lint, strict typecheck, 156/156 tests each (zero failed, cancelled or skipped), storage benchmark, low audit with no known vulnerabilities, build, HTTP and Chrome smoke. Windows omitted the three Linux database steps and Ubuntu omitted Windows environment verification. No failed gates. Ubuntu matched PostgreSQL 17.12, passed both schema cycles, twelve-entry ledger checks, isolated Supabase history/replay, rollback, generated types, access, recovery and fresh portable identity.
+
+The [controlled drill](docs/phase-10-backup-disaster-recovery.md) held SQL table locks across sequential object operations, checked competing administrator exclusion, verified the source projection and inventory repeatedly, reauthenticated the checkpoint and compared database and object contents before and after staging. Existing provider tests also require single-flight, drain, budget, mutation, retry and pre-claim interruption checks with formats v1–v4.
+
+| Synthetic run | Elapsed ms | Node CPU µs | Process peak KiB | GET / PUT attempts | Offered / received bytes | Retained bytes |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Capture including 138 ms verification | 435 | 105995 | 298652 | 27 / 0 | 0 / 2605 | 30878 |
+| Transfer and independent readback | 19 | 31060 | 253060 | 0 / 0 | 0 / 0 | 30878 |
+| Contaminated target rejected | 6 | 7930 | 272424 | 0 / 0 | 0 / 0 | 101 |
+| Lost acknowledgement quarantined | 229 | 45800 | 273192 | 0 / 2 | 202 / 0 | 101 |
+| Denied upload quarantined | 164 | 31381 | 273832 | 1 / 2 | 196 / 101 | 101 |
+| SQL rollback and quarantine | 285 | 113438 | 286760 | 27 / 25 | 2605 / 2605 | 2605 |
+| Clean staging and readback | 341 | 109464 | 301352 | 27 / 25 | 2605 / 2605 | 2605 |
+
+The lost response caused one conditional retry and one precondition failure. No other row retried. Transfer copied the encrypted pair locally, outside SDK traffic. The 30,261-byte manifest and 617-byte packet project to 30,878 byte-days per copy for one day. The wider restore check including failure drills and restricted application verification reached 25 objects in 6,790 ms, with 5,571 ms from clean retry start and peak 311,864 KiB. These observations do not measure hosted cost or a recovery SLA. The supervisor and signed loopback remain synthetic. Cooperative resource limits, privileged interference, cross-provider atomicity, durable custody, activation and operational rollback require separate controls.
+
+Accept Phase 10.3 at 3/5 (60%), nine completed phases, 88% overall. Public source preview remains the Phase 09 snapshot (85%). No production, migration, deployment, billing, workflow or schedule changes. Stop before 10.4 retention, deletion and lost-key drills pending separate handoff. This report changes only PROJECT_STATUS.md.
