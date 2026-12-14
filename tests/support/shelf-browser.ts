@@ -35,6 +35,9 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
   page.setDefaultTimeout(5000);
   let unexpected=0, errors=0, assets=0;
   page.on("pageerror",()=>errors++);
+  page.on("console",message=>{
+    if (message.type()!=="warning" || /ĐÊM%_|Sau Đêm%_|SENSITIVE_MARKER|synthetic-provider-secret/i.test(message.text())) errors++;
+  });
   page.on("websocket",()=>unexpected++);
   const html='<!doctype html><html lang="vi"><meta charset="utf-8"><title>Thư viện</title>'+
     '<link rel="stylesheet" href="/style"><main></main><script type="module" src="/ui"></script></html>';

@@ -37,6 +37,32 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
   const books=session.bookmarks;
   check(act && books);
   try {
+    if (!bucket) {
+      const title=catalog.chapters.find(row=>row.chapter_id===q.chapterId)?.title;
+      check(title);
+      const searchDatabase={...database,password:randomBytes(32).toString("hex")};
+      sql(`BEGIN; CREATE ROLE nk_search_login LOGIN NOINHERIT PASSWORD '${searchDatabase.password}';
+        GRANT nk_search_call TO nk_search_login WITH INHERIT FALSE, SET TRUE; COMMIT;`);
+      const restored=createLibrarySession({auth,admittedOwner,reader,searchDatabase},token,20,
+        {database,encryption,bucket:synthetic});
+      try {
+        check(await restored.load(null));
+        const page=await restored.tools.titles?.("chapter",title,false,null);
+        check(page?.state==="ready" && page.items[0]?.title===title && page.items[0].open &&
+          !restored.usage().chapters?.admissions);
+        const opened=await restored.open(page.items[0].open);
+        check(opened.state==="published" && opened.text===expected);
+        const before=JSON.stringify(restored.usage());
+        const local=await restored.tools.find?.(opened.revision,"dem");
+        check(local?.state==="ready" && local.spans.length===1 && local.spans[0]?.start===1 &&
+          local.spans[0].end===4 && before===JSON.stringify(restored.usage()));
+        check(restored.usage().chapters?.objects.getAttempts===1);
+        console.log("SEARCH_RESTORED_SELECTION_OK",before);
+      } finally {
+        await restored.close();
+        sql("DROP ROLE nk_search_login");
+      }
+    }
     await shelfPage(browser,session.load,async page=>{
       const button=(name:string)=>page.getByRole("button",{name,exact:true});
       const more=button("Trang sau");

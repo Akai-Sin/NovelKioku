@@ -1,3 +1,4 @@
+import {acceptSearch} from "./accept-search.ts";
 import {withReader} from "./verify-reader.ts";
 import assert from "node:assert/strict";
 import {randomBytes,randomUUID} from "node:crypto";
@@ -71,7 +72,7 @@ async function editSelected(session:Session,usage:()=>string) {
 }
 async function access(sql:Sql,settings:Settings,run:(s:{
   catalog:ReturnType<typeof createCatalogServer>;history:ReturnType<typeof createStudioHistory>;
-})=>Promise<void>) {
+},reader:ReturnType<typeof login>)=>Promise<void>) {
   const reader=login(),database=login();
   sql(`BEGIN;
     CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
@@ -81,7 +82,7 @@ async function access(sql:Sql,settings:Settings,run:(s:{
     COMMIT;`);
   const catalog=createCatalogServer({...settings,reader});
   const history=createStudioHistory({...settings,database,bucket:synthetic});
-  try { await run({catalog,history}); }
+  try { await run({catalog,history},reader); }
   finally {
     await Promise.all([catalog.close(),history.close()]);
     sql("DROP ROLE nk_reader,nk_history_login;");
@@ -266,7 +267,7 @@ export async function restoredPublications(settings:Settings,token:string,data:C
 
 export async function stressPublication(settings:Settings,token:string,drafts:Drafts,publisher:Writer,
   bucket:Bucket,q:{novelId:string;volumeId:string;chapterId:string;draftId:string},large:string,peerToken:string) {
-  await access(interchange,settings,async providers=>{
+  await access(interchange,settings,async (providers,reader)=>{
     const services={...providers,drafts,publisher};
     const max=await openEditorSession(services,token,{...q,requestId:null});
     check(max.view.text===large);
@@ -302,7 +303,7 @@ export async function stressPublication(settings:Settings,token:string,drafts:Dr
 
     const extra={...q,chapterId:randomUUID(),draftId:randomUUID(),requestId:null};
     interchange(`INSERT INTO novelkioku_private.chapters(owner_id,novel_id,volume_id,chapter_id,position,title)
-      VALUES ('${settings.admittedOwner}','${q.novelId}','${q.volumeId}','${extra.chapterId}',14,'Chương thử');`);
+      VALUES ('${settings.admittedOwner}','${q.novelId}','${q.volumeId}','${extra.chapterId}',14,'ĐÊM%_');`);
     const open=()=>openEditorSession(services,token,extra);
     const initial=await open();
     check(!initial.view.published);
@@ -320,28 +321,33 @@ export async function stressPublication(settings:Settings,token:string,drafts:Dr
     second.close();
     const browser=await chromium.launch({channel:"chrome"});
     try {
-      const session=await openEditorSession(services,token,blank);
-      let lost=true;
-      await editorPage(browser,session.view,async (...args)=>{
-        const result=await session.action(...args);
-        if (result.state==="published" && lost) {lost=false;throw new Error("LOST");}
-        return result;
-      },async page=>{
-        await page.getByRole("button",{name:"Xuất bản bản nháp"}).click();
-        await page.getByText("Xác nhận xuất bản",{exact:true}).click();
-        await page.getByText("Đối soát xuất bản",{exact:true}).click();
-        await page.getByText(/Đã xuất bản phiên bản 2/).waitFor();
+      await withReader(interchange,settings,token,async(_,database)=>{
+        await acceptSearch(browser,settings,reader,database,token,peerToken,extra,body,async()=>{
+          const session=await openEditorSession(services,peerToken,blank);
+          let lost=true;
+          await editorPage(browser,session.view,async (...args)=>{
+            const result=await session.action(...args);
+            if (result.state==="published" && lost) {lost=false;throw new Error("LOST");}
+            return result;
+          },async page=>{
+            await page.getByRole("button",{name:"Xuất bản bản nháp"}).click();
+            await page.getByText("Xác nhận xuất bản",{exact:true}).click();
+            await page.getByText("Đối soát xuất bản",{exact:true}).click();
+            await page.getByText(/Đã xuất bản phiên bản 2/).waitFor();
+          });
+          session.close();
+        },async()=>{
+          const restore=await openEditorSession(services,peerToken,{...extra,draftId:randomUUID()});
+          check(restore.view.text==="");
+          await editorPage(browser,restore.view,restore.action,async page=>{
+            await page.locator("summary").click();
+            await page.getByRole("button",{name:/Khôi phục thành bản mới/}).click();
+            await page.getByText("Xác nhận xuất bản",{exact:true}).click();
+            await page.getByText(/Đã xuất bản phiên bản 3/).waitFor();
+          });
+          restore.close();
+        });
       });
-      session.close();
-      const restore=await openEditorSession(services,peerToken,{...extra,draftId:randomUUID()});
-      check(restore.view.text==="");
-      await editorPage(browser,restore.view,restore.action,async page=>{
-        await page.locator("summary").click();
-        await page.getByRole("button",{name:/Khôi phục thành bản mới/}).click();
-        await page.getByText("Xác nhận xuất bản",{exact:true}).click();
-        await page.getByText(/Đã xuất bản phiên bản 3/).waitFor();
-      });
-      restore.close();
     } finally { await browser.close(); }
     check(await publisher.read(token,extra.chapterId)===body);
     const restore=await openEditorSession({...services,publisher:{async publish(...args) {
