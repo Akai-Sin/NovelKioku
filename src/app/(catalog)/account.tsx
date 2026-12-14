@@ -115,7 +115,7 @@ export function AccountLink({ current }: { current: boolean }) {
   const member = useMember();
   return (
     <Destination href="/login" className="btn" current={current}>
-      {typeof member === "object" ? "Quản trị" : "Đăng nhập"}
+      {typeof member === "object" ? "Akai Sin" : "Đăng nhập"}
     </Destination>
   );
 }

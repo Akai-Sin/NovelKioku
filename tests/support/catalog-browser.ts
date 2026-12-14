@@ -81,6 +81,8 @@ export async function catalog(browser: Browser, origin: string) {
   await login();
   await page.getByRole("alert").waitFor();
   assert.equal(page.url(), origin + "/login");
+  const accountLink = page.locator('header a[href="/login"]');
+  assert.equal(await accountLink.innerText(), "Đăng nhập");
   const list = page.waitForRequest(
     (r) => r.postData() === JSON.stringify({ action: "list" }),
   );
@@ -92,12 +94,14 @@ export async function catalog(browser: Browser, origin: string) {
     await check("/library");
     await page.locator("main a[href='/import-novel']").waitFor();
     await Promise.all([list, mine]);
+    assert.equal(await accountLink.innerText(), "Akai Sin");
     assert.equal(documents, 1);
     assert.equal(await page.locator("input[name=password]").count(), 0);
   } finally {
     release();
   }
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
+  assert.equal(await accountLink.innerText(), "Akai Sin");
   assert.deepEqual(pending, new Set(["list", "mine"]));
   await page.unroute(origin + "/api/account");
   console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
