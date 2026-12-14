@@ -151,3 +151,7 @@ Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). 
 ## Phase 09 closure — 2026-12-14 ICT
 
 [CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. [Accepted scope](docs/phase-09-search-sync-offline.md) covers scoped metadata search, bounded find within a verified chapter, manual online refresh and the offline policy evaluation. Durable offline storage and background sync remain deferred. Stop before Phase 10 pending owner direction.
+
+## Phase 10 opening — 2026-12-14 ICT
+
+Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). Owner requested continuation. Open [Phase 10 Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) at 0/5 with five proposed equal checkpoints within its existing 5% weight. Harden the already verified independent encrypted archive, generation custody, bounded orchestration, retention/lost-key and restore drills; measure RPO/RTO without inventing production guarantees. Design review and normal CI pending. No change to release scope, manual deployment policy or separate hosted readiness and key custody gates.
