@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #160](https://github.com/Akai-Sin/NovelKioku/actions/runs/49366637560) verified [02bd988](https://github.com/Akai-Sin/NovelKioku/commit/02bd988115924e21719121fa406906204fbdc2b6), live on [novelkioku.com](https://novelkioku.com) in Singapore. Windows and Ubuntu passed 173 tests each. |
+| Deployment | [CI #161](https://github.com/Akai-Sin/NovelKioku/actions/runs/49370324272) verified [c980d70](https://github.com/Akai-Sin/NovelKioku/commit/c980d702ebcaa8299bc949bea8942de0d4898255), live on [novelkioku.com](https://novelkioku.com) in Singapore. Windows and Ubuntu passed 173 tests each. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1873,3 +1873,9 @@ Manual deployment verified the exact SHA and sin1 as the only function region on
 ### Signed-in header label — 2026-12-15 ICT
 
 [CI #160](https://github.com/Akai-Sin/NovelKioku/actions/runs/49366637560) passed on 02bd988115924e21719121fa406906204fbdc2b6. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49366637560/job/151928005503) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49366637560/job/151928006096) passed 173 tests each, types, lint, benchmark, audit, build and HTTP/browser checks. No failures. Windows skipped the three Ubuntu database steps. Ubuntu skipped Windows setup and verified PostgreSQL and isolated Supabase access. Manual deployment matched the tested SHA. Chrome on the live domain with simulated account responses confirmed “Đăng nhập” for guests and “Akai Sin” after login at 1440, 390 and 320 px. No credential or permission changes. Phase 12.2 remains in progress at 98% overall.
+
+### Stable account label on reload — 2026-12-15 ICT
+
+[CI #161](https://github.com/Akai-Sin/NovelKioku/actions/runs/49370324272) passed on c980d702ebcaa8299bc949bea8942de0d4898255. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49370324272/job/151941068701) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49370324272/job/151941068199) passed 173 tests each, lint, types, audit, storage benchmarks, build and HTTP/browser smoke including ACCOUNT_RELOAD_LABEL_OK. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL and isolated Supabase verification.
+
+The manual deployment matched the tested SHA. Chrome on the custom domain used a synthetic cookie and simulated account responses delayed by 800 ms. Across two reloads at 1376 px and one each at 390 and 320 px, the header retained the same signed-in text and bounding box. Management controls stayed unavailable pending verification. A simulated 401 restored the guest label. No real session was used in this browser check. See [account access](docs/account-access.md). Phase 12.2 remains in progress at 98% overall.
