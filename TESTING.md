@@ -304,3 +304,7 @@ The Ubuntu isolated stack replays the member installer twice after archive tests
 ## Login latency
 
 The catalog browser smoke test rejects the first simulated login, accepts the second and holds both private requests open. It requires /library and the posting link before releasing either response, with no additional document load. Measure hosted click-to-link time separately from Auth response time.
+
+## Persistent administrator sessions
+
+Replay the renewable session migration twice. Check the extended database deadline and let the isolated 60-second access token expire. Two concurrent readers must receive the same renewed identity, followed by successful private operations and logout denial.

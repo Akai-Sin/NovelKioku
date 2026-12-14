@@ -81,3 +81,7 @@ Only src/app/api/account/route.ts may import the server-only postgres/accounts.t
 ## Member publication boundary
 
 The catalog server pages and the account route use the server-only publication facade. Only this facade additionally imports the R2 client, story service and NKCE keyring. Shared input validation has no provider dependencies. The account route retains the host, origin, custom-header and live session gates. Public reads resolve only visible committed heads. The story database adapter never imports the object provider. The account extension keeps its own CLI migration directory separate from the twelve immutable archive migrations.
+
+## Persistent administrator sessions
+
+The hosted single administrator uses persistent sign-in with rolling cookie and database deadlines. Keep short-lived Auth tokens, server-side rotation, live verification and logout revocation. See [account access](docs/account-access.md). Earlier isolated Phase 04 session limits remain scoped to those fixtures.

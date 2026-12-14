@@ -65,7 +65,7 @@ export default function Login() {
   return (
     <section className="sheet account">
       <h1>Đăng nhập quản trị</h1>
-      <p>Bạn có thể đọc truyện công khai mà không cần đăng nhập.</p>
+      <p>Đăng nhập sẽ được duy trì trên thiết bị này. Hãy đăng xuất khi dùng máy chung.</p>
       <form
         key={title}
         method="post"

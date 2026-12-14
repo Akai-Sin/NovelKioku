@@ -3,13 +3,16 @@ import {
   createHmac,
   createHash,
   randomBytes,
+  randomUUID,
   createCipheriv,
   createDecipheriv,
 } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { storyId } from "../../lib/story.ts";
 import { verifyOwner, type AuthConfig } from "./session.ts";
 import { username, passwordAllowed } from "../../lib/credentials.ts";
 
+class RenewalDenied extends Error {}
 export type AccountConfig = AuthConfig & { secret: string };
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51,6 +54,11 @@ export function accounts(config: AccountConfig) {
     });
     if (!response.ok) {
       await response.body?.cancel();
+      if (
+        path === "/auth/v1/token?grant_type=refresh_token" &&
+        [400, 401, 403].includes(response.status)
+      )
+        throw new RenewalDenied();
       throw new Error("ACCOUNT_UNAVAILABLE");
     }
     if (response.status === 204) return;
@@ -77,25 +85,57 @@ export function accounts(config: AccountConfig) {
     handle: string,
     payload: Record<string, unknown> = {},
   ) {
-    return post("/rest/v1/rpc/nk_account_v1", {
-      proof: mac("rpc", "v1"),
-      op,
-      handle,
-      payload,
-    });
+    const persistent = [
+      "create",
+      "list",
+      "claim",
+      "rotate",
+      "release",
+      "revoke",
+    ].includes(op);
+    return post(
+      persistent ? "/rest/v1/rpc/nk_session_v1" : "/rest/v1/rpc/nk_account_v1",
+      {
+        proof: mac("rpc", "v1"),
+        op,
+        handle,
+        payload,
+      },
+    );
   }
-  function seal(digest: string, name: string, token: string) {
+  function seal(
+    digest: string,
+    name: string,
+    token: string,
+    refresh: string,
+    id: string,
+  ) {
+    // Only called after verifyOwner has checked these exact claims.
+    const payload = token.split(".")[1];
+    if (!payload) throw new Error("ACCOUNT_TOKEN");
+    const claims: unknown = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    );
+    if (!object(claims) || typeof claims.exp !== "number")
+      throw new Error("ACCOUNT_TOKEN");
     const nonce = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", key, nonce);
     cipher.setAAD(Buffer.from(digest));
     return Buffer.concat([
       nonce,
-      cipher.update(JSON.stringify({ name, token })),
+      cipher.update(
+        JSON.stringify({ name, token, refresh, id, exp: claims.exp }),
+      ),
       cipher.final(),
       cipher.getAuthTag(),
     ]).toString("base64url");
   }
-  async function open(handle: string, logout = false) {
+  type Opened = { name: string; token: string; digest: string };
+  async function open(
+    handle: string,
+    logout = false,
+    retry = 0,
+  ): Promise<Opened | undefined> {
     if (!/^[a-f0-9]{64}$/.test(handle)) return;
     const digest = mac("handle", handle);
     const box = await rpc(logout ? "logout" : "open", digest);
@@ -115,8 +155,60 @@ export function accounts(config: AccountConfig) {
       typeof session.name === "string" &&
       allowed(session.name) &&
       typeof session.token === "string"
-    )
-      return { name: session.name, token: session.token, digest };
+    ) {
+      const { name, token, refresh, id, exp } = session;
+      if (
+        logout ||
+        typeof refresh !== "string" ||
+        typeof id !== "string" ||
+        typeof exp !== "number" ||
+        exp > Date.now() / 1000 + 30
+      )
+        return { name, token, digest };
+      // Serialize rotation across tabs and server instances without holding a DB transaction over HTTP.
+      const claim = randomUUID();
+      const lease = await rpc("claim", digest, { id, claim, previous: box });
+      if (lease === "changed" || lease === "busy") {
+        if (retry >= 14) throw new Error("RENEWAL_BUSY");
+        if (lease === "busy") await delay(Math.min(1000, 100 * (retry + 1)));
+        return open(handle, false, retry + 1);
+      }
+      if (lease !== true) return;
+      try {
+        const next = await post("/auth/v1/token?grant_type=refresh_token", {
+          refresh_token: refresh,
+        });
+        if (
+          !object(next) ||
+          typeof next.access_token !== "string" ||
+          typeof next.refresh_token !== "string" ||
+          !next.refresh_token ||
+          !object(next.user) ||
+          next.user.id !== id ||
+          next.user.email !==
+            mac("alias", name).slice(0, 48) + "@accounts.invalid" ||
+          (await verifyOwner(config, next.access_token)) !== id
+        )
+          throw new Error("INVALID_RENEWAL");
+        const rotated = seal(
+          digest,
+          name,
+          next.access_token,
+          next.refresh_token,
+          id,
+        );
+        if ((await rpc("rotate", digest, { id, claim, box: rotated })) !== true)
+          return;
+        return { name, token: next.access_token, digest };
+      } catch (error) {
+        const denied = error instanceof RenewalDenied;
+        await rpc(denied ? "revoke" : "release", digest, { id, claim }).catch(
+          () => undefined,
+        );
+        if (denied) return;
+        throw error;
+      }
+    }
     return undefined;
   }
   async function logout(handle: string) {
@@ -180,6 +272,8 @@ export function accounts(config: AccountConfig) {
       if (
         !object(result) ||
         typeof result.access_token !== "string" ||
+        typeof result.refresh_token !== "string" ||
+        !result.refresh_token ||
         !object(result.user) ||
         result.user.email !== email
       )
@@ -192,7 +286,7 @@ export function accounts(config: AccountConfig) {
       if (
         (await rpc("create", digest, {
           id,
-          box: seal(digest, name, token),
+          box: seal(digest, name, token, result.refresh_token, id),
         })) !== true
       )
         return;

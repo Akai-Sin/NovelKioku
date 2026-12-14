@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
@@ -47,6 +48,23 @@ if (process.argv[2] === "alias") {
   const handle = await service.enter("login", name, password, "isolated");
   assert.ok(handle);
   assert.deepEqual(await service.shelf(handle, "list"), { name, books: [] });
+  // The disposable Auth instance issues 60-second access tokens.
+  const before = await service.identity(handle);
+  assert.ok(before);
+  await delay(62000);
+  const [firstTab, secondTab] = await Promise.all([
+    service.identity(handle),
+    accounts({ origin, apiKey, secret }).identity(handle),
+  ]);
+  assert.ok(
+    firstTab &&
+      secondTab &&
+      firstTab.id === before.id &&
+      firstTab.token !== before.token &&
+      secondTab.token === firstTab.token,
+  );
+  assert.deepEqual(await service.shelf(handle, "list"), { name, books: [] });
+  console.log("PERSISTENT_SESSION_CONCURRENT_REFRESH_OK");
   const copies = new Map<string, Uint8Array>();
   const ring = () => ({ active: 1, keys: [{ id: 1, raw: randomBytes(32) }] });
   const stories = storyService(

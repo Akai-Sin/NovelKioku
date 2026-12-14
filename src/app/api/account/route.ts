@@ -18,7 +18,7 @@ function reply(status: number, body: unknown = {}, handle?: string) {
       httpOnly: true,
       sameSite: "strict",
       path: "/",
-      maxAge: handle ? 900 : 0,
+      maxAge: handle ? 400 * 24 * 60 * 60 : 0,
     });
   return response;
 }
@@ -133,7 +133,9 @@ export async function POST(request: NextRequest) {
         action,
         "book" in data && typeof data.book === "number" ? data.book : undefined,
       );
-      return result ? reply(200, result) : reply(401);
+      return result
+        ? reply(200, result, action === "list" ? handle : undefined)
+        : reply(401);
     }
     return reply(400);
   } catch {

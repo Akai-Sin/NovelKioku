@@ -44,3 +44,7 @@ Never include passwords, tokens, connection strings, private content or other se
 ## Suggested Codex resume instruction
 
 > Read AGENTS.md, HANDOFF.md, ARCHITECTURE.md, TESTING.md, ROADMAP.md and the latest PROJECT_STATUS.md. Check actual main HEAD and CI before making changes. Continue only the authorized current milestone using the canonical rules and acceptance evidence. Run applicable checks, synchronize the repository status, and stop at the next handoff or acceptance boundary. Do not overlap CI or change production resources without approval.
+
+## Persistent administrator sessions
+
+The hosted single administrator uses persistent sign-in with rolling cookie and database deadlines. Keep short-lived Auth tokens, server-side rotation, live verification and logout revocation. See [account access](docs/account-access.md). Earlier isolated Phase 04 session limits remain scoped to those fixtures.

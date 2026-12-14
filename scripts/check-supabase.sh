@@ -389,10 +389,14 @@ done
 account_test="$(openssl rand -hex 32)"
 fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
 sql -c "insert into nk_accounts.settings values (true,'$fingerprint')"
+for pass in 1 2; do
+  sql < "$root/supabase/accounts/supabase/migrations/20261214193046_persistent_admin_session.sql"
+done
 old_password="$(openssl rand -hex 24)"
 export NK_TEST_OLD="$old_password" NK_ACCOUNT_TEST="$account_test" NK_TEST_KEY="$key"
 node --conditions=react-server "$root/scripts/check-accounts.ts"
 [[ "$(sql -Atc 'select count(*) from nk_accounts.sessions')" == 1 ]]
+[[ "$(sql -Atc "select count(*) from nk_accounts.sessions where renewable and expires > now()+interval '399 days'")" == 1 ]]
 for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261214175447_single_admin.sql"
 done
