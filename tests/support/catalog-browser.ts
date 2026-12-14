@@ -103,7 +103,38 @@ export async function catalog(browser: Browser, origin: string) {
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
   assert.equal(await accountLink.innerText(), "Akai Sin");
   assert.deepEqual(pending, new Set(["list", "mine"]));
+  // No password form or loading message may appear, even for one render.
+  await page.evaluate(() => {
+    const main = document.querySelector("main");
+    if (!main) throw new Error();
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes) {
+          if (
+            /Đăng nhập quản trị|Đang mở thư viện|Đang tải truyện đã lưu|Đang tải…/.test(
+              node.textContent ?? "",
+            )
+          )
+            document.documentElement.dataset.flicker = "yes";
+        }
+    }).observe(main, { childList: true, subtree: true });
+  });
+  for (let i = 0; i < 2; i++) {
+    await accountLink.click();
+    await check("/login");
+    await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+    await page.getByRole("link", { name: "Thư viện của tôi" }).click();
+    await check("/library");
+    await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
+  }
+  await page.goBack();
+  await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+  await page.goForward();
+  await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
+  assert.equal(documents, 1);
   await page.unroute(origin + "/api/account");
+  console.log("ACCOUNT_LIBRARY_NAVIGATION_OK");
   console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
 
   const synthetic = "b".repeat(64);
@@ -134,6 +165,7 @@ export async function catalog(browser: Browser, origin: string) {
       assert.ok(response);
       const html = await response.text();
       assert.ok(!html.includes(synthetic));
+      assert.doesNotMatch(html, /Đang mở thư viện|Đang tải truyện đã lưu/);
       assert.match(html, /<header[\s>][\s\S]*?Akai Sin[\s\S]*?<\/header>/);
       await checking;
       assert.equal(await accountLink.innerText(), "Akai Sin");

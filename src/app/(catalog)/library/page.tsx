@@ -1,1 +1,1 @@
-export { default } from "../library-view";
+export { default } from "../account-pages";

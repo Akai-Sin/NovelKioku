@@ -49,7 +49,13 @@ export function Header() {
           }
         }}
       >
-        <details ref={menu}>
+        <details
+          ref={menu}
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a"))
+              event.currentTarget.open = false;
+          }}
+        >
           <summary aria-label="Menu">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 5h18M3 12h18M3 19h18" />

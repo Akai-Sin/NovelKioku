@@ -15,8 +15,11 @@ const PublicBooks = createContext<Listing[]>([]);
 export const usePublicBooks = () => useContext(PublicBooks);
 const SignedIn = createContext<(name: string) => void>(() => {});
 export const useSignedIn = () => useContext(SignedIn);
-// Only the header may distinguish a returning visitor from a pending guest.
+// Only presentation may distinguish a returning visitor from a pending guest.
 const Context = createContext<State | "returning">("pending");
+export function useReturning() {
+  return useContext(Context) === "returning";
+}
 export function useMember() {
   const state = useContext(Context);
   return state === "returning" ? "pending" : state;
