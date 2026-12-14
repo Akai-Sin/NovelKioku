@@ -1,0 +1,137 @@
+"use client";
+import { usePathname, notFound } from "next/navigation";
+import { localRoute } from "./local-route";
+import type { Book } from "./books";
+import { ShelfControl } from "./account";
+import { MemberBooks } from "./member-books";
+import { Cover, Shelves, lookup } from "./shelves";
+import { Destination } from "./destination";
+import { Reader } from "./novel/[id]/chapter/[number]/reader";
+import AccountPages from "./account-pages";
+
+export default function LocalPages() {
+  const path = usePathname();
+  const route = localRoute(path);
+  if (!route) notFound();
+  if ("book" in route) {
+    if (route.chapter)
+      return (
+        <SampleChapter key={path} book={route.book} number={route.chapter} />
+      );
+    return <SampleNovel key={path} book={route.book} />;
+  }
+  if (route.path === "/") return <Home />;
+  if (route.path === "/catalog") return <Catalog />;
+  return <AccountPages />;
+}
+
+function Home() {
+  return (
+    <>
+      <section className="hero">
+        <h1>NovelKioku</h1>
+        <p>Không gian lưu giữ những câu chuyện.</p>
+      </section>
+      <MemberBooks home />
+      <div className="line">
+        <h2>Truyện mẫu</h2>
+        <Destination href="/library">Xem thư viện →</Destination>
+      </div>
+      <Shelves />
+      <div className="line">
+        <h2>Chương mới cập nhật</h2>
+      </div>
+      {["1002", "1001", "1004"].map(lookup).map((book) => (
+        <Destination
+          key={book.id}
+          className="row"
+          href={"/novel/" + book.id + "/chapter/2"}
+        >
+          <b>{book.title}</b>
+          <small>Chương 2 · {book.chapters[1][0]}</small>
+          <span aria-hidden="true">→</span>
+        </Destination>
+      ))}
+    </>
+  );
+}
+
+function Catalog() {
+  return (
+    <>
+      <Destination href="/" className="back">
+        ← Trang chủ
+      </Destination>
+      <div className="line">
+        <h1>Truyện đã đăng</h1>
+      </div>
+      <MemberBooks />
+    </>
+  );
+}
+
+function SampleNovel({ book }: { book: Book }) {
+  const root = "/novel/" + book.id;
+  return (
+    <>
+      <Destination className="back" href="/library">
+        ← Thư viện
+      </Destination>
+      <div className="detail">
+        <Cover book={book} />
+        <div>
+          <small>TRUYỆN MẪU · {book.chapters.length} CHƯƠNG</small>
+          <h1>{book.title}</h1>
+          <p>{book.summary}</p>
+          <div className="tools">
+            <Destination className="btn" href={root + "/chapter/1"}>
+              Đọc từ đầu
+            </Destination>
+            <ShelfControl book={Number(book.id)} />
+            <Destination className="back" href={root + "/studio"}>
+              Studio mẫu
+            </Destination>
+          </div>
+        </div>
+      </div>
+      <div className="line">
+        <h2>Danh sách chương</h2>
+      </div>
+      {book.chapters.map(([title], i) => (
+        <Destination
+          key={title}
+          className="row"
+          href={root + "/chapter/" + (i + 1)}
+        >
+          <small>Chương {i + 1}</small>
+          <b>{title}</b>
+          <span aria-hidden="true">→</span>
+        </Destination>
+      ))}
+    </>
+  );
+}
+
+function SampleChapter({ book, number }: { book: Book; number: string }) {
+  const id = book.id;
+  const [title, ...paragraphs] = book.chapters[number === "1" ? 0 : 1];
+  return (
+    <article>
+      <Destination className="back" href={"/novel/" + id}>
+        ← {book.title}
+      </Destination>
+      <div className="line">
+        <h1>{title}</h1>
+        <small>
+          Chương {number} / {book.chapters.length}
+        </small>
+      </div>
+      <Reader
+        paragraphs={paragraphs}
+        root={"/novel/" + id + "/chapter/"}
+        position={Number(number)}
+        count={2}
+      />
+    </article>
+  );
+}

@@ -312,3 +312,7 @@ Replay the renewable session migration twice. Check the extended database deadli
 ## Catalog navigation
 
 Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.
+
+## Local navigation and reloads
+
+Exercise home, catalog, account, library, sample detail, sample reader, sample studio, new story and story editing under a delayed synthetic session. Reload each document and inspect the initial response and rendered view. Check the returning header, absence of transient login and loading text, private controls only after validation, and no route-data requests during local navigation.

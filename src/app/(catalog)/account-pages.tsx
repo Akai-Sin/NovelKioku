@@ -53,7 +53,7 @@ function Login() {
   if (typeof member === "object")
     return (
       <section className="sheet account">
-        <h1>{returning ? "Quản trị" : "Đăng nhập"}</h1>
+        <h1>Quản trị</h1>
         <p>
           Đã đăng nhập với tên <strong>{member.name}</strong>.
         </p>
@@ -144,8 +144,13 @@ function Login() {
           <p role="status">Chưa mở dịch vụ tài khoản trên môi trường này.</p>
         )}
         {error && <p role="alert">{error}</p>}
-        <button className="control" type="submit" disabled={disabled}>
-          {busy ? "Đang xử lý…" : title}
+        <button
+          className="control"
+          type="submit"
+          disabled={disabled}
+          aria-busy={busy}
+        >
+          {title}
         </button>
       </form>
       <Destination className="back" href="/">

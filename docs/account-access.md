@@ -42,3 +42,7 @@ The server refreshes short-lived Auth tokens on demand. A bounded database lease
 ## Account and library navigation
 
 Home, the public catalog, search results, book details, chapter navigation, account and library links reuse the catalog layout. Successful shelf changes update the in-memory book list without reloading the document. Switching between /login and /library keeps the verified in-memory session and shelf. History navigation switches views without a document reload. A returning visitor opening either address directly sees the relevant heading while access is checked. The display hint cannot unlock private content. The password form is available for guests. Opening and leaving an editor uses document navigation so browser Back and link exits retain unsaved-change protection. The editor displays its heading during verification. A pending check never renders the login form or a temporary loading message. Save feedback, access errors and deliberate preview simulations remain visible.
+
+## Local navigation and reloads
+
+After initial render, the home page, public list, account and library screens and built-in sample details and chapters share a client view. Normal same-origin navigation between them updates browser history without fetching the page again. Refresh is a fresh server request. Public member works retain live visibility checks. Editor document boundaries preserve the unsaved-draft warning. No private data is persisted in the browser by this optimization.

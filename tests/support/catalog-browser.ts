@@ -47,6 +47,7 @@ export async function catalog(browser: Browser, origin: string) {
   let loggedIn = false;
   let attempts = 0;
   let documents = 0;
+  let routeRequests = 0;
   const pending = new Set<string>();
   let release = () => {};
   const blocked = new Promise<void>((resolve) => {
@@ -54,6 +55,11 @@ export async function catalog(browser: Browser, origin: string) {
   });
   page.on("request", (request) => {
     if (request.resourceType() === "document") documents++;
+    if (
+      new URL(request.url()).searchParams.has("_rsc") ||
+      request.headers()["rsc"] === "1"
+    )
+      routeRequests++;
   });
   await page.route(origin + "/api/account", async (route) => {
     const { action } = JSON.parse(route.request().postData() ?? "{}") as {
@@ -106,6 +112,7 @@ export async function catalog(browser: Browser, origin: string) {
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
   assert.equal(await accountLink.innerText(), "Akai Sin");
   assert.deepEqual(pending, new Set(["list", "mine"]));
+  const initialRequests = routeRequests;
   // No password form or loading message may appear, even for one render.
   await page.evaluate(() => {
     const main = document.querySelector("main");
@@ -159,6 +166,8 @@ export async function catalog(browser: Browser, origin: string) {
   assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
   assert.equal(await accountLink.innerText(), "Akai Sin");
   await page.unroute(origin + "/api/account");
+  assert.equal(routeRequests, initialRequests);
+  console.log("CATALOG_LOCAL_TRANSITIONS_OK");
   console.log("CATALOG_STABLE_NAVIGATION_OK");
   console.log("ACCOUNT_LIBRARY_NAVIGATION_OK");
   console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
@@ -213,7 +222,17 @@ export async function catalog(browser: Browser, origin: string) {
     }
     await page.unroute(origin + "/api/account");
   }
-  for (const path of ["/login", "/import-novel", "/novel/10001/studio"]) {
+  for (const path of [
+    "/",
+    "/catalog",
+    "/login",
+    "/library",
+    "/novel/1001",
+    "/novel/1001/chapter/1",
+    "/novel/1001/studio",
+    "/import-novel",
+    "/novel/10001/studio",
+  ]) {
     let releaseCheck = () => {};
     const gate = new Promise<void>((resolve) => {
       releaseCheck = resolve;
@@ -239,11 +258,20 @@ export async function catalog(browser: Browser, origin: string) {
         });
       return route.fulfill({ json: { name: "editor_test", books: [] } });
     });
-    const verify = page.waitForRequest(origin + "/api/account");
     try {
+      const opening = page.waitForRequest(origin + "/api/account");
       await page.goto(origin + path);
+      await opening;
+      const verify = page.waitForRequest(origin + "/api/account");
+      const reloaded = await page.reload();
       await verify;
-      assert.equal(await page.locator("main form").count(), 0);
+      assert.ok(reloaded);
+      assert.doesNotMatch(
+        await reloaded.text(),
+        /Đang kiểm tra tài khoản|Đang mở truyện|Đang tải truyện đã lưu|Đăng nhập quản trị|type="password"/,
+      );
+      assert.equal(await accountLink.innerText(), "Akai Sin");
+      assert.equal(await page.locator('input[type="password"]').count(), 0);
       assert.doesNotMatch(
         await page.locator("main").innerText(),
         /Đang kiểm tra|Đang mở|Đang tải|Đăng nhập quản trị/,
@@ -251,9 +279,18 @@ export async function catalog(browser: Browser, origin: string) {
     } finally {
       releaseCheck();
     }
-    if (path === "/login")
+    await page
+      .locator('header a[href="/import-novel"]')
+      .waitFor({ state: "attached" });
+    if (path === "/login") {
       await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
-    else await page.locator(".author .body-copy").waitFor();
+      assert.equal(await page.locator("main h1").innerText(), "Quản trị");
+    } else if (path === "/import-novel" || path === "/novel/10001/studio")
+      await page.locator(".author .body-copy").waitFor();
+    assert.doesNotMatch(
+      await page.locator("main").innerText(),
+      /Đang kiểm tra tài khoản|Đang mở truyện|Đang tải truyện đã lưu|Đăng nhập quản trị/,
+    );
     await page.unroute(origin + "/api/account");
   }
   await page.context().clearCookies({ name: "__Host-nk-account" });

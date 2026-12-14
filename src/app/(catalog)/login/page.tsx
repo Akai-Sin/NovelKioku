@@ -1,1 +1,1 @@
-export { default } from "../account-pages";
+export { default } from "../local-pages";

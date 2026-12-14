@@ -330,15 +330,14 @@ export function Author({ id }: { id?: number }) {
           <button
             className="control"
             type="submit"
+            aria-busy={busy}
             disabled={busy || !rights || bytes > 262144}
           >
-            {busy
-              ? "Đang xác minh bản lưu…"
-              : data.visible
-                ? id
-                  ? "Cập nhật công khai"
-                  : "Đăng công khai"
-                : "Lưu và ẩn truyện"}
+            {data.visible
+              ? id
+                ? "Cập nhật công khai"
+                : "Đăng công khai"
+              : "Lưu và ẩn truyện"}
           </button>
         </fieldset>
       </form>

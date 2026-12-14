@@ -1,4 +1,5 @@
 "use client";
+import { localRoute } from "./local-route";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -6,9 +7,6 @@ import type { ReactNode } from "react";
 // Keep editors on their own document so browser Back also guards unsaved drafts.
 function editor(path: string) {
   return path === "/import-novel" || path.endsWith("/studio");
-}
-function accountPage(path: string) {
-  return path === "/login" || path === "/library";
 }
 export function Destination({
   href,
@@ -30,9 +28,16 @@ export function Destination({
         className={className}
         aria-current={current ? "page" : undefined}
         onNavigate={(event) => {
-          if (!accountPage(path) || !accountPage(href)) return;
+          const target = new URL(href, window.location.href);
+          if (
+            target.origin !== window.location.origin ||
+            !localRoute(path) ||
+            !localRoute(target.pathname)
+          )
+            return;
           event.preventDefault();
-          if (path !== href) window.history.pushState(null, "", href);
+          if (target.href !== window.location.href)
+            window.history.pushState(null, "", href);
           window.scrollTo(0, 0);
           document.getElementById("content")?.focus({ preventScroll: true });
         }}
