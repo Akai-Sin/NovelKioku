@@ -244,7 +244,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nk-feature-preview > .nk-field:has(select) label { color: var(--nk-muted); font-size: .875rem; }
 .nk-night {
   width: 100%; background: linear-gradient(90deg,var(--nk-background) 0%,transparent 85%),
-    url('/night-lake.svg') right 30% center / cover no-repeat var(--nk-surface);
+    url('./art/night-lake.svg') right 30% center / cover no-repeat var(--nk-surface);
   border-radius: 1rem; padding: clamp(1.5rem,3vw,2.5rem); border: 1px solid var(--nk-border);
 }
 .nk-night h4 { font: 500 clamp(1.85rem,4vw,3rem)/1.4 "Times New Roman",serif; margin: .4rem 0; }
@@ -260,9 +260,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nk-book-art {
   grid-row: 1 / 4; width: 100%; aspect-ratio: 3/4; border-radius: .2rem .6rem .6rem .2rem;
   background: linear-gradient(90deg,#0f172a99,transparent 6%,#e2e8f044 8%,transparent 9%),
-    url('/night-lake.svg') 79% center / cover;
+    url('./art/night-lake.svg') 79% center / cover;
 }
-.nk-book-art[data-story=light] { background-image: linear-gradient(90deg,#0f172a99,transparent 6%,#e2e8f044 8%,transparent 9%), url('/window.svg'); background-position:center; }
+.nk-book-art[data-story=light] { background-image: linear-gradient(90deg,#0f172a99,transparent 6%,#e2e8f044 8%,transparent 9%), url('./art/window.svg'); background-position:center; }
 .nk-catalog-list button { font-size: .875rem; padding: .4rem .7rem; }
 .nk-contents { width: 100%; }
 .nk-contents h4 { margin-bottom: .6rem; }
@@ -317,7 +317,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 43.99rem) {
   .nk-app-shell { padding-top: .8rem; }
   .nk-workspace { margin-top: .75rem; }
-  .nk-night { background-position: center, 80% center; background-image: linear-gradient(90deg,#0f172aee,#0f172a99 58%,transparent),url('/night-lake.svg'); }
+  .nk-night { background-position: center, 80% center; background-image: linear-gradient(90deg,#0f172aee,#0f172a99 58%,transparent),url('./art/night-lake.svg'); }
   .nk-night > :is(h4,p) { max-width: 75%; }
   .nk-brand .nk-title { font-size: 1.3rem; }
   .nk-app-shell > header > [lang] { max-width: 8rem; font-size: .65rem; text-align: end; }

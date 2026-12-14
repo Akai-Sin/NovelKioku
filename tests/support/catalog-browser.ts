@@ -2,6 +2,31 @@ import assert from "node:assert/strict";
 import type { Browser } from "playwright-core";
 
 export async function catalog(browser: Browser, origin: string) {
+  // Use a separate page because Playwright request interception disables caching.
+  const home = await browser.newPage();
+  try {
+    await home.goto(origin);
+    await home.reload();
+    const art = await home.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .filter((entry): entry is PerformanceResourceTiming =>
+          /\/(sky-\d+|night-lake|window)\./.test(entry.name),
+        )
+        .map((entry) => ({
+          name: entry.name.split("/").pop()?.split(".")[0],
+          bytes: entry.transferSize,
+        })),
+    );
+    assert.deepEqual(
+      art.map((item) => item.name).sort(),
+      ["night-lake", "sky-1280", "window"],
+    );
+    assert.ok(art.every((item) => item.bytes === 0), JSON.stringify(art));
+    console.log("CATALOG_ART_RELOAD_CACHE_OK");
+  } finally {
+    await home.close();
+  }
   const page = await browser.newPage({ reducedMotion: "reduce" });
   page.setDefaultTimeout(7000);
   const errors: string[] = [];

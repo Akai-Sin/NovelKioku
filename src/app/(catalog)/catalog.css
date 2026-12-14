@@ -163,7 +163,7 @@
     letter-spacing: -0.5px;
   }
   .hero {
-    --sky: image-set(url(/sky-1280.webp) 1x, url(/sky-2304.webp) 2x);
+    --sky: image-set(url(../art/sky-1280.webp) 1x, url(../art/sky-2304.webp) 2x);
     background:
       linear-gradient(90deg, #090f28eb, #101939b8 32%, transparent 64%),
       var(--sky) 75% 23% / cover no-repeat #10192e;
@@ -218,7 +218,7 @@
     border-radius: 5px 12px 12px 5px;
     box-shadow: 0 7px 20px #0003;
     overflow: hidden;
-    background: url(/night-lake.svg) 79% center/cover;
+    background: url(../art/night-lake.svg) 79% center/cover;
   }
   .cover:after {
     content: "";
@@ -234,7 +234,7 @@
     );
   }
   .c1 {
-    background: url(/window.svg) center/cover;
+    background: url(../art/window.svg) center/cover;
   }
   .c2 {
     background:
@@ -432,7 +432,7 @@
     }
     .hero {
       min-height: 184px;
-      --sky: image-set(url(/sky-800.webp) 1x, url(/sky-1280.webp) 2x);
+      --sky: image-set(url(../art/sky-800.webp) 1x, url(../art/sky-1280.webp) 2x);
       padding: 18px;
       background-position: center, 68% 21%;
     }
