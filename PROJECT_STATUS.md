@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #169](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895) verified [4d92763](https://github.com/Akai-Sin/NovelKioku/commit/4d927633a07e319bdab864223b4b2ab0ef753714), live on [novelkioku.com](https://novelkioku.com) in Singapore with versioned banner and cover artwork. |
+| Deployment | [CI #170](https://github.com/Akai-Sin/NovelKioku/actions/runs/49415007722) verified [9d326ba](https://github.com/Akai-Sin/NovelKioku/commit/9d326ba94b440dea3952bae4059aae43dde54ccf), live on [novelkioku.com](https://novelkioku.com) in Singapore with eager loading for the header logo. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1933,3 +1933,9 @@ The authorized deployment matched the tested commit. Chrome verified the “Đă
 [CI #169](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895) passed on 4d927633a07e319bdab864223b4b2ab0ef753714. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895/job/152073963208) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49407619895/job/152073963396) passed 173 tests each, lint, types, benchmark, audit, build and smoke including the reload cache check. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase history, replay and access checks.
 
 Before the change, three public images finished 102–132 ms after first paint on a desktop reload. The authorized deployment serves these assets through content-hashed static URLs without changing private caching rules. Across 12 ordinary Chrome reloads at 390 and 1440 CSS pixels with 1x and 2x pixel densities, all three resources transferred zero network bytes and finished 17–61 ms before first paint. Cold loads and cache bypasses still require downloads. Phase 12.2 remains open.
+
+### Header logo reloads — 2026-12-15 ICT
+
+[CI #170](https://github.com/Akai-Sin/NovelKioku/actions/runs/49415007722) passed on 9d326ba94b440dea3952bae4059aae43dde54ccf. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49415007722/job/152100130306) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49415007722/job/152100129806) passed 173 tests each, lint, types, benchmark, audit, build and smoke including logo byte equality and reload cache checks. No CI failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase history, replay and access checks.
+
+Before the change, the logo response finished 20–41 ms after first paint on homepage reloads. The authorized deployment uses an eagerly loaded, content-hashed logo and synchronous image decoding. On 12 normal reloads of home, login and library in Chrome with desktop and emulated Pixel 7 profiles, the logo transferred zero network bytes and its response finished 37–89 ms before first paint. Cold loads and physical devices remain unmeasured. Phase 12.2 remains open.
