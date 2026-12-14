@@ -117,3 +117,31 @@ OBJECT_FAULTS_OK separately injects 403, 404, 429, 503, socket loss, oversize, s
 For a synthetic capacity example use two revision sets and one draft set, each containing one object at each size. Each set is 2441544 bytes including four 82-byte envelopes. Twelve objects consume 7324632 bytes, leaving 52 slots but only 1063976 bytes within the 64-object and 8 MiB boundary. One more maximum chapter cannot fit. Reserve two independent archive ceilings of 12 MiB plus 16 KiB each separately. The combined peak is 32523224 bytes or 975696720 byte-days across 30 days. This model excludes temporary staging, rollback copies beyond the two reservations and unrelated account usage. Actual archive sizes and provider placement vary.
 
 Twelve conditional creates with twelve readbacks and twelve subsequent reads imply 12 write and 24 read operations. Reserve up to 36 PUT and 72 GET attempts before additional backup, recovery, conflict reconciliation or other traffic. The advisory quota test defers publication at 75% including existing usage and reservations. Preserve the separate background 60% and read/export 90% thresholds, free-tier headroom and delayed R2 telemetry exception. No assumed cloud balance, billing guarantee, real R2 operations or private provider benchmark. Stop before 11.4.
+
+### 11.3 measured status — 2026-12-14 ICT
+
+[CI #144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49248720609) passed on 523e2b7. Ubuntu x64 Node 24.22.3, Windows x64 Node 24.23.0. Each latency cell shows p50/p95 ms after three warmups. For each adapter workload and size, 30 PUT and 30 GET attempts with zero healthy retries. Payload is total bytes per direction. CPU and process peak refer to the three-wide run.
+
+| OS | KiB | Serial PUT | Batch PUT | Serial GET | Batch GET | CPU µs | Peak KiB | Payload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| linux | 16 | 1.33/2.536 | 3.348/6.115 | 1.218/2.458 | 2.695/4.155 | 106418 | 121088 | 493980 |
+| linux | 64 | 1.323/1.695 | 3.115/5.368 | 1.133/1.692 | 2.567/3.558 | 92774 | 133376 | 1968540 |
+| linux | 256 | 1.871/2.313 | 4.305/5.451 | 1.38/2.019 | 3.427/5.332 | 126257 | 206964 | 7866780 |
+| linux | 2048 | 6.035/11.387 | 13.299/18.568 | 3.436/8.097 | 15.752/17.468 | 599507 | 375264 | 62917020 |
+| win32 | 16 | 1.437/2.663 | 2.869/4.37 | 1.282/2.09 | 2.749/3.945 | 126000 | 95368 | 493980 |
+| win32 | 64 | 1.402/2.603 | 2.912/4.227 | 1.218/1.722 | 2.412/3.872 | 94000 | 104648 | 1968540 |
+| win32 | 256 | 1.933/2.949 | 4.186/9.632 | 1.579/3.955 | 3.35/12.066 | 156000 | 169732 | 7866780 |
+| win32 | 2048 | 8.65/19.815 | 20.205/21.298 | 5.591/14.141 | 23.448/24.684 | 676000 | 319140 | 62917020 |
+
+Isolated Ubuntu chapter service. Each measured size produced 30 publishes, 30 identical replays, 30 serial reads and 30 concurrent reads. This used 90 publication SQL calls, 30 PUT and 90 GET attempts with no retry. Offered bytes match the corresponding adapter payload above and received bytes were triple that amount. The table reports measured process CPU, maximum sampled RSS and aggregate application response sizes for 30 receipts and 30 serial reads.
+
+| KiB | Publish | Read | Replay | Three concurrent reads | CPU µs | RSS bytes | Receipt bytes | Read bytes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 13.782/31.96 | 7.43/8.575 | 5.629/6.65 | 13.245/25.309 | 684459 | 430219264 | 6540 | 491520 |
+| 64 | 13.548/28.305 | 7.344/10.152 | 6.112/14.452 | 15.872/30.385 | 1182188 | 422207488 | 6540 | 1966080 |
+| 256 | 20.067/32.581 | 9.604/13.787 | 8.734/21.788 | 18.464/32.753 | 2127509 | 425373696 | 6570 | 7864320 |
+| 2048 | 87.319/96.055 | 26.075/35.188 | 38.836/43.544 | 55.227/87.918 | 8667933 | 437116928 | 6600 | 62914560 |
+
+Including warmups, 11 owners retained 132 objects and 80570952 bytes in the fixture, 7324632 per owner. Process peak 427056 KiB. Eleven changed-input replays and twenty foreign-session operations failed without object traffic. The encrypted fault sequence on each OS recorded 3 PUT attempts, 2 precondition responses, 17 GET attempts, 49398 bytes offered and 82330 bytes received. Persistent 429, 503 and connection loss took three attempts each. Denial, missing bucket, excess and short responses took one each. Both OS suites passed cancellation, timeout, successful retry and admission tests.
+
+Three-way contention increased individual read latency at 2 MiB. Replay avoided object I/O but still authenticated the user and recomputed the input fingerprint. The data do not isolate the cost of each component or justify raising concurrency or weakening verification. The existing adapter budgets are diagnostic and do not apply to full service latency. Hosted R2 latency, billing and available account headroom remain unverified.
