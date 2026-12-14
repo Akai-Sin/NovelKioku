@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #161](https://github.com/Akai-Sin/NovelKioku/actions/runs/49370324272) verified [c980d70](https://github.com/Akai-Sin/NovelKioku/commit/c980d702ebcaa8299bc949bea8942de0d4898255), live on [novelkioku.com](https://novelkioku.com) in Singapore. Windows and Ubuntu passed 173 tests each. |
+| Deployment | [CI #162](https://github.com/Akai-Sin/NovelKioku/actions/runs/49373547692) verified [4674adf](https://github.com/Akai-Sin/NovelKioku/commit/4674adfc430401c6d28cbfceaa2277e68a11e155), live on [novelkioku.com](https://novelkioku.com) in Singapore. Administrator sessions renew on use. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1883,3 +1883,9 @@ The manual deployment matched the tested SHA. Chrome on the custom domain used a
 ### Persistent administrator session implementation — 2026-12-15 ICT
 
 The requested sign-in change uses rolling 400-day retention with server-side Supabase renewal and explicit logout. Older sessions cannot be upgraded in place. See [account access](docs/account-access.md). Local Windows passed lint, typecheck, 173 tests, storage benchmark, audit, build and browser smoke. Isolated expiry, concurrent renewal and production rollout remain pending. Phase 12.2 stays at 98% overall.
+
+### Persistent administrator sign-in live — 2026-12-15 ICT
+
+[CI #162](https://github.com/Akai-Sin/NovelKioku/actions/runs/49373547692) passed on 4674adfc430401c6d28cbfceaa2277e68a11e155. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49373547692/job/151952568626) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49373547692/job/151952568008) passed 173 tests each, types, lint, storage benchmarks, audit, build and HTTP/browser checks. No failures. Windows skipped the three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL and isolated Supabase verification. Two simultaneous checks after genuine access token expiration returned the same renewed token and original administrator identity. Publication, recovery and logout checks passed.
+
+After approval, applied the account session migration and manually promoted the exact tested SHA. Hosted login and account list both returned 400-day Secure HttpOnly SameSite Strict cookies. The database showed a renewable session with over 399 days remaining. The test session logged out and the next private request returned 401. Long-term browser retention was not time-tested. See [session limits](docs/account-access.md). Phase 12.2 remains in progress at 98% overall.
