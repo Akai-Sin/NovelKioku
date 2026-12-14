@@ -36,3 +36,11 @@ Never include passwords, tokens, connection strings, private content or other se
 ## Current design review
 
 Follow the [approved Midnight Memory direction](docs/phase-12-design-direction.md) for Phase 12.1. The responsive catalog, reader and Studio sample are implemented for isolated review. Use the catalog- screenshots from scripts/review-ui.ts for visual acceptance. CI #151 and the /preview workspace cover the earlier layout. Keep authentication, private progress and import disconnected. Keep 97% until the revised UI passes regression checks and receives visual acceptance. Stop before 12.2. No deployment or production changes.
+
+## Phase 12.1 accepted — 2026-12-14 ICT
+
+The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The next requested work is username and password login and registration on /login. No release credit for this work.
+
+### Multi-account update — 2026-12-14 ICT
+
+The owner authorized [username accounts and private shelves](docs/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.

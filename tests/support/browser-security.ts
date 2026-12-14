@@ -83,7 +83,7 @@ async function preview(browser: Browser) {
     ["Phase 10 · Backup & Disaster Recovery", "Đã nghiệm thu · 5/5"],
     ["Phase 11 · Performance, Testing & Audit", "Đã nghiệm thu · 7/7"],
   ];
-  assert.ok(await page.getByText("Đã nghiệm thu 11/12 giai đoạn · 97% theo trọng số lộ trình",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Đã nghiệm thu 11/12 giai đoạn · 98% theo trọng số lộ trình",{exact:true}).isVisible());
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
     const row = rows.nth(index);

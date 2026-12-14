@@ -1,6 +1,6 @@
 import { books, type Book } from "./books";
-import { Destination } from "./destination";
 import { notFound } from "next/navigation";
+import { Destination } from "./destination";
 
 export function lookup(id: string) {
   return books.find((book) => book.id === id) ?? notFound();
@@ -17,16 +17,18 @@ export function Cover({ book }: { book: Book }) {
     </span>
   );
 }
-export function Shelves() {
+export function Shelves({ ids }: { ids?: number[] }) {
   return (
     <div className="shelves">
-      {books.map((book) => (
-        <Destination key={book.id} href={"/novel/" + book.id}>
-          <Cover book={book} />
-          <strong>{book.title}</strong>
-          <small>{book.chapters.length} chương</small>
-        </Destination>
-      ))}
+      {books
+        .filter((book) => !ids || ids.includes(Number(book.id)))
+        .map((book) => (
+          <Destination key={book.id} href={"/novel/" + book.id}>
+            <Cover book={book} />
+            <strong>{book.title}</strong>
+            <small>{book.chapters.length} chương</small>
+          </Destination>
+        ))}
     </div>
   );
 }

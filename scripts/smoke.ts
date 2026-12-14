@@ -12,7 +12,7 @@ assert.deepEqual(Object.keys(routes).sort(), [
   "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
   "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
   "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/_global-error/page",
-  "/_not-found/page", "/api/health/route", "/preview/page",
+  "/_not-found/page", "/api/account/route", "/api/health/route", "/preview/page",
 ]);
 const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => /\.(js|map|css|json)$/.test(path));
 assert.ok(assets.length);
@@ -100,7 +100,7 @@ try {
   assert.match(html, /Đã nghiệm thu · 5\/5/);
   assert.match(html, /Phase 11 · Performance, Testing &amp; Audit/);
   assert.doesNotMatch(html, /Đang thực hiện ·/);
-  assert.match(html, /Đã nghiệm thu 11\/12 giai đoạn · 97% theo trọng số lộ trình/);
+  assert.match(html, /Đã nghiệm thu 11\/12 giai đoạn · 98% theo trọng số lộ trình/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
@@ -151,8 +151,9 @@ try {
     assert.match(sample.headers.get("cache-control") ?? "", /no-store/);
     assert.ok(!sample.headers.has("set-cookie"));
     const markup = await sample.text();
-    assert.doesNotMatch(markup, /type="(?:password|email|file)"|studio-demo-state|development-progress/);
-    if (path === "/login") assert.match(markup, /chưa mở đăng nhập/);
+    assert.doesNotMatch(markup, /type="(?:email|file)"|studio-demo-state|development-progress/);
+    if (path !== "/login") assert.doesNotMatch(markup, /type="password"/);
+    if (path === "/login") assert.match(markup, /Đăng ký/);
   }
   for (const path of ["/novel/1000", "/novel/01001", "/novel/1001/chapter/3", "/novel/9999/studio", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {
     const missing = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });

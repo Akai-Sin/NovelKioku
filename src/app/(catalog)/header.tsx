@@ -1,4 +1,5 @@
 "use client";
+import { AccountLink } from "./account";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -118,9 +119,7 @@ export function Header() {
             </div>
           )}
         </form>
-        <Destination href="/login" className="btn" current={path === "/login"}>
-          Đăng nhập
-        </Destination>
+        <AccountLink current={path === "/login"} />
       </nav>
     </header>
   );

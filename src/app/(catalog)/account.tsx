@@ -1,0 +1,107 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
+import { Destination } from "./destination";
+type Member = { name: string; books: number[] };
+type State = Member | "pending" | "disabled" | "guest" | "error";
+const Context = createContext<State>("pending");
+export function useMember() {
+  return useContext(Context);
+}
+export async function account(data: Record<string, unknown>) {
+  return fetch("/api/account", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "content-type": "application/json", "x-nk-account": "1" },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(20000),
+  });
+}
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const [member, set] = useState<State>("pending");
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const result = await account({ action: "list" });
+        if (!active) return;
+        if (result.status === 503) return set("disabled");
+        if (result.status === 401) return set("guest");
+        if (!result.ok) throw new Error();
+        const value: unknown = await result.json();
+        if (
+          !value ||
+          typeof value !== "object" ||
+          !("name" in value) ||
+          typeof value.name !== "string" ||
+          !("books" in value) ||
+          !Array.isArray(value.books) ||
+          !value.books.every(Number.isInteger)
+        )
+          throw new Error();
+        if (active) set({ name: value.name, books: value.books });
+      } catch {
+        if (active) set("error");
+      }
+    }
+    function reset(e: PageTransitionEvent) {
+      if (e.persisted) location.reload();
+    }
+    void load();
+    window.addEventListener("pageshow", reset);
+    return () => {
+      active = false;
+      window.removeEventListener("pageshow", reset);
+    };
+  }, []);
+  return <Context.Provider value={member}>{children}</Context.Provider>;
+}
+export function AccountLink({ current }: { current: boolean }) {
+  const member = useMember();
+  return (
+    <Destination href="/login" className="btn" current={current}>
+      {typeof member === "object" ? "Tài khoản" : "Đăng nhập"}
+    </Destination>
+  );
+}
+export function ShelfControl({ book }: { book: number }) {
+  const member = useMember();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  if (typeof member !== "object") return null;
+  const added = member.books.includes(book);
+  return (
+    <>
+      <button
+        className="control"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await account({ action: added ? "remove" : "add", book });
+            if (r.ok) {
+              location.reload();
+              return;
+            }
+          } catch {}
+          setBusy(false);
+          setError(true);
+        }}
+      >
+        {added ? "Bỏ khỏi thư viện" : "Thêm vào thư viện"}
+      </button>
+      {error && (
+        <span role="alert">
+          Chưa thể cập nhật. Hãy tải lại và kiểm tra phiên đăng nhập.
+        </span>
+      )}
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+import { ShelfControl } from "../../account";
 import { Cover, lookup } from "../../shelves";
 import { Destination } from "../../destination";
 export default async function Novel({ params }: PageProps<"/novel/[id]">) {
@@ -18,6 +19,7 @@ export default async function Novel({ params }: PageProps<"/novel/[id]">) {
             <Destination className="btn" href={root + "/chapter/1"}>
               Đọc từ đầu
             </Destination>
+            <ShelfControl book={Number(book.id)} />
             <Destination className="back" href={root + "/studio"}>
               Studio mẫu
             </Destination>

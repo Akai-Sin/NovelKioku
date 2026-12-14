@@ -124,3 +124,7 @@ Private responses remain no-store with strict CSP, cookie and CSRF controls. Pub
 ## Phase 10 acceptance boundary
 
 [Isolated recovery evidence](phase-10-backup-disaster-recovery.md) covers exact encrypted inventory, independent checkpoint validation, failure quarantine, lost-key refusal and authorized historical reads. The supervisor and disposable targets share one runner. Independent provider custody, durable key recovery, Windows ACL verification, crash reconciliation, real activation and rollback remain open. No new production endpoint or permission is granted.
+
+### Multi-account update — 2026-12-14 ICT
+
+The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.

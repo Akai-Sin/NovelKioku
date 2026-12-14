@@ -22,7 +22,7 @@ export const developmentProgress = {
   search: { phase: "09", name: "Search, Sync & Offline", verified: 7, total: 7 },
   recovery: { phase: "10", name: "Backup & Disaster Recovery", verified: 5, total: 5 },
   audit: { phase: "11", name: "Performance, Testing & Audit", verified: 7, total: 7 },
-  weightedPercent: 97,
+  weightedPercent: 98,
   detailsUrl: "https://github.com/Akai-Sin/NovelKioku/blob/main/PROJECT_STATUS.md",
 } as const;
 

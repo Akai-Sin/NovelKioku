@@ -46,10 +46,14 @@ try {
     const suffix = "-"+viewport.width;
     const page = await browser.newPage({viewport,serviceWorkers:"block",hasTouch:viewport.width<1024});
     await page.route("**/*",route => new URL(route.request().url()).origin===origin &&
-      route.request().method()==="GET" ? route.continue() : route.abort());
+      (route.request().method()==="GET" || (route.request().method()==="POST" && route.request().url()===origin+"/api/account")) ? route.continue() : route.abort());
     for (const [name,path] of Object.entries({home:"/",library:"/library",novel:"/novel/1001",reader:"/novel/1001/chapter/1",studio:"/novel/1001/studio",login:"/login",import:"/import-novel"})){
       await page.goto(origin+path,{waitUntil:"networkidle",timeout:15000});
       await shot(page,"catalog-"+name+suffix);
+      if(name==="login"){
+        await page.getByText("Đăng ký",{exact:true}).click();
+        await shot(page,"catalog-register"+suffix);
+      }
     }
     await page.goto(origin+"/preview",{waitUntil:"networkidle",timeout:15000});
     for(const id of ["library","reader","studio"]) {

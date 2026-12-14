@@ -69,7 +69,7 @@
     display: none;
   }
   details,
-  form {
+  nav form {
     position: relative;
   }
   details div,
@@ -104,7 +104,7 @@
   .brand img {
     width: 42px;
   }
-  form {
+  nav form {
     margin: auto;
     width: min(42%, 480px);
   }
@@ -120,10 +120,10 @@
     min-height: 45px;
     padding: 9px 14px;
   }
-  form input {
+  nav form input {
     padding-left: 46px;
   }
-  form svg {
+  nav form svg {
     position: absolute;
     left: 15px;
     top: 12px;
@@ -398,7 +398,7 @@
       gap: 10px;
       padding-block: 12px;
     }
-    form {
+    nav form {
       order: 4;
       width: 100%;
     }
@@ -563,5 +563,43 @@
     .cover {
       border: 1px solid ButtonText;
     }
+  }
+}
+
+.nk-catalog .account {
+  max-width: 480px;
+  border: 1px solid var(--nk-border);
+  padding: clamp(18px, 5vw, 36px);
+  background: linear-gradient(150deg, #242e4a, var(--nk-surface) 42%);
+  .tools {
+    margin: 20px 0;
+  }
+  .tools button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  label {
+    margin: 18px 0 4px;
+    font-weight: 600;
+  }
+  input {
+    font-weight: 400;
+  }
+  .reveal {
+    display: block;
+    color: #c4b5fd;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  button[type="submit"] {
+    width: 100%;
+    margin: 12px 0;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+  [role="alert"] {
+    color: var(--nk-danger);
   }
 }

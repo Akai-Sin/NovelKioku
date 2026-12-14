@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. The synthetic catalog passed CI #153 and awaits owner visual acceptance. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish accepted by the owner after CI #153 and protected deployment (1/3 checkpoints). Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 11/12 at development scope
-- Verified overall milestone progress: 97% by roadmap weight at development scope
+- Verified overall milestone progress: 98% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1807,3 +1807,11 @@ Chrome 159 on Windows captured 58 synthetic views including 21 revised catalog s
 ## Phase 12.1 — Protected catalog deployed (2026-12-14 ICT)
 
 On the owner's request, manually deployed and promoted [51f6207](https://github.com/Akai-Sin/NovelKioku/commit/51f6207dea8c979d9c3f6f00f9f293b812396301) from [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). The intervening bf0b6c9 changed only PROJECT_STATUS.md. [Vercel](https://vercel.com/akai-sin/novelkioku/AtCCdWbWz4GDuKXQGpoyQpaNLfAC) reported Ready and Current. Signed-in Chrome confirmed the new home on [novelkioku.com](https://novelkioku.com) and [novelkioku.vercel.app](https://novelkioku.vercel.app). On the custom domain, opened Sau cơn mưa and verified that large type stayed selected from chapter one to chapter two. Anonymous GET requests to both domains returned HTTP 302 to vercel.com. No protection changes, automatic deployment, private data activation or official release. Await owner visual acceptance. Remain at 97%, Phase 12 at 0/3.
+
+## Phase 12.1 accepted — 2026-12-14 ICT
+
+The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The next requested work is username and password login and registration on /login. No release credit for this work.
+
+### Multi-account update — 2026-12-14 ICT
+
+The owner authorized [username accounts and private shelves](docs/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.

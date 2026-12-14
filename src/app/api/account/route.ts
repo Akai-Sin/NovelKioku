@@ -1,0 +1,118 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { accounts } from "@/infrastructure/postgres/accounts.ts";
+
+const cookie = "__Host-nk-account";
+function reply(status: number, body: unknown = {}, handle?: string) {
+  const response = NextResponse.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
+  if (handle !== undefined)
+    response.cookies.set(cookie, handle, {
+      secure: true,
+      httpOnly: true,
+      sameSite: "strict",
+      path: "/",
+      maxAge: handle ? 900 : 0,
+    });
+  return response;
+}
+
+export async function POST(request: NextRequest) {
+  const headers = request.headers;
+  const site = process.env.NK_ACCOUNT_SITE;
+  const local = site === "http://127.0.0.1:3198" && !process.env.VERCEL;
+  if (
+    !local &&
+    !(
+      site === "https://novelkioku.com" &&
+      process.env.VERCEL_ENV === "production"
+    )
+  )
+    return reply(503);
+  if (
+    !site ||
+    headers.get("origin") !== site ||
+    headers.get("host") !== new URL(site).host ||
+    headers.get("sec-fetch-site") !== "same-origin" ||
+    headers.get("x-nk-account") !== "1" ||
+    headers.get("content-type") !== "application/json" ||
+    request.nextUrl.search ||
+    [
+      "rsc",
+      "next-router-prefetch",
+      "content-encoding",
+      "x-http-method-override",
+      "purpose",
+      "sec-purpose",
+    ].some((k) => headers.has(k))
+  )
+    return reply(403);
+  const size = Number(headers.get("content-length"));
+  if (!Number.isInteger(size) || size < 2 || size > 2048) return reply(400);
+  const secret = process.env.NK_ACCOUNT_SECRET;
+  const origin = process.env.NK_ACCOUNT_ORIGIN;
+  const apiKey = process.env.NK_ACCOUNT_KEY;
+  if (
+    !secret ||
+    !origin ||
+    !apiKey ||
+    local !== (origin === "http://127.0.0.1:54321")
+  )
+    return reply(503);
+  const handle = request.cookies.get(cookie)?.value ?? "";
+  try {
+    const data: unknown = await request.json();
+    if (!data || typeof data !== "object" || !("action" in data))
+      return reply(400);
+    const { action } = data;
+    const service = accounts({ secret, origin, apiKey });
+    const fields = Object.keys(data).sort().join(",");
+    if (action === "logout" && fields === "action") {
+      try {
+        await service.logout(handle);
+        return reply(200, {}, "");
+      } catch {
+        return reply(503, {}, "");
+      }
+    }
+    if (
+      (action === "login" || action === "register") &&
+      fields === "action,name,password" &&
+      "name" in data &&
+      typeof data.name === "string" &&
+      "password" in data &&
+      typeof data.password === "string"
+    ) {
+      const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
+      if (!source) return reply(503);
+      const fresh = await service.enter(
+        action,
+        data.name,
+        data.password,
+        source,
+      );
+      if (!fresh) return reply(401);
+      if (handle) await service.logout(handle).catch(() => undefined);
+      return reply(200, {}, fresh);
+    }
+    if (
+      (action === "list" && fields === "action") ||
+      ((action === "add" || action === "remove") && fields === "action,book")
+    ) {
+      if (!handle) return reply(401);
+      const result = await service.shelf(
+        handle,
+        action,
+        "book" in data && typeof data.book === "number" ? data.book : undefined,
+      );
+      return result ? reply(200, result) : reply(401);
+    }
+    return reply(400);
+  } catch {
+    return reply(401);
+  }
+}

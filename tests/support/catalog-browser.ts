@@ -7,7 +7,14 @@ export async function catalog(browser: Browser, origin: string) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.name));
   page.on("request", (request) => {
-    if (new URL(request.url()).origin !== origin || request.method() !== "GET")
+    if (
+      new URL(request.url()).origin !== origin ||
+      (request.method() !== "GET" &&
+        !(
+          request.method() === "POST" &&
+          request.url() === origin + "/api/account"
+        ))
+    )
       errors.push("unexpected request");
   });
   await page.addInitScript(() =>
@@ -28,6 +35,14 @@ export async function catalog(browser: Browser, origin: string) {
       path,
     );
   }
+  await page.goto(origin + "/login");
+  await page.getByText("Đăng ký", { exact: true }).click();
+  assert.equal(
+    await page.locator("input[name=password]").getAttribute("autocomplete"),
+    "new-password",
+  );
+  assert.equal(await page.locator("main input").count(), 2);
+  assert.ok(await page.locator("input[name=password]").isDisabled());
   await page.goto(origin);
   for (const [width, count] of [
     [1440, 6],

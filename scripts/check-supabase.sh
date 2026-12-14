@@ -380,6 +380,16 @@ unset supervised
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK
 
+# Account gateway on the disposable source only, after legacy Auth fixtures.
+sql < "$root/supabase/accounts/install.sql"
+sql < "$root/supabase/accounts/install.sql"
+account_test="$(openssl rand -hex 32)"
+fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
+sql -c "insert into nk_accounts.settings values (true,'$fingerprint')"
+NK_ACCOUNT_TEST="$account_test" NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-accounts.ts"
+unset account_test fingerprint
+
+
 # Keep the fenced source volumes offline during the independent drill.
 loss="$(node -p 'Number(process.hrtime.bigint()/1000000n)')"
 cli stop > "$work/source-stop.log"

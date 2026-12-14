@@ -33,3 +33,7 @@ The isolated shelf pauses actions while offline and keeps the open page readable
 ## Phase 09.7 acceptance
 
 The [integrated shelf drill](phase-09-search-sync-offline.md) holds the previously verified view while disconnected, reopens after a peer publication, discards prior result and progress handles across restore and retires the view while offline. The harness controls Chrome network state separately from transport. Playwright bindings remain isolated. This does not demonstrate immediate cross-device revocation.
+
+### Multi-account update — 2026-12-14 ICT
+
+The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
