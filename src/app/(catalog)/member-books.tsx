@@ -50,7 +50,9 @@ export function MemberBooks({
 export function Mine({ book }: { book?: number }) {
   const member = useMember();
   const name = typeof member === "object" ? member.name : null;
-  const [rows, set] = useState<Listing[]>([]);
+  const [rows, set] = useState<Listing[]>(() =>
+    typeof member === "object" ? (member.owned ?? []) : [],
+  );
   const [error, failed] = useState(false);
   useEffect(() => {
     let active = true;

@@ -80,6 +80,11 @@ if (process.argv[2] === "alias") {
     keyring({ wrapping: ring(), fingerprints: ring() }),
   );
   assert.deepEqual(await stories.mine(handle), []);
+  assert.deepEqual(await stories.library(handle), {
+    name,
+    books: [],
+    owned: [],
+  });
   const record = {
     action: "publish",
     account: name,
@@ -111,7 +116,12 @@ if (process.argv[2] === "alias") {
     (await stories.read(first.id, handle, true))?.title,
     record.content.title,
   );
+  const library = await stories.library(handle);
+  assert.equal(library?.owned[0]?.id, first.id);
+  assert.equal(library?.owned[0]?.visible, false);
   await service.logout(handle);
+  assert.equal(await stories.library(handle), undefined);
+  console.log("VERIFIED_LIBRARY_SNAPSHOT_OK");
   assert.equal(await stories.read(first.id, handle), undefined);
   assert.ok(!(await service.shelf(handle, "list")));
   console.log("SINGLE_ADMIN_ONLY_OK");

@@ -9,7 +9,12 @@ import {
 } from "react";
 import type { Listing } from "@/lib/story";
 import { Destination } from "./destination";
-type Member = { name: string; books: number[]; loading?: boolean };
+type Member = {
+  name: string;
+  books: number[];
+  loading?: boolean;
+  owned?: Listing[];
+};
 type State = Member | "pending" | "disabled" | "guest" | "error";
 async function readMember(response: Response): Promise<Member> {
   const value: unknown = await response.json();
@@ -56,13 +61,15 @@ export function AccountProvider({
   children,
   stories,
   returning,
+  initial,
 }: {
+  initial: Member | undefined;
   returning: boolean;
   children: ReactNode;
   stories: Listing[];
 }) {
   const [member, set] = useState<State | "returning">(
-    returning ? "returning" : "pending",
+    initial ?? (returning ? "returning" : "pending"),
   );
   function updateShelf(previous: Member, next: Member) {
     set((current) =>
