@@ -16,7 +16,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "benchmark:storage": "node scripts/benchmark-storage.ts && node --conditions=react-server scripts/benchmark-envelope.ts && node --conditions=react-server scripts/benchmark-baseline.ts",
+    "benchmark:storage": "node scripts/benchmark-storage.ts && node --conditions=react-server scripts/benchmark-envelope.ts && node --conditions=react-server scripts/benchmark-baseline.ts && node --conditions=react-server scripts/benchmark-objects.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm smoke"

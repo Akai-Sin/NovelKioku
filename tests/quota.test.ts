@@ -33,3 +33,19 @@ test("daily peaks survive deletion and missing dates cannot count as zero", () =
   assert.equal(peakByteDays([...days, -1], 31), null);
   assert.equal(peakByteDays(Array<number>(30).fill(Number.MAX_SAFE_INTEGER), 30), null);
 });
+
+test("synthetic revision and draft peaks reserve two archives and three transport attempts",()=>{
+  const oneSet=[16,64,256,2048].reduce((sum,kib)=>sum+kib*1024+82,0);
+  const revisions=2*oneSet,drafts=oneSet;
+  const live=revisions+drafts;
+  assert.equal(live,7324632);
+  assert.ok(live<8*1024*1024 && live+2048*1024+82>8*1024*1024);
+  const archiveCap=12*1024*1024+16*1024;
+  const daily=live+2*archiveCap;
+  assert.equal(peakByteDays(Array<number>(30).fill(daily),30),975696720);
+  // Twelve creates, twelve readbacks and twelve more reads. Synthetic limits only.
+  const planned=3*(12+12+12);
+  const meter={...sample,used:30,reserved:12,planned,limit:200};
+  assert.equal(assess("publish",[meter],100),"defer");
+  assert.equal(assess("publish",[{...meter,used:29}],100),"allow");
+});

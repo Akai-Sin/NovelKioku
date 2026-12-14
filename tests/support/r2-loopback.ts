@@ -66,6 +66,7 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
       res.end();
       return;
     }
+    if (state.fault === "throttle") return failure(res, 429, "TooManyRequests");
     if (state.fault === "unavailable") return failure(res, 503, "SlowDown");
     if (state.fault === "transport") return res.destroy();
     if (state.fault === "hugeError") { res.writeHead(403); res.write(Buffer.alloc(100000)); return; }

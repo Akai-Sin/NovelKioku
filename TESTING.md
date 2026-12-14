@@ -262,3 +262,7 @@ Follow the [baseline protocol and review budgets](docs/phase-11-performance-test
 ## Phase 11.2
 
 Require three PG_SCALE_V1 records and PG_SCALE_ROLLBACK_OK before fresh portable import on Ubuntu. Follow the [fixture and measurement protocol](docs/phase-11-performance-testing-audit.md). Both OS suites verify plan summary redaction, inclusive counters, warmup exclusion and malformed input rejection. Inspect actual latency and allocation trends without gating on absolute times. Keep all existing access, rollback and recovery checks.
+
+## Phase 11.3
+
+Run pnpm benchmark:storage for four serial and four concurrent SDK series plus OBJECT_FAULTS_OK. Run pnpm test for admission, cancellation, deadlines, drain and capacity. Require all pre-existing integration markers, four OBJECT_SERVICE_OK records, OBJECT_SERVICE_DRAINED and PHASE_10_INTEGRATION_OK on Ubuntu. Follow the [measurement boundaries](docs/phase-11-performance-testing-audit.md). Never supply real credentials or a hosted endpoint.

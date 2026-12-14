@@ -160,3 +160,24 @@ test("cancel in-flight reads, enforce admission bound and release all slots", as
   await delay(60);
   assert.equal(calls.length, 5);
 });
+
+test("encrypted reads reject a fifth call, drain four slots and retry one throttle", async t => {
+  const {content,state,calls,objects}=await fixture(t);
+  const body=Buffer.alloc(128,7);
+  objects.set(key,body);
+  const gate=Promise.withResolvers<void>();
+  state.beforeGet=()=>gate.promise;
+  const reads=Promise.all(Array.from({length:4},()=>content.getEnvelope(key,body.length)));
+  try {
+    await t.waitFor(()=>assert.equal(calls.length,4));
+    await assert.rejects(content.getEnvelope(key,body.length),/R2_BUSY/);
+    assert.equal(content.usage().getAttempts,4);
+  } finally {gate.resolve();}
+  assert.ok((await reads).every(value=>value && body.equals(value)));
+  let attempt=0;
+  state.beforeGet=async()=>{state.fault=++attempt===1?"throttle":"";};
+  const value=await content.getEnvelope(key,body.length);
+  assert.ok(value && body.equals(value));
+  assert.equal(content.usage().getAttempts,6);
+  await t.waitFor(()=>assert.equal(state.closed,6));
+});

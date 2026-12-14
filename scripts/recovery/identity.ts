@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import { verifyOwner } from "../../src/infrastructure/postgres/session.ts";
 import { check } from "./catalog.ts";
 
-export async function localIdentity(owner:string) {
+export async function localIdentity(owner:string,benchmark=false) {
   const admin = process.env.NK_TARGET_ADMIN, apikey = process.env.NK_TEST_KEY;
   check(admin && apikey);
   const auth = {origin:"http://127.0.0.1:54321",apiKey:apikey};
-  const account = {email:"nk-restored@example.com",password:randomBytes(32).toString("hex")};
+  const account = {email:benchmark?"nk-"+randomBytes(12).toString("hex")+"@example.com":"nk-restored@example.com",password:randomBytes(32).toString("hex")};
   async function post(path: string, key: string, data: object) {
     const response = await fetch(auth.origin + "/auth/v1/" + path,{
       method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},

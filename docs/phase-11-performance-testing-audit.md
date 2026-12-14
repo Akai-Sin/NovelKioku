@@ -1,6 +1,6 @@
 # Phase 11 — Performance, Testing & Audit
 
-The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.1 is verified. Authorization extends through 11.2.
+The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.2 is verified. Authorization extends through 11.3.
 
 | Step | Evidence required |
 | --- | --- |
@@ -40,7 +40,7 @@ Review repeated shifts above 25% against the same environment even below these t
 
 If repeated, first record only the stage, address family and busy/free result for 54321 and 54322 before each CLI start and immediately on bind failure. Check listening and established local ports without printing owner, remote endpoint or environment data. A preflight cannot reserve a port. Consider one bounded wait and recheck before startup, then fail visibly on persistent conflict. Never terminate unrelated services or bypass any gate. An isolated runner port reservation would require separate review of runner permissions and every hard-coded client. Until then retain the existing failed-job retry procedure.
 
-Stop before 11.3. Phase 12 and hosted operations require separate direction.
+Stop before 11.4. Phase 12 and hosted operations require separate direction.
 
 ## 11.2 — PostgreSQL performance and metadata growth
 
@@ -101,3 +101,19 @@ Planning and execution p50/p95 in ms. All roots returned one row in one loop. Hi
 Container CPU was 965428 µs. Memory went from 130785280 to 152784896 bytes. Harness peak RSS was 86136 KiB. The batch passed peer denial, ordering, cursor, access, timeout and rollback assertions. Portable import then passed on the clean logical target.
 
 Common and selective searches grew together as the scoped title count went from 32 to 512. Both touched 660 shared blocks over the largest series. The function normalizes the bounded candidate set before ranking and limiting matches. Selectivity alone therefore offers little relief in this sample. The single-row 11.1 threshold applies to the direct lookup, which stayed below 0.03 ms execution p95 and used an index at every scale. No measured temporary I/O or shared reads occurred after warmup. Cold-cache behavior remains unknown. Existing indexes occupied about 55% of the largest footprint. Adding an index would also raise write and storage costs. This trial does not establish a benefit or justify changing search semantics. The falling allocation ratios reflect fixed overhead and the changing chapter mix. Do not extrapolate them to hosted capacity.
+
+## 11.3 — Object storage and API performance
+
+The V1 corpus is shared across all three workloads. Each size uses 3 warmups and 30 measured distinct chapters, serial or in ten measured batches of three. Report nearest-rank p50/p95 milliseconds per operation. Latency is diagnostic. Preserve all existing correctness gates.
+
+- BASELINE_LOOPBACK_V1 measures serial SDK calls. OBJECT_BATCH_OK times three signed conditional PUTs together, followed by three GETs together, on both OSes. Encrypt before and verify digest, AEAD and byte identity after timing. Batch CPU covers SDK and loopback work only. Serial baseline CPU also includes crypto. Fixture timeouts are 2/6 seconds for the original serial control and production defaults of 4/10 seconds for the batch probe. Compare healthy latencies only.
+- OBJECT_SERVICE_OK runs on Ubuntu after portable import and the existing draft and reader checks. Use fresh disposable Auth accounts, restricted nk_server with nk_publisher, the existing single-connection SQL pool and a signed in-memory loopback. Each owner publishes three chapters per size. The first owner warms up. Ten subsequent owners supply measured operations including pool startup where applicable. Each chapter goes through initial publish, serial read and identical publish replay, then a group of three concurrent reads. Each call verifies the session. A new publish reserves, seals, conditionally creates, reopens, verifies and commits. Replay must return the same receipt without object I/O. Require the exact text, digest, fingerprint and committed count. Reject altered idempotency input and another owner's session before object access.
+- Service timings cover in-process method calls including local Auth and PostgreSQL. No public HTTP endpoint is created. Receipt bytes are UTF-8 JSON, read bytes are UTF-8 text per serial series. The publication SQL counter records reserve and finish calls including replay, excluding read-head and transaction control statements. Node CPU includes loopback, client and verification work, excluding database and Auth processes. RSS samples occur after each group and the process high-water mark includes retained fixtures. The 120-second disposable process limit and 256 MiB V8 heap are independent of RSS.
+
+### Failure and capacity checks
+
+OBJECT_FAULTS_OK separately injects 403, 404, 429, 503, socket loss, oversize, short and corrupt responses. Conditional 412 after a lost PUT response and a conflicting PUT must preserve the original verified ciphertext. Reject missing data without fallback. Unit tests cover successful throttle retry, four occupied slots, R2_BUSY on the fifth, drain, stalled headers and bodies, total timeout, cancellation on supported generic methods and close. Encrypted calls have no caller-provided abort signal. Keep the existing three-attempt transport cap, private no-store and If-None-Match checks. Attempt counts represent SDK operations, not billable usage. Payload excludes headers, error XML, TLS and transport overhead.
+
+For a synthetic capacity example use two revision sets and one draft set, each containing one object at each size. Each set is 2441544 bytes including four 82-byte envelopes. Twelve objects consume 7324632 bytes, leaving 52 slots but only 1063976 bytes within the 64-object and 8 MiB boundary. One more maximum chapter cannot fit. Reserve two independent archive ceilings of 12 MiB plus 16 KiB each separately. The combined peak is 32523224 bytes or 975696720 byte-days across 30 days. This model excludes temporary staging, rollback copies beyond the two reservations and unrelated account usage. Actual archive sizes and provider placement vary.
+
+Twelve conditional creates with twelve readbacks and twelve subsequent reads imply 12 write and 24 read operations. Reserve up to 36 PUT and 72 GET attempts before additional backup, recovery, conflict reconciliation or other traffic. The advisory quota test defers publication at 75% including existing usage and reservations. Preserve the separate background 60% and read/export 90% thresholds, free-tier headroom and delayed R2 telemetry exception. No assumed cloud balance, billing guarantee, real R2 operations or private provider benchmark. Stop before 11.4.

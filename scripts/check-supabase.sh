@@ -436,5 +436,7 @@ admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
 [[ -n "$anon" && -n "$admin" && -n "$owner" ]]
 printf '%s' "$portable" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" NK_SYNTHETIC_OWNER="$owner" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/roundtrip.ts"
-unset portable anon admin owner
+unset portable
+NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" timeout 120s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/benchmark-service.ts"
+unset anon admin owner
 echo PHASE_10_INTEGRATION_OK
