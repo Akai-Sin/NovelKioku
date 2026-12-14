@@ -42,6 +42,7 @@ jobs:
       - run: pnpm test
       - run: pnpm benchmark:storage
       - run: pnpm audit --audit-level low
+      - run: pnpm licenses list
       - name: Verify PostgreSQL baseline and rollback
         if: runner.os == 'Linux'
         run: |

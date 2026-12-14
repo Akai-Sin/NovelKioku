@@ -25,6 +25,15 @@ test("missing, stale, invalid and previous-period telemetry never authorize work
   assert.equal(assess("publish", [{ ...sample, planned: Number.MAX_SAFE_INTEGER }], 100), "defer");
 });
 
+test("a missing reading cannot mask a known stop in either order", () => {
+  const busy = { ...sample, planned: 20 };
+  for (const missing of [null, { ...sample, periodEnd: 100 }]) {
+    assert.equal(assess("publish", [missing, busy], 100), "defer");
+    assert.equal(assess("publish", [busy, missing], 100), "defer");
+    assert.equal(assess("read", [busy, missing], 100), "unknown");
+  }
+});
+
 test("daily peaks survive deletion and missing dates cannot count as zero", () => {
   const days = Array<number>(30).fill(0);
   days[0] = 300;

@@ -22,16 +22,19 @@ export function assess(work: Work, meters: readonly (Meter | null)[], now: numbe
       levels.some(level => !Number.isInteger(level) || level <= 0 || level >= 100) ||
       policy.background > policy.publish || policy.publish > Math.min(policy.read, policy.export) ||
       !levels.includes(policy[work])) return "unknown";
-  let blocked = false;
+  let missing = false;
   for (const m of meters) {
     if (!m || [m.limit, m.used, m.reserved, m.planned, m.observedAt, m.periodStart, m.periodEnd]
       .some(v => !Number.isSafeInteger(v) || v < 0) ||
       !m.limit || m.periodStart > m.observedAt || m.observedAt > now || now >= m.periodEnd ||
-      now - m.observedAt >= policy.maxAgeMs) return "unknown";
+      now - m.observedAt >= policy.maxAgeMs) {
+      missing = true;
+      continue;
+    }
     const total = BigInt(m.used) + BigInt(m.reserved) + BigInt(m.planned);
-    if (total * BigInt(100) >= BigInt(m.limit) * BigInt(policy[work])) blocked = true;
+    if (total * BigInt(100) >= BigInt(m.limit) * BigInt(policy[work])) return "defer";
   }
-  return blocked ? "defer" : "allow";
+  return missing ? "unknown" : "allow";
 }
 
 // Require one peak (observed or conservatively projected) per day, including today.

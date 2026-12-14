@@ -71,11 +71,16 @@ export async function input(headers: Headers, source: AsyncIterable<Uint8Array>,
   const expired = new Promise<never>((_, reject) => {
     signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true });
   });
+  let complete = false;
   try {
     while (true) {
       const chunk = await Promise.race([iterator.next(), expired]);
-      if (chunk.done) break;
-      if (chunk.value.length > limit - used) return;
+      if (chunk.done) {
+        complete = true;
+        break;
+      }
+      // A sequence of immediately resolved empty chunks can starve the timeout.
+      if (!chunk.value.length || chunk.value.length > limit - used) return;
       bytes.set(chunk.value, used);
       used += chunk.value.length;
     }
@@ -88,6 +93,15 @@ export async function input(headers: Headers, source: AsyncIterable<Uint8Array>,
     return undefined;
   } catch {
     return;
+  } finally {
+    if (!complete) {
+      // Cleanup must never delay rejection or expose a transport error.
+      try {
+        void iterator.return?.().catch(() => undefined);
+      } catch {
+        // A synchronous cleanup failure must also leave the request rejected.
+      }
+    }
   }
 }
 

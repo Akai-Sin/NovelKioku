@@ -539,6 +539,23 @@ async function exercise(browser: Browser, sibling: string) {
     assert.equal(response.statusCode, 400);
     response.resume();
   }
+  for (const rejected of [Buffer.alloc(0), Buffer.alloc(1025)]) {
+    let closed = false, advanced = false;
+    assert.equal(await input(new Headers(), (async function* () {
+      try {
+        yield rejected;
+        advanced = true;
+        yield Buffer.from(canonical);
+      } finally {
+        closed = true;
+      }
+    })()), undefined);
+    assert.equal(advanced, false);
+    assert.equal(closed, true);
+  }
+  assert.equal(await input(new Headers(), (async function* () {
+    for (const byte of Buffer.from(canonical)) yield Buffer.of(byte);
+  })()), JSON.parse(canonical).id);
   assert.equal(await input(new Headers({ "content-length": "1" }), (async function* () {
     yield Buffer.from(canonical);
   })()), undefined);

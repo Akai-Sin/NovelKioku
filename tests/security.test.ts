@@ -37,6 +37,9 @@ test("tracked files avoid credential material and CI stays read-only", () => {
   }
   const ci = readFileSync(".github/workflows/ci.yml","utf8").replaceAll("\r\n","\n");
   assert.ok(ci.includes("permissions:\n  contents: read\n") && ci.includes("persist-credentials: false"));
+  assert.equal((ci.match(/uses: actions\/cache@/g) ?? []).length, 1);
+  assert.match(ci, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'\s+uses: actions\/cache@/);
+  assert.match(ci, /path: \.next\/cache\s/);
   assert.ok(!/secrets\s*[.[]|pull_request_target|contents:\s*write/.test(ci));
   for (const line of ci.split("\n").filter(line => line.includes("uses:"))) {
     assert.ok(/uses: actions\/[a-z-]+@[0-9a-f]{40}(?: |$)/.test(line));

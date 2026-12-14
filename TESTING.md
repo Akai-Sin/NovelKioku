@@ -274,3 +274,7 @@ Require the compression tests plus CODECS_OK and all 36 COMPRESSION_V1 records p
 ## Phase 11.5
 
 Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP, accessibility, session and offline checks, four BROWSER_PROFILE_OK records and BROWSER_LONG_CONTENT_OK on each OS. Check desktop and touch profile results, exact draft payloads and active search match visibility after reflow. See the [method and device limitations](docs/phase-11-performance-testing-audit.md). Physical devices and manual assistive technology are separate evidence.
+
+## Phase 11.6
+
+Run the complete matrix above. Check mixed missing and blocked meters in both orders in tests/quota.test.ts, trusted cache scope in tests/security.test.ts and HTTP iterator cleanup and byte-wise input in the browser smoke suite. Review pnpm licenses list on both platforms and pnpm licenses list --prod --json locally. Avoid publishing absolute inventory paths. Compare with the [audit](docs/phase-11-security-audit.md) and record platform differences. Require the isolated Ubuntu database and recovery job.
