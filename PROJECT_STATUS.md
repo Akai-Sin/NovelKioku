@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Windows and Ubuntu passed 173/173 tests each. Ubuntu verified Supabase isolation, administrator-only sessions, migration replay and object recovery. |
+| Deployment | [CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), now live on [novelkioku.com](https://novelkioku.com) in Singapore. Windows and Ubuntu passed 173 tests each. The library opens on confirmed login without a page reload. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1863,3 +1863,9 @@ After approval and green CI, the dedicated account migration was applied and the
 ### Login latency update — 2026-12-15 ICT
 
 A hosted Chrome sample on c4d8802 measured 4.56 s from submit to the login response and 8.18 s to the posting link with one full document navigation. Vercel reported iad1 while the Auth project was in ap-southeast-1. The owner approved one Singapore function region and manual rollout after CI. The new library view is shown on confirmed login, with both private reads in parallel. The Auth checks, admission limits and session policy are unchanged. Windows passed lint, typecheck, 173 tests, production build and HTTP/browser checks including LOGIN_LIBRARY_NO_RELOAD_OK. Pending CI and a comparable hosted measurement.
+
+### Login acceleration live — 2026-12-15 ICT
+
+[CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) passed on 4c32069fb05cfbfb59237d9f963d57609364363d. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890/job/151915217783) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890/job/151915217275) passed 173 tests each, lint, types, storage benchmark, audit, build and browser smoke including rejected login and nonblocking library navigation. No failures. Windows skipped the three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL, Supabase history, replay, access and single-admin checks. Local UI review also passed.
+
+Manual deployment verified the exact SHA and sin1 as the only function region on the custom domain. Chrome measured from the submit click to the visible posting link in the library. One previous sample took 8,176 ms with a document reload. The three new samples took 872, 586 and 570 ms with no document navigation. The login responses arrived at 855, 572 and 556 ms respectively. These are small samples from one client, not a latency guarantee. Private data can finish loading later. No stored credentials or bypass of server checks were added. Phase 12.2 remains in progress at 98% overall.

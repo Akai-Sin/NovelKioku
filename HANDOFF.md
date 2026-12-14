@@ -17,7 +17,9 @@ This root document is the durable entry point for resuming work. It complements 
 
 The owner accepted the [Midnight Memory design](docs/phase-12-design-direction.md). Phase 12.1 is complete. Development progress is **98%**, with 11/12 full phases and 1/3 Phase 12 checkpoints accepted.
 
-[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Registration is closed. The hosted administrator login and logout checks passed. The previously hidden test work remains under its retired identity.
+[CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), now live on [novelkioku.com](https://novelkioku.com) in Singapore. Login reuses the current document. Keep both private reads independently authorized.
+
+[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), previously deployed on [novelkioku.com](https://novelkioku.com). Registration is closed. The hosted administrator login and logout checks passed. The previously hidden test work remains under its retired identity.
 
 [CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). Use [Truyện của tôi](https://novelkioku.com/library) to manage publications. Hosted smoke left one hidden synthetic work. Keep all recovery material private.
 

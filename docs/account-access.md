@@ -21,8 +21,10 @@ Apply the account installer and member story migration only on fresh installatio
 
 ### Single administrator live — 2026-12-15 ICT
 
-[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Production checks verified guest reading, denied registration, administrator sign-in, private history isolation and logout. Previous application sessions were revoked. No prior data was reassigned or deleted.
+[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), previously deployed on [novelkioku.com](https://novelkioku.com). Production checks verified guest reading, denied registration, administrator sign-in, private history isolation and logout. Previous application sessions were revoked. No prior data was reassigned or deleted.
 
 ## Login latency
 
 The login form waits for a successful same-origin server response before switching to the shared library view. The session cookie stays HttpOnly. Shelf and story requests run in parallel and independently check the live session. Neither response is needed to display the posting link. Refresh resolves the ordinary /library route. Vercel uses one function region, sin1, near Supabase. Keep Git deployments disabled.
+
+[CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), now live on [novelkioku.com](https://novelkioku.com) in Singapore. All three hosted Chrome samples opened the library within 17 ms after the login response. See PROJECT_STATUS.md for measured click-to-link timings and limits.
