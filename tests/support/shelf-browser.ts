@@ -1,3 +1,4 @@
+import { connectivity } from "./connectivity.ts";
 import { validCommand,type BookmarkAction } from "../../src/modules/reader/bookmarks.ts";
 import type { ProgressAction } from "../../src/modules/reader/progress.ts";
 import assert from "node:assert/strict";
@@ -77,6 +78,8 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
     });
     if (tools?.titles) await page.exposeFunction("searchTitles",tools.titles);
     if (tools?.find) await page.exposeFunction("findText",tools.find);
+    // Establish a deterministic connected baseline before navigating the isolated origin.
+    await connectivity(page,false);
     await page.goto(origin);
     await exercise(page);
     await page.evaluate(()=>Reflect.get(window,"closeShelf")());
@@ -644,13 +647,13 @@ async function searchControls(browser:Browser) {
     await button("Đến vị trí").press("Enter");
     assert.equal(await page.evaluate(()=>getSelection()?.toString()),"Đe\u0302m");
     const before=[titles,finds,opens];
-    await page.context().setOffline(true);
+    await connectivity(page,true);
     await page.getByText(/Mất kết nối/).waitFor();
     await button("Tải lại chương").click();
     assert.ok(await page.evaluate(()=>document.activeElement?.textContent?.startsWith("Mất kết nối")));
     await input.press("Enter");
     assert.ok(await page.locator("article").textContent()===text);
-    await page.context().setOffline(false);
+    await connectivity(page,false);
     await page.getByText(/Hãy làm mới để kiểm tra/).waitFor();
     assert.deepEqual([titles,finds,opens],before);
     const features=await page.evaluate(async()=>{

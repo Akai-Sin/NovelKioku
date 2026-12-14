@@ -111,11 +111,14 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   const notice=element("div","nk-muted");
   notice.setAttribute("aria-live","polite");
   notice.tabIndex=-1;
-  function connection() {
-    notice.textContent=navigator.onLine?"Hãy làm mới để kiểm tra bản mới.":"Mất kết nối. Chỉ xem bản đang mở.";
+  // The host just admitted this view. A stale OS hint must not veto initial access.
+  let offline=false;
+  function connection(event:Event) {
+    offline=event.type==="offline";
+    notice.textContent=!offline?"Hãy làm mới để kiểm tra bản mới.":"Mất kết nối. Chỉ xem bản đang mở.";
   }
   function block(event:Event) {
-    if (navigator.onLine || (event instanceof KeyboardEvent && event.key!=="Enter") ||
+    if (!offline || (event instanceof KeyboardEvent && event.key!=="Enter") ||
       !(event.target instanceof Element && event.target.closest("button,form,input[type=search]"))) return;
     event.stopImmediatePropagation();
     event.preventDefault();
@@ -126,10 +129,9 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   window.addEventListener("offline",connection);
   window.addEventListener("online",connection);
   root.replaceChildren(brand,header,notice,status,body);
-  if (!navigator.onLine) connection();
 
   function forward(handle:string, heading:string, kind:Shelf, page:number, returnIndex:number) {
-    if (closed || !navigator.onLine) return;
+    if (closed || offline) return;
     if (trail.length>=64) {
       status.textContent="Đã đạt giới hạn điều hướng. Hãy làm mới thư viện.";
       refresh.focus();
@@ -141,7 +143,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
 
   async function chapter(data:Listing,index:number,standalone=false) {
     const item=data.items[index];
-    if (!navigator.onLine || closed || !read || !item?.open || data.kind!=="chapters") return;
+    if (offline || closed || !read || !item?.open || data.kind!=="chapters") return;
     const request=++version;
     cancel?.();
     dispose?.();
@@ -272,7 +274,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   }
 
   async function show(frame:Frame,restore=-1,select?:"first"|"last") {
-    if (closed || !navigator.onLine) return;
+    if (closed || offline) return;
     dispose?.();
     reading=-1;
     back.textContent="Quay lại";

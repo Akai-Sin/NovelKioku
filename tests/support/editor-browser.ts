@@ -1,3 +1,4 @@
+import { connectivity } from "./connectivity.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
@@ -44,6 +45,8 @@ export async function editorPage(browser:Browser,view:EditorView,action:EditorAc
       opened=true; return view;
     });
     await page.exposeFunction("editorAction",action);
+    // Establish a deterministic connected baseline before navigating the isolated origin.
+    await connectivity(page,false);
     await page.goto(origin);
     await page.locator("textarea").waitFor();
     await exercise(page);
@@ -72,12 +75,12 @@ export async function syntheticEditor(browser:Browser) {
     const button=(name:string)=>page.getByRole("button",{name,exact:true});
     await button("Tự động lưu").dispatchEvent("click");
     await area.fill("A");
-    await page.context().setOffline(true);
+    await connectivity(page,true);
     await page.getByText(/Mất kết nối/).waitFor();
     await area.press("Control+s");
     await page.clock.fastForward(61000);
     assert.ok(await button("Lưu bản nháp").isDisabled());
-    await page.context().setOffline(false);
+    await connectivity(page,false);
     await page.getByText(/Tự lưu vẫn tắt/).waitFor();
     await page.clock.fastForward(61000);
     assert.equal(attempts.length,0);
@@ -85,10 +88,10 @@ export async function syntheticEditor(browser:Browser) {
     const retry=button("Đối soát lần lưu");
     await retry.waitFor();
     await area.fill("B");
-    await page.context().setOffline(true);
+    await connectivity(page,true);
     await page.getByText(/Mất kết nối/).waitFor();
     assert.ok(await retry.isDisabled());
-    await page.context().setOffline(false);
+    await connectivity(page,false);
     await page.getByText(/Tự lưu vẫn tắt/).waitFor();
     await page.clock.fastForward(61000);
     assert.equal(attempts.length,1);
