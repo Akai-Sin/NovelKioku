@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active: 10.1 design accepted (1/5); 10.2 pending isolated verification. Hosted readiness remains open.
+- Last accepted software phase: 09 — Search, Sync & Offline (7/7 verified, 100% of Phase 09, isolated development). Phase 10 is active with 10.2 accepted in isolated scope (2/5, 40%). Phase 10.3 has not started. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 9/12 at development scope
-- Verified overall milestone progress: 86% by roadmap weight at development scope
+- Verified overall milestone progress: 87% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1507,3 +1507,13 @@ Phase 09 closed at 7/7 (100%), 9/12 accepted phases and 85% weighted overall. [L
 Started at 1d1b729 after green design CI #136. Added strict ticket and pair validation, descriptor-bounded ciphertext staging, independent readback, digest-pinned receipts and conditional monotonic generation acceptance. The temporary supervisor now passes its trusted checkpoint outside artifact storage. [Scope and limits](docs/phase-10-backup-disaster-recovery.md) include trusted local directories, external Windows ACLs, ephemeral authority and no power-loss or distributed durability claim.
 
 Windows Node 24.24.0 / pnpm 11.29.0 frozen install, lint, strict typecheck, 156/156 tests, storage benchmark, low audit (no known vulnerabilities), build and HTTP/Chrome smoke passed. The expanded provider case exercised file staging for all four formats (404 ms in a standalone run), an injected flush fault, partial files, conflicting generation claims and post-readback substitution. Local 2 MiB seal/open medians 7.207/4.087 ms. Hold 1/5 and 86% for both OS jobs and isolated recovery. No hosted changes.
+
+## Phase 10.2 verified — Bounded Artifact Handling & Generation Checkpoint · 2026-12-14 ICT
+
+[CI #137 / 49220410906](https://github.com/Akai-Sin/NovelKioku/actions/runs/49220410906) passed on [78103b1](https://github.com/Akai-Sin/NovelKioku/commit/78103b110286bf202f2479264b0786b6cc2c4e19). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49220410906/job/151420503189) 1m30s and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49220410906/job/151420503000) 6m26s passed frozen install, lint, strict typecheck, 156/156 tests each (zero failures, cancellations or skipped tests), storage benchmark, low audit with no known vulnerabilities, build and HTTP/Chrome smoke. The existing independent recovery test now requires the four-format filesystem suite. Windows omitted the Linux baseline, Supabase selection and isolated verification. Ubuntu omitted Windows environment verification. No failed gates.
+
+- Ubuntu matched PostgreSQL 17.12 in both baseline cycles and disposable environments. Twelve migration hashes, history, replay, rollback, generated types, access and the operator fence remained intact.
+- GENERATION_COMMITTED_OK followed independent readback. Capture took 204 ms with 27 reads, 2,605 bytes, a 30,262-byte manifest, a 617-byte packet and 287,824 KiB peak RSS. The isolated destination reported GENERATION_RECEIVED_OK. Clean restore verified 25 objects in 7,518 ms (6,676 ms staging, 25 PUTs, 27 GETs, 2,605 bytes each way, 308,544 KiB peak RSS). Restored restricted selection, portable fresh identity, Reader, Studio and search lifecycle regressions passed.
+- The [operator contract](docs/phase-10-backup-disaster-recovery.md) separates staging from trusted publication, rejects invalid scope, stale and revoked generations and retains the previous pair on write failure. Tests cover interruption and concurrent claims on trusted local filesystems. The supervisor is ephemeral. Production checkpoint custody, Windows ACL provisioning, malicious parent substitution, power-loss durability and reconciliation after an ambiguous slot remain operational limits. No hosted SLA or production readiness claim.
+
+Accept Phase 10.2 at 2/5 (40%), nine completed phases and 87% weighted development progress. The public source preview remains the Phase 09 snapshot (85%). No hosted resource, deployment, billing, workflow, dependency or migration changes. Stop here. Phase 10.3 controlled orchestration and budget requires a separate handoff. This status-only report leaves tested source unchanged.
