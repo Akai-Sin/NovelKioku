@@ -8,7 +8,12 @@ import { setTimeout as delay } from "node:timers/promises";
 // No private provider wiring or secret-bearing config in browser chunks.
 const routes: unknown = JSON.parse(readFileSync(".next/server/app-paths-manifest.json","utf8"));
 assert.ok(routes && typeof routes === "object");
-assert.deepEqual(Object.keys(routes).sort(), ["/_global-error/page","/_not-found/page","/api/health/route","/page"]);
+assert.deepEqual(Object.keys(routes).sort(), [
+  "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
+  "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
+  "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/_global-error/page",
+  "/_not-found/page", "/api/health/route", "/preview/page",
+]);
 const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => /\.(js|map|css|json)$/.test(path));
 assert.ok(assets.length);
 for (const asset of assets) {
@@ -68,7 +73,13 @@ try {
   const home = await fetch(origin + "/", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(home.status, 200);
   assert.match(home.headers.get("content-type") ?? "", /text\/html/);
-  const html = await home.text();
+  const landing = await home.text();
+  assert.match(landing, /Truyện mới thêm/);
+  assert.match(landing, /Chương mới cập nhật/);
+  assert.doesNotMatch(landing, /DEVELOPMENT PREVIEW|studio-demo-state|development-progress/);
+  const preview = await fetch(origin + "/preview", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.equal(preview.status, 200);
+  const html = await preview.text();
   assert.match(html, /NovelKioku/);
   assert.match(html, /DEVELOPMENT PREVIEW/);
   assert.match(html, /Foundation/);
@@ -119,7 +130,7 @@ try {
   assert.deepEqual(await health.json(), { status: "ok", stage: "foundation" });
   assert.match(health.headers.get("cache-control") ?? "", /no-store/i);
 
-  for (const response of [home, health]) {
+  for (const response of [home, preview, health]) {
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     assert.equal(response.headers.get("x-frame-options"), "DENY");
     assert.equal(response.headers.get("referrer-policy"), "no-referrer");
@@ -134,7 +145,16 @@ try {
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }
-  for (const path of ["/login", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {
+  for (const path of ["/login", "/import-novel", "/library", "/novel/1001", "/novel/1001/chapter/1", "/novel/1001/studio"]) {
+    const sample = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });
+    assert.equal(sample.status, 200);
+    assert.match(sample.headers.get("cache-control") ?? "", /no-store/);
+    assert.ok(!sample.headers.has("set-cookie"));
+    const markup = await sample.text();
+    assert.doesNotMatch(markup, /type="(?:password|email|file)"|studio-demo-state|development-progress/);
+    if (path === "/login") assert.match(markup, /chưa mở đăng nhập/);
+  }
+  for (const path of ["/novel/1000", "/novel/01001", "/novel/1001/chapter/3", "/novel/9999/studio", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {
     const missing = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });
     assert.equal(missing.status, 404);
     assert.ok(!missing.headers.has("set-cookie"));

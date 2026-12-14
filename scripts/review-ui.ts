@@ -47,7 +47,11 @@ try {
     const page = await browser.newPage({viewport,serviceWorkers:"block",hasTouch:viewport.width<1024});
     await page.route("**/*",route => new URL(route.request().url()).origin===origin &&
       route.request().method()==="GET" ? route.continue() : route.abort());
-    await page.goto(origin,{waitUntil:"networkidle",timeout:15000});
+    for (const [name,path] of Object.entries({home:"/",library:"/library",novel:"/novel/1001",reader:"/novel/1001/chapter/1",studio:"/novel/1001/studio",login:"/login",import:"/import-novel"})){
+      await page.goto(origin+path,{waitUntil:"networkidle",timeout:15000});
+      await shot(page,"catalog-"+name+suffix);
+    }
+    await page.goto(origin+"/preview",{waitUntil:"networkidle",timeout:15000});
     for(const id of ["library","reader","studio"]) {
       if(id!=="library") await page.locator('.nk-workspace-nav a[href="#'+id+'-preview"]').click();
       await page.locator('.nk-workspace-nav [aria-current][href="#'+id+'-preview"]').waitFor({timeout:4000});

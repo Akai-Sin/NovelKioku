@@ -35,4 +35,4 @@ Never include passwords, tokens, connection strings, private content or other se
 
 ## Current design review
 
-Follow the [approved Midnight Memory direction](docs/phase-12-design-direction.md) for Phase 12.1. Start with the responsive home page, top menu and distinct destinations using isolated synthetic data. CI #151 and its screenshots cover the earlier layout. Verify the revised journeys and collect fresh screenshots for owner review. Keep 97% until the revised UI passes regression checks and receives visual acceptance. Stop before 12.2. No deployment or production changes.
+Follow the [approved Midnight Memory direction](docs/phase-12-design-direction.md) for Phase 12.1. The responsive catalog, reader and Studio sample are implemented for isolated review. Use the catalog- screenshots from scripts/review-ui.ts for visual acceptance. CI #151 and the /preview workspace cover the earlier layout. Keep authentication, private progress and import disconnected. Keep 97% until the revised UI passes regression checks and receives visual acceptance. Stop before 12.2. No deployment or production changes.

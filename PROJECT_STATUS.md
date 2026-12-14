@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. Revised implementation, CI and visual acceptance are pending. Hosted readiness remains open.
+- Last accepted software phase: 11 — Performance, Testing & Audit (7/7 verified, 100% of Phase 11, isolated development). Phase 12.1 — Final UI/UX Polish is authorized; the multi-page direction is approved. The synthetic catalog awaits verification and visual acceptance. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
@@ -1789,3 +1789,9 @@ The owner selected the [approved Midnight Memory direction](docs/phase-12-design
 ### Design documentation verification — 2026-12-14 ICT
 
 [CI #152](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506) passed on d5986150b019840e4d9bae9e70d1416dd2a2350a. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506/job/151780814063) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506/job/151780814556) each passed 168/168 tests, lint, typecheck, storage benchmark, audit, build and HTTP/browser checks. No failures. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows environment verification and did not run isolated Supabase history, replay or access for this documentation and artwork change. Windows skipped the three Ubuntu-only PostgreSQL and Supabase steps. This verifies the existing software only. Phase 12 remains 0/3 at 97% overall. Next implement and review the revised home page and navigation in isolation.
+
+## Phase 12.1 — Multi-page synthetic catalog candidate (2026-12-14 ICT)
+
+Implemented the approved [design direction](docs/phase-12-design-direction.md) in the App Router. Home and library use six fixed sample titles with local artwork and Vietnamese title search. Details, reading and first-chapter Studio have separate numeric sample URLs. Reading preferences follow chapter links. Studio warns on unsaved navigation. The previous scenarios and progress panel moved to /preview. Login is informational and import is disabled. No private binding, signed-in progress, credential flow, persistence, deployment or production change.
+
+Local Windows Node 24.24.0 and pnpm 11.25.0 passed lint, strict typecheck, 168/168 tests, storage benchmarks, low-threshold audit, production build, smoke and long-content browser checks. Chrome 159 exercised 320/390/768/1440 px, keyboard navigation, title search, history, chapter preferences and draft preservation. Mobile chapter arrows now align with the title. Raw local build assets totaled 633,082 JS bytes and 33,487 CSS bytes across routes. See [testing](TESTING.md) for review coverage. CI uses the pinned pnpm 11.29.0 and frozen install. Await CI and owner review, including visual acceptance of the rendered implementation. Physical device and manual screen reader checks remain open. Stay at 97%, Phase 12 at 0/3. Stop before 12.2.

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Button } from "./primitives";
 
-const revisions = [
+const defaultRevisions = [
   { id: "r2", title: "Phiên bản mẫu 2", text: "Mưa đã tạnh. Ánh sáng dịu dàng phủ lên những bậc thềm." },
   { id: "r1", title: "Phiên bản mẫu 1", text: "Cơn mưa dừng lại. Ánh sáng phủ lên bậc thềm." },
 ] as const;
@@ -21,7 +21,11 @@ type Scenario = typeof modes[number]["id"];
 type Mode = Scenario | "saving" | "saved";
 const limit = 12000;
 
-export function StudioPreview() {
+export function StudioPreview({ sample }: { sample?: { first: string; second: string } }) {
+  const revisions = sample ? [
+    { ...defaultRevisions[0], text: sample.first + "\n\n" + sample.second },
+    { ...defaultRevisions[1], text: sample.first },
+  ] as const : defaultRevisions;
   const [draft, setDraft] = useState<string>(revisions[0].text);
   const [saved, setSaved] = useState<string>(revisions[0].text);
   const [mode, setMode] = useState<Mode>("ready");
@@ -29,6 +33,15 @@ export function StudioPreview() {
   const revision = revisions.find(item => item.id === revisionId) ?? revisions[0];
   const editable = mode === "ready" || mode === "saved";
   const dirty = draft !== saved;
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const blank = !draft.trim();
   function editDraft() {
     setMode("ready");
@@ -41,7 +54,7 @@ export function StudioPreview() {
     <div className="nk-feature-preview nk-studio">
       <Badge>Chỉ dùng nội dung tự tạo · Không nhập bản dịch thật</Badge>
       <p className="nk-muted nk-small">Thay đổi chỉ tồn tại trên trang này và sẽ mất khi tải lại.</p>
-      <div className="nk-field">
+      {!sample && <div className="nk-field">
         <label htmlFor="studio-demo-state">Tình huống mô phỏng</label>
         <select id="studio-demo-state" className="nk-input" value={mode === "saving" || mode === "saved" ? "ready" : mode} onChange={event => {
           const next = modes.find(item => item.id === event.currentTarget.value);
@@ -49,7 +62,7 @@ export function StudioPreview() {
         }}>
           {modes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
-      </div>
+      </div>}
       <div className="nk-studio-status" data-state={mode}>
         <p role="status">{blank && editable ? "Bản nháp trống. Nhập nội dung trước khi lưu." : message}</p>
         <p className="nk-muted nk-small">{dirty ? "Bản nháp mẫu có thay đổi." : "Bản nháp mẫu chưa có thay đổi."}</p>

@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import type { Browser } from "playwright-core";
+
+export async function catalog(browser: Browser, origin: string) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page.setDefaultTimeout(7000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.name));
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== origin || request.method() !== "GET")
+      errors.push("unexpected request");
+  });
+  await page.addInitScript(() =>
+    document.addEventListener("securitypolicyviolation", (event) => {
+      document.documentElement.dataset.violation = event.effectiveDirective;
+    }),
+  );
+  async function check(path: string) {
+    await page.waitForURL(origin + path);
+    assert.equal(
+      await page.locator("html").getAttribute("data-violation"),
+      null,
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      path,
+    );
+  }
+  await page.goto(origin);
+  for (const [width, count] of [
+    [1440, 6],
+    [768, 3],
+    [390, 2],
+    [320, 2],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await check("/");
+    assert.equal(
+      await page
+        .locator(".shelves")
+        .evaluate(
+          (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        ),
+      count,
+    );
+  }
+  assert.equal(await page.getByText("Đọc tiếp").count(), 0);
+  await page.locator("summary").press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
+  assert.ok(
+    await page
+      .locator("summary")
+      .evaluate((el) => document.activeElement === el),
+  );
+  await page.locator("summary").click();
+  await page.locator("details a").first().click();
+  await check("/library");
+  await page.locator(".cover").first().click();
+  await check("/novel/1001");
+  await page.reload();
+  await check("/novel/1001");
+  await page.goBack();
+  await check("/library");
+  await page.goForward();
+  await check("/novel/1001");
+  await page.getByText("Đọc từ đầu").click();
+  await check("/novel/1001/chapter/1");
+  await page.getByText("Chữ lớn").click();
+  await page.getByText("Giãn dòng").click();
+  await page.getByText("Chương sau").click();
+  await check("/novel/1001/chapter/2?size=large&spacing=wide");
+  assert.equal(await page.locator('[aria-pressed="true"]').count(), 2);
+  await page.getByText("Chương trước").click();
+  await check("/novel/1001/chapter/1?size=large&spacing=wide");
+  await page.locator(".brand").click();
+  await page.locator(".shelves strong").first().click();
+  await check("/novel/1001");
+  const input = page.getByRole("searchbox");
+  await input.fill("zzz");
+  await page.getByText("Không tìm thấy truyện phù hợp.").waitFor();
+  await input.fill("anh den");
+  assert.equal(
+    await page.locator("#matches a").innerText(),
+    "Ánh đèn bên cửa sổ",
+  );
+  await input.press("Enter");
+  await check("/novel/1002");
+  await page.getByText("Studio mẫu").click();
+  await check("/novel/1002/studio");
+  const draft = page.locator("textarea");
+  await draft.click();
+  const value = "  Mẫu a\u0306\u0301  \n\n";
+  await draft.fill(value);
+  await page.locator("#studio-demo-revision").selectOption("r1");
+  assert.equal(await draft.inputValue(), value);
+  const dialog = page.waitForEvent("dialog");
+  const leaving = page.locator(".brand").click({ noWaitAfter: true });
+  const warning = await dialog;
+  assert.equal(warning.type(), "beforeunload");
+  await warning.dismiss();
+  await leaving;
+  assert.equal(await draft.inputValue(), value);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("CATALOG_NAVIGATION_READER_DRAFT_OK");
+}

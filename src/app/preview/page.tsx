@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { Panel, UiLink } from "./_ui/primitives";
-import { ComponentPreview } from "./_ui/component-preview";
-import { WorkspacePreview } from "./_ui/workspace-preview";
+import { Panel, UiLink } from "../_ui/primitives";
+import { ComponentPreview } from "../_ui/component-preview";
+import { WorkspacePreview } from "../_ui/workspace-preview";
 import { developmentProgress, project, projectIcon } from "@/lib/project";
 
 export const dynamic = "force-dynamic";

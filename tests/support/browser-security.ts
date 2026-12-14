@@ -29,7 +29,7 @@ async function preview(browser: Browser) {
   let documentBytes=0;
   for (let i = 0; i < warmup+samples; i++) {
     const start=performance.now();
-    const response = await page.goto(site);
+    const response = await page.goto(site + "/preview");
     const elapsed=performance.now()-start;
     assert.ok(response && response.ok());
     assert.match(response.headers()["cache-control"] ?? "", /no-store/);
@@ -225,7 +225,7 @@ async function preview(browser: Browser) {
   }
   await workspaceNav.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.waitForFunction(() => location.hash === "#library-preview");
-  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(new URL(page.url()).pathname, "/preview");
   assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -346,12 +346,12 @@ async function preview(browser: Browser) {
   assert.equal(await scenario.inputValue(), "ready");
   console.log("TRANSLATION_STUDIO_PREVIEW_OK");
   // Simulate reflected markup at parse time. strict-dynamic trusts script-created nodes.
-  await page.route(site + "/", async route => {
+  await page.route(site + "/preview", async route => {
     const response = await route.fetch();
     const attack = "<script>document.title='injected'</script><style>body{display:none!important}</style>";
     await route.fulfill({ response, body: (await response.text()).replace("</body>", attack + "</body>") });
   });
-  await page.goto(site);
+  await page.goto(site + "/preview");
   await page.waitForFunction(() => document.documentElement.dataset.script === "script-src-elem" &&
     document.documentElement.dataset.other === "style-src-elem", undefined, { timeout: 3000 });
   assert.notEqual(await page.title(), "injected");
@@ -649,11 +649,13 @@ async function exercise(browser: Browser, sibling: string) {
   console.log("HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK");
 }
 
+import { catalog } from "./catalog-browser.ts";
 import { syntheticEditor } from "./editor-browser.ts";
 const browser = await chromium.launch({ channel: "chrome" });
 const other = createServer((_, res) => res.end("sibling"));
 try {
   await preview(browser);
+  await catalog(browser, "http://127.0.0.1:3100");
   await syntheticShelf(browser);
   await syntheticEditor(browser);
   await accessibility(browser, "http://127.0.0.1:3100");

@@ -65,7 +65,7 @@ export async function contrast(page: Page) {
 
 export async function accessibility(browser: Browser, site: string) {
   const page = await browser.newPage({viewport:{width:320,height:720}});
-  await page.goto(site);
+  await page.goto(site + "/preview");
   await page.waitForFunction(() => Boolean(Reflect.get(window,"next")));
   const requests: string[] = [];
   page.on("request",request => requests.push(request.method()+" "+request.url()));

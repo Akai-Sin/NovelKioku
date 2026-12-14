@@ -66,3 +66,7 @@ The [encrypted server](docs/phase-04-encrypted-publication.md) replaces plaintex
 [Independent encrypted recovery](docs/phase-04-independent-recovery.md) is an offline operator boundary under scripts/recovery. It adds no route, migration or runtime privilege.
 
 See the [security and readiness matrix](docs/phase-04-readiness.md) for verified boundaries and outstanding hosted checks.
+
+### Phase 12.1 synthetic catalog
+
+The [approved navigation](docs/phase-12-design-direction.md) lives in the App Router catalog group. Only invented public samples are allowed in its client-side search and route lookup. Numeric sample IDs have no relation to private records. The separate /preview path preserves the original component and scenario harness. The login page has no authentication handler, the import controls are disabled and the sample editor uses page memory only. Navigation uses full document links to respect the unsaved-draft unload warning. Never substitute private data into these fixtures. Private access still requires the server-side owner, session and recovery gates.
