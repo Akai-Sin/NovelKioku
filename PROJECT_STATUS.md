@@ -1785,3 +1785,7 @@ The earlier deployment was Ready but Staged. The branch alias had the new UI whi
 ## Phase 12.1 — Design direction approved (2026-12-14 ICT)
 
 The owner selected the [approved Midnight Memory direction](docs/phase-12-design-direction.md) with a cover-led home page, top menu, search and dedicated URLs. CI #151 and the protected demo represent the earlier interface. Next implement the home page and navigation in isolation and gather fresh regression and owner review evidence. Progress remains 97%, 11/12 phases and Phase 12 at 0/3. No deployment or production changes.
+
+### Design documentation verification — 2026-12-14 ICT
+
+[CI #152](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506) passed on d5986150b019840e4d9bae9e70d1416dd2a2350a. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506/job/151780814063) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49325702506/job/151780814556) each passed 168/168 tests, lint, typecheck, storage benchmark, audit, build and HTTP/browser checks. No failures. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows environment verification and did not run isolated Supabase history, replay or access for this documentation and artwork change. Windows skipped the three Ubuntu-only PostgreSQL and Supabase steps. This verifies the existing software only. Phase 12 remains 0/3 at 97% overall. Next implement and review the revised home page and navigation in isolation.
