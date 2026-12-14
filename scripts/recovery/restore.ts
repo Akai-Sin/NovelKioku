@@ -1,3 +1,4 @@
+import { environment,latencyMs,samples,warmup } from "../../tests/support/baseline.ts";
 import { tick,timing } from "./timing.ts";
 import { retentionDrill } from "./retention.ts";
 import {verifySearch} from "./verify-search.ts";
@@ -184,6 +185,24 @@ try {
     counts:catalog.counts,metadataBytes:Buffer.byteLength(canonical(catalog)),objects:objects.size,
     absent:inventoryObjects(catalog).length-objects.size,attempts,cpuUs:spent.user+spent.system,
     peakKiB:process.resourceUsage().maxRSS}));
+
+  // After the timed restore. Only the previously verified synthetic owner and chapter.
+  const execution:number[]=[],planning:number[]=[];
+  for(let i=0;i<warmup+samples;i++) {
+    const result:unknown=JSON.parse(target(`BEGIN READ ONLY; SET LOCAL statement_timeout='5s';
+      EXPLAIN (ANALYZE, FORMAT JSON) SELECT revision FROM nk_cipher.commits
+      WHERE owner_id='${owner}' AND chapter_id='${pending.chapter_id}' AND seq=1; COMMIT;`));
+    check(Array.isArray(result) && result.length===1);
+    const row:unknown=result[0];
+    check(row && typeof row==="object" && "Plan" in row && "Execution Time" in row && "Planning Time" in row);
+    const plan=row.Plan;
+    check(plan && typeof plan==="object" && "Actual Rows" in plan && plan["Actual Rows"]===1);
+    const run=row["Execution Time"],prepare=row["Planning Time"];
+    check(typeof run==="number" && typeof prepare==="number");
+    if(i>=warmup) {execution.push(run);planning.push(prepare);}
+  }
+  console.log("BASELINE_POSTGRES_V1",JSON.stringify({...environment(),...relationFootprint(),
+    execution:latencyMs(execution),planning:latencyMs(planning),lookups:execution.length}));
 } finally {
   bucket.close();
 }

@@ -1,9 +1,18 @@
+import { latencyMs } from "./support/baseline.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { head, publication } from "../src/infrastructure/postgres/validation.ts";
 import { boundaryRule } from "./support/architecture-boundaries.ts";
+
+test("baseline uses nearest ranks and rejects incomplete or invalid samples",()=>{
+  const values=Array.from({length:30},(_,i)=>30-i);
+  assert.deepEqual(latencyMs(values),{p50:15,p95:29});
+  assert.equal(values[0],30);
+  assert.throws(()=>latencyMs(values.slice(1)));
+  for(const invalid of [NaN,Infinity,-1]) assert.throws(()=>latencyMs([...values.slice(1),invalid]));
+});
 
 const owner = randomUUID();
 const chapter = randomUUID();

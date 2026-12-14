@@ -159,3 +159,7 @@ Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). 
 ## Phase 10 acceptance — 2026-12-14 ICT
 
 [CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolated development. All five checkpoints passed. Ten of twelve phases are complete, 90% by roadmap weight. Independent hosted custody, recovery activation and operational rollback remain open. Stop before Phase 11 until separately authorized.
+
+## Phase 11 opening — 2026-12-14 ICT
+
+The owner authorized [11.1 baseline and budget](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. Ten phases remain complete. Keep the preview at its last completed phase. See PROJECT_STATUS.md for verified partial progress. Stop before 11.2.

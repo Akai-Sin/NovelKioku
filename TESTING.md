@@ -254,3 +254,7 @@ The existing isolated Ubuntu restore passes NK_RETENTION_DRILL=synthetic-only, v
 Run the standard suite and existing isolated Ubuntu Supabase job. Require RECEIVED_FAULTS_REJECTED_OK, quarantine and rollback, independent clean restore, exact history and resumed revision, RETENTION_DRILL_OK, ISOLATED_RECOVERY_SAMPLE_OK, PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK and PHASE_10_INTEGRATION_OK. Verify the CI exit status. A missing or unordered monotonic sample fails the run. Both OS suites test invalid timestamps and component accounting with deterministic inputs. Use the [measurement boundaries](docs/phase-10-backup-disaster-recovery.md) when reporting results. The synthetic edit runs only on the disposable source after the checkpoint has been verified.
 
 The Phase 10 source preview regression checks all ten rendered rows, 5/5 for Backup & Disaster Recovery and 90% weighted progress in HTTP and browser smoke checks. See PROJECT_STATUS.md for CI results.
+
+## Phase 11.1
+
+Follow the [baseline protocol and review budgets](docs/phase-11-performance-testing-audit.md). Require four BASELINE_LOOPBACK_V1 records from pnpm benchmark:storage and one BASELINE_PREVIEW_V1 from pnpm smoke per OS. Require BASELINE_POSTGRES_V1 after the isolated restore on Ubuntu. Preserve the existing controls and complete failure, portable and recovery gates. Compare matching series only. Do not gate on runner latency.

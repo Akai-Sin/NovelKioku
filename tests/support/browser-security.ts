@@ -1,3 +1,4 @@
+import { environment,latencyMs,samples,warmup } from "./baseline.ts";
 import { privateView } from "../../src/infrastructure/http/private-view.ts";
 import { syntheticShelf } from "./shelf-browser.ts";
 import { accessibility } from "./accessibility.ts";
@@ -24,13 +25,22 @@ async function preview(browser: Browser) {
     });
   });
   let previous = "";
-  for (let i = 0; i < 2; i++) {
+  const loads:number[]=[];
+  let documentBytes=0;
+  for (let i = 0; i < warmup+samples; i++) {
+    const start=performance.now();
     const response = await page.goto(site);
+    const elapsed=performance.now()-start;
     assert.ok(response && response.ok());
     assert.match(response.headers()["cache-control"] ?? "", /no-store/);
     const nonce = response.headers()["content-security-policy"]?.match(/nonce-([^']+)/)?.[1];
     assert.ok(nonce && nonce !== previous);
     previous = nonce;
+    if (i>=warmup) {
+      loads.push(elapsed);
+      documentBytes+=(await response.body()).length;
+    }
+    if (i>=2 && i!==warmup+samples-1) continue;
     await page.waitForFunction(() => Boolean(Reflect.get(window, "next")), undefined, { timeout: 8000 });
     assert.ok(await page.evaluate(expected => Array.from(document.scripts)
       .some(script => script.src && script.nonce === expected), nonce));
@@ -56,6 +66,8 @@ async function preview(browser: Browser) {
     assert.deepEqual(await page.evaluate(() => ({ ...document.documentElement.dataset })), {});
     assert.deepEqual(errors, []);
   }
+  console.log("BASELINE_PREVIEW_V1",JSON.stringify({...environment(),chromium:browser.version(),
+    load:latencyMs(loads),documentBytes,navigations:loads.length}));
   // Verify actual visible DOM rows, not duplicate strings in serialized RSC payloads.
   const rows = page.locator('section[aria-labelledby="development-progress"] dl > div');
   const expected = [
