@@ -1,0 +1,35 @@
+# Phase 12 — Production & Release
+
+Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. Finish Phase 11.7 and obtain the separate Phase 12 execution direction before implementation.
+
+## 12.1 — Final UI/UX Polish
+
+Goal: deliver a cohesive, reading-first, polished Vietnamese private archive rather than a development demonstration. The owner-requested completed-interface concept is visual inspiration: calm dark Midnight Memory, desktop sidebar, clear search, a continue-reading feature, cover-led library cards where approved, restrained indigo/violet accents and spacious typography. It is not a screenshot, implementation specification, new product capability or proof of readiness. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
+
+### Scope
+
+| Area | Required review |
+| --- | --- |
+| App shell | Cohesive brand, sidebar and responsive navigation, clear active state, semantic landmarks, desktop/tablet/mobile layouts. |
+| Novel Library | Catalog cards/list, continue reading, search/filter and progress presentation for capabilities already supported. Honest empty/loading/error/locked states. |
+| Novel Reader | Comfortable reading width, Vietnamese typography, text size/spacing controls, chapter navigation, scroll and search match reflow, keyboard and touch operation. |
+| Translation Studio | Editor, preview, save/conflict/recovery and revision history clarity; preserve exact text, unsaved edits and existing bounds. |
+| Visual consistency | Semantic colors, spacing, typography, iconography, focus, accessible controls and restrained CSS motion; honor reduced motion and forced colors. |
+| Feedback | Clear status, disabled controls, loading, error, session expiry and recovery-required messages; never simulate successful persistence or authentication. |
+| Release presentation | Keep public development preview synthetic and separate from the authenticated app. Remove demo-only elements from the actual private release interface only when the corresponding production path is separately authorized and verified. |
+
+### Acceptance criteria
+
+1. Document the proposed final design and review representative desktop, tablet and mobile screenshots with synthetic content; obtain owner design acceptance before marking 12.1 complete. Compare with the approved concept direction, not pixel-for-pixel invented functionality.
+2. Check 320, 390, 768 and 1440 CSS px, portrait/landscape, enlarged text and zoom, keyboard navigation and visible focus, touch targets, accessible names, contrast, reduced motion, and long Vietnamese content. Retain WCAG 2.2 AA as a target, not an unverified compliance claim. Record actual manual assistive-technology/physical-device evidence or explicit outstanding gaps.
+3. Preserve functional, security and data integrity regressions: no unsafe markup, remote content, plaintext persistence, unauthorized private routes, expanded CSP, session weakening, lost drafts, changed reader progress semantics or speculative storage/schema changes. Keep all 12 migration hashes, raw encrypted envelopes and recovery formats v1–v4. No new dependency by default; justify any exception under AGENTS.md.
+4. Compare like browser workloads against Phase 11.5 baseline; investigate repeatable regressions, avoid noisy absolute timing gates, measure asset size and actual response behavior. Keep existing benchmark, browser, accessibility, security, PostgreSQL/Supabase and recovery checks.
+5. Run Node 24/pnpm 11.29.0 frozen install, lint, strict typecheck, test, benchmark:storage, audit --audit-level low, production build, smoke and applicable existing isolated Ubuntu integration. Verify Windows and Ubuntu CI, record screenshots or visual review evidence, findings/fixes, scope and remaining gaps in PROJECT_STATUS.md and TESTING.md. Do not mark acceptance from a concept image or a successful build alone.
+
+Follow the CLI handoff policy for hands-on browser/design verification. This is a planning requirement, not permission to change production, deploy, provision resources, use real data or incur costs. No automatic Vercel deployment.
+
+## Remaining production and release gates
+
+After Final UI/UX Polish, enforce all existing security, recoverability, private delivery, key/checkpoint custody, operational cutover/rollback, quota/cost, portability, licensing/source notices and release verification gates in ROADMAP.md and the readiness and security audit documents. Independently review hosted and physical-device limitations. Keep the zero-recurring-cloud-cost target and R2 telemetry policy. Production and deployment each require explicit owner authorization; do not import real content before the security and recovery gates pass. Define the remaining Phase 12 checkpoint breakdown on opening the phase without changing its weight.
+
+Current execution remains stopped before 11.7 until separately authorized. This document adds a future mandatory milestone only.

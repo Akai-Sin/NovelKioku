@@ -31,3 +31,8 @@ Never include passwords, tokens, connection strings, private content or other se
 ## Suggested Codex resume instruction
 
 > Read AGENTS.md, HANDOFF.md, ARCHITECTURE.md, TESTING.md, ROADMAP.md and the latest PROJECT_STATUS.md. Check actual main HEAD and CI before making changes. Continue only the authorized current milestone using the canonical rules and acceptance evidence. Run applicable checks, synchronize the repository status, and stop at the next handoff or acceptance boundary. Do not overlap CI or change production resources without approval.
+
+
+## Future required release checkpoint
+
+The owner added [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md) to Phase 12. After Phase 11.7 acceptance and separate Phase 12 direction, review the complete UI against Midnight Memory and the concept direction, implement only scoped refinements, verify visual/functional/accessibility and security regressions and obtain owner visual acceptance before release. Do not start this future milestone now or infer deployment permission. Use PROJECT_STATUS.md for current authorization and evidence.

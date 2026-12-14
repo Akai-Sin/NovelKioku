@@ -79,3 +79,8 @@ Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [acces
 ## Phase 05 acceptance
 
 [CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833) passed both OS quality gates and full isolated integration, including DESIGN_SYSTEM_INTEGRATION_OK. The component guide records the raw asset baseline and limitations. Accept 8/8 at synthetic presentation scope; 42% overall. Continue [Phase 06](phase-06-novel-library.md); visual design remains iterative and actual features/hosted readiness remain gated.
+
+
+## Final UI/UX Polish before release
+
+The owner approved a dedicated [Phase 12.1 checkpoint](phase-12-production-release.md#121--final-uiux-polish) for cohesive final visual refinement. The completed-interface concept is inspiration, not a fixed feature specification. Keep the original Midnight Memory tokens, official icon, privacy and functional boundaries. Require owner visual review and actual responsive, accessibility, performance and security regression evidence; do not reopen Phase 05 acceptance, change phase weights or authorize production. Execute only after Phase 11 closure and separate Phase 12 direction.

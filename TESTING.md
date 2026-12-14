@@ -278,3 +278,8 @@ Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP
 ## Phase 11.6
 
 Run the complete matrix above. Check mixed missing and blocked meters in both orders in tests/quota.test.ts, trusted cache scope in tests/security.test.ts and HTTP iterator cleanup and byte-wise input in the browser smoke suite. Review pnpm licenses list on both platforms and pnpm licenses list --prod --json locally. Avoid publishing absolute inventory paths. Compare with the [audit](docs/phase-11-security-audit.md) and record platform differences. Require the isolated Ubuntu database and recovery job.
+
+
+## Phase 12.1 — Final UI/UX Polish (planned)
+
+Follow the [future pre-release design checkpoint](docs/phase-12-production-release.md#121--final-uiux-polish). Require documented owner visual review of synthetic screenshots, responsive and interaction regressions, keyboard/focus/contrast/reduced motion, long Vietnamese content, exact draft retention, session/private-data boundaries and comparison with Phase 11.5 browser performance. Preserve the full existing suite and record actual platform/device/manual accessibility evidence or gaps. No acceptance from a concept alone. Do not begin until Phase 11 closes and Phase 12 is separately authorized.
