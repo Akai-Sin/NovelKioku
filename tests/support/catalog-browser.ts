@@ -41,6 +41,8 @@ export async function catalog(browser: Browser, origin: string) {
     await page.locator("input[name=password]").getAttribute("autocomplete"),
     "current-password",
   );
+  assert.equal(await page.locator("main h1").innerText(), "Đăng nhập");
+  assert.equal(await page.locator(".account small, .account > p").count(), 0);
   assert.equal(await page.locator("main input").count(), 2);
   assert.ok(await page.locator("input[name=password]").isDisabled());
   // The library must open on confirmed login, even if both private reads stall.
@@ -121,6 +123,9 @@ export async function catalog(browser: Browser, origin: string) {
       for (const record of records)
         for (const node of record.addedNodes) {
           if (
+            (node instanceof Element &&
+              (node.matches('input[name="password"]') ||
+                node.querySelector('input[name="password"]'))) ||
             /Đăng nhập quản trị|Đang kiểm tra tài khoản|Đang mở truyện|Đang mở thư viện|Đang tải truyện đã lưu|Đang tải…/.test(
               node.textContent ?? "",
             )

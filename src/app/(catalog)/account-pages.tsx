@@ -74,11 +74,7 @@ function Login() {
     );
   return (
     <section className="sheet account">
-      <h1>Đăng nhập quản trị</h1>
-      <p>
-        Đăng nhập sẽ được duy trì trên thiết bị này. Hãy đăng xuất khi dùng máy
-        chung.
-      </p>
+      <h1>Đăng nhập</h1>
       <form
         key={title}
         method="post"
@@ -113,13 +109,8 @@ function Login() {
             disabled={disabled}
             minLength={3}
             maxLength={32}
-            aria-describedby="username-help"
           />
         </label>
-        <small id="username-help">
-          3–32 ký tự gồm chữ cái a–z, số hoặc dấu gạch dưới. Không phân biệt hoa
-          thường.
-        </small>
         <label>
           Mật khẩu
           <input
@@ -128,10 +119,8 @@ function Login() {
             disabled={disabled}
             type={visible ? "text" : "password"}
             autoComplete="current-password"
-            aria-describedby="password-help"
           />
         </label>
-        <small id="password-help">14–128 ký tự.</small>
         <button
           type="button"
           className="reveal"
