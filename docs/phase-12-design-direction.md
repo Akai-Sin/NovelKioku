@@ -10,7 +10,7 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 - Keep the official NovelKioku icon and Midnight Memory colors. Use deep navy surfaces, restrained violet accents, legible Vietnamese typography and prominent covers. Keep development progress, scenarios and component tests outside the reading experience.
 - Start the header with **Menu** opening **Thư viện** and **Đăng truyện**. The brand returns home. Give title search the center and **Đăng nhập** the right edge when signed out. On phones place full-width search below the compact header. Match titles with or without Vietnamese diacritics while preserving the original spelling.
-- Center a wide, replaceable banner below the header. The night lake is a placeholder. Keep banner changes independent of navigation and catalog layout.
+- Center a wide, replaceable banner below the header. Use the supplied sky artwork on the home page. Serve local WebP variants at 800, 1280 and 2304 pixels wide. Keep both faces visible to the right and place the text near the bottom on narrow screens. The night lake remains available to previews. Keep banner changes independent of navigation and catalog layout.
 - Show **Đọc tiếp** only for a signed-in reader with verified saved progress. Present newly added titles as a cover grid, then recent chapter updates. Aim for six columns on desktop, three on tablets and two on phones. Allow reflow for zoom and long titles.
 
 ## Destination contract

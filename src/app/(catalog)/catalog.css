@@ -163,9 +163,10 @@
     letter-spacing: -0.5px;
   }
   .hero {
+    --sky: image-set(url(/sky-1280.webp) 1x, url(/sky-2304.webp) 2x);
     background:
-      linear-gradient(90deg, #0f172ac9, transparent 75%),
-      url(/night-lake.svg) 74% center/cover;
+      linear-gradient(90deg, #090f28eb, #101939b8 32%, transparent 64%),
+      var(--sky) 75% 23% / cover no-repeat #10192e;
     border-radius: 20px;
     padding: 46px 5%;
     border: 1px solid #354362;
@@ -419,10 +420,9 @@
     }
     .hero {
       min-height: 184px;
-      background-position: 79% center;
+      --sky: image-set(url(/sky-800.webp) 1x, url(/sky-1280.webp) 2x);
       padding: 18px;
-      background-image:
-        linear-gradient(90deg, #0f172ae6, transparent), url(/night-lake.svg);
+      background-position: center, 68% 21%;
     }
     .hero p {
       font-size: 15px;
@@ -482,6 +482,19 @@
   }
   details div {
     z-index: 5;
+  }
+  @media (max-width: 490px) {
+    .hero {
+      justify-content: flex-end;
+      padding: 18px 16px;
+      background-image:
+        linear-gradient(0deg, #080f26f2, #0c1433b8 34%, transparent 72%),
+        var(--sky);
+    }
+    .hero p {
+      max-width: none;
+      font-size: 14px;
+    }
   }
   .hero {
     text-shadow: 0 1px 5px #0f172a;
