@@ -1,3 +1,4 @@
+import { generationCases } from "./generation-cases.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { capture, limits, recover } from "../../scripts/recovery/archive.ts";
@@ -110,6 +111,8 @@ const draft={...intent,state:"saved",fingerprint:await keys.draftProof(intent,te
 const v4catalog={...marked,drafts:[draft],counts:[...marked.counts,1]};
 const objectsFor=(body:Buffer)=>async(path:string)=>path.startsWith("drafts/")?body:bytes;
 const v4=await capture(ticket,v4catalog,config,offline,objectsFor(candidate));
+await generationCases(ticket,offline,[sealed,archive2,v3,v4],value=>
+  capture(value,v4catalog,config,offline,objectsFor(candidate)));
 const unpacked=await recover(ticket,v4,offline,new Set());
 assert.deepEqual(unpacked.catalog,v4catalog);
 assert.ok(unpacked.objects.get("drafts/"+draft.object_id)?.equals(candidate));

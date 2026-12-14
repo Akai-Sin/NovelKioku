@@ -1,31 +1,44 @@
+import { resolve } from "node:path";
+import { generationStore,parseCheckpoint } from "./checkpoint.ts";
 import { verifyPortableHistory } from "./portable.ts";
-import { readFileSync, writeFileSync, statSync } from "node:fs";
+import { readSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { inventoryObjects, capture, limits, type Ticket } from "./archive.ts";
+import { inventoryObjects, capture, canonical } from "./archive.ts";
 import { check } from "./catalog.ts";
 import { snapshot } from "./operator.ts";
 import { digest, type Configuration } from "../../src/infrastructure/postgres/envelope.ts";
 import type { loopback } from "../../tests/support/r2-loopback.ts";
 
-export function offline() {
-  check(process.env.GITHUB_ACTIONS === "true");
-  const value = readFileSync(0);
-  check(value.length === 32);
-  return value;
+// Input is a bounded private pipe from the disposable supervisor.
+function input(limit:number) {
+  check(process.env.GITHUB_ACTIONS==="true");
+  const bytes=Buffer.alloc(limit+1);
+  let size=0;
+  while (size<=limit) {
+    const count=readSync(0,bytes,size,bytes.length-size,null);
+    if (!count) break;
+    size+=count;
+  }
+  check(size>=32 && size<=limit);
+  return bytes.subarray(0,size);
 }
-export function readFile(path: string, limit: number) {
-  const stat = statSync(path);
-  check(stat.isFile() && stat.size <= limit);
-  return readFileSync(path);
-}
-export function files() {
-  const ticket: Ticket = JSON.parse(readFile("checkpoint.json",1024).toString("utf8"));
-  return {ticket,artifacts:{packet:readFile("keys.nkr",limits.packet),manifest:readFile("generation.nkr",limits.manifest)}};
+export async function receiveBackup() {
+  const bytes=input(32+1024);
+  try {
+    const json=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes.subarray(32));
+    const head=parseCheckpoint(JSON.parse(json));
+    check(json===canonical(head));
+    const {owner,library}=head.ticket;
+    const store=generationStore(resolve("archives"),owner,library,head,new Set());
+    const recoveredArchive=await store.receive(resolve("../nkverify/archives"),head,bytes.subarray(0,32));
+    console.log("GENERATION_RECEIVED_OK");
+    return {owner,recoveredArchive};
+  } catch { throw new Error("GENERATION_REJECTED"); }
 }
 
 export async function backup(owner: string, config: Configuration, sql: (s: string) => string,
   bucket: Awaited<ReturnType<typeof loopback>>) {
-  const key = offline();
+  const key = input(32);
   const ticket = {owner,library:randomUUID(),generation:1,backup:randomUUID()};
   const start = performance.now();
   const catalog = snapshot(sql,owner);
@@ -41,10 +54,12 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
   const after = bucket.content.usage();
   check(baseline === inventory());
   check(after.putAttempts === before.putAttempts && after.getAttempts-before.getAttempts === inventoryObjects(catalog).length);
-  const options = {flag:"wx",mode:0o600};
-  writeFileSync("generation.nkr",archive.manifest,options);
-  writeFileSync("keys.nkr",archive.packet,options);
-  writeFileSync("checkpoint.json",JSON.stringify(ticket),options);
+  const store=generationStore(resolve("archives"),owner,ticket.library,null,new Set());
+  const receipt=await store.stage(ticket,archive,key);
+  const checkpoint=await store.commit(receipt,key);
+  // Append to the same private pipe as the portable fixture. No on-disk pointer.
+  writeFileSync(3,"."+owner+"."+Buffer.from(canonical(checkpoint)).toString("base64"));
+  console.log("GENERATION_COMMITTED_OK");
   console.log("INDEPENDENT_CAPTURE_OK",JSON.stringify({ms:Math.round(performance.now()-start),
     manifest:archive.manifest.length,packet:archive.packet.length,counts:catalog.counts,
     overhead:archive.manifest.length+archive.packet.length-(after.receivedBytes-before.receivedBytes),

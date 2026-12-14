@@ -230,3 +230,9 @@ The existing isolated Ubuntu gate runs SYNC_RESTORED_OK and SYNC_FRESH_OK with t
 ## Phase 09.7 integration
 
 The existing Ubuntu isolated gate must emit SEARCH_RESTORED_SELECTION_OK and SEARCH_LIFECYCLE_OK. The former selects a restored chapter by its exact catalog title through restricted search, verifies original text, then finds a span without another read. The latter nests a shelf session around the fresh Studio lost-ack publication and identical-byte restore, with a separate authenticated peer, an operator-only fixture reorder, controlled disconnect, explicit refresh, stale cursor and locator probes, and offline host teardown. Report aggregate counters only. Reader counters exclude the independent publisher and test setup. Keep the scale probe and 2 MiB tests separate from recovery inventory.
+
+## Phase 10.2
+
+Run the existing provider suite on Windows and Ubuntu. The independent recovery test requires GENERATION_FILES_OK from tests/support/generation-cases.ts. Exercise formats 1–4, ticket and scope rejection, bad keys, malformed pairs, oversized and truncated inputs, exclusive staging, hard links and linked directories, injected flush failure, concurrent claims, substitution during verification, stale heads and in-flight revocation. POSIX also exercises file symlinks. Only temporary synthetic ciphertext is written. No power failure, hostile ACL or distributed custody guarantee.
+
+On the existing isolated Ubuntu gate require GENERATION_COMMITTED_OK, GENERATION_RECEIVED_OK, INDEPENDENT_CLEAN_RESTORE_OK and PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK. Never print private pipe contents. Keep normal history, access, rollback, search, reader and Studio checks. See [artifact custody](docs/phase-10-backup-disaster-recovery.md).

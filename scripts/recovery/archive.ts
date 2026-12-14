@@ -7,14 +7,30 @@ import { check, fields, hash, validate, type Catalog } from "./catalog.ts";
 
 export type Ticket = { owner: string; library: string; generation: number; backup: string };
 export type Artifacts = { manifest: Buffer; packet: Buffer };
-export const limits = { packet: 16384, manifest: 12 * 1024 * 1024 };
+export const limits = Object.freeze({ packet: 16384, manifest: 12 * 1024 * 1024 });
 export function canonical(value: unknown) {
   return JSON.stringify(value, (_, v: unknown) => v && typeof v === "object" && !Array.isArray(v)
     ? Object.fromEntries(Object.entries(v).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)) : v);
 }
+export function exactRecord(value:unknown,names:string) {
+  check(value && typeof value==="object" && Object.getPrototypeOf(value)===Object.prototype);
+  const keys=names.split(" ");
+  check(Reflect.ownKeys(value).length===keys.length);
+  const copy:Record<string,unknown>={};
+  for (const key of keys) {
+    const field=Object.getOwnPropertyDescriptor(value,key);
+    check(field?.enumerable && Object.hasOwn(field,"value"));
+    copy[key]=field.value;
+  }
+  return copy;
+}
+export function parseTicket(value:unknown):Readonly<Ticket> {
+  const {owner,library,generation,backup}=exactRecord(value,"owner library generation backup");
+  check(isRevisionId(owner) && isRevisionId(library) && isRevisionId(backup) && version(generation));
+  return Object.freeze({owner,library,generation,backup});
+}
 function context(ticket: Ticket, domain: keyof Artifacts) {
-  fields(ticket,"owner library generation backup");
-  check(isRevisionId(ticket.owner) && isRevisionId(ticket.library) && isRevisionId(ticket.backup) && version(ticket.generation));
+  ticket=parseTicket(ticket);
   return Buffer.from(canonical(["NKREC",2,"20261212170803",domain,ticket]));
 }
 async function cryptKey(raw: Buffer, usage: "encrypt" | "decrypt") {
@@ -125,7 +141,7 @@ async function authenticate(catalog: Catalog, config: Configuration, items: unkn
 // A caller must fence writers and retain immutable objects until capture completes.
 export async function capture(ticket: Ticket, catalog: Catalog, config: Configuration, offline: Buffer,
   read: (path: string, length: number) => Promise<Uint8Array | null>) {
-  context(ticket,"packet");
+  ticket=parseTicket(ticket);
   validate(catalog,ticket.owner);
   check(offline.length === 32 && config.wrapping.keys.length <= 32 && config.fingerprints.keys.length <= 32);
   const wrapping = encodeRing(config.wrapping), fingerprints = encodeRing(config.fingerprints);
@@ -148,7 +164,11 @@ export async function capture(ticket: Ticket, catalog: Catalog, config: Configur
 }
 
 export async function recover(ticket: Ticket, artifacts: Artifacts, offline: Buffer, revoked: ReadonlySet<string>) {
-  check(!revoked.has(ticket.backup) && artifacts.manifest.length <= limits.manifest);
+  ticket=parseTicket(ticket);
+  const {packet:wrapped,manifest}=exactRecord(artifacts,"packet manifest");
+  check(!revoked.has(ticket.backup) && Buffer.isBuffer(wrapped) && wrapped.length<=limits.packet &&
+    Buffer.isBuffer(manifest) && manifest.length<=limits.manifest);
+  artifacts={packet:Buffer.from(wrapped),manifest:Buffer.from(manifest)};
   const packet = await unpack("packet",ticket,offline,artifacts.packet);
   fields(packet,"secret wrapping fingerprints manifest");
   check(typeof packet.secret === "string" && hash(packet.secret) && packet.manifest === digest(artifacts.manifest));
@@ -163,5 +183,6 @@ export async function recover(ticket: Ticket, artifacts: Artifacts, offline: Buf
   check(extended===Object.hasOwn(data.catalog,"progress"));
   check(canonical(data.versions) === canonical(inventory(config,data.catalog)));
   const objects = await authenticate(data.catalog,config,data.items);
+  check(!revoked.has(ticket.backup));
   return {catalog:data.catalog,config,objects};
 }

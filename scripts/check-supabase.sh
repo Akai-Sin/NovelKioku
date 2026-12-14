@@ -366,9 +366,15 @@ echo CATALOG_ORDER_GENERATED_TYPES_OK
 offline="$(openssl rand -base64 32)"
 # Keep interchange bytes in memory. Only FD 3 enters the shell variable.
 exec 4>&1
-portable="$(printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts" 3>&1 1>&4)"
+mkdir -m 700 archives
+supervised="$(printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts" 3>&1 1>&4)"
 exec 4>&-
-[[ -n "$portable" && ${#portable} -le 8192 ]]
+portable="${supervised%%.*}"
+anchor="${supervised##*.}"
+owner="${supervised#*.}"
+owner="${owner%%.*}"
+unset supervised
+[[ -n "$portable" && ${#portable} -le 8192 && ${#owner} == 36 && -n "$anchor" && ${#anchor} -le 1368 ]]
 cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK
 
@@ -398,10 +404,10 @@ cli status -o env > "$work/restore-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 [[ -n "$anon" && -n "$admin" ]]
-cp "$work/nkverify/"{checkpoint.json,keys.nkr,generation.nkr} .
-printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+mkdir -m 700 archives
+{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
-unset offline anon admin
+unset offline anchor anon admin
 
 # A third blank project receives only the synthetic owner ID and interchange.
 cli stop > "$work/restore-stop.log"
@@ -423,7 +429,6 @@ docker exec -i supabase_db_nkportable psql -X -U supabase_admin -d postgres -v O
 cli status -o env > "$work/portable-status"
 anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
-owner="$(node -p 'require("../nkverify/checkpoint.json").owner')"
 [[ -n "$anon" && -n "$admin" && -n "$owner" ]]
 printf '%s' "$portable" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" NK_SYNTHETIC_OWNER="$owner" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/roundtrip.ts"
