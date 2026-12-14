@@ -477,7 +477,7 @@
     list-style: none;
   }
   details[open] summary,
-  [aria-current="page"] {
+  [aria-current="page"]:not(.btn) {
     color: #c4b5fd;
   }
   details div {

@@ -28,10 +28,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [member, set] = useState<State>("pending");
   useEffect(() => {
     let active = true;
+    let generation = 0;
     async function load() {
+      const requestId = ++generation;
       try {
         const result = await account({ action: "list" });
-        if (!active) return;
+        if (!active || requestId !== generation) return;
         if (result.status === 503) return set("disabled");
         if (result.status === 401) return set("guest");
         if (!result.ok) throw new Error();
@@ -46,11 +48,29 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           !value.books.every(Number.isInteger)
         )
           throw new Error();
-        if (active) set({ name: value.name, books: value.books });
+        if (active && requestId === generation)
+          set({ name: value.name, books: value.books });
       } catch {
-        if (active) set("error");
+        if (active && requestId === generation) set("error");
       }
     }
+    // A tab may outlive a session or a sign-out in another tab.
+    function refresh() {
+      if (document.visibilityState === "visible") void load();
+      else {
+        generation++;
+        set((previous) =>
+          typeof previous === "object" ? "pending" : previous,
+        );
+      }
+    }
+    const timer = window.setInterval(
+      () => {
+        if (document.visibilityState === "visible") void load();
+      },
+      15 * 60 * 1000,
+    );
+    document.addEventListener("visibilitychange", refresh);
     function reset(e: PageTransitionEvent) {
       if (e.persisted) location.reload();
     }
@@ -58,6 +78,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     window.addEventListener("pageshow", reset);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("pageshow", reset);
     };
   }, []);

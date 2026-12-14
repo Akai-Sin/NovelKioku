@@ -5,6 +5,9 @@ import { books } from "../books";
 import { Destination } from "../destination";
 export default function Library() {
   const member = useMember();
+  if (member === "pending") return <p role="status">Đang mở thư viện…</p>;
+  if (member === "error")
+    return <p role="alert">Chưa tải được thư viện. Hãy tải lại trang.</p>;
   const ids = typeof member === "object" ? member.books : undefined;
   return (
     <>

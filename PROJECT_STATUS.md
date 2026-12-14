@@ -1815,3 +1815,7 @@ The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 
 ### Multi-account update — 2026-12-14 ICT
 
 The owner authorized [username accounts and private shelves](docs/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+
+### Account verification — 2026-12-14 ICT
+
+[CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) passed for 172a77856b8539f170b2635b1d14c0658f1af55f. Windows and Ubuntu passed 170/170 tests, frozen install, lint, strict typing, benchmark, audit, build and HTTP/browser smoke. Ubuntu also passed PostgreSQL baseline and rollback, Supabase history, replay, access and ACCOUNT_ISOLATION_OK on a disposable stack. Two accounts had separate shelves. Reauthentication retained the saved reference. Logout, unreserved registration, wrong credentials, duplicate and rate checks were exercised. No failures. Windows skipped the three Ubuntu database steps and Ubuntu skipped Windows environment verification. Local review now waits for the account response and captures 61 views. Recheck active button contrast and tab restoration in CI before hosted acceptance. 98%, Phase 12 at 1/3.

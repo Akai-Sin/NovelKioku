@@ -48,7 +48,10 @@ try {
     await page.route("**/*",route => new URL(route.request().url()).origin===origin &&
       (route.request().method()==="GET" || (route.request().method()==="POST" && route.request().url()===origin+"/api/account")) ? route.continue() : route.abort());
     for (const [name,path] of Object.entries({home:"/",library:"/library",novel:"/novel/1001",reader:"/novel/1001/chapter/1",studio:"/novel/1001/studio",login:"/login",import:"/import-novel"})){
-      await page.goto(origin+path,{waitUntil:"networkidle",timeout:15000});
+      const loaded=page.waitForResponse(response=>response.url()===origin+"/api/account" && response.request().method()==="POST", {timeout:20000});
+      await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:15000});
+      assert.equal((await loaded).status(),503);
+      if(name==="login") await page.getByText("Chưa mở dịch vụ tài khoản trên môi trường này.").waitFor();
       await shot(page,"catalog-"+name+suffix);
       if(name==="login"){
         await page.getByText("Đăng ký",{exact:true}).click();
