@@ -21,8 +21,9 @@ assets.set(origin+"boot",["text/javascript",'import {mountEditor} from "/app/_ui
   'window.logoutEditor=mountEditor(document.querySelector("main"),await window.openView(),window.editorAction);']);
 
 export async function editorPage(browser:Browser,view:EditorView,action:EditorAction,
-  exercise:(page:Page)=>Promise<void>,clock=false) {
-  const page=await browser.newPage({serviceWorkers:"block",hasTouch:true,viewport:{width:320,height:800}});
+  exercise:(page:Page)=>Promise<void>,clock=false,
+  prepare?:(page:Page)=>Promise<void>,touch=true) {
+  const page=await browser.newPage({serviceWorkers:"block",hasTouch:touch,viewport:{width:320,height:800}});
   let errors=0,opened=false;
   page.setDefaultTimeout(8000);
   page.on("pageerror",()=>errors++);
@@ -47,6 +48,7 @@ export async function editorPage(browser:Browser,view:EditorView,action:EditorAc
     await page.exposeFunction("editorAction",action);
     // Establish a deterministic connected baseline before navigating the isolated origin.
     await connectivity(page,false);
+    await prepare?.(page);
     await page.goto(origin);
     await page.locator("textarea").waitFor();
     await exercise(page);

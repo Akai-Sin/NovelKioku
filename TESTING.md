@@ -270,3 +270,7 @@ Run pnpm benchmark:storage for four serial and four concurrent SDK series plus O
 ## Phase 11.4
 
 Require the compression tests plus CODECS_OK and all 36 COMPRESSION_V1 records per OS from pnpm benchmark:storage. Match the [experimental protocol](docs/phase-11-performance-testing-audit.md). Verify byte identity and bounded failure separately from noisy timing comparisons. Keep all earlier serial, concurrency, quota, PostgreSQL, Supabase and recovery gates. No production codec is enabled.
+
+## Phase 11.5
+
+Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP, accessibility, session and offline checks, four BROWSER_PROFILE_OK records and BROWSER_LONG_CONTENT_OK on each OS. Check desktop and touch profile results, exact draft payloads and active search match visibility after reflow. See the [method and device limitations](docs/phase-11-performance-testing-audit.md). Physical devices and manual assistive technology are separate evidence.

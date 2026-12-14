@@ -68,7 +68,36 @@ export function mountShelfSearch(parent:HTMLElement,tools:ShelfTools,context:Con
   results.className="search-results";
   let version=0,pending=0;
   let timer:number|undefined;
+  let releaseAnchor:(()=>void)|undefined;
+  // Follow only a just-selected match. User navigation takes priority over reflow.
+  function trackMatch(article:HTMLElement,range:Range) {
+    releaseAnchor?.();
+    const events=new AbortController();
+    const {signal}=events;
+    function stop() {
+      events.abort();
+      observer.disconnect();
+      releaseAnchor=undefined;
+    }
+    function align() {
+      const selection=getSelection();
+      if(signal.aborted) return;
+      if(!article.isConnected || document.activeElement!==article ||
+        selection?.rangeCount!==1 || selection.getRangeAt(0)!==range) return stop();
+      const rect=range.getBoundingClientRect();
+      if(rect.height && (rect.bottom<=0 || rect.top>=innerHeight))
+        window.scrollBy(0,rect.top-innerHeight/3);
+    }
+    const observer=new ResizeObserver(align);
+    observer.observe(article);
+    window.addEventListener("resize",align,{signal});
+    article.addEventListener("blur",stop,{signal});
+    for(const type of ["wheel","touchmove","pointerdown","keydown"])
+      window.addEventListener(type,stop,{passive:true,signal});
+    releaseAnchor=stop;
+  }
   function clear() {
+    releaseAnchor?.();
     version++;
     clearTimeout(timer);
     results.replaceChildren();
@@ -135,6 +164,7 @@ export function mountShelfSearch(parent:HTMLElement,tools:ShelfTools,context:Con
           selection?.removeAllRanges();
           selection?.addRange(r);
           window.scrollBy(0,r.getBoundingClientRect().top-innerHeight/3);
+          trackMatch(article,r);
           status.textContent="Vị trí "+(at+1)+" / "+spans.length+(truncated?" đang hiển thị · Hãy thu hẹp từ khóa.":"");
         }
         const count=reply.spans.length;

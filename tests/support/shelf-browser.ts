@@ -27,7 +27,8 @@ const bytes={ js:Buffer.byteLength(js),css:Buffer.byteLength(css) };
 
 // A Playwright binding supplies the typed data only. No listening socket,
 // credentials in browser code, real host, remote request or public route.
-export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter,touch=false,progress?:ProgressAction,books?:BookmarkAction,tools?:ShelfTools) {
+export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:Page)=>Promise<void>,timeout=12000,read?:ReadChapter,touch=false,progress?:ProgressAction,books?:BookmarkAction,tools?:ShelfTools,
+  prepare?:(page:Page)=>Promise<void>) {
   assert.ok(Buffer.byteLength(searchJS)<12288);
   assert.ok(bytes.js<16384 && bytes.css<8192);
   assert.ok(Buffer.byteLength(progressJS)<5120 && Buffer.byteLength(bookJS)<5120);
@@ -83,6 +84,7 @@ export async function shelfPage(browser:Browser,load:LoadListing,exercise:(page:
     if (tools?.find) await page.exposeFunction("findText",tools.find);
     // Establish a deterministic connected baseline before navigating the isolated origin.
     await connectivity(page,false);
+    await prepare?.(page);
     await page.goto(origin);
     await exercise(page);
     await page.evaluate(()=>Reflect.get(window,"closeShelf")());

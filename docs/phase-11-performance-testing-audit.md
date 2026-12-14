@@ -1,6 +1,6 @@
 # Phase 11 — Performance, Testing & Audit
 
-The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.3 is verified. Authorization extends through 11.4.
+The seven checkpoints below divide the existing 7% weight equally. The plan separates measurement from subsequent experiments so a single noisy runner cannot justify a production change. Credit a point only after documenting the scope, evidence and limitations in PROJECT_STATUS.md. 11.4 is verified. Authorization extends through 11.5.
 
 | Step | Evidence required |
 | --- | --- |
@@ -40,7 +40,7 @@ Review repeated shifts above 25% against the same environment even below these t
 
 If repeated, first record only the stage, address family and busy/free result for 54321 and 54322 before each CLI start and immediately on bind failure. Check listening and established local ports without printing owner, remote endpoint or environment data. A preflight cannot reserve a port. Consider one bounded wait and recheck before startup, then fail visibly on persistent conflict. Never terminate unrelated services or bypass any gate. An isolated runner port reservation would require separate review of runner permissions and every hard-coded client. Until then retain the existing failed-job retry procedure.
 
-Stop before 11.5. Phase 12 and hosted operations require separate direction.
+Stop before 11.6. Phase 12 and hosted operations require separate direction.
 
 ## 11.2 — PostgreSQL performance and metadata growth
 
@@ -116,7 +116,7 @@ OBJECT_FAULTS_OK separately injects 403, 404, 429, 503, socket loss, oversize, s
 
 For a synthetic capacity example use two revision sets and one draft set, each containing one object at each size. Each set is 2441544 bytes including four 82-byte envelopes. Twelve objects consume 7324632 bytes, leaving 52 slots but only 1063976 bytes within the 64-object and 8 MiB boundary. One more maximum chapter cannot fit. Reserve two independent archive ceilings of 12 MiB plus 16 KiB each separately. The combined peak is 32523224 bytes or 975696720 byte-days across 30 days. This model excludes temporary staging, rollback copies beyond the two reservations and unrelated account usage. Actual archive sizes and provider placement vary.
 
-Twelve conditional creates with twelve readbacks and twelve subsequent reads imply 12 write and 24 read operations. Reserve up to 36 PUT and 72 GET attempts before additional backup, recovery, conflict reconciliation or other traffic. The advisory quota test defers publication at 75% including existing usage and reservations. Preserve the separate background 60% and read/export 90% thresholds, free-tier headroom and delayed R2 telemetry exception. No assumed cloud balance, billing guarantee, real R2 operations or private provider benchmark. Stop before 11.5.
+Twelve conditional creates with twelve readbacks and twelve subsequent reads imply 12 write and 24 read operations. Reserve up to 36 PUT and 72 GET attempts before additional backup, recovery, conflict reconciliation or other traffic. The advisory quota test defers publication at 75% including existing usage and reservations. Preserve the separate background 60% and read/export 90% thresholds, free-tier headroom and delayed R2 telemetry exception. No assumed cloud balance, billing guarantee, real R2 operations or private provider benchmark. Stop before 11.6.
 
 ### 11.3 measured status — 2026-12-14 ICT
 
@@ -156,7 +156,7 @@ Use pnpm benchmark:storage. scripts/benchmark-compression.ts runs a fresh Node 2
 - Reject inputs over 2 MiB and bound experimental packed data to 2 MiB plus 64 KiB for codec expansion. Require exact declared output with native maxOutputLength set to the declaration (one byte minimum for empty output). This bounds returned output, not all native workspace. Reject invalid UTF-8 with fatal decoding and preserve the BOM. Tests cover altered digest, scope, codec, header, nonce and ciphertext, truncated and damaged streams, wrong lengths, malformed text and high expansion beyond the cap.
 - Report nearest-rank p50/p95 in ms. Encode/decode are codec steps including raw copies. Write includes original-text fingerprint, packing, encryption, wrapping and digest. Read includes digest, authenticated unwrap/decrypt, unpacking, UTF-8 decoding and fingerprint recomputation. CPU sums process user and system time across both paths. RSS is sampled per round trip and process peak includes setup, warmups and corpus generation. No SQL, network or provider requests. Output ratio is packed bytes divided by input bytes. Savings compare equal framing. Positive byte savings do not reduce request counts.
 
-Compressed length can disclose repeated content or similarity, especially when untrusted input shares a compression context with secrets. Never mix secrets into the corpus or share a dictionary between users. Any future format would require authenticated versioning, length policy, independent per-object compression, CPU and memory limits, portable and recovery compatibility, rollback and explicit review. Current byte accounting and locator semantics remain unchanged. Hosted costs, mobile performance and actual novel ratios remain unverified. Stop before 11.5.
+Compressed length can disclose repeated content or similarity, especially when untrusted input shares a compression context with secrets. Never mix secrets into the corpus or share a dictionary between users. Any future format would require authenticated versioning, length policy, independent per-object compression, CPU and memory limits, portable and recovery compatibility, rollback and explicit review. Current byte accounting and locator semantics remain unchanged. Hosted costs, mobile performance and actual novel ratios remain unverified. Stop before 11.6.
 
 ### 11.4 measured status — 2026-12-14 ICT
 
@@ -263,3 +263,22 @@ Below, input bytes per series are 491520, 1966080, 7864320 and 62914560 in ascen
 | linux | 2048 | zstd | 75.016 | 47196057 | 47198517 | 15718503 | 3.104/4.836 | 3.094/4.158 | 8.193/13.34 | 7.979/13.334 | 662801 | 196000 |
 
 </details>
+
+## 11.5 — Library, Reader and Translation Studio
+
+Run pnpm smoke after the production build. Preserve BASELINE_PREVIEW_V1 for the warm HTTP preview and existing security, offline, accessibility and editor checks. scripts/benchmark-browser.ts then launches Chrome with a separate 240-second suite deadline. Use the same synthetic Vietnamese input for each area and profile. No real data or network endpoint is involved.
+
+### Method
+
+- Desktop uses 1440×900 with keyboard activation. Mobile uses 390×844 with touch enabled and a tap to open the chapter. Both are desktop Chromium engines under Playwright. Each profile and area gets three warmup contexts, 30 measured fresh contexts with 64 KiB inputs and one separate 256 KiB regression. The browser process stays warm. Each new context starts with empty site state. Repeat reload and save within the active page to measure warm interactions. Assets remain private and no-store.
+- Library and Reader cover paging through a 20-item shelf, manual refresh, title search, opening a chapter, scrolling to the end, reloading, finding a unique Vietnamese marker, jumping to the selected range and teardown. Studio covers editing, whitespace preview and cancellation, two manual saves, conflict and teardown. Verify the exact BOM, CRLF, combining marks and emoji through the draft binding, textarea LF display and preservation of the conflicting edit. Control replies are deterministic in-memory bindings. These measurements exclude SQL, server-side search, cryptography and real network latency.
+- Navigation load and first contentful paint come from Chromium entries. Report paint percentiles only with all 30 entries. Ready is elapsed page time to Playwright confirmation of the first title or editable field. Action timings include automation, locator waits and the specified result check. Scroll measures an end jump through one frame, not continuous scroll FPS. The find interval ends after keyboard activation with selection checked separately. Teardown measures clearing the mounted DOM, excluding browser shutdown.
+- CDP thread ticks provide renderer task, script and layout CPU durations before teardown. They overlap and must not be summed. Report JS heap in bytes and observed DOM element counts at checkpoints. Long tasks come from the browser observer. Node CPU and process peak RSS are harness metrics including warmups and exclude Chrome processes. CPU and JS heap are not whole-device utilization or proof of memory safety.
+- Count intercepted GET requests, successful responses and decoded asset bytes. Binding counts and UTF-8 JSON argument and result lengths exclude protocol framing and the unacknowledged close notification. These are separate from HTTP. Keep blocked service workers, no unexpected requests, no persisted browser state and teardown assertions.
+- Check one main landmark, named interactive controls, keyboard focus indicator, current contrast thresholds, visible button and summary targets at least 44×44 CSS pixels, reduced motion, landscape orientation, 320 px reflow, 2× simulated pinch scale and 200% text. The existing preview suite adds forced colors, spacing and accessibility checks. Automated coverage cannot establish WCAG compliance. Manual screen-reader testing, physical Android/iOS hardware, actual device zoom, other engines, slow connections and hosted latency remain unverified.
+
+### Reader regression
+
+On a Windows Chrome 159 fixture with the active middle match of a 64 KiB chapter, the selected text survived rotation but its top moved to −1580 CSS px in an 844×390 viewport. At 320 px and enlarged text it was far below the viewport. The active match now follows reflow only when it would disappear. Release its observer on user navigation, blur, search reset or teardown. The same local probe measured 130 px after rotation and 267 px at the narrow enlarged setting. Verify the original text-node offset and selected marker, viewport intersection, then keyboard navigation to the beginning followed by another resize without jumping back. No reading progress is written by this behavior.
+
+Keep latency diagnostic. Compare only like inputs, Chrome versions and interaction methods. Investigate repeated regressions against the same profile and existing preview budget. Stop before 11.6.
