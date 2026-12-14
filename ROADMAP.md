@@ -162,4 +162,4 @@ Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). 
 
 ## Phase 11 opening — 2026-12-14 ICT
 
-The owner authorized [11.1 baseline, 11.2 PostgreSQL growth and 11.3 object performance](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. Ten phases remain complete. Keep the preview at its last completed phase. See PROJECT_STATUS.md for verified partial progress. Stop before 11.4.
+The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance and 11.4 compression experiments](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. Ten phases remain complete. Keep the preview at its last completed phase. See PROJECT_STATUS.md for verified partial progress. Stop before 11.5.

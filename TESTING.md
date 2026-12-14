@@ -266,3 +266,7 @@ Require three PG_SCALE_V1 records and PG_SCALE_ROLLBACK_OK before fresh portable
 ## Phase 11.3
 
 Run pnpm benchmark:storage for four serial and four concurrent SDK series plus OBJECT_FAULTS_OK. Run pnpm test for admission, cancellation, deadlines, drain and capacity. Require all pre-existing integration markers, four OBJECT_SERVICE_OK records, OBJECT_SERVICE_DRAINED and PHASE_10_INTEGRATION_OK on Ubuntu. Follow the [measurement boundaries](docs/phase-11-performance-testing-audit.md). Never supply real credentials or a hosted endpoint.
+
+## Phase 11.4
+
+Require the compression tests plus CODECS_OK and all 36 COMPRESSION_V1 records per OS from pnpm benchmark:storage. Match the [experimental protocol](docs/phase-11-performance-testing-audit.md). Verify byte identity and bounded failure separately from noisy timing comparisons. Keep all earlier serial, concurrency, quota, PostgreSQL, Supabase and recovery gates. No production codec is enabled.
