@@ -19,7 +19,7 @@ export function MemberBooks({
     (id) => id >= 10001 && !entries.some((row) => row.id === id),
   );
   if (!entries.length && !unavailable?.length)
-    return home || ids ? null : <p>Chưa có truyện thành viên công khai.</p>;
+    return home || ids ? null : <p>Chưa có truyện đã đăng công khai.</p>;
   return (
     <>
       {unavailable?.map((id) => (
@@ -29,7 +29,7 @@ export function MemberBooks({
       ))}
       {home && (
         <div className="line">
-          <h2>Truyện thành viên</h2>
+          <h2>Truyện đã đăng</h2>
           <Destination className="back" href="/catalog">
             Xem tất cả →
           </Destination>

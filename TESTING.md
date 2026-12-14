@@ -1,5 +1,8 @@
 # NovelKioku — Testing
 
+Current access policy supersedes earlier registration and member workflows. [One administrator](docs/account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private. Ubuntu exercises the previous two-user setup first, replays the admin migration twice, verifies closed enrollment, rejects retired sessions and checks the sole administrator login and logout. Browser checks require no registration control.
+
+
 This is the root testing guide. [AGENTS.md](AGENTS.md) defines mandatory rules; [.github/workflows/ci.yml](.github/workflows/ci.yml) is the executable CI definition. [PROJECT_STATUS.md](PROJECT_STATUS.md) records actual results. Never report an unrun or skipped gate as passing.
 
 ## Local quality checks

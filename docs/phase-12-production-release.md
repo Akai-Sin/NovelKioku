@@ -1,6 +1,9 @@
 # Phase 12 — Production & Release
 
-**Status on 2026-12-15 ICT** — Phase 12.1 accepted, Phase 12.2 in progress, Phase 12.3 pending. Overall weighted progress is 98%. The [account rollout](account-access.md) covers public sample reading and member shelves. Uploads and release remain pending. See [current evidence](../PROJECT_STATUS.md).
+Current access policy supersedes earlier registration and member workflows. [One administrator](account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+
+
+**Status on 2026-12-15 ICT** — Phase 12.1 accepted, Phase 12.2 in progress, Phase 12.3 pending. Overall weighted progress is 98%. The [account policy](account-access.md) limits publication to one administrator and keeps published stories public. Release remains pending. See [current evidence](../PROJECT_STATUS.md).
 
 ## 12.1 — Final UI/UX Polish
 
@@ -75,4 +78,4 @@ The owner authorized [username accounts and private shelves](account-access.md) 
 
 ### Hosted member publication — 2026-12-15 ICT
 
-[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.

@@ -1,5 +1,8 @@
 # Security overview
 
+Current access policy supersedes earlier registration and member workflows. [One administrator](account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+
+
 This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../AGENTS.md), [project status](../PROJECT_STATUS.md), detailed phase documents or actual test results.
 
 **Scope on 2026-12-15** — [Account registration and member shelves](account-access.md) are live on novelkioku.com. The catalog contains six public sample titles. The original archive controls below retain their [isolated verification scope](phase-11-acceptance.md). [Operational checks](phase-11-security-audit.md) for real story content remain open.
@@ -135,4 +138,4 @@ See [member publication](member-publication.md) for the separate account-scoped 
 
 ### Hosted member publication — 2026-12-15 ICT
 
-[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.

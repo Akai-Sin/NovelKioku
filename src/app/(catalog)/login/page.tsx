@@ -5,11 +5,10 @@ import { account, useMember } from "../account";
 import { Destination } from "../destination";
 export default function Login() {
   const member = useMember();
-  const [register, change] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, message] = useState("");
   const [visible, show] = useState(false);
-  const title = register ? "Đăng ký" : "Đăng nhập";
+  const title = "Đăng nhập";
   const disabled = busy || member !== "guest";
   async function submit(data: Record<string, string>) {
     setBusy(true);
@@ -31,7 +30,7 @@ export default function Login() {
   if (typeof member === "object")
     return (
       <section className="sheet account">
-        <h1>Tài khoản</h1>
+        <h1>Quản trị</h1>
         <p>
           Đã đăng nhập với tên <strong>{member.name}</strong>.
         </p>
@@ -52,25 +51,8 @@ export default function Login() {
     );
   return (
     <section className="sheet account">
-      <h1>{title}</h1>
-      <div className="tools" role="group" aria-label="Chọn thao tác">
-        {["Đăng nhập", "Đăng ký"].map((name, index) => (
-          <button
-            key={name}
-            type="button"
-            className="control"
-            disabled={busy}
-            aria-pressed={title === name}
-            onClick={() => {
-              change(index === 1);
-              message("");
-              show(false);
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <h1>Đăng nhập quản trị</h1>
+      <p>Bạn có thể đọc truyện công khai mà không cần đăng nhập.</p>
       <form
         key={title}
         method="post"
@@ -88,7 +70,7 @@ export default function Login() {
           form.reset();
           show(false);
           void submit({
-            action: register ? "register" : "login",
+            action: "login",
             name,
             password,
           });
@@ -119,15 +101,11 @@ export default function Login() {
             required
             disabled={disabled}
             type={visible ? "text" : "password"}
-            autoComplete={register ? "new-password" : "current-password"}
+            autoComplete="current-password"
             aria-describedby="password-help"
           />
         </label>
-        <small id="password-help">
-          15–128 ký tự.{" "}
-          {register &&
-            "Hãy lưu mật khẩu an toàn. Chưa hỗ trợ khôi phục qua email."}
-        </small>
+        <small id="password-help">14–128 ký tự.</small>
         <button
           type="button"
           className="reveal"

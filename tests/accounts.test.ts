@@ -15,12 +15,13 @@ test("account aliases normalize only allowed usernames and preserve password Uni
   ])
     assert.equal(username(name), undefined);
   for (const pass of [
-    "a".repeat(14),
+    "a".repeat(13),
     " ".repeat(20),
     "x".repeat(129),
     "x".repeat(20) + "\n",
   ])
     assert.equal(passwordAllowed(pass), false);
+  assert.ok(passwordAllowed("a".repeat(14)));
   assert.ok(passwordAllowed("📖".repeat(128)));
   assert.ok(passwordAllowed("mùa hè bên hồ nước"));
 });

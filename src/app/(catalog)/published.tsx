@@ -48,12 +48,12 @@ export async function Published({
   return (
     <>
       <Destination className="back" href="/catalog">
-        ← Truyện thành viên
+        ← Truyện đã đăng
       </Destination>
       <div className="detail">
         <Cover book={{ art: id % 6 }} />
         <div>
-          <small>TRUYỆN THÀNH VIÊN · {book.chapters.length} CHƯƠNG</small>
+          <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
           <h1>{book.title}</h1>
           <p className="story-text">{book.summary}</p>
           <div className="tools">

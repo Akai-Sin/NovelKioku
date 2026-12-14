@@ -54,8 +54,7 @@ try {
       if(name==="login") await page.getByText("Chưa mở dịch vụ tài khoản trên môi trường này.").waitFor();
       await shot(page,"catalog-"+name+suffix);
       if(name==="login"){
-        await page.getByText("Đăng ký",{exact:true}).click();
-        await shot(page,"catalog-register"+suffix);
+        assert.equal(await page.getByText("Đăng ký",{exact:true}).count(),0);
       }
     }
     await page.goto(origin+"/preview",{waitUntil:"networkidle",timeout:15000});

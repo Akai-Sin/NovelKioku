@@ -7,9 +7,9 @@
 | Area | Verified status |
 | --- | --- |
 | Design | The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
-| Public reading | Guests can read six samples and all [public member stories](https://novelkioku.com/catalog). Previews stay protected. |
-| Accounts | [Registration and sign-in](https://novelkioku.com/login) use a username and password. Members can add or remove sample and published titles on their own private shelf. Sessions last 15 minutes. Email recovery is unavailable. |
-| Publication | [Post a story](https://novelkioku.com/import-novel) or manage your own works under [Truyện của tôi](https://novelkioku.com/library). Only the original poster may edit or withdraw. |
+| Public reading | Anyone can read public chapters and samples without signing in. |
+| Accounts | The owner requested [one administrator](docs/account-access.md). Registration and former member access are being retired. Keep all historical data. |
+| Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
 | Deployment | [CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). Windows and Ubuntu passed 173/173 tests each. Ubuntu verified Supabase isolation, replay and object recovery. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
@@ -1849,3 +1849,7 @@ Owner authorized author-only management, anonymous reading of published works an
 After approval and green checks, installed the separate member migration on Supabase Cloud and verified the private bucket and direct access restrictions. Existing archive migrations were untouched. Manual Vercel deployment and custom-domain verification matched the tested SHA. No upgrade. Two synthetic accounts verified anonymous write refusal, owner editing, same-request replay, cross-account denial on private and public stories, public catalog and guest chapter reading, stale update refusal, shelf separation and withdrawal. Both sessions logged out. One hidden test story remains with three checksummed encrypted editions and three matching backup entries (953 bytes per store). No public test works remain. No production object was deleted for recovery testing.
 
 See [operations and limits](docs/member-publication.md). Preserve encrypted key backups separately from the deployment. Hosted database and key disaster recovery, shared free-quota monitoring, physical devices and manual screen-reader validation remain open. Phase 12.2 is in progress, 98% overall. No release.
+
+### Single administrator transition — 2026-12-15 ICT
+
+The owner superseded member registration with one administrator and authorized manual production rollout after green CI while keeping previous data. Login now requires the server allowlist and a session referencing the single designated Auth subject. Browser registration is removed and the API rejects it. The separate account migration invalidates old application sessions, blocks new reservations and protects backup access. See [access policy](docs/account-access.md). Local Windows checks passed 173/173 tests, typecheck, lint, build, HTTP/browser smoke, storage benchmarks and dependency audit. Ubuntu isolated verification and hosted rollout pending. Overall progress remains 98%.

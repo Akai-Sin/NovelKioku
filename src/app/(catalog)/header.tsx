@@ -1,5 +1,5 @@
 "use client";
-import { AccountLink, usePublicBooks } from "./account";
+import { AccountLink, useMember, usePublicBooks } from "./account";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { books, searchKey } from "./books";
 import { Destination } from "./destination";
 
 export function Header() {
+  const admin = typeof useMember() === "object";
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const search = useRef<HTMLFormElement>(null);
@@ -59,12 +60,14 @@ export function Header() {
             <Destination href="/library" current={path === "/library"}>
               Thư viện
             </Destination>
-            <Destination
-              href="/import-novel"
-              current={path === "/import-novel"}
-            >
-              Đăng truyện
-            </Destination>
+            {admin && (
+              <Destination
+                href="/import-novel"
+                current={path === "/import-novel"}
+              >
+                Đăng truyện
+              </Destination>
+            )}
           </div>
         </details>
         <Destination href="/" className="brand" current={path === "/"}>

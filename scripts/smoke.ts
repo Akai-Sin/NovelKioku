@@ -153,7 +153,8 @@ try {
     const markup = await sample.text();
     assert.doesNotMatch(markup, /type="(?:email|file)"|studio-demo-state|development-progress/);
     if (path !== "/login") assert.doesNotMatch(markup, /type="password"/);
-    if (path === "/login") assert.match(markup, /Đăng ký/);
+    if (path === "/login") assert.match(markup, /Đăng nhập quản trị/);
+    assert.doesNotMatch(markup, /Đăng ký/);
   }
   for (const path of ["/novel/1000", "/novel/01001", "/novel/1001/chapter/3", "/novel/9999/studio", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {
     const missing = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });

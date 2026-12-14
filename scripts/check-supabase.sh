@@ -389,7 +389,19 @@ done
 account_test="$(openssl rand -hex 32)"
 fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
 sql -c "insert into nk_accounts.settings values (true,'$fingerprint')"
-NK_ACCOUNT_TEST="$account_test" NK_TEST_KEY="$key" node --conditions=react-server "$root/scripts/check-accounts.ts"
+old_password="$(openssl rand -hex 24)"
+export NK_TEST_OLD="$old_password" NK_ACCOUNT_TEST="$account_test" NK_TEST_KEY="$key"
+node --conditions=react-server "$root/scripts/check-accounts.ts"
+[[ "$(sql -Atc 'select count(*) from nk_accounts.sessions')" == 1 ]]
+for pass in 1 2; do
+  sql < "$root/supabase/accounts/supabase/migrations/20261214175447_single_admin.sql"
+done
+[[ "$(sql -Atc 'select count(*) from nk_accounts.sessions')" == 0 ]]
+alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"
+[[ "$alias_hash" =~ ^[0-9a-f]{64}$ ]]
+sql -c "insert into nk_accounts.administrator(alias_hash) values('$alias_hash')"
+node --conditions=react-server "$root/scripts/check-admin.ts" verify
+unset old_password NK_TEST_OLD NK_ACCOUNT_TEST NK_TEST_KEY alias_hash
 unset account_test fingerprint
 
 

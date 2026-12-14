@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { createHash, createHmac, randomUUID } from "node:crypto";
+import { storyService } from "../src/infrastructure/postgres/stories.ts";
+import { keyring } from "../src/infrastructure/postgres/envelope.ts";
+import { randomBytes } from "node:crypto";
+import { accounts } from "../src/infrastructure/postgres/accounts.ts";
+
+const apiKey = process.env.NK_TEST_KEY;
+const secret = process.env.NK_ACCOUNT_TEST;
+const previous = process.env.NK_TEST_OLD;
+assert.ok(apiKey && secret && previous);
+const origin = "http://127.0.0.1:54321";
+const service = accounts({ origin, apiKey, secret });
+const mac = (scope: string, value: string) =>
+  createHmac("sha256", secret)
+    .update(scope + "\0" + value)
+    .digest("hex");
+const name = "editor_test";
+const email = mac("alias", name).slice(0, 48) + "@accounts.invalid";
+if (process.argv[2] === "alias") {
+  console.log(createHash("sha256").update(email).digest("hex"));
+} else {
+  assert.equal(process.argv[2], "verify");
+  const password = randomUUID().slice(0, 14);
+  const signup = async (alias: string) => {
+    const response = await fetch(origin + "/auth/v1/signup", {
+      method: "POST",
+      headers: { apikey: apiKey, "content-type": "application/json" },
+      body: JSON.stringify({
+        email: alias,
+        password: mac("password", name + "\0" + password),
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    await response.body?.cancel();
+    return response.ok;
+  };
+  assert.ok(!(await signup(randomUUID() + "@accounts.invalid")));
+  assert.ok(await signup(email));
+  assert.ok(!(await signup(randomUUID() + "@accounts.invalid")));
+  await assert.rejects(
+    service.enter("register", "blocked", previous, "isolated"),
+  );
+  await assert.rejects(
+    service.enter("login", "reader_two", previous, "isolated"),
+  );
+  const handle = await service.enter("login", name, password, "isolated");
+  assert.ok(handle);
+  assert.deepEqual(await service.shelf(handle, "list"), { name, books: [] });
+  const copies = new Map<string, Uint8Array>();
+  const ring = () => ({ active: 1, keys: [{ id: 1, raw: randomBytes(32) }] });
+  const stories = storyService(
+    { origin, apiKey, secret },
+    {
+      async createEnvelope(path, bytes) {
+        if (!copies.has(path)) copies.set(path, bytes);
+      },
+      async getEnvelope(path) {
+        return copies.get(path) ?? null;
+      },
+    },
+    keyring({ wrapping: ring(), fingerprints: ring() }),
+  );
+  assert.deepEqual(await stories.mine(handle), []);
+  const record = {
+    action: "publish",
+    account: name,
+    request: randomUUID(),
+    book: null,
+    base: null,
+    rights: true,
+    content: {
+      title: "Buổi sáng",
+      summary: "",
+      chapters: [{ title: "Nắng", text: "Nắng trên sân." }],
+      visible: true,
+    },
+  };
+  const first = await stories.write(handle, record);
+  assert.ok(first && typeof first === "object");
+  assert.equal((await stories.read(first.id))?.title, record.content.title);
+  const changed = await stories.write(handle, {
+    ...record,
+    book: first.id,
+    base: first.version,
+    request: randomUUID(),
+    content: { ...record.content, visible: false },
+  });
+  assert.ok(changed && typeof changed === "object");
+  assert.equal(await stories.read(first.id), undefined);
+  copies.clear();
+  assert.equal(
+    (await stories.read(first.id, handle, true))?.title,
+    record.content.title,
+  );
+  await service.logout(handle);
+  assert.equal(await stories.read(first.id, handle), undefined);
+  assert.ok(!(await service.shelf(handle, "list")));
+  console.log("SINGLE_ADMIN_ONLY_OK");
+}

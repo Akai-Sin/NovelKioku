@@ -70,6 +70,7 @@ export async function POST(request: NextRequest) {
     const data: unknown = await request.json();
     if (!record(data)) return reply(400);
     const { action } = data;
+    if (action === "register") return reply(403);
     if (action !== "publish" && size > 2048) return reply(400);
     if (action === "publish" || action === "edit" || action === "mine") {
       if (!handle) return reply(401);
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
       }
     }
     if (
-      (action === "login" || action === "register") &&
+      action === "login" &&
       fields === "action,name,password" &&
       "name" in data &&
       typeof data.name === "string" &&

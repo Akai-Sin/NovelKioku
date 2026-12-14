@@ -1,5 +1,8 @@
 # NovelKioku — Codex Handoff
 
+Current access policy supersedes earlier registration and member workflows. [One administrator](docs/account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+
+
 This root document is the durable entry point for resuming work. It complements [AGENTS.md](AGENTS.md), the canonical rules, and [PROJECT_STATUS.md](PROJECT_STATUS.md), the canonical live status log. Do not rely on a conversation, an old handoff, or this dated snapshot instead of the repository.
 
 ## Start or resume
@@ -14,7 +17,7 @@ This root document is the durable entry point for resuming work. It complements 
 
 The owner accepted the [Midnight Memory design](docs/phase-12-design-direction.md). Phase 12.1 is complete. Development progress is **98%**, with 11/12 full phases and 1/3 Phase 12 checkpoints accepted.
 
-[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). Use [Truyện của tôi](https://novelkioku.com/library) to manage publications. Hosted smoke left one hidden synthetic work. Keep all recovery material private.
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). Use [Truyện của tôi](https://novelkioku.com/library) to manage publications. Hosted smoke left one hidden synthetic work. Keep all recovery material private.
 
 Before member publication the hosted application ran [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0) from [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354). [CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified isolated account separation. The [public catalog](https://novelkioku.com) contains six sample titles. [Username accounts](docs/account-access.md) and private shelves are live on the custom domain. Preview deployments remain protected. The legacy archive is separate.
 

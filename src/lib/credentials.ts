@@ -5,7 +5,7 @@ export function username(input: string) {
 export function passwordAllowed(input: string) {
   const size = Array.from(input).length;
   return (
-    size >= 15 &&
+    size >= 14 &&
     size <= 128 &&
     input.trim().length > 0 &&
     !/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(input)

@@ -24,6 +24,9 @@ export function accounts(config: AccountConfig) {
     )
   )
     throw new Error("ACCOUNT_CONFIG");
+  const local = config.origin === "http://127.0.0.1:54321";
+  const allowed = (name: string) =>
+    local || (name.length > 0 && name === process.env.NK_ADMIN_NAME);
   const mac = (scope: string, value: string) =>
     createHmac("sha256", config.secret)
       .update(scope + "\0" + value)
@@ -110,6 +113,7 @@ export function accounts(config: AccountConfig) {
     if (
       object(session) &&
       typeof session.name === "string" &&
+      allowed(session.name) &&
       typeof session.token === "string"
     )
       return { name: session.name, token: session.token, digest };
@@ -150,7 +154,8 @@ export function accounts(config: AccountConfig) {
       source: string,
     ) {
       const name = username(input);
-      if (!name || !passwordAllowed(password)) return;
+      if (!name || !allowed(name) || !passwordAllowed(password)) return;
+      if (action === "register" && !local) return;
       if (
         (await rpc("limit", mac("source", source))) !== true ||
         (await rpc("limit", mac("attempt", name))) !== true

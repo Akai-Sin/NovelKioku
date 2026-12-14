@@ -8,7 +8,8 @@ const secret = process.env.NK_ACCOUNT_TEST;
 assert.ok(apiKey && secret);
 const origin = "http://127.0.0.1:54321";
 const service = accounts({ origin, apiKey, secret });
-const password = randomUUID();
+const password = process.env.NK_TEST_OLD;
+assert.ok(password);
 const action = (name: string) =>
   service.enter("register", name, password, "test");
 const a = await action("reader_one");
@@ -53,6 +54,6 @@ for (let i = 0; i < 8; i++)
     .catch(() => undefined);
 assert.ok(!(await service.enter("login", "reader_one", password, "limited")));
 await checkStories({ origin, apiKey, secret }, fresh, b);
-await service.logout(b);
+// Keep one retired session for the migration revocation test.
 await service.logout(fresh);
 console.log("ACCOUNT_ISOLATION_OK");

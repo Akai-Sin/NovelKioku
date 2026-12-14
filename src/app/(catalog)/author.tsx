@@ -84,14 +84,14 @@ export function Author({ id }: { id?: number }) {
                 tục.
               </p>
             )}
-            <p>Đăng nhập để đăng và quản lý truyện của bạn.</p>
+            <p>Chỉ quản trị viên được đăng và quản lý truyện.</p>
             <a
               href="/login"
               className="btn"
               target={dirty ? "_blank" : "_self"}
               rel="noopener noreferrer"
             >
-              Đăng nhập / Đăng ký
+              Đăng nhập quản trị
             </a>
           </>
         )}

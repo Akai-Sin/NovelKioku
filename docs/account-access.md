@@ -1,24 +1,19 @@
-# Account access — Phase 12.2 scoped work
+# Single administrator access
 
-The owner accepted the 12.1 catalog, requested two-field registration and login, and authorized a private shelf per member and public reading of published stories after verification. This supersedes single-owner admission only for the new shelf. The original archive remains under its existing single-owner restriction. No legacy records move or become public.
+The owner's decision on 2026-12-15 ICT supersedes registration and member publishing. Anyone can read published works. Only the designated administrator can use /login, manage the private shelf, publish and edit their own works. Keep all old users and their data inaccessible without transferring their ownership. No account deletion or archive migration.
 
-## Application contract
+## Enforcement and retention
 
-- /login switches between Đăng nhập and Đăng ký without collecting a second contact identifier. Usernames are case-insensitive ASCII letters, digits and underscores, 3–32 characters. Passwords retain exact Unicode and spaces, 15–128 scalar values with no control characters. No email recovery. Losing the server secret loses the identity mapping. Preserve it securely before accepting real accounts.
-- The server derives disjoint HMAC values for a non-deliverable Auth alias, password input, attempt buckets and RPC proof. Supabase Auth handles password verification. The provider stores an alias and the credential verifier. Registration reserves one alias for 30 seconds. The project's Auth insert trigger rejects all unreserved new identities, including direct registration. Use only on a dedicated project with no other sign-in flows. Disable anonymous access and email confirmation only for this dedicated alias scheme. Never store a real email in this flow.
-- Only the opaque 15-minute Secure HttpOnly Strict host cookie reaches the client as a session credential. The database stores its keyed digest and an AES-GCM sealed access token and username bound to that digest. Expired rows are pruned on new attempts. No refresh token is retained. Every shelf operation verifies the live provider identity before checking the session subject. Logout deletes server custody before provider revocation. Sign in again after expiry.
-- Only same-origin JSON POST with the application header and browser fetch metadata is accepted. Rate limits allow eight attempts per source and per name over ten minutes. Denials never echo credentials. Keep request bodies and cookies out of logs. The service uses a publishable key and a separate high-entropy account secret. No database administrator or Auth administrator key is used at runtime.
-- Account shelf data consists of an Auth subject and sample or member story ID. Removing a reference does not delete a story. Deleting an Auth subject cascades to its shelf and session rows. Anonymous users see the public catalog. Publishing new Vietnamese works requires a separate reviewed public projection, rights confirmation, encrypted content and recovery gates. Never automatically publish drafts, Studio history, private library membership or archive content.
+- /login accepts a username and password only. The API rejects registration. The server compares the canonical name to production-only NK_ADMIN_NAME on both sign-in and session opening. No administrator name or password belongs in the repository. Login accepts 14–128 Unicode characters to support the designated credential. No email recovery.
+- Supabase Auth receives a domain-separated HMAC credential and opaque alias. Browser sessions use a 15-minute Secure HttpOnly SameSite Strict host cookie. The server stores a keyed digest and a sealed identity. Preserve the account secret. The existing per-source and per-name limits remain in effect for admitted attempts.
+- A singleton UUID foreign key limits all application sessions, including those used by the story gateway. The migration removes non-admin application sessions and closes alias reservations. Auth insertion requires an unbound administrator row with the correct alias hash inside its five-minute window. Direct backup access also checks the pinned UUID. Completed enrollment closes the window immediately.
+- Retain historical metadata, private shelves, encrypted editions and Auth records. No old identity is promoted. The private archive remains separate. See [publication and recovery](member-publication.md).
 
-## Rollout
+## Deployment order
 
-Use the dedicated account installer in supabase/accounts/install.sql separately from the twelve historical migrations. The isolated source applies it twice after historical checks. Configure the singleton fingerprint from SHA-256 of the lower-case hex HMAC-SHA256 of rpc, NUL and v1 with the 64-hex-character ASCII server secret. Use production-only NK_ACCOUNT_SECRET, NK_ACCOUNT_KEY (publishable), NK_ACCOUNT_ORIGIN and NK_ACCOUNT_SITE (https://novelkioku.com). Never commit values. Keep production protection until real hosted testing passes. Disable access by removing the server configuration and disabling provider signup first. Do not drop existing account data or rotate the mapping key as a routine rollback. Keep deployment manual.
+Apply the account installer and member story migration only on fresh installations. Apply the separate 20261214175447_single_admin.sql migration last. Never re-run the legacy installers over the admin policy. For initial setup, a privileged operator inserts only the SHA-256 digest of the configured Auth alias into nk_accounts.administrator, then provisions the matching alias with the publishable Auth client using the existing server derivation. Verify one bound subject, denied signup, login, logout and guest reading. Keep secrets in the provider secret store. The old public registration endpoint cannot provision this account. If deployment fails, leave the database closed and fix forward. Never restore the multi-user installer as a rollback.
 
-Test hosted registration, logout, repeat login, separate browser sessions and cross-account shelf isolation before opening production. Review custody recovery, abuse monitoring, egress and identity lifecycle independently before admitting real content.
-
-## Hosted status — 2026-12-15 ICT
-
-Username accounts are live on https://novelkioku.com/login after CI #154 and #155. The owner authorized public reading and registration on production, while previews stay protected. Preserve the dedicated account secret, alias reservation gate and legacy archive separation. The private shelf now supports [member stories](member-publication.md) alongside sample titles. See PROJECT_STATUS.md for the hosted checks and remaining limits. No release or Phase 12.2 acceptance.
+## Historical evidence before the single-admin decision
 
 ### Hosted member publication — 2026-12-15 ICT
 

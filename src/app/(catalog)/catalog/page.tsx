@@ -7,7 +7,7 @@ export default function Catalog() {
         ← Trang chủ
       </Destination>
       <div className="line">
-        <h1>Truyện thành viên</h1>
+        <h1>Truyện đã đăng</h1>
       </div>
       <MemberBooks />
     </>

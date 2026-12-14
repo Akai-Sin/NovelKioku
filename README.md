@@ -36,9 +36,9 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 **98% of weighted development milestones verified** as of 2026-12-15. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Version 0.1.0 remains unreleased.
 
-[Read six sample stories](https://novelkioku.com) without an account, or [sign up or sign in](https://novelkioku.com/login) to manage your private shelf. Registration requires only a username and password. Sessions last 15 minutes. Email recovery is unavailable.
+[Read published stories](https://novelkioku.com/catalog) without signing in. Public registration is closed. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Sessions last 15 minutes.
 
-[Post a story](https://novelkioku.com/import-novel) or [manage your works](https://novelkioku.com/library). Everyone can read published chapters. Only the poster can edit or withdraw a work. [Limits and recovery](docs/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+[Access policy](docs/account-access.md) · [Limits and recovery](docs/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 

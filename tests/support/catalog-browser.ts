@@ -36,10 +36,10 @@ export async function catalog(browser: Browser, origin: string) {
     );
   }
   await page.goto(origin + "/login");
-  await page.getByText("Đăng ký", { exact: true }).click();
+  assert.equal(await page.getByText("Đăng ký", { exact: true }).count(), 0);
   assert.equal(
     await page.locator("input[name=password]").getAttribute("autocomplete"),
-    "new-password",
+    "current-password",
   );
   assert.equal(await page.locator("main input").count(), 2);
   assert.ok(await page.locator("input[name=password]").isDisabled());

@@ -20,7 +20,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         <main id="content" tabIndex={-1}>
           {stories === null && (
             <p role="status">
-              Tạm thời không tải được danh mục truyện thành viên.
+              Tạm thời không tải được danh mục truyện đã đăng.
             </p>
           )}
           {children}

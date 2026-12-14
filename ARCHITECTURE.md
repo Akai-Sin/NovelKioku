@@ -1,5 +1,8 @@
 # NovelKioku — Architecture
 
+Current access policy supersedes earlier registration and member workflows. [One administrator](docs/account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+
+
 This is the root architecture entry point for contributors and Codex. Read [AGENTS.md](AGENTS.md) first; the [architecture standard](docs/architecture-standard.md) is the detailed engineering policy. [ROADMAP.md](ROADMAP.md) defines planned scope and [PROJECT_STATUS.md](PROJECT_STATUS.md) records verified implementation status. Historical design documents are not proof of current deployment.
 
 ## System overview
