@@ -44,3 +44,7 @@ The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 
 ### Multi-account update — 2026-12-14 ICT
 
 The owner authorized [username accounts and private shelves](docs/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+
+## Hosted status — 2026-12-15 ICT
+
+Username accounts are live on https://novelkioku.com/login after CI #154 and #155. The owner authorized public reading and registration on production, while previews stay protected. Preserve the dedicated account secret, alias reservation gate and legacy archive separation. The private shelf currently references sample titles. New uploads remain closed pending the separate publishing and recovery work. See PROJECT_STATUS.md for the hosted checks and remaining limits. No release or Phase 12.2 acceptance.
