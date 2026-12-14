@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #166](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941) verified [db38692](https://github.com/Akai-Sin/NovelKioku/commit/db3869263a944101b7a903a64fc41fbe1c9c7b27), live on [novelkioku.com](https://novelkioku.com) in Singapore. The homepage serves responsive artwork from the same origin. |
+| Deployment | [CI #167](https://github.com/Akai-Sin/NovelKioku/actions/runs/49398922723) verified [1407703](https://github.com/Akai-Sin/NovelKioku/commit/140770386c451112da36edc3b9999a2e32bbeb3f), live on [novelkioku.com](https://novelkioku.com) in Singapore with updated homepage typography. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1915,3 +1915,9 @@ Nine live-domain routes passed reload checks using a synthetic cookie and 500 ms
 [CI #166](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941) passed on db3869263a944101b7a903a64fc41fbe1c9c7b27. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941/job/152017269808) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49390830941/job/152017267073) passed 173 tests each, types, lint, storage benchmarks, audit, build and browser smoke. Ubuntu initially timed out waiting for the simulated login alert and passed on retry without changes. Windows skipped three Linux database steps. Ubuntu skipped Windows setup, passed PostgreSQL baseline and rollback, and skipped isolated Supabase checks because no database files changed.
 
 The owner authorized publication and the manual deployment matched the tested SHA. The homepage keeps its title and tagline over locally served WebP variants without original EXIF data. Chrome verified the live banner at 320, 390, 510, 768 and 1440 CSS pixels, including high density checks at 390 and 1440. Phase 12.2 remains open at 98% overall progress.
+
+### Homepage title and tagline — 2026-12-15 ICT
+
+[CI #167](https://github.com/Akai-Sin/NovelKioku/actions/runs/49398922723) verified 140770386c451112da36edc3b9999a2e32bbeb3f. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49398922723/job/152043014134) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49398922723/job/152046477575) passed 173 tests each, lint, types, benchmark, audit, build and smoke. Ubuntu passed unchanged on retry after the preview contrast test encountered a translucent border. Windows skipped Linux database steps. Ubuntu passed PostgreSQL baseline and rollback, skipping Windows setup and isolated Supabase checks for this UI change.
+
+The authorized deployment matched the tested commit. The first request still returned the old text. Chrome subsequently confirmed the blue to lavender title, solid peach “Novel for memories.” tagline and no horizontal overflow across seven viewport and pixel density combinations on the live homepage. Phase 12.2 remains open.
