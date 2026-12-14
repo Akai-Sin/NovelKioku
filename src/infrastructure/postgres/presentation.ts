@@ -1,3 +1,4 @@
+import { searchPresentation,type SearchRead } from "./search-presentation.ts";
 import type { Published } from "../../modules/reader/progress.ts";
 import "server-only";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
@@ -13,13 +14,15 @@ type Read = (query: CatalogListQuery) => Promise<CatalogPage | null>;
 // reader verifies the live session on every request, including continuations.
 export function presentation(read: Read, owner: string, pageSize = 6,
   chapter?:(selection:ChapterSelection)=>Promise<ReaderResult>,
-  bind?:(choice?:{handle:string;source:Published})=>void) {
+  bind?:(choice?:{handle:string;source:Published})=>void, search?:SearchRead) {
+  const tools=searchPresentation(owner,pageSize,search,!!chapter);
   let revisionKey=randomBytes(32);
   const choices=new Map<string,ChapterSelection>();
   let active=0, maxViewBytes=0, peakHandles=0;
   const handles = new Map<string,CatalogListQuery>();
   let generation = 0, calls = 0, maxBytes = 0, pending = 0;
   function reset() {
+    tools.reset();
     bind?.();
     generation++;
     revisionKey=randomBytes(32);
@@ -35,6 +38,9 @@ export function presentation(read: Read, owner: string, pageSize = 6,
   const load: LoadListing = async handle => {
     if (handle === null) reset();
     bind?.();
+    const target=handle===null?undefined:tools.target(handle);
+    tools.reset();
+    if (handle && target && "operation" in target && handles.size+pageSize+2<=256) handles.set(handle,target);
     const q = handle === null ? first : handles.get(handle);
     if (!q || pending>=2 || handles.size+pageSize+1>256) throw new Error("LIST_UNAVAILABLE");
     choices.clear();
@@ -86,15 +92,22 @@ export function presentation(read: Read, owner: string, pageSize = 6,
       for (const [id,value] of staged) handles.set(id,value);
       for (const [id,value] of selections) choices.set(id,value);
       peakHandles=Math.max(peakHandles,handles.size+choices.size);
+      tools.listed(q);
       return result;
     } catch {
       throw new Error("LIST_UNAVAILABLE");
     } finally { pending--; }
   };
   const open:ReadChapter=async handle=>{
+    const target=tools.target(handle);
+    if (target && "chapterId" in target) {
+      choices.clear();
+      choices.set(handle,target);
+    }
     const selection=choices.get(handle);
     if (!chapter || !selection || active>=2) throw new Error("READ_FAILED");
     const request=++generation;
+    tools.reset();
     bind?.();
     active++;
     try {
@@ -108,11 +121,14 @@ export function presentation(read: Read, owner: string, pageSize = 6,
         : {state:result.state};
       const bytes=Buffer.byteLength(JSON.stringify(view));
       if (bytes>6*MAX_CHAPTER_BYTES+128) throw new Error();
-      if(view.state==="published" && result.state==="published") bind?.({handle:view.revision,source:result});
+      if(view.state==="published" && result.state==="published") {
+        tools.opened(view.revision,result);
+        bind?.({handle:view.revision,source:result});
+      }
       maxViewBytes=Math.max(maxViewBytes,bytes);
       return view;
     } catch { throw new Error("READ_FAILED"); }
     finally { active--; }
   };
-  return { load,open,reset,usage:()=>({ calls,maxBytes,maxViewBytes,peakHandles,active }) };
+  return { load,open,reset,titles:tools.titles,find:tools.find,usage:()=>({ calls,maxBytes,maxViewBytes,peakHandles,active }) };
 }

@@ -216,3 +216,7 @@ Run both OS checks and the Ubuntu baseline and Supabase suite. search-checks.sql
 ## Phase 09.4 selected chapter find
 
 Run the standard application checks plus the existing Ubuntu disposable recovery suite. Verify CHAPTER_FIND_RESTORED_OK, CHAPTER_FIND_FRESH_OK and CHAPTER_FIND_MAX_OK for five samples per mode after a separate opening read. Compare fresh and open results for the same folded query and revision. CPU is process user plus system microseconds, RSS is process high-water KiB, timings are elapsed milliseconds and received bytes include envelope overhead. These are synthetic signed loopback measurements. Verify CHAPTER_FIND_DENIAL_INTEGRITY_RACE_OK, capped hits, exact decomposed byte spans, locator rejection and all existing recovery gates.
+
+## Phase 09.5 private shelf search
+
+The provider test includes SEARCH_HANDLES_OK. Chrome smoke exercises SHELF_SEARCH_BROWSER_OK under blocked service workers, private no-store, keyboard navigation, late completion, timeout, hostile literals, reflow, zoom, forced colors, reduced motion and teardown. Ubuntu exercises TITLE_UI_RESTORED_OK and TITLE_UI_FRESH_OK for five search pages each, separately from normal shelf loads. FIND_UI_OK compares complete session counters before and after two explicit queries and jumps on each admitted body. Ready and jump times include Playwright interaction. CPU covers process user and system time for the scenario, RSS is process peak, and DOM counts are panel descendants.

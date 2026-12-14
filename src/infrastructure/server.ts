@@ -187,7 +187,8 @@ export function createChapterServer(config: {
 
 import { createCatalogServer } from "./postgres/catalog.ts";
 import { createCatalogWriter } from "./postgres/catalog-writer.ts";
-export { createSearchServer } from "./postgres/search.ts";
+import { createSearchServer } from "./postgres/search.ts";
+export { createSearchServer };
 export { createCatalogOrganizer } from "./postgres/catalog-order.ts";
 
 import { importVietnamese, exportVietnamese } from "./postgres/portable.ts";
@@ -214,7 +215,7 @@ export function createPortableServer(config: Parameters<typeof createChapterServ
 import { presentation } from "./postgres/presentation.ts";
 
 // Private, per-session composition. No public route consumes this entry.
-export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0], token: string, pageSize = 6,
+export function createLibrarySession(config: Parameters<typeof createCatalogServer>[0] & {searchDatabase?:DatabaseConfig}, token: string, pageSize = 6,
   reading?:Pick<Parameters<typeof createChapterReader>[0],"database"|"encryption"|"bucket"> & {progress?:DatabaseConfig;bookmarks?:DatabaseConfig}) {
   const books=reading?.bookmarks && bookmarkStore({...config,bookmarks:reading.bookmarks});
   const marks=books && bookmarkSession((row,command,live)=>books.run(token,row,command,live));
@@ -222,11 +223,12 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
   const saved=store && progressSession((row,version,mark,live)=>store.run(token,row,version,mark,live));
   const chapters=reading && createChapterReader({...reading,auth:config.auth,admittedOwner:config.admittedOwner});
   const reader = createCatalogServer(config);
+  const search=config.searchDatabase && createSearchServer({...config,database:config.searchDatabase});
   const view = presentation(async q => {
     const result = await reader.read(token,q);
     if (result && !("rows" in result)) throw new Error();
     return result;
-  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined,marks ? choice=>{ saved?.bind(choice); marks.bind(choice); } : saved?.bind);
+  },config.admittedOwner,pageSize,chapters ? selection=>chapters.read(token,selection) : undefined,marks ? choice=>{ saved?.bind(choice); marks.bind(choice); } : saved?.bind ?? (()=>{}),search?q=>search.search(token,q):undefined);
   let closed = false;
   return {
     load(handle:string|null) {
@@ -237,10 +239,11 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
       if (closed) throw new Error("READ_FAILED");
       return view.open(handle);
     },
+    tools:{titles:search?view.titles:undefined,find:chapters?view.find:undefined},
     bookmarks:marks?.act,
     progress:saved?.act,
-    usage: () => ({ ...view.usage(),bookmarks:books?.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
-    async close() { closed=true; view.reset(); await Promise.all([reader.close(),chapters?.close(),store?.close(),books?.close()]); },
+    usage: () => ({ ...view.usage(),search:search?.usage(),bookmarks:books?.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
+    async close() { closed=true; view.reset(); await Promise.all([search?.close(),reader.close(),chapters?.close(),store?.close(),books?.close()]); },
   };
 }
 

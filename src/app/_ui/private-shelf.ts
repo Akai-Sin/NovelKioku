@@ -1,4 +1,5 @@
-import type { Listing, LoadListing, ReadChapter, Shelf } from "../../modules/library/view.ts";
+import type { mountShelfSearch } from "./shelf-search.ts";
+import type { ShelfTools, Listing, LoadListing, ReadChapter, Shelf } from "../../modules/library/view.ts";
 
 type Frame = { handle:string|null; heading:string; kind:Shelf; page:number; returnIndex:number };
 const labels = { novels:"Truyện", volumes:"Tập", chapters:"Chương" };
@@ -77,7 +78,9 @@ function preferences() {
 
 /** Mounted only by the isolated harness. No URL, storage or provider access. */
 export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, read?:ReadChapter,
-  progress?:(article:HTMLElement,handle:string)=>HTMLElement) {
+  progress?:(article:HTMLElement,handle:string)=>HTMLElement,
+  tools?:ShelfTools,searchPanel?:typeof mountShelfSearch) {
+  let dispose:(()=>void)|undefined;
   const home:Frame = { handle:null, heading:"Thư viện", kind:"novels", page:1, returnIndex:-1 };
   const trail:Frame[]=[];
   let current=home, version=0, closed=false;
@@ -118,19 +121,20 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     void show({ handle,heading,kind,page,returnIndex });
   }
 
-  async function chapter(data:Listing,index:number) {
+  async function chapter(data:Listing,index:number,standalone=false) {
     const item=data.items[index];
     if (closed || !read || !item?.open || data.kind!=="chapters") return;
     const request=++version;
     cancel?.();
+    dispose?.();
     reading=index;
     body.replaceChildren();
     body.setAttribute("aria-busy","true");
     body.setAttribute("aria-label","Nội dung chương");
-    back.textContent="Mục lục";
+    back.textContent=standalone?"Quay lại":"Mục lục";
     heading.textContent=item.title;
     heading.focus();
-    const context=element("p","nk-small nk-muted",current.heading+" · Chương "+item.position);
+    const context=element("p","nk-small nk-muted",standalone?"Kết quả tìm kiếm":current.heading+" · Chương "+item.position);
     const controls=element("nav","nk-action-row reader-actions");
     controls.setAttribute("aria-label","Điều hướng chương trong tập");
     const prior=button("Chương trước",()=>{
@@ -153,6 +157,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     const edge=element("span","nk-muted nk-small",end ? "Cuối tập" :
       next.disabled ? "Hãy làm mới thư viện" : prior.disabled ? "Đầu tập" : "");
     controls.append(prior,edge,next);
+    controls.hidden=standalone;
     body.append(context,controls,options);
     status.textContent="Đang tải chương…";
     let expired=false;
@@ -168,6 +173,8 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
         const article=element("article","private-reading nk-panel",result.text);
         article.setAttribute("aria-label",item.title);
         article.tabIndex=0;
+        if (tools && result.text) dispose=searchPanel?.(body,tools,{article,revision:result.revision,
+          reload:()=>void chapter(data,index,standalone)},timeoutMs);
         if (progress) body.append(progress(article,result.revision));
         if (result.text.length) body.append(article);
         status.textContent=result.text.length ? "Đã tải chương." : "Bản dịch đã xuất bản còn trống.";
@@ -175,7 +182,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     } catch {
       if (closed || request!==version) return;
       status.textContent=expired ? "Đã hết thời gian tải chương." : "Không thể tải chương.";
-      const retry=button("Thử lại",()=>void chapter(data,index));
+      const retry=button("Thử lại",()=>void chapter(data,index,standalone));
       body.append(retry);
       retry.focus();
     } finally {
@@ -188,6 +195,10 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   }
 
   function render(data:Listing, frame:Frame, restore:number) {
+    if (tools) dispose=searchPanel?.(body,tools,{kind:data.kind,visit(kind,title,handle) {
+      if (kind==="chapter") void chapter({kind:"chapters",items:[{title,open:handle,position:null}],next:null},0,true);
+      else forward(handle,title,kind==="novel"?"volumes":"chapters",1,-1);
+    }},timeoutMs);
     const field=element("div","nk-field");
     const label=element("label","","Lọc tiêu đề trên trang này");
     label.htmlFor="shelf-filter";
@@ -244,6 +255,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
 
   async function show(frame:Frame,restore=-1,select?:"first"|"last") {
     if (closed) return;
+    dispose?.();
     reading=-1;
     back.textContent="Quay lại";
     const request=++version;
@@ -290,12 +302,16 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
     }
   }
   void show(home);
-  return () => {
+  function close() {
+    window.removeEventListener("pagehide",close);
     closed=true;
+    dispose?.();
     version++;
     cancel?.();
     trail.length=0;
     options.replaceChildren();
     root.replaceChildren();
-  };
+  }
+  window.addEventListener("pagehide",close);
+  return close;
 }

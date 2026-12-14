@@ -86,6 +86,33 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       renderMs=Math.round(performance.now()-began);
       check(hash===digest(Buffer.from(expected)) && !await page.locator("img,iframe").count());
       const before=JSON.stringify(session.usage());
+      const panel=page.locator(".shelf-search");
+      const field=panel.locator("input");
+      const summary=panel.locator("summary");
+      await summary.press("Enter");
+      const findStart=performance.now(),cpu=process.cpuUsage();
+      await field.fill("dem");
+      check(!await button("Đến vị trí").count());
+      await field.press("Enter");
+      await button("Đến vị trí").waitFor();
+      const readyMs=Math.round(performance.now()-findStart);
+      await button("Đến vị trí").press("Enter");
+      check(await article.evaluate(el=>getSelection()?.anchorNode===el.firstChild &&
+        getSelection()?.anchorOffset===1 && getSelection()?.toString()==="Đêm"));
+      const jumpMs=Math.round(performance.now()-findStart)-readyMs;
+      await field.fill("ắ");
+      await field.press("Enter");
+      await panel.getByText(bucket?/Chỉ hiện 20/:/Tìm thấy 3/).waitFor();
+      if (!bucket) await button("Vị trí trước").click();
+      else await button("Đến vị trí").click();
+      check(await article.evaluate(()=>getSelection()?.toString()==="a\u0306\u0301"));
+      const used=process.cpuUsage(cpu);
+      check(await article.textContent()===expected && before===JSON.stringify(session.usage()));
+      console.log("FIND_UI_OK",JSON.stringify({bytes:Buffer.byteLength(expected),readyMs,jumpMs,
+        dom:await panel.locator("*").count(),extraCalls:0,cpuUs:used.user+used.system,
+        rssMaxKiB:process.resourceUsage().maxRSS}));
+      await field.fill("");
+      await summary.press("Enter");
       const layoutMs=await adjustReading(page);
       check(before===JSON.stringify(session.usage()));
       console.log("READING_LAYOUT_OK",JSON.stringify({bytes:Buffer.byteLength(expected),layoutMs,
@@ -140,6 +167,7 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
         const began=performance.now();
         await changeEdition(page,publish,async()=>{
           const at=JSON.stringify(session.usage());
+          check((await session.tools.find?.(prior,"dem"))?.state==="stale");
           check(handle!==prior && (await act(prior,0)).state==="unavailable" &&
             (await books(prior,{op:"list"})).state==="unavailable" && at===JSON.stringify(session.usage()));
         });
@@ -196,7 +224,7 @@ export async function verifyReading(sql:(s:string)=>string,settings:Pick<Options
       if(result.state==="published") handle=result.revision;
       if(result.state==="published") check(/^[\w-]{43}$/.test(result.revision));
       return result;
-    },false,act,books);
+    },false,act,books,session.tools);
     const usage=session.usage().bookmarks;
     check(usage && usage.calls===(bucket?16:oldMark?4:catalog.bookmarks?.length?5:0) && usage.calls===usage.admissions);
     check((await books(handle,{op:"list"})).state==="unavailable" && session.usage().bookmarks?.calls===usage.calls);

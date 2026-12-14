@@ -108,3 +108,7 @@ Provision nk_search_login independently as LOGIN NOINHERIT with SET-only members
 ## Selected chapter find
 
 The term stays in the current process. No term, excerpt, token digest or normalized chapter goes to a database, URL, log or index. The trusted server binds search to the admitted reader and reuses its exact head, ancestry, key, context, digest, AEAD, fatal decoding and fingerprint checks. Failure never falls back to drafts, history or cached text. The shared reader value contract validates shapes and scalar offsets only. It confers no authority. The internal result includes private identifiers, revision and offsets. Do not serialize it to a public route. A local find within an open verified result has no independent admission or current-head guarantee. Discard on session teardown and revalidate before new access. Memory erasure is not guaranteed.
+
+## Private search presentation
+
+The optional title capability uses its own restricted search pool. The server derives scope and holds one page of targets and a single continuation. No owner, raw cursor, provenance, chapter ID or storage reference is an input to the UI action. A fresh open rechecks admission and ancestry. Local find checks the active session display token and returns only bounded offsets bound to it. It adds no new Auth check. Explicit host teardown must accompany logout and revocation. See the [browser boundary](phase-04-browser.md) and [search scope](phase-09-search-sync-offline.md).

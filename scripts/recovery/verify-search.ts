@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes,randomUUID } from "node:crypto";
-import { createSearchServer } from "../../src/infrastructure/server.ts";
+import { chromium } from "playwright-core";
+import { shelfPage } from "../../tests/support/shelf-browser.ts";
+import { createLibrarySession,createSearchServer } from "../../src/infrastructure/server.ts";
 import { createSearchPool } from "../../src/infrastructure/postgres/pool.ts";
 import type { AuthConfig } from "../../src/infrastructure/postgres/session.ts";
 import { vietnameseTitleRank,type SearchHit,type SearchQuery } from "../../src/modules/search/contracts.ts";
@@ -115,6 +117,62 @@ export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfi
         DELETE FROM novelkioku_private.volumes WHERE owner_id='${owner}' AND novel_id='${n}';
         DELETE FROM novelkioku_private.novels WHERE owner_id='${owner}' AND novel_id='${n}';
         COMMIT;`);
+    }
+    if (stage!=="SOURCE") {
+      const reader={...database,password:randomBytes(32).toString("hex")};
+      const browser=await chromium.launch({channel:"chrome"});
+      const session=createLibrarySession({auth,reader,admittedOwner:owner,searchDatabase:database},token,1);
+      sql(`BEGIN; CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
+        GRANT nk_catalog_call TO nk_reader WITH INHERIT FALSE, SET TRUE; COMMIT;`);
+      try {
+        const latency:number[]=[];
+        const cpu=process.cpuUsage();
+        let dom=0;
+        await shelfPage(browser,session.load,async page=>{
+          const panel=page.locator(".shelf-search");
+          const input=panel.locator("input[type=search]");
+          const button=(name:string)=>panel.getByRole("button",{name,exact:true});
+          const summary=panel.locator("summary");
+          const submit=async (expected:string,action:()=>Promise<void>)=>{
+            const start=performance.now();
+            await action();
+            await button(expected).waitFor();
+            latency.push(Math.round(performance.now()-start));
+            check(session.usage().search?.calls===latency.length && objects()===count);
+          };
+          await summary.press("Enter");
+          await input.fill("thu nghiem");
+          check(!session.usage().search?.calls);
+          await submit("Thử nghiệm 🌙",()=>input.press("Enter"));
+          await button("Thử nghiệm 🌙").press("Enter");
+          await page.getByText("Chỉ trong truyện này").waitFor({state:"attached"});
+          await summary.press("Enter");
+          check(await panel.getByRole("checkbox").isChecked());
+          await input.fill("tap");
+          await submit("Tập một",()=>input.press("Enter"));
+          await submit("Tập trống",()=>button("Kết quả tiếp theo").press("Enter"));
+          await panel.getByText(/Trang cuối/).waitFor();
+          await submit("Tập một",()=>button("Làm mới kết quả").press("Enter"));
+          dom=await panel.locator("*").count();
+          await button("Tập một").click();
+          await page.getByText("Chỉ trong tập này").waitFor({state:"attached"});
+          await summary.press("Enter");
+          await input.fill("chuong");
+          await input.press("Enter");
+          await panel.getByText("Chương 1",{exact:true}).waitFor();
+          check(await panel.getByRole("checkbox").isChecked());
+          await page.getByRole("button",{name:"Làm mới thư viện"}).click();
+          await page.getByText("Loại tiêu đề",{exact:false}).waitFor({state:"attached"});
+          check(await input.inputValue()==="");
+        },12000,undefined,false,undefined,undefined,session.tools);
+        const usage=session.usage().search,used=process.cpuUsage(cpu);
+        check(usage && usage.calls===5 && usage.admissions===5 && usage.pending===0 && objects()===count);
+        console.log("TITLE_UI_"+stage+"_OK",JSON.stringify({...usage,objectCalls:0,latency,dom,
+          cpuUs:used.user+used.system,rssMaxKiB:process.resourceUsage().maxRSS}));
+      } finally {
+        await Promise.all([session.close(),browser.close()]);
+        sql("DROP ROLE nk_reader");
+      }
     }
     const u=server.usage();
     check(!u.pending && u.attempts===u.calls && u.admissions===u.calls+1 && objects()===count);

@@ -110,3 +110,48 @@ left.reset();
 await assert.rejects(left.open(renewed),/READ_FAILED/);
 assert.equal(intents,7);
 console.log("READING_HANDLES_OK",left.usage().maxViewBytes);
+
+
+// Cursor and result handles live for one search page and one server session.
+const wait=Promise.withResolvers<void>();
+let searches=0;
+const scopeSearch=presentation(async q=>q.operation==="listNovels"?root:{rows:[part],next:null},
+  ownerId,1,async()=>({...selected,state:"published",text:"🌙a\u0306\u0301aaa",revisionId,byteLength:12}),
+  ()=>{},async q=>{
+    searches++;
+    if (searches===1) await wait.promise;
+    if (q.query==="missing") return {state:"unavailable"};
+    const hit={novelId,volumeId:null,chapterId:null,rank:0 as const};
+    return {state:"available",rows:[{...hit,ownerId,title:"Đêm"}],
+      next:{...hit,kind:"novel",query:q.query,scopeNovelId:null,scopeVolumeId:null}};
+  });
+await scopeSearch.load(null);
+const query=(term:string,after:string|null=null)=>scopeSearch.titles("novel",term,false,after);
+const old=query("dem");
+const latest=await query("đêm");
+wait.resolve();
+assert.equal((await old).state,"unavailable");
+assert.ok(latest.state==="ready" && latest.next && latest.items[0]?.open);
+assert.ok(!JSON.stringify(latest).includes(novelId));
+assert.equal((await query("khác",latest.next)).state,"invalid");
+assert.equal((await query("đêm",latest.next)).state,"invalid");
+await assert.rejects(scopeSearch.load(latest.items[0].open),/LIST_UNAVAILABLE/);
+assert.equal(searches,2);
+await scopeSearch.load(null);
+assert.equal((await query("\u0301")).state,"invalid");
+assert.equal((await query("missing")).state,"unavailable");
+const findSession=presentation(async q=>q.operation==="listNovels"?root:
+  q.operation==="listVolumes"?{rows:[part],next:null}:{rows:[child],next:null},
+  ownerId,1,async()=>({...selected,state:"published",text:"🌙a\u0306\u0301aaa",revisionId,byteLength:12}),()=>{});
+const key=await choice(findSession);
+const a=await findSession.open(key);
+assert.ok(a.state==="published");
+assert.deepEqual(await findSession.find(a.revision,"aa"),{state:"ready",revision:a.revision,truncated:false,
+  spans:[{start:2,end:6},{start:5,end:7},{start:6,end:8}]});
+assert.equal((await findSession.find(a.revision,"\u0301")).state,"invalid");
+const b=await findSession.open(key);
+assert.ok(b.state==="published" && b.revision!==a.revision);
+assert.equal((await findSession.find(a.revision,"a")).state,"stale");
+findSession.reset();
+assert.equal((await findSession.find(b.revision,"a")).state,"stale");
+console.log("SEARCH_HANDLES_OK");
