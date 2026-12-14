@@ -189,8 +189,9 @@ async function preview(browser: Browser) {
     ["Bàn dịch", "studio-preview"],
   ];
   assert.equal(await workspaceNav.getByRole("link").count(), destinations.length);
-  for (const width of [320, 768, 1440]) {
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => window.scrollTo(0, 0));
     const navBox = await workspaceNav.boundingBox();
     const contentBox = await workspaceContent.boundingBox();
     assert.ok(navBox && contentBox);
@@ -201,6 +202,14 @@ async function preview(browser: Browser) {
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await workspaceNav.getByRole("link", { name:"Bàn dịch" }).click();
+  await page.waitForFunction(() => location.hash === "#studio-preview");
+  assert.ok(await page.evaluate(() => {
+    const nav = document.querySelector(".nk-workspace-nav")?.getBoundingClientRect();
+    const area = document.getElementById("studio-preview")?.getBoundingClientRect();
+    return nav && area && nav.top >= 0 && nav.bottom <= area.top;
+  }));
   await page.setViewportSize({ width: 320, height: 900 });
   for (const [name, id] of destinations) {
     assert.ok(name && id);
@@ -211,6 +220,8 @@ async function preview(browser: Browser) {
     await page.waitForFunction(expected => location.hash === "#" + expected &&
       document.activeElement?.id === expected, id, { timeout: 3000 });
     assert.ok(await page.locator("#" + id).isVisible());
+    await page.waitForFunction(key => document.querySelector('.nk-workspace-nav [aria-current="location"]')
+      ?.getAttribute("href") === "#" + key, id);
   }
   await workspaceNav.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.waitForFunction(() => location.hash === "#library-preview");
@@ -249,6 +260,10 @@ async function preview(browser: Browser) {
   await reader.getByRole("heading", { name: "Chương 2 — Một tách trà" }).waitFor();
   await page.waitForSelector("#reader-demo-chapter:focus");
   assert.ok(await next.isDisabled());
+  const resume = library.getByRole("link", {name:"Đọc tiếp"});
+  await resume.click();
+  await page.waitForSelector("#reader-preview:focus");
+  await reader.getByRole("heading", { name: "Chương 2 — Một tách trà" }).waitFor();
   await prev.click();
   await reader.getByRole("heading", { name: "Chương 1 — Hiên nhà" }).waitFor();
   const readerBody = reader.locator(".nk-reader-body");

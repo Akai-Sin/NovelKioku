@@ -1,6 +1,6 @@
 # Phase 12 — Production & Release
 
-Planning update — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. Final allocation of the remaining Phase 12 checkpoints is determined when that phase opens. [Phase 11.7](phase-11-acceptance.md) is verified in isolation. Obtain separate Phase 12 execution direction before implementation.
+Execution scope — 2026-12-14 ICT. The owner approved adding **12.1 — Final UI/UX Polish** as a required pre-release checkpoint. The existing 12 phases and 3% Phase 12 weight remain unchanged. No additional phase, weight, verified progress or release authorization is granted by this plan. The three checkpoints each carry one overall percentage point. [Phase 11.7](phase-11-acceptance.md) is verified in isolation. Only 12.1 implementation and isolated regression are authorized.
 
 ## 12.1 — Final UI/UX Polish
 
@@ -30,6 +30,20 @@ Follow the CLI handoff policy for hands-on browser/design verification. This is 
 
 ## Remaining production and release gates
 
-After Final UI/UX Polish, enforce all existing security, recoverability, private delivery, key/checkpoint custody, operational cutover/rollback, quota/cost, portability, licensing/source notices and release verification gates in ROADMAP.md and the readiness and security audit documents. Independently review hosted and physical-device limitations. Keep the zero-recurring-cloud-cost target and R2 telemetry policy. Production and deployment each require explicit owner authorization; do not import real content before the security and recovery gates pass. Define the remaining Phase 12 checkpoint breakdown on opening the phase without changing its weight.
+After Final UI/UX Polish, enforce all existing security, recoverability, private delivery, key/checkpoint custody, operational cutover/rollback, quota/cost, portability, licensing/source notices and release verification gates in ROADMAP.md and the readiness and security audit documents. Independently review hosted and physical-device limitations. Keep the zero-recurring-cloud-cost target and R2 telemetry policy. Production and deployment each require explicit owner authorization; do not import real content before the security and recovery gates pass.
 
-Stop before 12.1 until separately authorized. This document adds a future mandatory milestone only.
+### 12.2 — Production readiness
+
+Require separate direction and evidence for operational security, custody, rollback and recovery, resource headroom, supported devices and assistive technology, third-party notices and corresponding source.
+
+### 12.3 — Cutover and release
+
+Require explicit approval for cutover, deployment verification and official release. No automatic provider writes or import.
+
+## 12.1 review candidate
+
+The public development page keeps synthetic data and scenario controls. The sidebar follows the current section. Compact navigation stays above content and releases sticky positioning on short or very narrow screens. Original local SVG illustrations belong to the two demo titles only. Reading resumes the displayed chapter within the same page lifetime. No tracking, remote font or persistent reading record.
+
+The isolated Library keeps initial-based jackets and uses compact rows for volumes and chapters. Reader retains theme, measure, search and location contracts. Studio shows comparison beside editing on wide screens and stacks it on narrow ones. Status distinguishes unsaved edits, successful operations and blocked changes. No private route is exposed. See [local capture procedure](../TESTING.md) and [current evidence](../PROJECT_STATUS.md).
+
+Require owner review of the separate preview and isolated views. Until accepted, Phase 12 is 0/3, 97% weighted. Stop before 12.2.

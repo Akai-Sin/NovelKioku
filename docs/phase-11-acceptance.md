@@ -97,7 +97,7 @@ The clean restore verified 25 objects and two expected absences. Exactly one del
 - The twelve migration hashes, restricted SQL role and RLS denials, login and owner scope, exact UTF-8 replay, key rotation, authenticated envelope digest and fingerprint, concurrent publication and historical locators passed. The v1–v4 recovery suite retained wrong or unavailable key rejection, rollback and quarantine. The final single recovery sample took 26,273 ms end to end, restoring 25 objects with two expected absences and one post-snapshot edit missed by design. Retention kept two generations, rejected 21 unsafe cases and reduced 92,691 B to 61,794 B. Fresh-identity portable restore passed separately.
 - HTTP early cleanup and quota stop precedence passed alongside workflow SHA and cache guards. The license categories matched #147 per platform and the local Windows graph still reported 384 package versions. No credential pattern matched the two #150 job streams, 11 local browser assets or nine local check logs. Pattern screening and advisory results cannot prove absence of secrets or defects. The unchanged synthetic capacity case still reserves 36 PUT and 72 GET attempts plus separate backup traffic, with 975,696,720 projected byte-days over 30 days including two archive ceilings. No cloud balance inferred.
 
-All seven checkpoints passed for isolated development. Stop before Phase 12.1.
+All seven checkpoints passed for isolated development. See the [Phase 12 scope](phase-12-production-release.md).
 
 ## Outstanding release conditions
 

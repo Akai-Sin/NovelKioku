@@ -40,7 +40,7 @@ export function StudioPreview() {
   return (
     <div className="nk-feature-preview nk-studio">
       <Badge>Chỉ dùng nội dung tự tạo · Không nhập bản dịch thật</Badge>
-      <p className="nk-muted nk-small">Mọi thao tác chỉ tồn tại trong bộ nhớ của trang; tải lại sẽ mất thay đổi. Không có bản gốc tiếng Nhật, dịch tự động hay lưu lên máy chủ.</p>
+      <p className="nk-muted nk-small">Thay đổi chỉ tồn tại trên trang này và sẽ mất khi tải lại.</p>
       <div className="nk-field">
         <label htmlFor="studio-demo-state">Tình huống mô phỏng</label>
         <select id="studio-demo-state" className="nk-input" value={mode === "saving" || mode === "saved" ? "ready" : mode} onChange={event => {
@@ -50,7 +50,7 @@ export function StudioPreview() {
           {modes.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
       </div>
-      <div className="nk-studio-status">
+      <div className="nk-studio-status" data-state={mode}>
         <p role="status">{blank && editable ? "Bản nháp trống. Nhập nội dung trước khi lưu." : message}</p>
         <p className="nk-muted nk-small">{dirty ? "Bản nháp mẫu có thay đổi." : "Bản nháp mẫu chưa có thay đổi."}</p>
       </div>

@@ -44,3 +44,7 @@ Review the named checkpoints against actual CI and manual evidence; keep 05.8 pe
 | Ubuntu | 10 | 599961 | 1 | 18888 | 618849 |
 
 Both passed DESIGN_SYSTEM_INTEGRATION_OK and all prior gates, including full isolated Ubuntu integration. Accept 05.8 at synthetic presentation scope. These raw bytes are not page transfer or frontend latency. No actual UI change since the manual accessibility review except progress text. See PROJECT_STATUS.md.
+
+## Phase 12.1 presentation
+
+Use semantic anchors for same-page workspace navigation and aria-current for the active location. Preserve visible keyboard focus. Only synthetic cards use the two local night scenes. Private covers remain CSS initials. Express Studio states through text as well as color. Keep private selectors in isolated stylesheets and honor reduced motion.

@@ -31,7 +31,7 @@ function StatePicker({ id, value, onChange }: { id: string; value: Mode; onChang
 }
 function StateMessage({ mode, id, retry }: { mode: Mode; id: string; retry: () => void }) {
   return (
-    <div className={mode === "ready" ? "sr-only" : "nk-preview-state"}>
+    <div data-state={mode} className={mode === "ready" ? "sr-only" : "nk-preview-state"}>
       <p role="status">{mode === "ready" ? "Sẵn sàng." : mode === "empty" ? "Không có nội dung mẫu." : mode === "loading" ? "Đang tải (mô phỏng)." : "Không tải được nội dung (mô phỏng)."}</p>
       {mode !== "ready" && <Button variant="secondary" onClick={() => {
         retry();
@@ -40,7 +40,7 @@ function StateMessage({ mode, id, retry }: { mode: Mode; id: string; retry: () =
     </div>
   );
 }
-export function LibraryPreview() {
+export function LibraryPreview({ index }: { index: number }) {
   const [mode, setMode] = useState<Mode>("ready");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("rain");
@@ -52,16 +52,23 @@ export function LibraryPreview() {
       <StatePicker id="library-demo-state" value={mode} onChange={setMode} />
       <StateMessage id="library-demo-state" mode={mode} retry={() => setMode("ready")} />
       {mode === "ready" && <>
+        <div className="nk-night">
+          <p className="nk-small">TRUYỆN MẪU</p>
+          <h4>Sau cơn mưa</h4>
+          <p>{stories[0].chapters[index]?.title}</p>
+          <a className="nk-button nk-button-primary" href="#reader-preview">{index ? "Đọc tiếp" : "Đọc thử"} <span aria-hidden="true">→</span></a>
+        </div>
         <TextField id="library-demo-search" label="Tìm truyện mẫu" description="Lọc hai tiêu đề mẫu trong trang." value={query} onChange={setQuery} />
         <p role="status" className="nk-muted nk-small">{matches.length} truyện mẫu</p>
         {matches.length === 0 ? <p>Không tìm thấy truyện phù hợp.</p> :
           <ul className="nk-catalog-list" aria-label="Danh sách truyện mẫu">
-            {matches.map(item => <li key={item.id}>
+            {matches.map(item => <li key={item.id} data-selected={item.id === selected}>
+              <span className="nk-book-art" aria-hidden="true" data-story={item.id} />
               <h4>{item.title}</h4><p className="nk-muted nk-small">{item.chapters.length} chương mẫu</p>
               <Button variant="secondary" onClick={() => setSelected(item.id)}>Xem chương: {item.title}</Button>
             </li>)}
           </ul>}
-        {story && matches.some(item => item.id === story.id) && <div role="group" aria-label="Danh sách chương mẫu" aria-live="polite" aria-atomic="true">
+        {story && matches.some(item => item.id === story.id) && <div className="nk-contents" role="group" aria-label="Danh sách chương mẫu" aria-live="polite" aria-atomic="true">
           <h4 className="nk-heading">{story.title}</h4>
           <ol className="nk-chapter-list">{story.chapters.map(chapter => <li key={chapter.title}>{chapter.title}</li>)}</ol>
         </div>}
@@ -69,9 +76,8 @@ export function LibraryPreview() {
     </div>
   );
 }
-export function ReaderPreview() {
+export function ReaderPreview({ index, setIndex }: { index: number; setIndex: (index: number) => void }) {
   const [mode, setMode] = useState<Mode>("ready");
-  const [index, setIndex] = useState(0);
   const [large, setLarge] = useState(false);
   const [relaxed, setRelaxed] = useState(false);
   const chapters = stories[0].chapters;
@@ -95,6 +101,7 @@ export function ReaderPreview() {
           <h4 tabIndex={-1} id="reader-demo-chapter" className="nk-heading">{chapter.title}</h4>
           <div className={`nk-reader-body${large ? " nk-reader-large" : ""}${relaxed ? " nk-reader-relaxed" : ""}`} lang="vi">
             <p>{chapter.text}</p>
+            <p>{index === 0 ? "Từ mái hiên, những giọt nước cuối cùng rơi xuống mặt sân. Đằng xa, mây vừa tách ra, để lộ một khoảng trời xanh thẫm và vầng trăng trắng mỏng." : "Một chiếc lá khô rơi ra từ giữa hai trang sách. Tôi chợt nhớ buổi chiều mình đặt nó vào đó, khi mùa mưa còn chưa kịp đến."}</p>
           </div>
           <p className="nk-muted nk-small">Chương {index + 1}/{chapters.length}</p>
           <div className="nk-action-row">

@@ -39,7 +39,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   area.value=view.text;
   const size=node("small","",panel);
   size.id="size";
-  node("small","Giữ xuống dòng cũ ngoài vùng sửa. Xuống dòng mới dùng LF.",panel).id="line-note";
+  node("small","Giữ nguyên ngắt dòng ngoài vùng sửa. Dòng mới dùng LF.",panel).id="line-note";
   const controls=node("div","",panel);
   const save=node("button","Lưu bản nháp",controls);
   save.className="save";
@@ -83,7 +83,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     staleDraft:"Có bản nháp mới hơn. Hãy đóng và mở lại để kiểm tra.",
     sourceError:"Không xác minh được bản nguồn. Hãy đóng và mở lại.",
     uncertain:"Chưa rõ kết quả. Đối soát lần lưu trước khi lưu tiếp.",
-    conflict:"Có bản mới hơn. Nội dung của bạn vẫn ở đây, chưa được lưu.",
+    conflict:"Có bản mới hơn. Hãy đối chiếu trước khi tạo nháp riêng.",
     retained:"Xung đột. Hệ thống đã giữ bản gửi riêng, chưa thay bản nháp chính.",
     outdated:"Chương đã thay đổi. Hãy xem lại trước khi tạo nháp riêng.",
     mismatch:"Yêu cầu lưu không khớp. Đã dừng ghi.",
@@ -125,6 +125,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     fork.hidden=!["conflict","retained","outdated","error"].includes(pause);
     fork.disabled=blocked;
     note.textContent=(enabled?"Đang bật":"Đang tắt")+" · Còn "+budget+" lượt tự lưu · Nghỉ 5 giây, cách nhau ít nhất 30 giây.";
+    status.dataset.tone=complete?"ready":pause || invalid?"attention":busy || dirty()?"pending":"ready";
     status.textContent=busy?(frozen!==null && exact!==frozen?"Đang lưu bản trước · Có sửa đổi chưa lưu":"Đang xử lý…"):
       pause?(messages[pause]??"Đã dừng lưu")+(dirty()?" Có thay đổi chưa lưu.":""):
       invalid?"Kiểm tra văn bản trước khi lưu.":dirty()?"Có thay đổi chưa lưu":

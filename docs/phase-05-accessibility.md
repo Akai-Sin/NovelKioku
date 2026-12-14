@@ -31,3 +31,7 @@ Windows 10 Pro 22H2 build 19045, Chrome 159.0.8154.59, NVDA 2026.3.2 portable fr
 | 400% | 320 × 216 | 4 | 1 | 320 |
 
 At 400% the 270 px dialog content scrolled vertically within 182 px and the second action stayed reachable. Spacing overrides were 1.5 line height, 2em paragraph spacing, 0.12em letter spacing and 0.16em word spacing. [Automated regression](../tests/support/accessibility.ts) checks responsive widths and media emulation separately from manual AT and native zoom. Repeat manual checks after relevant changes. No real translations, live provider interaction or automatic translation integration.
+
+## Phase 12.1 review
+
+See the [current browser checks](../TESTING.md) and [evidence](../PROJECT_STATUS.md). Recheck Vietnamese diacritics, chapter focus, mobile anchor clearance, text enlargement, exact conflict retention and read-only comparison. Historical manual results do not certify the refined interface.

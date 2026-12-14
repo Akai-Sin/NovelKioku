@@ -22,11 +22,11 @@ export default function Home() {
             height={projectIcon.size}
             alt=""
             unoptimized
-            className="size-14 shrink-0 sm:size-20"
+            className="size-11 shrink-0"
           />
           <h1 className="nk-title">{project.name}</h1>
         </div>
-        <p className="nk-muted mt-4 text-lg leading-relaxed">Không gian lưu giữ những câu chuyện.</p>
+        <p className="sr-only">Không gian lưu giữ những câu chuyện.</p>
       </header>
       <WorkspacePreview />
       <div className="nk-preview-details">
