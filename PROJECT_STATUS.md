@@ -8,12 +8,12 @@
 | --- | --- |
 | Design | The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
 | Public reading | Anyone can read public chapters and samples without signing in. |
-| Accounts | The owner requested [one administrator](docs/account-access.md). Registration and former member access are being retired. Keep all historical data. |
+| Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), now live on [novelkioku.com](https://novelkioku.com). Windows and Ubuntu passed 173/173 tests each. Ubuntu verified Supabase isolation, replay and object recovery. |
+| Deployment | [CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Windows and Ubuntu passed 173/173 tests each. Ubuntu verified Supabase isolation, administrator-only sessions, migration replay and object recovery. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
-See the [hosted verification report](#hosted-username-accounts-and-private-shelves--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
+See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1853,3 +1853,9 @@ See [operations and limits](docs/member-publication.md). Preserve encrypted key 
 ### Single administrator transition — 2026-12-15 ICT
 
 The owner superseded member registration with one administrator and authorized manual production rollout after green CI while keeping previous data. Login now requires the server allowlist and a session referencing the single designated Auth subject. Browser registration is removed and the API rejects it. The separate account migration invalidates old application sessions, blocks new reservations and protects backup access. See [access policy](docs/account-access.md). Local Windows checks passed 173/173 tests, typecheck, lint, build, HTTP/browser smoke, storage benchmarks and dependency audit. Ubuntu isolated verification and hosted rollout pending. Overall progress remains 98%.
+
+### Single administrator live — 2026-12-15 ICT
+
+[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) on c4d8802294f37ad166735fdfbae654e4b6283225 passed [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646/job/151883462742) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646/job/151883463298). Both passed 173/173 tests, typecheck, lint, benchmarks, audit, build and HTTP/browser checks. No failures. Windows skipped the three Ubuntu database steps. Ubuntu skipped Windows environment verification and passed PostgreSQL baseline and rollback, Supabase history, replay, access, two-user isolation and the final single-admin migration twice. The new test checked retired session removal, closed enrollment, rejected prior login, administrator publication, withdrawal, backup recovery with a simulated primary and logout. Local Chrome review passed.
+
+After approval and green CI, the dedicated account migration was applied and the exact tested SHA was promoted manually. The custom domain verified guest reading, registration refusal, anonymous write refusal, non-admin login denial, administrator sign-in, an empty admin story list, denied access to the retired hidden work and logout. Production retained two retired Auth records, one hidden synthetic story, three editions and three backups. One administrator subject is pinned. No application sessions remained after testing. No live test work was created under the administrator. Keep the archive separate, preserve keys and continue the remaining Phase 12.2 checks. Overall 98%, no release.
