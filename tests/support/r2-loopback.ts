@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { ServerResponse } from "node:http";
@@ -20,6 +22,22 @@ function failure(res: ServerResponse, code: number, name: string) {
 export async function loopback(attemptMs = 2000, totalMs = 6000) {
   const objects = new Map<string, Buffer>();
   const calls: string[] = [];
+  const permission=new AsyncLocalStorage<string>();
+  let holder:string|undefined,active=0,quarantined=false;
+  const busy=()=>active!==0;
+  async function exclusive<T>(write:boolean,work:()=>Promise<T>) {
+    if (holder || quarantined) throw new Error("STORE_FENCED");
+    holder=randomUUID();
+    try {
+      if (busy()) throw new Error("STORE_BUSY");
+      const result=write?await permission.run(holder,work):await work();
+      if (busy()) throw new Error("STORE_BUSY");
+      return result;
+    } catch (error) {
+      quarantined=true;
+      throw error;
+    } finally { holder=undefined; }
+  }
   const state = { fault: "", closed: 0, beforeGet: undefined as (()=>Promise<void>)|undefined };
   const server = createServer(async (req, res) => {
     const path = req.url?.split("?")[0] ?? "";
@@ -28,6 +46,11 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     assert.ok(req.headers.authorization?.startsWith("AWS4-HMAC-SHA256 "));
     assert.equal(req.headers.host, synthetic.accountId + ".r2.cloudflarestorage.com");
     assert.ok(req.method === "PUT" || req.method === "GET");
+    active++;
+    let finished=false;
+    function complete() { if (!finished) {finished=true;active--;} }
+    res.once("finish",complete);
+    res.once("close",complete);
     calls.push(req.method);
     if (req.method==="GET" && state.beforeGet) await state.beforeGet();
     res.on("close", () => { state.closed++; });
@@ -53,6 +76,9 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
       return;
     }
     if (req.method === "PUT") {
+      // Also check at mutation time, after request bodies and prior retries have drained.
+      if (quarantined || req.headers["x-nk-fixture-lease"]!==holder)
+        return failure(res,403,"AccessDenied");
       assert.equal(req.headers["if-none-match"], "*");
       assert.equal(req.headers["cache-control"], "private, no-store");
       if (objects.has(key)) return failure(res, 412, "PreconditionFailed");
@@ -78,6 +104,9 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     this: NodeHttpHandler, ...args: Parameters<typeof original>
   ) {
     const request = args[0];
+    if (request.method==="PUT" && (quarantined || (holder && permission.getStore()!==holder)))
+      throw new Error("STORE_FENCED");
+    if (request.method==="PUT" && holder) request.headers["x-nk-fixture-lease"]=holder;
     assert.equal(request.protocol, "https:");
     assert.equal(request.hostname, synthetic.accountId + ".r2.cloudflarestorage.com");
     request.protocol = "http:";
@@ -92,5 +121,5 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     server.close();
     route.mock.restore();
   }
-  return { content, objects, calls, state, close };
+  return { content, objects, calls, state, close, exclusive };
 }

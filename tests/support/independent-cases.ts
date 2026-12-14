@@ -1,3 +1,4 @@
+import { runCases } from "./run-cases.ts";
 import { generationCases } from "./generation-cases.ts";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -24,6 +25,7 @@ const catalog: Catalog = {
   counts:[1,1,1,1,1],heads:[revision],unsupported:false,
 };
 const read = async () => bytes;
+await runCases(ticket,catalog,config,offline,bytes);
 const sealed = await capture(ticket,catalog,config,offline,read);
 const restored = await recover(ticket,sealed,offline,new Set());
 assert.deepEqual(restored.catalog,catalog);

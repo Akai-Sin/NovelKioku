@@ -75,7 +75,7 @@ export function generationStore(root:string,owner:string,library:string,initial:
         return receipt;
       } catch { return reject(); }
     },
-    async commit(receipt:Receipt,key:Buffer):Promise<Checkpoint> {
+    async commit(receipt:Receipt,key:Buffer,beforeClaim?:()=>void):Promise<Checkpoint> {
       try {
         const pinned=receipts.get(receipt);
         check(pinned);
@@ -83,6 +83,8 @@ export function generationStore(root:string,owner:string,library:string,initial:
         next(pinned.ticket);
         await verify(pinned,key);
         // No await between the final checks, exclusive slot and in-memory publication.
+        next(pinned.ticket);
+        beforeClaim?.();
         next(pinned.ticket);
         read(pinned);
         files.claim(pinned.ticket);
@@ -117,7 +119,7 @@ export function generationStore(root:string,owner:string,library:string,initial:
         current(pinned);
         origin.rejectSuccessor(pinned.ticket);
         read(pinned);
-        return value;
+        return {...value,artifactBytes:pair.packet.length+pair.manifest.length};
       } catch { return reject(); }
     },
   };

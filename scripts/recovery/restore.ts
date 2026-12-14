@@ -14,10 +14,12 @@ import { loopback, synthetic } from "../../tests/support/r2-loopback.ts";
 import { inventoryObjects, canonical } from "./archive.ts";
 import { check } from "./catalog.ts";
 import { receiveBackup } from "./fixture.ts";
-import { empty, snapshot, stage, target } from "./operator.ts";
+import { authorize,controlled,inventory } from "./orchestration.ts";
+import { empty, snapshot, fenced, target } from "./operator.ts";
 
 const start = performance.now();
-const {owner,recoveredArchive}=await receiveBackup();
+authorize("stage");
+const {owner,recoveredArchive,verify}=await receiveBackup();
 const {config,objects}=recoveredArchive;
 const legacy=recoveredArchive.catalog;
 const catalog=normalize(legacy);
@@ -25,23 +27,53 @@ empty();
 check(target("SELECT count(*) FROM auth.users") === "0");
 const { auth,token,peerToken } = await localIdentity(owner);
 
-async function upload(bucket: Awaited<ReturnType<typeof loopback>>, fail: boolean) {
-  check(bucket.objects.size === 0);
-  for (const [path,bytes] of objects) {
-    if (fail && bucket.calls.length >= 2) bucket.state.fault = "denied";
-    check(await bucket.content.createEnvelope(path,bytes) === "created");
-    const read = await bucket.content.getEnvelope(path,bytes.length);
-    check(read && bytes.equals(read));
-  }
-  check(bucket.objects.size === objects.size);
-  for (const r of inventoryObjects(catalog)) {
-    const path=r.path;
-    if (!objects.has(path)) check(await bucket.content.getEnvelope(path,r.bytes) === null);
-  }
+async function upload(bucket: Awaited<ReturnType<typeof loopback>>,fault:"none"|"denied"|"rollback"|"lost") {
+  return controlled("stage",bucket,async run=>{
+    run.plan(catalog);
+    await verify();
+    check(bucket.objects.size===0);
+    const baseline=canonical(catalog);
+    const expected=JSON.stringify([...objects].map(([path,bytes])=>[path,digest(bytes)]).sort());
+    await fenced("nkrestore",target,async live=>{
+      for (const [path,bytes] of objects) {
+        live();
+        if (fault==="denied" && bucket.calls.length>=2) bucket.state.fault="denied";
+        if (fault==="lost") bucket.state.fault="lost";
+        await run.put(path,bytes);
+        const read=await run.get(path,bytes.length);
+        check(read && bytes.equals(read));
+      }
+      for (const r of inventoryObjects(catalog)) {
+        if (!objects.has(r.path)) check(await run.get(r.path,r.bytes)===null);
+      }
+      await verify();
+      check(inventory(bucket)===expected && canonical(catalog)===baseline);
+      run.guard();
+    },{owner,catalog,interrupt:fault==="rollback"});
+    const recovered=snapshot(target,owner);
+    check(canonical(recovered)===baseline && inventory(bucket)===expected);
+    return recovered;
+  });
 }
+const contaminated=await loopback();
+try {
+  const first=objects.entries().next();
+  check(!first.done);
+  contaminated.objects.set(first.value[0],first.value[1]);
+  await assert.rejects(upload(contaminated,"none"),/RECOVERY_REJECTED/);
+  check(!contaminated.calls.length);
+  empty();
+} finally {contaminated.close();}
+const lost=await loopback();
+try {
+  await assert.rejects(upload(lost,"lost"),/AMBIGUOUS_OBJECT|R2_UNAVAILABLE/);
+  check(lost.objects.size===1 && lost.calls.length<=3);
+  empty();
+  console.log("RESTORE_LOST_ACK_QUARANTINED",JSON.stringify(lost.content.usage()));
+} finally {lost.close();}
 const partial = await loopback();
 try {
-  await assert.rejects(upload(partial,true),/R2_DENIED/);
+  await assert.rejects(upload(partial,"denied"),/R2_DENIED/);
   check(partial.objects.size === 1);
   empty();
 } finally {
@@ -49,8 +81,7 @@ try {
 }
 const failed = await loopback();
 try {
-  await upload(failed,false);
-  assert.throws(() => stage(owner,catalog,true),/TARGET_SQL_FAILED/);
+  await assert.rejects(upload(failed,"rollback"),/TARGET_SQL_FAILED/);
   empty();
   console.log("INDEPENDENT_QUARANTINE_ROLLBACK_OK",JSON.stringify([partial.content.usage(),failed.content.usage()]));
 } finally {
@@ -60,9 +91,7 @@ try {
 const bucket = await loopback();
 try {
   const retry = performance.now();
-  await upload(bucket,false);
-  stage(owner,catalog);
-  const recovered=snapshot(target,owner);
+  const recovered=await upload(bucket,"none");
   check(canonical(recovered) === canonical(catalog));
   // Compare against the authenticated snapshot before catalog paging adds fixtures.
   await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED",peerToken);

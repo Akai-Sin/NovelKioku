@@ -71,6 +71,7 @@ test("independent recovery fails closed on damaged generations, lineage, budgets
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /INDEPENDENT_PREFLIGHT_OK/);
   assert.match(result.stdout, /GENERATION_FILES_OK/);
+  assert.match(result.stdout, /RECOVERY_CONTROL_OK/);
 });
 
 test("private shelf scopes opaque handles, validates ancestry, strips metadata and rejects stale results", () => {

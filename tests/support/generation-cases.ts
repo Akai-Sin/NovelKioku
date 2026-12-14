@@ -121,6 +121,10 @@ export async function generationCases(ticket:Ticket,key:Buffer,versions:Artifact
         assert.throws(()=>artifactDirectory(root).read(t));
       }
     }
+    const cancelled=next();
+    const cancelledReceipt=await store.stage(cancelled,await create(cancelled),key);
+    await assert.rejects(store.commit(cancelledReceipt,key,()=>{throw new Error("FENCE_LOST");}),denied);
+    await store.open(head,key);
     const changed=next();
     const ready=await store.stage(changed,await create(changed),key);
     const substituted=await create(changed);

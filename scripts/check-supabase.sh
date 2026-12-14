@@ -367,7 +367,7 @@ offline="$(openssl rand -base64 32)"
 # Keep interchange bytes in memory. Only FD 3 enters the shell variable.
 exec 4>&1
 mkdir -m 700 archives
-supervised="$(printf '%s' "$offline" | base64 -d | NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts" 3>&1 1>&4)"
+supervised="$(printf '%s' "$offline" | base64 -d | NK_RECOVERY_ACTION=capture-verify NK_TEST_KEY="$key" timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/check-encrypted.ts" 3>&1 1>&4)"
 exec 4>&-
 portable="${supervised%%.*}"
 anchor="${supervised##*.}"
@@ -405,7 +405,7 @@ anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 [[ -n "$anon" && -n "$admin" ]]
 mkdir -m 700 archives
-{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
 unset offline anchor anon admin
 

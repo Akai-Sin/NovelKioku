@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { isRevisionId } from "../../src/modules/storage/revision-validation.ts";
 import { check, validate, type Catalog } from "./catalog.ts";
 import { canonical } from "./archive.ts";
@@ -61,8 +61,8 @@ export function snapshot(sql: (s: string) => string, owner: string) {
   return data;
 }
 
+const relations = [...tables.map(([,table]) => table),...excluded.map(t => "novelkioku_private."+t)];
 export function empty() {
-  const relations = [...tables.map(([,table]) => table),...excluded.map(t => "novelkioku_private."+t)];
   check(target(`BEGIN; ${fence} SELECT ${relations.map(t => "EXISTS(SELECT FROM "+t+")").join(" OR ")}; COMMIT;`) === "f");
 }
 
@@ -75,10 +75,9 @@ export function normalize(catalog:Catalog):Catalog {
   if(!catalog.bookmarks) catalog={...catalog,bookmarks:[],counts:[...catalog.counts,0]};
   return catalog.drafts ? catalog : {...catalog,drafts:[],counts:[...catalog.counts,0]};
 }
-export function stage(owner: string, catalog: Catalog, interrupt = false) {
+function inserts(owner: string, catalog: Catalog, interrupt: boolean) {
   validate(catalog,owner);
   catalog=normalize(catalog);
-  empty();
   const statements: string[] = [];
   function insert(table: string, row: unknown) {
     statements.push(`INSERT INTO ${table} SELECT * FROM jsonb_populate_record(NULL::${table},${literal(row)});`);
@@ -98,12 +97,63 @@ export function stage(owner: string, catalog: Catalog, interrupt = false) {
   for(const row of catalog.progress??[]) insert("nk_progress.locations",row);
   for(const row of catalog.bookmarks??[]) insert("nk_book.locations",row);
   for(const row of catalog.drafts??[]) insert("nk_draft.attempts",row);
-  target(`BEGIN; ${fence}
-    LOCK TABLE novelkioku_private.novels,novelkioku_private.volumes,novelkioku_private.chapters,
-      nk_cipher.requests,nk_cipher.commits,nk_progress.locations,nk_book.locations,nk_draft.attempts IN ACCESS EXCLUSIVE MODE;
+  return `${fence}
     ${statements.join("\n")}
     DO $$ BEGIN IF ${projection(owner)} IS DISTINCT FROM ${literal(catalog)}
       THEN RAISE EXCEPTION 'Projection mismatch'; END IF; END $$;
     ${interrupt ? "SELECT 1/0;" : ""}
-    COMMIT;`);
+    `;
+}
+
+// Keep one psql transaction alive across the object operations. SQL and stderr
+// remain private to the disposable operator. No credentials or rows on stdout.
+export async function fenced<T>(project:"nkverify"|"nkrestore",sql:(statement:string)=>string,
+  work:(guard:()=>void)=>Promise<T>,load?:{owner:string;catalog:Catalog;interrupt:boolean}) {
+  check(process.env.GITHUB_ACTIONS==="true" && (project==="nkrestore")===!!load);
+  const child=spawn("docker",["exec","-i","supabase_db_"+project,"psql","-XqAt",
+    "-v","ON_ERROR_STOP=1","-U","supabase_admin","-d","postgres"],{
+    windowsHide:true,stdio:["pipe","pipe","ignore"],timeout:60000,
+  });
+  const ready=Promise.withResolvers<void>();
+  const done=Promise.withResolvers<boolean>();
+  let live=false,output="";
+  const stop=()=>{live=false;ready.reject(new Error("FENCE_UNAVAILABLE"));};
+  child.once("error",stop);
+  child.stdin.on("error",stop);
+  child.once("close",code=>{stop();done.resolve(code===0);});
+  child.stdout.setEncoding("utf8");
+  child.stdout.on("data",(chunk:string)=>{
+    output+=chunk;
+    if (output==="LOCKED\n") {live=true;ready.resolve();}
+    else if (output.length>32) {stop();child.kill();}
+  });
+  const timeout=setTimeout(()=>{stop();child.kill();},10000);
+  const guard=()=>check(live && child.exitCode===null && !child.killed);
+  try {
+    child.stdin.write(`BEGIN; SET LOCAL lock_timeout='3s'; SET LOCAL idle_in_transaction_session_timeout='50s';
+      LOCK TABLE ${relations.join(",")},supabase_migrations.schema_migrations IN SHARE ROW EXCLUSIVE MODE;
+      ${fence}
+      SELECT 'LOCKED';
+`);
+    await ready.promise;
+    clearTimeout(timeout);
+    // Prove a competing administrator cannot enter a data-writing transaction.
+    const prove=()=>check(sql(`BEGIN; DO $$ BEGIN
+      BEGIN LOCK TABLE novelkioku_private.novels IN ROW EXCLUSIVE MODE NOWAIT;
+      EXCEPTION WHEN lock_not_available THEN RETURN; END;
+      RAISE EXCEPTION 'Writer not blocked'; END $$; ROLLBACK; SELECT 1;`)==="1");
+    prove();
+    if (load) empty();
+    guard();
+    const value=await work(guard);
+    guard();
+    prove();
+    child.stdin.end((load?inserts(load.owner,load.catalog,load.interrupt):fence)+"\nCOMMIT;\n");
+    if (!await done.promise) throw new Error("TARGET_SQL_FAILED");
+    return value;
+  } finally {
+    clearTimeout(timeout);
+    if (!child.stdin.writableEnded) child.stdin.end("ROLLBACK;\n");
+    await done.promise;
+  }
 }
