@@ -89,6 +89,12 @@ export function Header() {
         <form
           role="search"
           ref={search}
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) {
+              setOpen(false);
+              setQuery("");
+            }
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             if (key) search.current?.querySelector("a")?.click();

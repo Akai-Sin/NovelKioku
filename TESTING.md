@@ -308,3 +308,7 @@ The catalog browser smoke test rejects the first simulated login, accepts the se
 ## Persistent administrator sessions
 
 Replay the renewable session migration twice. Check the extended database deadline and let the isolated 60-second access token expire. Two concurrent readers must receive the same renewed identity, followed by successful private operations and logout denial.
+
+## Catalog navigation
+
+Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.

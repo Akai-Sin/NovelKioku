@@ -42,16 +42,18 @@ function Login() {
     );
     setBusy(false);
   }
-  if (returning)
+  if (member === "error")
+    return <p role="alert">Không thể kết nối. Vui lòng tải lại trang.</p>;
+  if (member === "pending")
     return (
       <section className="sheet account" aria-busy="true">
-        <h1>Quản trị</h1>
+        <h1>{returning ? "Quản trị" : "Đăng nhập"}</h1>
       </section>
     );
   if (typeof member === "object")
     return (
       <section className="sheet account">
-        <h1>Quản trị</h1>
+        <h1>{returning ? "Quản trị" : "Đăng nhập"}</h1>
         <p>
           Đã đăng nhập với tên <strong>{member.name}</strong>.
         </p>
@@ -140,9 +142,6 @@ function Login() {
         </button>
         {member === "disabled" && (
           <p role="status">Chưa mở dịch vụ tài khoản trên môi trường này.</p>
-        )}
-        {member === "error" && (
-          <p role="alert">Không thể kết nối. Vui lòng tải lại trang.</p>
         )}
         {error && <p role="alert">{error}</p>}
         <button className="control" type="submit" disabled={disabled}>

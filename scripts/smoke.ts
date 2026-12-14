@@ -152,8 +152,8 @@ try {
     assert.ok(!sample.headers.has("set-cookie"));
     const markup = await sample.text();
     assert.doesNotMatch(markup, /type="(?:email|file)"|studio-demo-state|development-progress/);
-    if (path !== "/login") assert.doesNotMatch(markup, /type="password"/);
-    if (path === "/login") assert.match(markup, /Đăng nhập quản trị/);
+    if (path === "/login") assert.match(markup, /<h1>Đăng nhập<\/h1>/);
+    assert.doesNotMatch(markup, /Đang kiểm tra tài khoản|Đang mở truyện|Đang mở thư viện|Đăng nhập quản trị|type="password"/);
     assert.doesNotMatch(markup, /Đăng ký/);
   }
   for (const path of ["/novel/1000", "/novel/01001", "/novel/1001/chapter/3", "/novel/9999/studio", "/callback", "/api/session", "/api/chapters", "/api/recovery"]) {

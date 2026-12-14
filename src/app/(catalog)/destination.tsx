@@ -3,7 +3,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// Full document navigation lets the editor guard unsaved drafts on every exit.
+// Keep editors on their own document so browser Back also guards unsaved drafts.
+function editor(path: string) {
+  return path === "/import-novel" || path.endsWith("/studio");
+}
+function accountPage(path: string) {
+  return path === "/login" || path === "/library";
+}
 export function Destination({
   href,
   children,
@@ -16,11 +22,7 @@ export function Destination({
   current?: boolean;
 }) {
   const path = usePathname();
-  if (
-    (href === "/library" || href === "/login") &&
-    path !== "/import-novel" &&
-    !path.endsWith("/studio")
-  ) {
+  if (!editor(path) && !editor(href)) {
     return (
       <Link
         href={href}
@@ -28,7 +30,7 @@ export function Destination({
         className={className}
         aria-current={current ? "page" : undefined}
         onNavigate={(event) => {
-          if (path !== "/login" && path !== "/library") return;
+          if (!accountPage(path) || !accountPage(href)) return;
           event.preventDefault();
           if (path !== href) window.history.pushState(null, "", href);
           window.scrollTo(0, 0);

@@ -11,6 +11,23 @@ import type { Listing } from "@/lib/story";
 import { Destination } from "./destination";
 type Member = { name: string; books: number[]; loading?: boolean };
 type State = Member | "pending" | "disabled" | "guest" | "error";
+async function readMember(response: Response): Promise<Member> {
+  const value: unknown = await response.json();
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("name" in value) ||
+    typeof value.name !== "string" ||
+    !("books" in value) ||
+    !Array.isArray(value.books) ||
+    !value.books.every(Number.isInteger)
+  )
+    throw new Error("INVALID_SHELF");
+  return { name: value.name, books: value.books };
+}
+const ShelfUpdate = createContext<(previous: Member, next: Member) => void>(
+  () => {},
+);
 const PublicBooks = createContext<Listing[]>([]);
 export const usePublicBooks = () => useContext(PublicBooks);
 const SignedIn = createContext<(name: string) => void>(() => {});
@@ -47,6 +64,11 @@ export function AccountProvider({
   const [member, set] = useState<State | "returning">(
     returning ? "returning" : "pending",
   );
+  function updateShelf(previous: Member, next: Member) {
+    set((current) =>
+      current === previous && current.name === next.name ? next : current,
+    );
+  }
   const reload = useRef<(() => Promise<void>) | null>(null);
   function signedIn(name: string) {
     // Login has set the HttpOnly cookie. Private data still requires a live session.
@@ -61,22 +83,16 @@ export function AccountProvider({
       try {
         const result = await account({ action: "list" });
         if (!active || requestId !== generation) return;
-        if (result.status === 503) return set("disabled");
+        if (result.status === 503)
+          return set((previous) =>
+            previous === "returning" || typeof previous === "object"
+              ? "error"
+              : "disabled",
+          );
         if (result.status === 401) return set("guest");
         if (!result.ok) throw new Error();
-        const value: unknown = await result.json();
-        if (
-          !value ||
-          typeof value !== "object" ||
-          !("name" in value) ||
-          typeof value.name !== "string" ||
-          !("books" in value) ||
-          !Array.isArray(value.books) ||
-          !value.books.every(Number.isInteger)
-        )
-          throw new Error();
-        if (active && requestId === generation)
-          set({ name: value.name, books: value.books });
+        const value = await readMember(result);
+        if (active && requestId === generation) set(value);
       } catch {
         if (active && requestId === generation) set("error");
       }
@@ -115,7 +131,9 @@ export function AccountProvider({
   return (
     <PublicBooks.Provider value={stories}>
       <SignedIn.Provider value={signedIn}>
-        <Context.Provider value={member}>{children}</Context.Provider>
+        <ShelfUpdate.Provider value={updateShelf}>
+          <Context.Provider value={member}>{children}</Context.Provider>
+        </ShelfUpdate.Provider>
       </SignedIn.Provider>
     </PublicBooks.Provider>
   );
@@ -132,9 +150,10 @@ export function AccountLink({ current }: { current: boolean }) {
 }
 export function ShelfControl({ book }: { book: number }) {
   const member = useMember();
+  const update = useContext(ShelfUpdate);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  if (typeof member !== "object") return null;
+  if (typeof member !== "object" || member.loading) return null;
   const added = member.books.includes(book);
   return (
     <>
@@ -146,7 +165,15 @@ export function ShelfControl({ book }: { book: number }) {
           try {
             const r = await account({ action: added ? "remove" : "add", book });
             if (r.ok) {
-              location.reload();
+              const next = await readMember(r);
+              if (
+                next.name !== member.name ||
+                next.books.includes(book) === added
+              )
+                throw new Error();
+              update(member, next);
+              setBusy(false);
+              setError(false);
               return;
             }
           } catch {}

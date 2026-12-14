@@ -67,7 +67,10 @@ export async function catalog(browser: Browser, origin: string) {
     pending.add(action);
     await blocked;
     return route.fulfill({
-      json: action === "list" ? { name: "editor_test", books: [1001] } : [],
+      json:
+        action === "mine"
+          ? []
+          : { name: "editor_test", books: action === "remove" ? [] : [1001] },
     });
   });
   await page.reload();
@@ -111,7 +114,7 @@ export async function catalog(browser: Browser, origin: string) {
       for (const record of records)
         for (const node of record.addedNodes) {
           if (
-            /Đăng nhập quản trị|Đang mở thư viện|Đang tải truyện đã lưu|Đang tải…/.test(
+            /Đăng nhập quản trị|Đang kiểm tra tài khoản|Đang mở truyện|Đang mở thư viện|Đang tải truyện đã lưu|Đang tải…/.test(
               node.textContent ?? "",
             )
           )
@@ -133,7 +136,30 @@ export async function catalog(browser: Browser, origin: string) {
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
   assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
   assert.equal(documents, 1);
+  await page.locator(".cover").first().click();
+  await check("/novel/1001");
+  await page.getByRole("button", { name: "Bỏ khỏi thư viện" }).click();
+  await page.getByRole("button", { name: "Thêm vào thư viện" }).click();
+  await page.getByRole("button", { name: "Bỏ khỏi thư viện" }).waitFor();
+  await page.getByText("Đọc từ đầu").click();
+  await check("/novel/1001/chapter/1");
+  await page.getByText("Chương sau").click();
+  await check("/novel/1001/chapter/2");
+  await page.locator(".brand").click();
+  await check("/");
+  await page.getByRole("searchbox").fill("anh den");
+  await page.locator("#matches a").first().click();
+  await check("/novel/1002");
+  assert.equal(await page.locator("#matches").count(), 0);
+  await accountLink.click();
+  await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+  await page.getByRole("link", { name: "Thư viện của tôi" }).click();
+  await check("/library");
+  assert.equal(documents, 1);
+  assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
+  assert.equal(await accountLink.innerText(), "Akai Sin");
   await page.unroute(origin + "/api/account");
+  console.log("CATALOG_STABLE_NAVIGATION_OK");
   console.log("ACCOUNT_LIBRARY_NAVIGATION_OK");
   console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
 
@@ -165,7 +191,10 @@ export async function catalog(browser: Browser, origin: string) {
       assert.ok(response);
       const html = await response.text();
       assert.ok(!html.includes(synthetic));
-      assert.doesNotMatch(html, /Đang mở thư viện|Đang tải truyện đã lưu/);
+      assert.doesNotMatch(
+        html,
+        /Đang kiểm tra tài khoản|Đang mở truyện|Đang mở thư viện|Đang tải truyện đã lưu/,
+      );
       assert.match(html, /<header[\s>][\s\S]*?Akai Sin[\s\S]*?<\/header>/);
       await checking;
       assert.equal(await accountLink.innerText(), "Akai Sin");
@@ -182,6 +211,49 @@ export async function catalog(browser: Browser, origin: string) {
       await page.locator('main a[href="/import-novel"]').waitFor();
       assert.equal(await accountLink.innerText(), "Akai Sin");
     }
+    await page.unroute(origin + "/api/account");
+  }
+  for (const path of ["/login", "/import-novel", "/novel/10001/studio"]) {
+    let releaseCheck = () => {};
+    const gate = new Promise<void>((resolve) => {
+      releaseCheck = resolve;
+    });
+    await page.route(origin + "/api/account", async (route) => {
+      await gate;
+      const body: unknown = route.request().postDataJSON();
+      if (
+        body &&
+        typeof body === "object" &&
+        "action" in body &&
+        body.action === "edit"
+      )
+        return route.fulfill({
+          json: {
+            id: 10001,
+            version: "2f801765-8377-40cb-9e07-f59732168dc3",
+            title: "Nắng",
+            summary: "",
+            chapters: [{ title: "Sân nhà", text: "Nắng trên sân." }],
+            visible: false,
+          },
+        });
+      return route.fulfill({ json: { name: "editor_test", books: [] } });
+    });
+    const verify = page.waitForRequest(origin + "/api/account");
+    try {
+      await page.goto(origin + path);
+      await verify;
+      assert.equal(await page.locator("main form").count(), 0);
+      assert.doesNotMatch(
+        await page.locator("main").innerText(),
+        /Đang kiểm tra|Đang mở|Đang tải|Đăng nhập quản trị/,
+      );
+    } finally {
+      releaseCheck();
+    }
+    if (path === "/login")
+      await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+    else await page.locator(".author .body-copy").waitFor();
     await page.unroute(origin + "/api/account");
   }
   await page.context().clearCookies({ name: "__Host-nk-account" });

@@ -70,13 +70,20 @@ export function Author({ id }: { id?: number }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, busy]);
   const heading = id ? "Quản lý truyện" : "Đăng truyện";
+  if (member === "pending" || (name && id && !author && !error))
+    return (
+      <section className="author" aria-busy="true">
+        <Destination className="back" href="/library">
+          ← Thư viện của tôi
+        </Destination>
+        <h1>{heading}</h1>
+      </section>
+    );
   if (!name)
     return (
       <section className="sheet">
         <h1>{heading}</h1>
-        {member === "pending" ? (
-          <p role="status">Đang kiểm tra tài khoản…</p>
-        ) : (
+        {member === "guest" ? (
           <>
             {dirty && (
               <p>
@@ -94,6 +101,8 @@ export function Author({ id }: { id?: number }) {
               Đăng nhập quản trị
             </a>
           </>
+        ) : (
+          <p role="alert">Chưa thể xác nhận tài khoản. Hãy thử lại sau.</p>
         )}
       </section>
     );
@@ -101,11 +110,8 @@ export function Author({ id }: { id?: number }) {
     return (
       <section className="sheet">
         <h1>{heading}</h1>
-        <p role="status">
-          {error ||
-            (author
-              ? "Hãy đăng nhập lại bằng tài khoản ban đầu."
-              : "Đang mở truyện…")}
+        <p role="alert">
+          {error || "Hãy đăng nhập lại bằng tài khoản ban đầu."}
         </p>
         <Destination href="/library" className="back">
           Về thư viện
