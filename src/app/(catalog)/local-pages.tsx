@@ -30,7 +30,7 @@ function Home() {
     <>
       <section className="hero">
         <h1>NovelKioku</h1>
-        <p>Không gian lưu giữ những câu chuyện.</p>
+        <p>Novel for memories.</p>
       </section>
       <MemberBooks home />
       <div className="line">

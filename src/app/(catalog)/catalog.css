@@ -179,9 +179,21 @@
     font-size: clamp(42px, 6vw, 74px);
     letter-spacing: -2px;
   }
+  @supports (background-clip: text) {
+    @media screen and (forced-colors: none) {
+      .hero h1 {
+        align-self: flex-start;
+        background: linear-gradient(105deg, #cef3ff, #bbcaff 52%, #e5ceff);
+        background-clip: text;
+        color: transparent;
+        text-shadow: none;
+        filter: drop-shadow(0 2px 4px #080f26);
+      }
+    }
+  }
   .hero p {
     margin-top: 4px;
-    color: #e2e8f0;
+    color: #ffe3d6;
     font-size: 18px;
   }
   .line {
