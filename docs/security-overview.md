@@ -112,3 +112,7 @@ The term stays in the current process. No term, excerpt, token digest or normali
 ## Private search presentation
 
 The optional title capability uses its own restricted search pool. The server derives scope and holds one page of targets and a single continuation. No owner, raw cursor, provenance, chapter ID or storage reference is an input to the UI action. A fresh open rechecks admission and ancestry. Local find checks the active session display token and returns only bounded offsets bound to it. It adds no new Auth check. Explicit host teardown must accompany logout and revocation. See the [browser boundary](phase-04-browser.md) and [search scope](phase-09-search-sync-offline.md).
+
+## Phase 09.6 — Session loss
+
+Private responses remain no-store with strict CSP, cookie and CSRF controls. Public fingerprinted static assets retain their separate caching policy. No private service worker, persisted query, body, key or offline mutation queue. [Session retirement](phase-04-browser.md) is a trusted host event. It cannot promise live detection of revocation, remote wipe or erasure of already displayed text. Never treat browser connectivity as proof of identity. The isolated host and browser bindings are test infrastructure only. Distributed production custody, notification and device security remain open. See [offline policy](phase-09-search-sync-offline.md).

@@ -265,7 +265,7 @@ export async function restoredPublications(settings:Settings,token:string,data:C
 }
 
 export async function stressPublication(settings:Settings,token:string,drafts:Drafts,publisher:Writer,
-  bucket:Bucket,q:{novelId:string;volumeId:string;chapterId:string;draftId:string},large:string) {
+  bucket:Bucket,q:{novelId:string;volumeId:string;chapterId:string;draftId:string},large:string,peerToken:string) {
   await access(interchange,settings,async providers=>{
     const services={...providers,drafts,publisher};
     const max=await openEditorSession(services,token,{...q,requestId:null});
@@ -313,7 +313,7 @@ export async function stressPublication(settings:Settings,token:string,drafts:Dr
     check((await initial.action(prepared.challenge,"confirm",null)).state==="published");
     initial.close();
     const blank={...extra,draftId:randomUUID()};
-    const second=await openEditorSession(services,token,blank);
+    const second=await openEditorSession(services,peerToken,blank);
     check(second.view.text===body);
     const empty=await second.action(second.view.handle,"save","");
     check(empty.state==="saved");
@@ -333,7 +333,7 @@ export async function stressPublication(settings:Settings,token:string,drafts:Dr
         await page.getByText(/Đã xuất bản phiên bản 2/).waitFor();
       });
       session.close();
-      const restore=await openEditorSession(services,token,{...extra,draftId:randomUUID()});
+      const restore=await openEditorSession(services,peerToken,{...extra,draftId:randomUUID()});
       check(restore.view.text==="");
       await editorPage(browser,restore.view,restore.action,async page=>{
         await page.locator("summary").click();
@@ -383,7 +383,7 @@ export async function stressPublication(settings:Settings,token:string,drafts:Dr
     const delayed=race.action(permit,"confirm",null);
     try {
       await Promise.race([reached.promise,delayed.then(()=>{throw new Error("PUBLICATION_RACE_MISSED");})]);
-      await publisher.publish(token,extra.chapterId,parent,"Bản khác","competing-publication");
+      await publisher.publish(peerToken,extra.chapterId,parent,"Bản khác","competing-publication");
     } finally { bucket.state.beforeGet=undefined; release.resolve(); }
     check((await delayed).state==="outdated" && await publisher.read(token,extra.chapterId)==="Bản khác");
     race.close();

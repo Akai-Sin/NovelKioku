@@ -1,3 +1,4 @@
+import { privateView } from "../../src/infrastructure/http/private-view.ts";
 import { syntheticShelf } from "./shelf-browser.ts";
 import { accessibility } from "./accessibility.ts";
 import assert from "node:assert/strict";
@@ -66,9 +67,9 @@ async function preview(browser: Browser) {
     ["Phase 06 · Novel Library", "Đã nghiệm thu · 8/8"],
     ["Phase 07 · Novel Reader", "Đã nghiệm thu · 8/8"],
     ["Phase 08 · Translation Studio", "Đã nghiệm thu · 8/8"],
-    ["Phase 09 · Search, Sync & Offline", "Đang thực hiện · 4/7 mục"],
+    ["Phase 09 · Search, Sync & Offline", "Đang thực hiện · 5/7 mục"],
   ];
-  assert.ok(await page.getByText("Đã nghiệm thu 8/12 giai đoạn · 82% theo trọng số lộ trình",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Đã nghiệm thu 8/12 giai đoạn · 83% theo trọng số lộ trình",{exact:true}).isVisible());
   assert.equal(await rows.count(), expected.length);
   for (const [index, pair] of expected.entries()) {
     const row = rows.nth(index);
@@ -356,8 +357,13 @@ const shared: Custody = {
     return result;
   },
 };
-const firstWorker = browserSessions(shared, () => now);
-const secondWorker = browserSessions(shared, () => now);
+const mounted=new Map<string,ReturnType<typeof privateView>>();
+function retire(key:string) {
+  void mounted.get(key)?.invalidate();
+  mounted.delete(key);
+}
+const firstWorker = browserSessions(shared, () => now,retire);
+const secondWorker = browserSessions(shared, () => now,retire);
 let alternate = false;
 let unavailable = false;
 const tokens = "synthetic-provider-secret";
@@ -544,13 +550,36 @@ async function exercise(browser: Browser, sibling: string) {
   assert.equal((await post("/read", csrf)).status, 403);
   const renewed: unknown = JSON.parse((await post("/csrf")).body).csrf;
   assert.ok(typeof renewed === "string");
+  async function observe() {
+    const key=await getCookie(sessionName);
+    const pending=Promise.withResolvers<string>();
+    let closed=0,removed=0;
+    const host=privateView(Date.now()+60000,()=>{closed++;},async()=>{removed++;});
+    mounted.set(key,host);
+    const late=host.run(()=>pending.promise);
+    return async()=>{
+      assert.ok(!mounted.has(key));
+      pending.resolve("late");
+      await assert.rejects(late,/VIEW_CLOSED/);
+      await assert.rejects(host.run(async()=>"new"),/VIEW_CLOSED/);
+      await host.invalidate();
+      assert.deepEqual([closed,removed],[1,1]);
+    };
+  }
   const current = await getCookie(sessionName);
+  const loggedOut=await observe();
   assert.equal((await post("/logout", renewed)).status, 200);
+  await loggedOut();
   assert.ok(!(await context.cookies()).some(item => item.name === sessionName));
   await http({ ...base, Cookie: sessionName + "=" + current, "X-CSRF-Token": renewed });
+  await login();
+  const replaced=await observe();
   const idle = await login();
+  await replaced();
+  const expired=await observe();
   now += 900_000;
   assert.equal((await post("/read", idle)).status, 403);
+  await expired();
   const active = await login();
   for (let i = 0; i < 36; i++) {
     now += 800_000;
@@ -563,8 +592,12 @@ async function exercise(browser: Browser, sibling: string) {
   unavailable = false;
   assert.equal((await post("/read", uncertain)).status, 403);
   const revoked = await login();
+  const revokedView=await observe();
   admitted = false;
   assert.equal((await post("/read", revoked)).status, 403);
+  await revokedView();
+  const past=privateView(Date.now()-1,()=>{},async()=>{});
+  await assert.rejects(past.run(async()=>"expired"),/VIEW_CLOSED/);
   assert.equal(reads, 3);
   await context.close();
   console.log("HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK");

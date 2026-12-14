@@ -23,5 +23,9 @@ export async function localIdentity(owner:string) {
   check("access_token" in session && typeof session.access_token === "string");
   const token = session.access_token;
   check(await verifyOwner(auth,token) === owner);
-  return { auth,token };
+  const peer=await post("token?grant_type=password",apikey,account);
+  check("access_token" in peer && typeof peer.access_token==="string" && peer.access_token!==token);
+  const peerToken=peer.access_token;
+  check(await verifyOwner(auth,peerToken)===owner);
+  return { auth,token,peerToken };
 }

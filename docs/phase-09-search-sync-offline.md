@@ -87,3 +87,24 @@ Each title submission or continuation admits the owner anew. A single opaque con
 “Tìm trong chương” uses only the server session's current verified text. The 09.4 matcher runs only on submit. A single ordered walk converts at most 40 byte boundaries into DOM UTF-16 positions. The range references the original text node. Previous and next wrap within the visible set. A truncated set requires a narrower term. Moving the selection never commits a locator or bookmark. “Tải lại chương” performs a new admitted read and clears the selection, term and spans. Every session open issues a new token even for identical text. No worker, cache, background search, polling, global body search or public API.
 
 The main browser thread renders bounded controls. The server scan is synchronous and can occupy its event loop for a large body. Do not turn it into a per-keystroke action. Explicit refresh or reopen is the freshness boundary. No claim of live revocation detection inside an already open result.
+
+## 09.6 — Explicit online sync and offline policy
+
+Two separate password grants for one disposable owner exercise independent catalog and search projections on restored and fresh databases. A fixture operator changes the ordering from an exact and prefix match to a prefix and interior match. Only a fresh, admitted query sees the new order. A previously returned list stays a snapshot. Handles cannot move between sessions. A full refresh starts over, including the cursor and result targets. No push subscription, polling, prefetch or background sync.
+
+The fresh reader and publisher also use different grants. Reopen to select the current immutable head, even when a restore produces identical bytes. Discard old find spans and recheck progress and bookmarks against that revision. Studio reopens the saved draft, checks expected version and publication base and preserves a competing edit for explicit resolution. No implicit merge, rebase or overwrite. A submitted write can finish after disconnect. Only reconcile the same frozen intent under valid admission. A newer edit needs a separate explicit save. Closing may lose that memory and the in-process recovery context. There is no exactly-once or atomic multi-provider guarantee.
+
+### Device storage decision
+
+Keep private data online only. An open verified page may remain visible through a transport outage while the host still considers the session valid. A reload requires live admission and reachable providers. A browser [connection hint](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine) can be wrong in either direction. It can pause work but cannot authorize it. Known invalidation takes precedence even while disconnected.
+
+The isolated secure Chrome origin exposed Worker, WebAssembly and the OPFS entry point and generated a non-extractable AES-GCM key in memory. It was not cross-origin isolated. We did not open a filesystem, run SQLite or persist a key. [SQLite WASM persistence](https://sqlite.org/wasm/doc/trunk/persistence.md) has backend-specific worker, isolation, locking and concurrency requirements. Test each intended browser and storage mode before choosing a backend. A [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API) key that cannot be exported can still be used by hostile same-origin script. A memory-only key dies on reload. A recoverable local key requires separate device enrollment, unlock, rotation and loss recovery.
+
+| Concern | Current online policy | Unresolved for encrypted local copies |
+| --- | --- | --- |
+| Expiry and shared profiles | Drop handles and visible results when the host ends the session | A disconnected device cannot learn remote revocation immediately. Local clocks and restored snapshots can roll back. Separate users, leases, keys and wipe policy need review. |
+| Disclosure | No durable private index, request queue or chapter cache | File sizes, metadata, indexes, temporary journals and backups can leak. XSS can read unlocked text. Encryption alone cannot guarantee erasure. |
+| Recovery | Server inventory and authenticated restore remain authoritative | [Quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) vary. Inventory and independently recoverable keys, integrity, rollback detection and tested recovery are needed before unsent work can depend on a device. |
+| Conflicts | Explicit reread, version check and exact reconciliation | Multi-device edits need authenticated device identity, durable deduplication and user-visible conflict recovery across interrupted sync. |
+
+Defer persistent offline reading, offline writes, SQLite, downloadable private indexes and background cross-device sync. No physical mobile support inferred from desktop emulation.

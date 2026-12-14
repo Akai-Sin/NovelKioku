@@ -108,10 +108,28 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   root.classList.add("nk-shell","private-shelf");
   const header=element("div","shelf-top");
   header.append(heading,nav);
-  root.replaceChildren(brand,header,status,body);
+  const notice=element("div","nk-muted");
+  notice.setAttribute("aria-live","polite");
+  notice.tabIndex=-1;
+  function connection() {
+    notice.textContent=navigator.onLine?"Hãy làm mới để kiểm tra bản mới.":"Mất kết nối. Chỉ xem bản đang mở.";
+  }
+  function block(event:Event) {
+    if (navigator.onLine || (event instanceof KeyboardEvent && event.key!=="Enter") ||
+      !(event.target instanceof Element && event.target.closest("button,form,input[type=search]"))) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    notice.focus();
+  }
+  const events=["click","submit","keydown"];
+  for (const event of events) root.addEventListener(event,block,true);
+  window.addEventListener("offline",connection);
+  window.addEventListener("online",connection);
+  root.replaceChildren(brand,header,notice,status,body);
+  if (!navigator.onLine) connection();
 
   function forward(handle:string, heading:string, kind:Shelf, page:number, returnIndex:number) {
-    if (closed) return;
+    if (closed || !navigator.onLine) return;
     if (trail.length>=64) {
       status.textContent="Đã đạt giới hạn điều hướng. Hãy làm mới thư viện.";
       refresh.focus();
@@ -123,7 +141,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
 
   async function chapter(data:Listing,index:number,standalone=false) {
     const item=data.items[index];
-    if (closed || !read || !item?.open || data.kind!=="chapters") return;
+    if (!navigator.onLine || closed || !read || !item?.open || data.kind!=="chapters") return;
     const request=++version;
     cancel?.();
     dispose?.();
@@ -254,7 +272,7 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   }
 
   async function show(frame:Frame,restore=-1,select?:"first"|"last") {
-    if (closed) return;
+    if (closed || !navigator.onLine) return;
     dispose?.();
     reading=-1;
     back.textContent="Quay lại";
@@ -304,6 +322,9 @@ export function mountShelf(root:HTMLElement, load:LoadListing, timeoutMs=12000, 
   void show(home);
   function close() {
     window.removeEventListener("pagehide",close);
+    for (const event of events) root.removeEventListener(event,block,true);
+    window.removeEventListener("offline",connection);
+    window.removeEventListener("online",connection);
     closed=true;
     dispose?.();
     version++;

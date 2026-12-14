@@ -152,7 +152,7 @@ export async function restoreDrafts(settings:Settings,token:string,catalog:Catal
 }
 
 
-export async function stressDrafts(settings:Settings,token:string,bucket:Bucket) {
+export async function stressDrafts(settings:Settings,token:string,bucket:Bucket,peerToken:string) {
   const catalog=snapshot(interchange,settings.admittedOwner);
   const c=catalog.chapters.find(row=>row.position===1);
   check(c);
@@ -198,8 +198,8 @@ export async function stressDrafts(settings:Settings,token:string,bucket:Bucket)
         const used=service.usage().objects.getAttempts-attempts;
         check(used>=1 && used<=3);
       }
-      await stressPublication(settings,token,service,writer,bucket,{...scope,draftId:id(20)},large);
+      await stressPublication(settings,token,service,writer,bucket,{...scope,draftId:id(20)},large,peerToken);
     });
-    await verifyEditor(settings,token,catalog,{writer,bucket});
+    await verifyEditor(settings,token,catalog,{writer,bucket},peerToken);
   } finally { await writer.close(); interchange("DROP ROLE nk_server;"); }
 }

@@ -26,7 +26,7 @@ const legacy=recoveredArchive.catalog;
 const catalog=normalize(legacy);
 empty();
 check(target("SELECT count(*) FROM auth.users") === "0");
-const { auth,token } = await localIdentity(owner);
+const { auth,token,peerToken } = await localIdentity(owner);
 
 async function upload(bucket: Awaited<ReturnType<typeof loopback>>, fail: boolean) {
   check(bucket.objects.size === 0);
@@ -68,7 +68,7 @@ try {
   const recovered=snapshot(target,owner);
   check(canonical(recovered) === canonical(catalog));
   // Compare against the authenticated snapshot before catalog paging adds fixtures.
-  await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED");
+  await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED",peerToken);
   const studio=catalog.requests.some(r=>r.request_id.startsWith("studio-"));
   if (studio) await restoredPublications({auth,admittedOwner:owner,encryption:config},token,catalog,bucket);
   if(legacy.bookmarks) {

@@ -1,3 +1,4 @@
+import { privateView } from "../../src/infrastructure/http/private-view.ts";
 import assert from "node:assert/strict";
 import { randomBytes,randomUUID } from "node:crypto";
 import { chromium } from "playwright-core";
@@ -9,7 +10,7 @@ import { vietnameseTitleRank,type SearchHit,type SearchQuery } from "../../src/m
 import { check,type Catalog } from "./catalog.ts";
 
 export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfig,token:string,owner:string,
-  data:Catalog,objects:()=>number,stage:"SOURCE"|"RESTORED"|"FRESH") {
+  data:Catalog,objects:()=>number,stage:"SOURCE"|"RESTORED"|"FRESH",peerToken?:string) {
   const database={host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")};
   const server=createSearchServer({database,auth,admittedOwner:owner});
   const pool=createSearchPool(database);
@@ -125,6 +126,43 @@ export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfi
       sql(`BEGIN; CREATE ROLE nk_reader LOGIN NOINHERIT PASSWORD '${reader.password}';
         GRANT nk_catalog_call TO nk_reader WITH INHERIT FALSE, SET TRUE; COMMIT;`);
       try {
+        check(peerToken && peerToken!==token);
+        const config={auth,reader,admittedOwner:owner,searchDatabase:database};
+        const a=createLibrarySession(config,token,2),b=createLibrarySession(config,peerToken,2);
+        const x=randomUUID(),y=randomUUID(),started=performance.now();
+        // Operator changes two disposable rows. Neither application login can mutate titles.
+        sql(`INSERT INTO novelkioku_private.novels(owner_id,novel_id,title)
+          VALUES ('${owner}','${x}','Zzsync'),('${owner}','${y}','Zzsync hai')`);
+        try {
+          async function results(s:typeof a) {
+            const page=await s.tools.titles?.("novel","zzsync",false,null);
+            check(page?.state==="ready" && page.items.length===2 && !page.next);
+            return page.items;
+          }
+          check(await a.load(null) && await b.load(null));
+          const old=await results(a),other=await results(b);
+          const key=old[0]?.open;
+          check(key && old[0]?.title==="Zzsync" && other[0]?.open!==key);
+          await assert.rejects(b.load(key),/LIST_UNAVAILABLE/);
+          sql(`UPDATE novelkioku_private.novels SET title=CASE WHEN novel_id='${x}' THEN 'Sau Zzsync' ELSE 'Zzsync mới' END
+            WHERE owner_id='${owner}' AND novel_id IN ('${x}','${y}')`);
+          check(await b.load(null));
+          const updated=await results(b);
+          check(updated[0]?.title==="Zzsync mới" && updated[1]?.title==="Sau Zzsync");
+          check(old[1]?.title==="Zzsync hai" && a.usage().search?.calls===1);
+          check(await a.load(null));
+          const current=await results(a);
+          check(current.every((row,i)=>row.title===updated[i]?.title));
+          await assert.rejects(a.load(key),/LIST_UNAVAILABLE/);
+          check(objects()===count);
+          console.log("SYNC_"+stage+"_OK",JSON.stringify({sessions:[a,b].map(s=>s.usage()),
+            objectCalls:objects()-count,ms:Math.round(performance.now()-started),rssMaxKiB:process.resourceUsage().maxRSS}));
+        } finally {
+          await Promise.all([a.close(),b.close()]);
+          sql(`DELETE FROM novelkioku_private.novels WHERE owner_id='${owner}' AND novel_id IN ('${x}','${y}')`);
+        }
+        assert.throws(()=>a.load(null),/LIST_UNAVAILABLE/);
+        check((await a.tools.titles?.("novel","zzsync",false,null))?.state==="invalid");
         const latency:number[]=[];
         const cpu=process.cpuUsage();
         let dom=0;
@@ -164,6 +202,15 @@ export async function verifySearch(sql:(statement:string)=>string,auth:AuthConfi
           await page.getByRole("button",{name:"Làm mới thư viện"}).click();
           await page.getByText("Loại tiêu đề",{exact:false}).waitFor({state:"attached"});
           check(await input.inputValue()==="");
+          const host=privateView(Date.now()+60000,session.close,async()=>{
+            await page.evaluate(()=>Reflect.get(window,"closeShelf")());
+          });
+          const late=host.run(()=>session.load(null));
+          const refused=assert.rejects(late);
+          await host.invalidate();
+          await refused;
+          await assert.rejects(host.run(()=>session.load(null)),/VIEW_CLOSED/);
+          check(await page.locator("main *").count()===0);
         },12000,undefined,false,undefined,undefined,session.tools);
         const usage=session.usage().search,used=process.cpuUsage(cpu);
         check(usage && usage.calls===5 && usage.admissions===5 && usage.pending===0 && objects()===count);

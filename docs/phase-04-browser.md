@@ -23,3 +23,9 @@ Reviewed Next.js [authentication](https://nextjs.org/docs/app/guides/authenticat
 ## Search in the isolated shelf
 
 Mount the optional private search module only in the admitted shelf. No private route, form action, URL state, service worker or persistent result cache. Controls submit through trusted bindings and render text nodes only. The host must unmount the shelf and close its server session on logout, revocation or owner change. Page hide clears the browser view. Session reset invalidates navigation, search and edition handles. A late completion cannot populate a detached panel. Already started reads may settle. Clearing references cannot guarantee memory erasure.
+
+## Phase 09.6 private view lifetime
+
+Bind each trusted view to the matching custody handle and a deadline no later than its authorized lifetime. Retiring a real record on logout, replacement, rotation, expiry or failed verification notifies the host under exclusive custody. Start invalidation synchronously without waiting for provider cleanup under the lock. The host rejects further dispatch and late results, resets server handles and requests browser unmount in parallel. Its cleanup wait is capped at five seconds. On failure discard the context. Never use a page-supplied identity or deadline. A generic transport error does not establish revocation. An uncertain credential rotation still retires custody.
+
+The isolated shelf pauses actions while offline and keeps the open page readable. On reconnection explicitly refresh or reopen. Studio leaves editing available in memory, disables remote controls and disarms automatic saves. Manual re-enable retains the original 5 s idle, 30 s interval and three-attempt session budget. Ordinary dirty close still warns. Host invalidation and pagehide discard the view without a final save. A suspended or unreachable browser cannot be guaranteed to clear immediately. See [09.6](phase-09-search-sync-offline.md) for the storage decision.

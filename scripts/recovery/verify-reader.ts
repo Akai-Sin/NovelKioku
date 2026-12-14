@@ -103,7 +103,7 @@ export async function restoredRead(settings:Settings,token:string,catalog:Catalo
 }
 
 export async function stressRead(settings:Settings,token:string,catalog:Catalog,
-  bucket:Awaited<ReturnType<typeof loopback>>) {
+  bucket:Awaited<ReturnType<typeof loopback>>,peerToken:string) {
   const c=catalog.chapters.find(c=>c.position===13);
   check(c);
   const q:ChapterSelection={novelId:c.novel_id,volumeId:c.volume_id,chapterId:c.chapter_id};
@@ -115,7 +115,7 @@ export async function stressRead(settings:Settings,token:string,catalog:Catalog,
   try {
     await withHistory(interchange,settings,token,history=>withReader(interchange,settings,token,async (reader,database)=>{
       const read=()=>reader.read(token,q);
-      const publish=(base:string|null,value:string,id:string)=>writer.publish(token,q.chapterId,base,value,id);
+      const publish=(base:string|null,value:string,id:string)=>writer.publish(peerToken,q.chapterId,base,value,id);
       const short="\ufeffĐêm a\u0306\u0301 🌙\r\n";
       const prefix=short+"<img src=x onerror=alert(1)>\n";
       const remaining=2097152-Buffer.byteLength(prefix);

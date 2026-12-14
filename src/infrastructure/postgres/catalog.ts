@@ -35,11 +35,13 @@ export function createCatalogServer(config: {
     ? "127.0.0.1" : "db." + new URL(config.auth.origin).hostname;
   if (config.reader.host !== host) throw new Error("DATABASE_CONFIG");
   const sql = createCatalogPool(config.reader);
-  let attempts = 0, calls = 0, maxBytes = 0;
+  let attempts = 0, calls = 0, maxBytes = 0, closed=false;
   return {
     async read(token: string, request: unknown) {
+      if (closed) throw new Error("CATALOG_UNAVAILABLE");
       const q = parseCatalogQuery(request);
       const owner = await admit(token);
+      if (closed) throw new Error("CATALOG_UNAVAILABLE");
       const signal = AbortSignal.timeout(10000);
       const args: { [K in keyof CatalogArguments]: CatalogArguments[K] | null } = {
         op: q.operation, novel: "novelId" in q ? q.novelId : null,
@@ -68,6 +70,7 @@ export function createCatalogServer(config: {
           return decodeCatalog(rows, q, owner);
         });
         signal.throwIfAborted();
+        if (closed) throw new Error();
         maxBytes = Math.max(maxBytes, result.bytes);
         return result.value;
       } catch {
@@ -75,6 +78,6 @@ export function createCatalogServer(config: {
       }
     },
     usage: () => ({ attempts, calls, maxBytes }),
-    close: () => sql.end({ timeout: 5 }),
+    close: () => { closed=true; return sql.end({timeout:5}); },
   };
 }

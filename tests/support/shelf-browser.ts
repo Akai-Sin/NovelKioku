@@ -643,6 +643,25 @@ async function searchControls(browser:Browser) {
     await input.press("Enter");
     await button("Đến vị trí").press("Enter");
     assert.equal(await page.evaluate(()=>getSelection()?.toString()),"Đe\u0302m");
+    const before=[titles,finds,opens];
+    await page.context().setOffline(true);
+    await page.getByText(/Mất kết nối/).waitFor();
+    await button("Tải lại chương").click();
+    assert.ok(await page.evaluate(()=>document.activeElement?.textContent?.startsWith("Mất kết nối")));
+    await input.press("Enter");
+    assert.ok(await page.locator("article").textContent()===text);
+    await page.context().setOffline(false);
+    await page.getByText(/Hãy làm mới để kiểm tra/).waitFor();
+    assert.deepEqual([titles,finds,opens],before);
+    const features=await page.evaluate(async()=>{
+      const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      return {secure:isSecureContext,isolated:crossOriginIsolated,worker:typeof Worker==="function",
+        wasm:typeof WebAssembly==="object",opfs:typeof navigator.storage.getDirectory==="function",
+        nonExportable:!key.extractable,databases:(await indexedDB.databases()).length,
+        registrations:(await navigator.serviceWorker.getRegistrations()).length};
+    });
+    assert.equal(features.databases+features.registrations,0);
+    console.log("OFFLINE_READER_OK",JSON.stringify(features));
     await button("Tải lại chương").click();
     await page.locator("article").waitFor();
     await show();

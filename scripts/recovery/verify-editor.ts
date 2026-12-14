@@ -12,7 +12,7 @@ type Settings=Pick<Parameters<typeof createDraftServer>[0],"auth"|"admittedOwner
 type Fresh={writer:ReturnType<typeof createChapterServer>;bucket:Awaited<ReturnType<typeof loopback>>};
 const login=()=>({host:"127.0.0.1",port:54322,database:"postgres",password:randomBytes(32).toString("hex")});
 
-export async function verifyEditor(settings:Settings,token:string,catalog:Catalog,fresh?:Fresh) {
+export async function verifyEditor(settings:Settings,token:string,catalog:Catalog,fresh?:Fresh,peerToken=token) {
   const sql=fresh?interchange:target;
   const reader=login(),database=login(),draft=login();
   const browser=await chromium.launch({channel:"chrome"});
@@ -93,7 +93,7 @@ export async function verifyEditor(settings:Settings,token:string,catalog:Catalo
     } else {
       const {writer,bucket}=fresh;
       const initial="\ufeff  Đêm a\u0306\u0301 🌙\r\n\t";
-      const stale=await open(q);
+      const stale=await openEditorSession(services,peerToken,q);
       let lose=true;
       const session=await openEditorSession({...services,drafts:{read:drafts.read,async save(bearer,input) {
         const result=await drafts.save(bearer,input);
@@ -147,7 +147,7 @@ export async function verifyEditor(settings:Settings,token:string,catalog:Catalo
       },true);
       session.close();
       check((await session.action(handle,"save","x")).state==="unavailable");
-      const reopened=await open(q);
+      const reopened=await openEditorSession(services,peerToken,q);
       check(reopened.view.version===3 && reopened.view.text===initial+"ABCD");
       check((await stale.action(stale.view.handle,"save","Khác")).state==="conflict");
       const split=await stale.action(stale.view.handle,"fork",null);

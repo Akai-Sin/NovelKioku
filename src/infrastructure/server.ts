@@ -243,7 +243,7 @@ export function createLibrarySession(config: Parameters<typeof createCatalogServ
     bookmarks:marks?.act,
     progress:saved?.act,
     usage: () => ({ ...view.usage(),search:search?.usage(),bookmarks:books?.usage(),progress:store?.usage(),reader:reader.usage(),chapters:chapters?.usage() }),
-    async close() { closed=true; view.reset(); await Promise.all([search?.close(),reader.close(),chapters?.close(),store?.close(),books?.close()]); },
+    async close() { if (closed) return; closed=true; view.reset(); await Promise.all([search?.close(),reader.close(),chapters?.close(),store?.close(),books?.close()]); },
   };
 }
 

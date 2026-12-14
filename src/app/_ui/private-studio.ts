@@ -10,6 +10,14 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     return el;
   }
   root.className="private-studio";
+  const network=node("p");
+  network.setAttribute("aria-live","polite");
+  function connection() {
+    enabled=false;
+    network.textContent=navigator.onLine?"Hãy kiểm tra và lưu thủ công. Tự lưu vẫn tắt.":
+      "Mất kết nối. Thay đổi chỉ còn trong bộ nhớ, có thể mất khi đóng hoặc hết phiên.";
+    render();
+  }
   const header=node("header");
   node("strong","NOVELKIOKU  /  STUDIO",header);
   const leave=node("button","Đóng",header);
@@ -95,18 +103,19 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     area.setAttribute("aria-invalid",String(invalid));
     const locked=busy || reading || composing || !!challenge || complete;
     tools.lock(locked || !!pause || invalid,complete);
-    const blocked=locked || tools.reviewing();
+    const blocked=!navigator.onLine || locked || tools.reviewing();
     area.readOnly=!!challenge || complete || (busy && frozen===null);
     publish.disabled=blocked || dirty() || !view.version || !!pause;
     for (const button of restoreButtons) button.disabled=blocked || dirty() || !!pause;
-    confirmButton.disabled=busy;
-    cancel.disabled=busy || pause==="publicationUnknown";
+    options.inert=!navigator.onLine;
+    confirmButton.disabled=!navigator.onLine || busy;
+    cancel.disabled=!navigator.onLine || busy || pause==="publicationUnknown";
     if (complete) {
       controls.hidden=compare.hidden=review.hidden=true;
       return;
     }
     save.disabled=blocked || !!pause || invalid || !dirty();
-    auto.disabled=!!pause || !budget || !!challenge || tools.reviewing();
+    auto.disabled=!navigator.onLine || !!pause || !budget || !!challenge || tools.reviewing();
     auto.setAttribute("aria-pressed",String(enabled));
     retry.hidden=pause!=="uncertain";
     retry.disabled=blocked;
@@ -122,7 +131,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     }
   }
   async function send(mode:"auto"|"save"|"retry") {
-    if (closed || busy || reading || composing || challenge || complete || tools.reviewing()) return;
+    if (!navigator.onLine || closed || busy || reading || composing || challenge || complete || tools.reviewing()) return;
     if (mode==="retry") {
       if (pause!=="uncertain" || frozen===null) return;
     } else {
@@ -172,7 +181,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   save.onclick=()=>{area.focus(); void send("save");};
   retry.onclick=()=>{area.focus(); void send("retry");};
   fork.onclick=async()=>{
-    if (closed || busy || reading || !confirm("Giữ nội dung đang sửa trong nháp riêng dựa trên chương hiện tại? Bạn cần lưu lại.")) return;
+    if (!navigator.onLine || closed || busy || reading || !confirm("Giữ nội dung đang sửa trong nháp riêng dựa trên chương hiện tại? Bạn cần lưu lại.")) return;
     busy=true; render();
     try {
       const result=await action(handle,"fork",null);
@@ -185,7 +194,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     finally { busy=false; render(); }
   };
   async function prepare(key:string,op:"prepare"|"restore") {
-    if (closed || busy || reading || composing || tools.reviewing() || dirty() || pause || challenge || complete) return;
+    if (!navigator.onLine || closed || busy || reading || composing || tools.reviewing() || dirty() || pause || challenge || complete) return;
     enabled=false; busy=true; area.readOnly=true; render();
     try {
       const result=await action(key,op,null);
@@ -204,7 +213,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   }
   publish.onclick=()=>void prepare(handle,"prepare");
   cancel.onclick=async()=>{
-    if (busy || closed || !challenge || pause==="publicationUnknown") return;
+    if (!navigator.onLine || busy || closed || !challenge || pause==="publicationUnknown") return;
     busy=true; render();
     try {
       const reply=await action(challenge,"cancel",null);
@@ -213,7 +222,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     finally { busy=false; challenge=""; review.hidden=true; render(); if (!closed) area.focus(); }
   };
   confirmButton.onclick=async()=>{
-    if (busy || closed || !challenge || complete) return;
+    if (!navigator.onLine || busy || closed || !challenge || complete) return;
     enabled=false; busy=true; render();
     try {
       const reply=await action(challenge,"confirm",null);
@@ -237,7 +246,7 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   };
   for (const item of view.choices) {
     node("button",item.label,options).onclick=async()=>{
-      if (busy || closed || reading || challenge || complete || tools.reviewing()) return;
+      if (!navigator.onLine || busy || closed || reading || challenge || complete || tools.reviewing()) return;
       reading=true; render(); reference.textContent="Đang mở…";
       try {
         const result=await action(item.handle,"compare",null);
@@ -264,6 +273,8 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
     document.removeEventListener("visibilitychange",visibility);
     window.removeEventListener("beforeunload",warn);
     window.removeEventListener("pagehide",close);
+    window.removeEventListener("offline",connection);
+    window.removeEventListener("online",connection);
     tools.dispose();
     exact=area.value=reference.textContent=view.text="";
     baseline=frozen=null;
@@ -276,6 +287,9 @@ export function mountEditor(root:HTMLElement,view:EditorView,action:EditorAction
   document.addEventListener("visibilitychange",visibility);
   window.addEventListener("beforeunload",warn);
   window.addEventListener("pagehide",close);
+  window.addEventListener("offline",connection);
+  window.addEventListener("online",connection);
+  if (!navigator.onLine) connection();
   render(); area.focus();
   return close;
 }

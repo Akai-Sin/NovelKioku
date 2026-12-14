@@ -220,3 +220,9 @@ Run the standard application checks plus the existing Ubuntu disposable recovery
 ## Phase 09.5 private shelf search
 
 The provider test includes SEARCH_HANDLES_OK. Chrome smoke exercises SHELF_SEARCH_BROWSER_OK under blocked service workers, private no-store, keyboard navigation, late completion, timeout, hostile literals, reflow, zoom, forced colors, reduced motion and teardown. Ubuntu exercises TITLE_UI_RESTORED_OK and TITLE_UI_FRESH_OK for five search pages each, separately from normal shelf loads. FIND_UI_OK compares complete session counters before and after two explicit queries and jumps on each admitted body. Ready and jump times include Playwright interaction. CPU covers process user and system time for the scenario, RSS is process peak, and DOM counts are panel descendants.
+
+## Phase 09.6
+
+Smoke covers the Chrome offline hint through Playwright, a paused Studio clock, explicit exact retry, a late completion after logout and read-only retention of an open chapter. Inspect OFFLINE_READER_OK and OFFLINE_STUDIO_OK, route allowlists, storage assertions and two-worker custody retirement tests. Playwright bindings do not model TCP loss. Separate provider fault, expiry, revocation, SQL deadline, object corruption and lost-response tests remain required.
+
+The existing isolated Ubuntu gate runs SYNC_RESTORED_OK and SYNC_FRESH_OK with two independent Auth grants. Compare fresh reads, reranked results, handle isolation, call counts and object deltas. Fresh reader, editor and publication races use the peer grant. Keep credentials, queries and private payloads out of diagnostics. See [policy and limitations](docs/phase-09-search-sync-offline.md).

@@ -91,7 +91,11 @@ export async function input(headers: Headers, source: AsyncIterable<Uint8Array>,
   }
 }
 
-export function browserSessions(store: Custody, clock = Date.now) {
+export function browserSessions(store: Custody, clock = Date.now, invalidate?:(handle:string)=>void) {
+  // Notify only for a real session removed under custody, never for an arbitrary cookie.
+  function retire(records:Map<string,Entry>,key:string) {
+    if (records.get(key)?.kind==="session" && records.delete(key)) invalidate?.(key);
+  }
   return {
     begin() {
       return store.exclusive(async records => {
@@ -109,7 +113,7 @@ export function browserSessions(store: Custody, clock = Date.now) {
         records.delete(key);
         const tokens = await exchange(flow.verifier);
         if (!tokens || flow.expires <= clock()) return;
-        records.delete(cookie(headers, sessionName));
+        retire(records,cookie(headers,sessionName));
         const handle = secret();
         records.set(handle, { kind: "session", tokens, csrf: secret(),
           expires: clock() + idle, deadline: clock() + absolute });
@@ -124,12 +128,12 @@ export function browserSessions(store: Custody, clock = Date.now) {
         const entry = records.get(key);
         if (entry?.kind !== "session") return;
         if (entry.expires <= clock()) {
-          records.delete(key);
+          retire(records,key);
           return;
         }
         if (action !== "csrf" && !matches(entry.csrf, headers.get("x-csrf-token"))) return;
         if (action === "logout") {
-          records.delete(key);
+          retire(records,key);
           await revoke(entry.tokens).catch(() => undefined);
           return { cookie: set(sessionName, "", 0) };
         }
@@ -138,17 +142,17 @@ export function browserSessions(store: Custody, clock = Date.now) {
         try {
           tokens = await verify(entry.tokens);
         } catch {
-          records.delete(key);
+          retire(records,key);
           return;
         }
         if (!tokens || entry.expires <= clock()) {
-          records.delete(key);
+          retire(records,key);
           return;
         }
         entry.tokens = tokens;
         entry.expires = Math.min(clock() + idle, entry.deadline);
         if (action === "rotate") {
-          records.delete(key);
+          retire(records,key);
           const handle = secret();
           entry.csrf = secret();
           records.set(handle, entry);
@@ -157,7 +161,7 @@ export function browserSessions(store: Custody, clock = Date.now) {
         if (action === "csrf") return { csrf: entry.csrf };
         const text = await read();
         if (entry.expires <= clock()) {
-          records.delete(key);
+          retire(records,key);
           return;
         }
         return text === undefined ? undefined : { text };

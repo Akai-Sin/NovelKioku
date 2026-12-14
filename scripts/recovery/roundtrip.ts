@@ -13,7 +13,7 @@ import { portableDrill, verifyPortableHistory } from "./portable.ts";
 const owner = process.env.NK_SYNTHETIC_OWNER;
 check(isRevisionId(owner) && interchange("SELECT count(*) FROM auth.users")==="0");
 check(snapshot(interchange,owner).counts.every(n=>n===0));
-const { auth,token } = await localIdentity(owner);
+const { auth,token,peerToken } = await localIdentity(owner);
 const ring = () => ({ active:1, keys:[{ id:1,raw:randomBytes(32) }] });
 const bucket = await loopback();
 try {
@@ -24,7 +24,7 @@ try {
   verifyPortableHistory(clean,true);
   check(clean.counts.join(",")==="1,2,5,4,4,0,0,0");
   console.log("PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK");
-  await verifySearch(interchange,auth,token,owner,clean,()=>bucket.calls.length,"FRESH");
-  await stressRead({auth,admittedOwner:owner,encryption},token,clean,bucket);
-  await stressDrafts({auth,admittedOwner:owner,encryption},token,bucket);
+  await verifySearch(interchange,auth,token,owner,clean,()=>bucket.calls.length,"FRESH",peerToken);
+  await stressRead({auth,admittedOwner:owner,encryption},token,clean,bucket,peerToken);
+  await stressDrafts({auth,admittedOwner:owner,encryption},token,bucket,peerToken);
 } finally { bucket.close(); }

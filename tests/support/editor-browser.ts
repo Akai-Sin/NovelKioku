@@ -48,6 +48,8 @@ export async function editorPage(browser:Browser,view:EditorView,action:EditorAc
     await page.locator("textarea").waitFor();
     await exercise(page);
     assert.equal(errors,0);
+    assert.deepEqual(await page.context().storageState({indexedDB:true}),{cookies:[],origins:[]});
+    assert.equal(await page.evaluate(async()=> (await caches.keys()).length),0);
     assert.ok(await page.evaluate(()=>!localStorage.length && !sessionStorage.length && !document.cookie));
   } finally { await page.close(); }
 }
@@ -56,6 +58,50 @@ export async function syntheticEditor(browser:Browser) {
   const original="\ufeffDòng a\u0306\u0301 🌙\r\n<img src=x onerror=alert(1)>";
   const view:EditorView={title:"Bên kia chân trời",text:original,version:1,published:true,outdated:false,
     handle:"start",choices:[{handle:"old",label:"Bản cũ"}]};
+  const attempts:string[]=[];
+  const started=Promise.withResolvers<void>(),release=Promise.withResolvers<void>();
+  await editorPage(browser,view,async(key,op,text)=>{
+    if(op==="close") return {state:"unavailable"};
+    attempts.push(text??"");
+    if(attempts.length===1) throw new Error("LOST");
+    started.resolve();
+    await release.promise;
+    return {state:"saved",version:2,handle:key+"x"};
+  },async page=>{
+    const area=page.locator("textarea");
+    const button=(name:string)=>page.getByRole("button",{name,exact:true});
+    await button("Tự động lưu").dispatchEvent("click");
+    await area.fill("A");
+    await page.context().setOffline(true);
+    await page.getByText(/Mất kết nối/).waitFor();
+    await area.press("Control+s");
+    await page.clock.fastForward(61000);
+    assert.ok(await button("Lưu bản nháp").isDisabled());
+    await page.context().setOffline(false);
+    await page.getByText(/Tự lưu vẫn tắt/).waitFor();
+    await page.clock.fastForward(61000);
+    assert.equal(attempts.length,0);
+    await area.press("Control+s");
+    const retry=button("Đối soát lần lưu");
+    await retry.waitFor();
+    await area.fill("B");
+    await page.context().setOffline(true);
+    await page.getByText(/Mất kết nối/).waitFor();
+    assert.ok(await retry.isDisabled());
+    await page.context().setOffline(false);
+    await page.getByText(/Tự lưu vẫn tắt/).waitFor();
+    await page.clock.fastForward(61000);
+    assert.equal(attempts.length,1);
+    assert.ok(await area.inputValue()==="B");
+    await retry.dispatchEvent("click");
+    await started.promise;
+    await page.evaluate(()=>Reflect.get(window,"logoutEditor")());
+    release.resolve();
+    await page.clock.fastForward(61000);
+    assert.deepEqual(attempts,["A","A"]);
+    assert.equal(await page.locator("main *").count(),0);
+    console.log("OFFLINE_STUDIO_OK",JSON.stringify({manual:attempts.length,automatic:0}));
+  },true);
   const writes:string[]=[];
   let closed=false;
   const hold=Promise.withResolvers<void>(),began=Promise.withResolvers<void>();
