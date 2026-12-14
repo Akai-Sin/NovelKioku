@@ -372,6 +372,8 @@ exec 4>&-
 portable="${supervised%%.*}"
 anchor="${supervised##*.}"
 owner="${supervised#*.}"
+sample="${owner#*.}"
+sample="${sample%%.*}"
 owner="${owner%%.*}"
 unset supervised
 [[ -n "$portable" && ${#portable} -le 8192 && ${#owner} == 36 && -n "$anchor" && ${#anchor} -le 1368 ]]
@@ -379,6 +381,7 @@ cli db advisors --type security --fail-on error
 echo SUPABASE_ACCESS_OK
 
 # Keep the fenced source volumes offline during the independent drill.
+loss="$(node -p 'Number(process.hrtime.bigint()/1000000n)')"
 cli stop > "$work/source-stop.log"
 unset key
 mkdir "$work/nkrestore"
@@ -405,7 +408,7 @@ anon="$(sed -n 's/^ANON_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 [[ -n "$anon" && -n "$admin" ]]
 mkdir -m 700 archives
-{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_RETENTION_DRILL=synthetic-only NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+{ printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_SAMPLE="$sample" NK_LOSS="$loss" NK_RETENTION_DRILL=synthetic-only NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
 unset offline anchor anon admin
 
@@ -433,3 +436,4 @@ admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/portable-status")"
 printf '%s' "$portable" | base64 -d | NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" NK_SYNTHETIC_OWNER="$owner" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/roundtrip.ts"
 unset portable anon admin owner
+echo PHASE_10_INTEGRATION_OK

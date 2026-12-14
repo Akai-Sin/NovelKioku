@@ -28,6 +28,14 @@ const tables = [
   ["bookmarks","nk_book.locations","bookmark_id"],
   ["drafts","nk_draft.attempts","chapter_id,draft_id,expected,request_id"],
 ] as const;
+export function relationFootprint() {
+  const names=tables.map(([,name])=>"'"+name+"'::regclass").join(",");
+  const [tableBytes,indexBytes]=target(`SELECT sum(pg_table_size(r)),sum(pg_indexes_size(r))
+    FROM unnest(ARRAY[${names}]) AS t(r)`).split("|").map(Number);
+  check(tableBytes && indexBytes && Number.isSafeInteger(tableBytes) && Number.isSafeInteger(indexBytes)
+    && tableBytes>0 && indexBytes>0);
+  return {tableBytes,indexBytes};
+}
 const excluded = ["chapter_objects","chapter_revisions","publish_requests","draft_objects",
   "drafts","cover_objects","reading_progress","bookmarks"];
 function projection(owner: string) {

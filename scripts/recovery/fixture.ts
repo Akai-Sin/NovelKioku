@@ -1,9 +1,12 @@
+import assert from "node:assert/strict";
+import { tick } from "./timing.ts";
+import { artifactDirectory } from "./artifacts.ts";
 import { resolve } from "node:path";
 import { generationStore,parseCheckpoint } from "./checkpoint.ts";
 import { verifyPortableHistory } from "./portable.ts";
 import { readSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { inventoryObjects, capture, canonical } from "./archive.ts";
+import { inventoryObjects, capture, recover, canonical } from "./archive.ts";
 import { check } from "./catalog.ts";
 import { authorize,controlled,inventory } from "./orchestration.ts";
 import { fenced,snapshot } from "./operator.ts";
@@ -36,6 +39,18 @@ export async function receiveBackup() {
       const store=generationStore(resolve("archives"),owner,library,head,new Set());
       const recoveredArchive=await store.receive(resolve("../nkverify/archives"),head,bytes.subarray(0,32));
       run.retained(recoveredArchive.artifactBytes);
+      const key=bytes.subarray(0,32);
+      const damaged=artifactDirectory(resolve("archives")).read(head.ticket);
+      damaged.manifest[0]=damaged.manifest.readUInt8(0)^1;
+      await assert.rejects(recover(head.ticket,damaged,key,new Set()),/RECOVERY_REJECTED/);
+      await assert.rejects(store.open({...head,ticket:{...head.ticket,generation:head.ticket.generation+1}},key),
+        /GENERATION_REJECTED/);
+      await assert.rejects(store.open(head,Buffer.alloc(0)),/GENERATION_REJECTED/);
+      const revoked=generationStore(resolve("archives"),owner,library,head,new Set());
+      revoked.revoke(head.ticket.backup);
+      await assert.rejects(revoked.open(head,key),/GENERATION_REJECTED/);
+      await store.open(head,key);
+      console.log("RECEIVED_FAULTS_REJECTED_OK");
       console.log("GENERATION_RECEIVED_OK");
       const verify=async()=>{await store.open(head,bytes.subarray(0,32));};
       run.guard();
@@ -52,8 +67,9 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
   const key = input(32);
   const ticket = {owner,library:randomUUID(),generation:1,backup:randomUUID()};
   const start = performance.now();
-  const {archive,checkpoint,before,after,catalog}=await controlled("capture",bucket,run=>
+  const {archive,checkpoint,before,after,catalog,snapshotAt}=await controlled("capture",bucket,run=>
     fenced("nkverify",sql,async live=>{
+      const snapshotAt=tick();
       const catalog=snapshot(sql,owner);
       verifyPortableHistory(catalog,false);
       check(catalog.progress?.length===3 && catalog.bookmarks?.length===3);
@@ -79,12 +95,22 @@ export async function backup(owner: string, config: Configuration, sql: (s: stri
       await store.open(checkpoint,key);
       unchanged();
       console.log("RECOVERY_VERIFY_MS",Math.round(performance.now()-verifyStart));
-      return {archive,checkpoint,before,after,catalog};
+      return {archive,checkpoint,before,after,catalog,snapshotAt};
     }));
+  const captureMs=Math.round(performance.now()-start);
+  // One committed edit after publication on the disposable, single-writer source.
+  const title="Sau thời điểm sao lưu";
+  check(catalog.novels.some(n=>n.novel_id===owner && n.title!==title));
+  sql(`BEGIN; SET LOCAL statement_timeout='5s'; SET LOCAL lock_timeout='3s';
+    UPDATE novelkioku_private.novels SET title='${title}'
+    WHERE owner_id='${owner}' AND novel_id='${owner}'; COMMIT;`);
+  const newestAt=tick();
+  const expected={...catalog,novels:catalog.novels.map(n=>n.novel_id===owner?{...n,title}:n)};
+  check(canonical(snapshot(sql,owner))===canonical(expected));
   // Append to the same private pipe as the portable fixture. No on-disk pointer.
-  writeFileSync(3,"."+owner+"."+Buffer.from(canonical(checkpoint)).toString("base64"));
+  writeFileSync(3,"."+owner+"."+snapshotAt+","+newestAt+"."+Buffer.from(canonical(checkpoint)).toString("base64"));
   console.log("GENERATION_COMMITTED_OK");
-  console.log("INDEPENDENT_CAPTURE_OK",JSON.stringify({ms:Math.round(performance.now()-start),
+  console.log("INDEPENDENT_CAPTURE_OK",JSON.stringify({ms:captureMs,
     manifest:archive.manifest.length,packet:archive.packet.length,counts:catalog.counts,
     overhead:archive.manifest.length+archive.packet.length-(after.receivedBytes-before.receivedBytes),
     reads:after.getAttempts-before.getAttempts,bytes:after.receivedBytes-before.receivedBytes,

@@ -1,3 +1,4 @@
+import { timing } from "../../scripts/recovery/timing.ts";
 import { retentionDrill } from "../../scripts/recovery/retention.ts";
 import { runCases } from "./run-cases.ts";
 import { generationCases } from "./generation-cases.ts";
@@ -116,6 +117,13 @@ const objectsFor=(body:Buffer)=>async(path:string)=>path.startsWith("drafts/")?b
 const v4=await capture(ticket,v4catalog,config,offline,objectsFor(candidate));
 await generationCases(ticket,offline,[sealed,archive2,v3,v4],value=>
   capture(value,v4catalog,config,offline,objectsFor(candidate)));
+const clock=[140,151,170,201,220,250];
+assert.deepEqual(timing("100,120","130",clock),{samples:1,snapshotAgeMs:30,newestGapMs:20,newestAgeMs:10,
+  setupMs:10,receiveMs:11,identityMs:19,failedAttemptsMs:31,cleanStageMs:19,validationMs:30,
+  restoreMs:110,endToEndMs:120});
+for (const sample of ["100,99","100,131","100,120,130","100,NaN",undefined])
+  assert.throws(()=>timing(sample,"130",clock),/RECOVERY_REJECTED/);
+assert.throws(()=>timing("100,120","130",[140,150,160,200,199,250]),/RECOVERY_REJECTED/);
 const unpacked=await recover(ticket,v4,offline,new Set());
 assert.deepEqual(unpacked.catalog,v4catalog);
 await retentionDrill(owner,unpacked,"synthetic-only","interrupt");

@@ -1,9 +1,10 @@
+import { tick,timing } from "./timing.ts";
 import { retentionDrill } from "./retention.ts";
 import {verifySearch} from "./verify-search.ts";
 import {restoredPublications} from "./verify-publication.ts";
 import { restoreDrafts } from "./verify-drafts.ts";
 import { restoredRead } from "./verify-reader.ts";
-import { normalize } from "./operator.ts";
+import { normalize,relationFootprint } from "./operator.ts";
 import { verifyCatalog } from "./verify-catalog.ts";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -18,9 +19,12 @@ import { receiveBackup } from "./fixture.ts";
 import { authorize,controlled,inventory } from "./orchestration.ts";
 import { empty, snapshot, fenced, target } from "./operator.ts";
 
+const events=[tick()];
+const cpu=process.cpuUsage();
 const start = performance.now();
 authorize("stage");
 const {owner,recoveredArchive,verify}=await receiveBackup();
+events.push(tick());
 const {config,objects}=recoveredArchive;
 const legacy=recoveredArchive.catalog;
 const catalog=normalize(legacy);
@@ -56,6 +60,7 @@ async function upload(bucket: Awaited<ReturnType<typeof loopback>>,fault:"none"|
     return recovered;
   });
 }
+events.push(tick());
 const contaminated=await loopback();
 try {
   const first=objects.entries().next();
@@ -91,9 +96,13 @@ try {
 
 const bucket = await loopback();
 try {
+  events.push(tick());
   const retry = performance.now();
   const recovered=await upload(bucket,"none");
+  events.push(tick());
   check(canonical(recovered) === canonical(catalog));
+  check(recovered.counts.length===8 && recovered.novels.some(n=>n.novel_id===owner && n.title!=="Sau thời điểm sao lưu"));
+  const footprint=relationFootprint();
   // Compare against the authenticated snapshot before catalog paging adds fixtures.
   await verifySearch(target,auth,token,owner,catalog,()=>bucket.calls.length,"RESTORED",peerToken);
   const studio=catalog.requests.some(r=>r.request_id.startsWith("studio-"));
@@ -165,8 +174,16 @@ try {
   console.log("LIBRARY_RESUMED_REVISION_OK");
   check(process.env.NK_RETENTION_DRILL==="synthetic-only");
   await verify();
+  events.push(tick());
+  const spent=process.cpuUsage(cpu);
+  const metrics=timing(process.env.NK_SAMPLE,process.env.NK_LOSS,events);
+  const attempts=[contaminated,lost,partial,failed,bucket].map(b=>b.content.usage());
   await retentionDrill(owner,recoveredArchive,process.env.NK_RETENTION_DRILL);
   await verify();
+  console.log("ISOLATED_RECOVERY_SAMPLE_OK",JSON.stringify({...metrics,...footprint,missedEdits:1,
+    counts:catalog.counts,metadataBytes:Buffer.byteLength(canonical(catalog)),objects:objects.size,
+    absent:inventoryObjects(catalog).length-objects.size,attempts,cpuUs:spent.user+spent.system,
+    peakKiB:process.resourceUsage().maxRSS}));
 } finally {
   bucket.close();
 }
