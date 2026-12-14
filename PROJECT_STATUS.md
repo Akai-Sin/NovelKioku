@@ -1,13 +1,13 @@
 # NovelKioku — Project Status
 
-- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.3 verified in isolation (3/7, 42.86%). Phase 11.4 implementation awaits isolated CI. Hosted readiness remains open.
+- Last accepted software phase: 10 — Backup & Disaster Recovery (5/5 verified, 100% of Phase 10, isolated development). Phase 11 — Performance, Testing & Audit has 11.4 verified in isolation (4/7, 57.14%). Stop before 11.5. Hosted readiness remains open.
 - Database & Storage: Phase 03 accepted for synthetic development on 2026-12-12 (8/8)
 - Foundation: Phase 01 accepted on 2026-12-12 (10/10)
 - Status: In progress
 - Target milestone: v0.1.0 (not released)
 - System Architecture: Phase 02 accepted on 2026-12-12 (6/6, design/prototype scope)
 - Accepted phases: 10/12 at development scope
-- Verified overall milestone progress: 93% by roadmap weight at development scope
+- Verified overall milestone progress: 94% by roadmap weight at development scope
 
 ## Phase 01 acceptance — 2026-12-12
 
@@ -1681,3 +1681,10 @@ From 4b4d025 after green #143. Added matched concurrent signed loopback and isol
 ## Phase 11.4 implementation — 2026-12-14 ICT
 
 From 65bb14c after successful #144. Added isolated raw, gzip and Zstandard measurements across three synthetic corpora, authenticated TEST1 framing and bounded decoder tests. Windows Node 24.24.0 / pnpm 11.29.0 passed frozen install, lint, strict typecheck, 167/167 tests, storage benchmarks, low audit, build and smoke. Local varied 2 MiB Zstandard output was 8735327 bytes for 62914560 input bytes across 30 samples. No real content, dependencies, production codec, migration, recovery, cloud or deployment changes. Hold at 93% until both CI jobs pass. Stop before 11.5.
+
+## Phase 11.4 accepted in isolation — 2026-12-14 ICT
+
+- [CI #145](https://github.com/Akai-Sin/NovelKioku/actions/runs/49259383756) passed on [a83b680](https://github.com/Akai-Sin/NovelKioku/commit/a83b68053cca2c401c94123a370ba520d87f1ca1). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49259383756/job/151549193781) 2m32s and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49259383756/job/151549194289) 7m34s each passed frozen install, lint, strict typecheck, 167/167 tests with zero failures, cancellations or skips, benchmarks, low audit with no known vulnerabilities, build and smoke. Ubuntu omitted Windows verification. Windows omitted Linux PostgreSQL, Supabase selection and integration. No failed gates.
+- PostgreSQL 17.12 baseline and rollback, Supabase history/replay/access, 25-object restore, retention, 693 scale probes and rollback, portable fresh identity and 132-object service drill with 31 expected refusals passed. All twelve migrations, production cryptography and recovery v1–v4 unchanged.
+- [Compression measurements](docs/phase-11-performance-testing-audit.md) include 72 series with byte-exact authenticated round trips. For 30 varied 2 MiB samples, 62914560 input bytes produced 5753420 gzip and 8735327 Zstandard bytes before framing. Keep raw storage. Prefer evaluating Zstandard if a future format is authorized. Synthetic data, no real content, hosted cost or mobile claims.
+- Phase 11 now 4/7 (57.14%), ten phases complete and 94% weighted progress. No production activation, deployment or hosted writes. Stop before 11.5.
