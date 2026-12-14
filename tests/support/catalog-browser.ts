@@ -105,6 +105,55 @@ export async function catalog(browser: Browser, origin: string) {
   assert.deepEqual(pending, new Set(["list", "mine"]));
   await page.unroute(origin + "/api/account");
   console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
+
+  const synthetic = "b".repeat(64);
+  await page.context().addCookies([
+    {
+      name: "__Host-nk-account",
+      value: synthetic,
+      url: "https://" + new URL(origin).host + "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "Strict",
+    },
+  ]);
+  for (const expired of [false, true]) {
+    let finish = () => {};
+    const wait = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    await page.route(origin + "/api/account", async (route) => {
+      await wait;
+      return expired
+        ? route.fulfill({ status: 401, json: {} })
+        : route.fulfill({ json: { name: "editor_test", books: [] } });
+    });
+    const checking = page.waitForRequest(origin + "/api/account");
+    try {
+      const response = await page.reload();
+      assert.ok(response);
+      const html = await response.text();
+      assert.ok(!html.includes(synthetic));
+      assert.match(html, /<header[\s>][\s\S]*?Akai Sin[\s\S]*?<\/header>/);
+      await checking;
+      assert.equal(await accountLink.innerText(), "Akai Sin");
+      assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
+    } finally {
+      finish();
+    }
+    if (expired) {
+      await page
+        .getByRole("link", { name: "Đăng nhập", exact: true })
+        .waitFor();
+      assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
+    } else {
+      await page.locator('main a[href="/import-novel"]').waitFor();
+      assert.equal(await accountLink.innerText(), "Akai Sin");
+    }
+    await page.unroute(origin + "/api/account");
+  }
+  await page.context().clearCookies({ name: "__Host-nk-account" });
+  console.log("ACCOUNT_RELOAD_LABEL_OK");
   await page.goto(origin);
   for (const [width, count] of [
     [1440, 6],

@@ -15,9 +15,11 @@ const PublicBooks = createContext<Listing[]>([]);
 export const usePublicBooks = () => useContext(PublicBooks);
 const SignedIn = createContext<(name: string) => void>(() => {});
 export const useSignedIn = () => useContext(SignedIn);
-const Context = createContext<State>("pending");
+// Only the header may distinguish a returning visitor from a pending guest.
+const Context = createContext<State | "returning">("pending");
 export function useMember() {
-  return useContext(Context);
+  const state = useContext(Context);
+  return state === "returning" ? "pending" : state;
 }
 export async function account(data: Record<string, unknown>) {
   return fetch("/api/account", {
@@ -33,11 +35,15 @@ export async function account(data: Record<string, unknown>) {
 export function AccountProvider({
   children,
   stories,
+  returning,
 }: {
+  returning: boolean;
   children: ReactNode;
   stories: Listing[];
 }) {
-  const [member, set] = useState<State>("pending");
+  const [member, set] = useState<State | "returning">(
+    returning ? "returning" : "pending",
+  );
   const reload = useRef<(() => Promise<void>) | null>(null);
   function signedIn(name: string) {
     // Login has set the HttpOnly cookie. Private data still requires a live session.
@@ -78,7 +84,7 @@ export function AccountProvider({
       else {
         generation++;
         set((previous) =>
-          typeof previous === "object" ? "pending" : previous,
+          typeof previous === "object" ? "returning" : previous,
         );
       }
     }
@@ -112,10 +118,12 @@ export function AccountProvider({
   );
 }
 export function AccountLink({ current }: { current: boolean }) {
-  const member = useMember();
+  const member = useContext(Context);
   return (
     <Destination href="/login" className="btn" current={current}>
-      {typeof member === "object" ? "Akai Sin" : "Đăng nhập"}
+      {member === "returning" || typeof member === "object"
+        ? "Akai Sin"
+        : "Đăng nhập"}
     </Destination>
   );
 }

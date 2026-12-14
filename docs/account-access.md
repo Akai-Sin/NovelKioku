@@ -28,3 +28,7 @@ Apply the account installer and member story migration only on fresh installatio
 The login form waits for a successful same-origin server response before switching to the shared library view. The session cookie stays HttpOnly. Shelf and story requests run in parallel and independently check the live session. Neither response is needed to display the posting link. Refresh resolves the ordinary /library route. Vercel uses one function region, sin1, near Supabase. Keep Git deployments disabled.
 
 [CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), now live on [novelkioku.com](https://novelkioku.com) in Singapore. All three hosted Chrome samples opened the library within 17 ms after the login response. See PROJECT_STATUS.md for measured click-to-link timings and limits.
+
+## Header during reload
+
+The dynamic, private, no-store layout passes only a boolean display hint based on the presence of a correctly formatted session cookie. The header keeps its signed-in label while the browser checks the session, including on tab return. Every other component sees a pending session. Only a successful live check unlocks private data and management controls. An expired or rejected session returns the header to the login label. No local storage or extra authentication call is required.

@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
 import { storyId, record } from "@/lib/story";
 import { accounts } from "@/infrastructure/postgres/accounts.ts";
+import { accountCookie as cookie } from "@/app/account-cookie";
 
-const cookie = "__Host-nk-account";
 function reply(status: number, body: unknown = {}, handle?: string) {
   const response = NextResponse.json(body, {
     status,
