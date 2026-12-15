@@ -8,7 +8,7 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
-Keep chapter removal beside the chapter selector. Confirm the number and title, preserve the editor and allow undo before saving. Keep permanent deletion separate from saving in the saved story editor. Show the stored title, explicit typed confirmation and a cancel button. Resume interrupted removals from the owner library.
+Keep chapter ordering in a dialog that preserves the active chapter, tentative order and unsaved text on tab return. Keep chapter removal beside the chapter selector. Confirm the number and title, preserve the editor and allow undo before saving. Keep permanent deletion separate from saving in the saved story editor. Show the stored title, explicit typed confirmation and a cancel button. Resume interrupted removals from the owner library.
 
 Use the saved story cover in a fixed 3:4 frame on shelves, detail and editor views. Include artwork with the initial data, keep previews mounted across tab changes and use generated art only for stories without a custom cover.
 

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
   maxCoverBytes,
@@ -384,6 +385,14 @@ export function Author({ id }: { id?: number }) {
             >
               + Thêm chương
             </button>
+            <ChapterOrder
+              chapters={data.chapters}
+              selected={selected}
+              apply={(chapters, index) => {
+                select(index);
+                update({ chapters });
+              }}
+            />
             <button
               type="button"
               className="control remove-chapter"

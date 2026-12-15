@@ -543,6 +543,8 @@ export async function catalog(browser: Browser, origin: string) {
       });
       const chapters = page.getByLabel("Chọn chương");
       const body = page.locator(".body-copy");
+      const sort = page.getByRole("button", { name: "Sắp xếp", exact: true });
+      assert.ok(await sort.isDisabled());
       assert.ok(await removeChapter.isDisabled());
       for (const index of [2, 3]) {
         await addChapter.click();
@@ -573,6 +575,32 @@ export async function catalog(browser: Browser, origin: string) {
       assert.equal(await chapters.inputValue(), "0");
       await undoChapter.click();
       console.log("CHAPTER_REMOVE_UNDO_OK");
+      await chapters.selectOption("1");
+      const edited = page.getByLabel("Tiêu đề chương 2");
+      await edited.fill("Sân nhà");
+      const apply = dialog.getByRole("button", { name: "Áp dụng" });
+      const rows = dialog.locator("li");
+      await sort.click();
+      assert.ok(await apply.isDisabled());
+      assert.ok(await rows.first().locator("button").first().isDisabled());
+      assert.ok(await rows.last().locator("button").last().isDisabled());
+      await rows.nth(1).locator("button").first().click();
+      await dialog.getByText("Hủy", { exact: true }).click();
+      assert.equal(await chapters.inputValue(), "1");
+      await sort.click();
+      await rows.nth(1).locator("select").selectOption("0");
+      await apply.click();
+      assert.equal(await chapters.inputValue(), "0");
+      assert.equal(await body.inputValue(), "Nội dung 2");
+      await sort.click();
+      await rows.first().locator("button").last().click();
+      await rows.nth(1).locator("button").last().click();
+      await apply.click();
+      assert.equal(await chapters.inputValue(), "2");
+      assert.equal(await body.inputValue(), "Nội dung 2");
+      await chapters.selectOption("0");
+      assert.equal(await body.inputValue(), "Nắng trên sân.");
+      console.log("CHAPTER_ORDER_OK");
       const picker = page.locator(".cover-picker input");
       const data = readFileSync("public/icon.png");
       const choose = (size: number) =>

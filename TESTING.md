@@ -313,6 +313,10 @@ Replay the renewable session migration twice. Check the extended database deadli
 
 Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.
 
+## Chapter order checks
+
+Test one and thirty chapters, duplicate titles, boundary buttons, direct position selection, cancellation and repeated moves. Check the selected text stays paired with its title. Compare the dialog and editor across tab changes. Verify order on save and reload with simulated account responses on desktop and touch layouts.
+
 ## Chapter removal checks
 
 In a disposable editor verify cancellation, first/middle/last removal, the one-chapter minimum and undo in reverse order. Check the same editor stays mounted on tab return and that the updated edition preserves other text, cover and visibility. Reload the saved version. Check both narrow and wide layouts.

@@ -1020,3 +1020,108 @@
     }
   }
 }
+
+.nk-catalog .author .chapter-tools {
+  .order-open {
+    color: #c4b5fd;
+  }
+  @media (max-width: 440px) {
+    gap: 8px;
+    .control {
+      font-size: 14px;
+      padding-inline: 6px;
+    }
+  }
+  .chapter-order {
+    position: fixed;
+    margin: auto;
+    width: min(560px, calc(100% - 24px));
+    max-width: none;
+    max-height: 90dvh;
+    padding: clamp(12px, 3vw, 24px);
+    border: 1px solid #566989;
+    border-radius: 18px;
+    background: var(--nk-surface);
+    color: var(--nk-text);
+    &::backdrop {
+      background: #060c1bc9;
+    }
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    h2 {
+      font-size: 1.35rem;
+    }
+    p {
+      font-size: 14px;
+      margin: 6px 0 14px;
+      color: #cbd5e1;
+    }
+    ol {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      padding: 5px;
+    }
+    li {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) 44px 44px;
+      gap: 4px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #43516b;
+      scroll-margin: 6px;
+      color: var(--nk-text);
+      &[aria-current] {
+        background: #293655;
+        border-radius: 10px;
+      }
+      select {
+        width: 100%;
+        padding: 6px;
+        border-radius: 9px;
+      }
+      div {
+        padding: 0 5px;
+        overflow-wrap: anywhere;
+      }
+      strong,
+      small {
+        display: block;
+      }
+      small {
+        font-size: 12px;
+        color: #bdcafa;
+      }
+      button {
+        color: #d0c5ff;
+        font-size: 23px;
+        min-height: 44px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      button:enabled:hover {
+        background: #394967;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    }
+    .order-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 14px;
+      button {
+        flex: none;
+        padding-inline: 16px;
+      }
+      button:last-child {
+        background: #a5b4fc;
+        color: #101830;
+      }
+    }
+  }
+}
