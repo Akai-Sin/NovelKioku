@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-## Current status — 2026-12-15 ICT
+## Current status — 2026-12-16 ICT
 
 **98% weighted development progress** · 11/12 phases complete · Phase 12 at 1/3 · v0.1.0 unreleased
 
@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #179](https://github.com/Akai-Sin/NovelKioku/actions/runs/49453783592) verified [3a0e746](https://github.com/Akai-Sin/NovelKioku/commit/3a0e746ad23807174260fa2f596e9faf6dd715cd), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with stable account refresh on tab return. |
+| Deployment | [CI #180](https://github.com/Akai-Sin/NovelKioku/actions/runs/49599651799) verified [a291d84](https://github.com/Akai-Sin/NovelKioku/commit/a291d84ffdc350f213a04a5c3dcb86a422b7ad29), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with confirmed permanent story deletion. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -1993,3 +1993,9 @@ With owner approval, applied the standalone story cover extension on Supabase Cl
 [CI #179](https://github.com/Akai-Sin/NovelKioku/actions/runs/49453783592) verified 3a0e746ad23807174260fa2f596e9faf6dd715cd. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49453783592/job/152233540157) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49453783592/job/152233540701) passed 173 tests each, lint, types, storage benchmark, audit, build and browser smoke including ACCOUNT_STABLE_FOREGROUND_OK. No failed gates. Windows skipped the three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access checks.
 
 Foreground checks still verify access but reuse unchanged shelf and profile state. Both portraits request synchronous decoding. After manual owner-authorized deployment to sin1, desktop Chrome, a 980 px viewport and emulated Pixel 7 each matched all six before/after account screenshots with synthetic visibility events and mocked responses. Changed portraits and expired sessions still updated. Browser tab switcher preview scaling is outside page control. Actual Android tab switching and live administrator credentials remain untested. No database change. Phase 12.2 continues at 98% overall.
+
+### Permanent story deletion — 2026-12-16 ICT
+
+[CI #180](https://github.com/Akai-Sin/NovelKioku/actions/runs/49599651799) verified a291d84ffdc350f213a04a5c3dcb86a422b7ad29. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49599651799/job/152739118501) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49599651799/job/152739119107) passed 174 tests each, lint, types, storage benchmark, audit, build and browser smoke including STORY_ERASE_CANCEL_OK. No failed gates or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback, isolated Supabase history, replay, access and STORY_ERASE_RETRY_ISOLATION_OK.
+
+The owner approved permanent removal of application-managed copies. Applied the independent account extension on Supabase Cloud and checked gateway, scoped Storage policy and direct table restrictions. Manually deployed to sin1. Guest checks showed no delete control. The deployed interface with mocked responses at 320, 412 and 1280 px confirmed cancellation, stale edits, interrupted deletion and continuation. Real stories were untouched. R2 deletion used loopback, Supabase Storage used disposable fixtures. Live provider deletion and physical Android remain untested. See [deletion and recovery restrictions](docs/member-publication.md#permanent-story-deletion). Continue Phase 12.2 at 98% overall.
