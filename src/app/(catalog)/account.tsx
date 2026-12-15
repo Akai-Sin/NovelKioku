@@ -8,13 +8,16 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { parseProfile, type Profile } from "@/lib/admin-profile";
 import type { Edition, Listing } from "@/lib/story";
-import { Destination } from "./destination";
+
 type Member = {
   name: string;
   books: number[];
   loading?: boolean;
   owned?: Listing[];
+  profile?: Profile;
+  label?: string;
   edition?: Edition;
 };
 type State = Member | "visitor" | "pending" | "disabled" | "guest" | "error";
@@ -40,14 +43,20 @@ const OwnedUpdate = createContext<(name: string, rows: Listing[]) => void>(
 );
 export const useOwnedUpdate = () => useContext(OwnedUpdate);
 function withOwned(previous: State | "returning", next: Member): Member {
-  return typeof previous === "object" &&
-    previous.name === next.name &&
-    previous.owned
-    ? { ...next, owned: previous.owned }
-    : next;
+  if (typeof previous !== "object" || previous.name !== next.name) return next;
+  return {
+    ...next,
+    ...(previous.owned ? { owned: previous.owned } : {}),
+    ...(previous.profile ? { profile: previous.profile } : {}),
+    ...(previous.label ? { label: previous.label } : {}),
+  };
 }
 const PublicBooks = createContext<Listing[]>([]);
 export const usePublicBooks = () => useContext(PublicBooks);
+const ProfileUpdate = createContext<(name: string, value: Profile) => void>(
+  () => {},
+);
+export const useProfileUpdate = () => useContext(ProfileUpdate);
 const SignedIn = createContext<(name: string) => void>(() => {});
 export const useSignedIn = () => useContext(SignedIn);
 // Only presentation may distinguish a returning visitor from a pending guest.
@@ -84,6 +93,29 @@ export function AccountProvider({
   const [member, set] = useState<State | "returning">(
     initial ?? (returning ? "returning" : "pending"),
   );
+  const updateProfile = useCallback((name: string, value: Profile) => {
+    set((current) =>
+      typeof current === "object" && current.name === name
+        ? { ...current, profile: value, label: value.displayName }
+        : current,
+    );
+  }, []);
+  const profileName =
+    typeof member === "object" && !member.profile ? member.name : null;
+  useEffect(() => {
+    if (!profileName) return;
+    let active = true;
+    void account({ action: "profile" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const value = parseProfile(await response.json());
+        if (active) updateProfile(profileName, value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [profileName, updateProfile]);
   const updateOwned = useCallback((name: string, owned: Listing[]) => {
     set((current) =>
       typeof current === "object" && current.name === name
@@ -165,21 +197,13 @@ export function AccountProvider({
       <SignedIn.Provider value={signedIn}>
         <ShelfUpdate.Provider value={updateShelf}>
           <OwnedUpdate.Provider value={updateOwned}>
-            <Context.Provider value={member}>{children}</Context.Provider>
+            <ProfileUpdate.Provider value={updateProfile}>
+              <Context.Provider value={member}>{children}</Context.Provider>
+            </ProfileUpdate.Provider>
           </OwnedUpdate.Provider>
         </ShelfUpdate.Provider>
       </SignedIn.Provider>
     </PublicBooks.Provider>
-  );
-}
-export function AccountLink({ current }: { current: boolean }) {
-  const member = useContext(Context);
-  return (
-    <Destination href="/login" className="btn" current={current}>
-      {member === "returning" || typeof member === "object"
-        ? "Akai Sin"
-        : "Đăng nhập"}
-    </Destination>
   );
 }
 export function ShelfControl({ book }: { book: number }) {

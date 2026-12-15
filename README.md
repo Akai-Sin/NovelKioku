@@ -36,7 +36,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 **98% of weighted development milestones verified** as of 2026-12-15. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Version 0.1.0 remains unreleased.
 
-[Read published stories](https://novelkioku.com/catalog) without signing in. Public registration is closed. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Administrator sign-in persists across browser restarts and renews on use. Sign out on shared devices.
+[Read published stories](https://novelkioku.com/catalog) without signing in. Public registration is closed. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Administrator sign-in persists across browser restarts and renews on use. Use [Tài khoản](https://novelkioku.com/account) to set an avatar, edit the display name, change the password or enable Authenticator. Sign out on shared devices.
 
 [Access policy](docs/account-access.md) · [Limits and recovery](docs/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 

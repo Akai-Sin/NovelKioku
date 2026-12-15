@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
 import { storyId, record } from "@/lib/story";
-import { accounts } from "@/infrastructure/postgres/accounts.ts";
+import {
+  accounts,
+  FactorRequired,
+} from "@/infrastructure/postgres/accounts.ts";
 import { accountCookie as cookie } from "@/app/account-cookie";
 
 function reply(status: number, body: unknown = {}, handle?: string) {
@@ -71,7 +74,11 @@ export async function POST(request: NextRequest) {
     if (!record(data)) return reply(400);
     const { action } = data;
     if (action === "register") return reply(403);
-    if (action !== "publish" && size > 2048) return reply(400);
+    if (
+      action !== "publish" &&
+      (action === "saveProfile" ? size > 83000 : size > 2048)
+    )
+      return reply(400);
     if (action === "publish" || action === "edit" || action === "mine") {
       if (!handle) return reply(401);
       try {
@@ -95,6 +102,17 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (action === "profile" && fields === "action")
+      return reply(200, await service.profile(handle));
+    if (
+      typeof action === "string" &&
+      ["saveProfile", "password", "enroll", "activate", "disable"].includes(
+        action,
+      )
+    ) {
+      const result = await service.manage(handle, data);
+      return reply(200, result, "reauthenticate" in result ? "" : undefined);
+    }
     if (action === "logout" && fields === "action") {
       try {
         await service.logout(handle);
@@ -105,7 +123,8 @@ export async function POST(request: NextRequest) {
     }
     if (
       action === "login" &&
-      fields === "action,name,password" &&
+      (fields === "action,name,password" ||
+        fields === "action,code,name,password") &&
       "name" in data &&
       typeof data.name === "string" &&
       "password" in data &&
@@ -118,6 +137,7 @@ export async function POST(request: NextRequest) {
         data.name,
         data.password,
         source,
+        typeof data.code === "string" ? data.code : undefined,
       );
       if (!fresh) return reply(401);
       if (handle) await service.logout(handle).catch(() => undefined);
@@ -138,7 +158,9 @@ export async function POST(request: NextRequest) {
         : reply(401);
     }
     return reply(400);
-  } catch {
+  } catch (error) {
+    if (error instanceof FactorRequired)
+      return reply(409, { requiresCode: true });
     return reply(401);
   }
 }

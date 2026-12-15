@@ -102,7 +102,7 @@ export async function catalog(browser: Browser, origin: string) {
   assert.equal(await page.locator(".account small, .account > p").count(), 0);
   assert.equal(await page.locator("main input").count(), 2);
   assert.ok(await page.locator("input[name=password]").isDisabled());
-  // The library must open on confirmed login, even if both private reads stall.
+  // Home must open on confirmed login before private reads finish.
   let loggedIn = false;
   let attempts = 0;
   let documents = 0;
@@ -129,6 +129,10 @@ export async function catalog(browser: Browser, origin: string) {
       return route.fulfill({ json: {} });
     }
     if (!loggedIn) return route.fulfill({ status: 401, json: {} });
+    if (action === "profile")
+      return route.fulfill({
+        json: { displayName: "Akai Sin", avatar: null, twoFactor: false },
+      });
     pending.add(action);
     await blocked;
     return route.fulfill({
@@ -149,8 +153,11 @@ export async function catalog(browser: Browser, origin: string) {
   await login();
   await page.getByRole("alert").waitFor();
   assert.equal(page.url(), origin + "/login");
-  const accountLink = page.locator('header a[href="/login"]');
-  assert.equal(await accountLink.innerText(), "Đăng nhập");
+  assert.equal(
+    await page.locator('header a[href="/login"]').innerText(),
+    "Đăng nhập",
+  );
+  const accountLink = page.locator("header .user-menu summary");
   const list = page.waitForRequest(
     (r) => r.postData() === JSON.stringify({ action: "list" }),
   );
@@ -159,6 +166,23 @@ export async function catalog(browser: Browser, origin: string) {
   );
   try {
     await login();
+    await check("/");
+    await page.locator(".hero").waitFor();
+    await accountLink.click();
+    assert.deepEqual(await page.locator(".user-menu a").allInnerTexts(), [
+      "Tài khoản",
+      "Cài đặt",
+    ]);
+    await page.locator('.user-menu a[href="/setting"]').click();
+    await check("/setting");
+    await accountLink.click();
+    await page.locator('.user-menu a[href="/account"]').click();
+    await check("/account");
+    assert.equal(
+      await page.locator("input[readonly]").inputValue(),
+      "editor_test",
+    );
+    await page.getByRole("link", { name: "Thư viện của tôi" }).click();
     await check("/library");
     await page.locator("main a[href='/import-novel']").waitFor();
     await Promise.all([list, mine]);
@@ -193,7 +217,8 @@ export async function catalog(browser: Browser, origin: string) {
   });
   for (let i = 0; i < 2; i++) {
     await accountLink.click();
-    await check("/login");
+    await page.locator('.user-menu a[href="/account"]').click();
+    await check("/account");
     await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
     await page.getByRole("link", { name: "Thư viện của tôi" }).click();
     await check("/library");
@@ -221,6 +246,7 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1002");
   assert.equal(await page.locator("#matches").count(), 0);
   await accountLink.click();
+  await page.locator('.user-menu a[href="/account"]').click();
   await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
   await page.getByRole("link", { name: "Thư viện của tôi" }).click();
   await check("/library");
@@ -232,7 +258,7 @@ export async function catalog(browser: Browser, origin: string) {
   console.log("CATALOG_LOCAL_TRANSITIONS_OK");
   console.log("CATALOG_STABLE_NAVIGATION_OK");
   console.log("ACCOUNT_LIBRARY_NAVIGATION_OK");
-  console.log("LOGIN_LIBRARY_NO_RELOAD_OK");
+  console.log("LOGIN_HOME_ACCOUNT_MENU_OK");
 
   const synthetic = "b".repeat(64);
   await page.context().addCookies([
@@ -287,6 +313,8 @@ export async function catalog(browser: Browser, origin: string) {
   for (const path of [
     "/",
     "/catalog",
+    "/account",
+    "/setting",
     "/login",
     "/library",
     "/novel/1001",

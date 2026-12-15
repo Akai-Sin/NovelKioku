@@ -1,5 +1,5 @@
 "use client";
-import { AccountLink, useMember, usePublicBooks } from "./account";
+import { useMember, usePublicBooks, useReturning } from "./account";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,8 +7,14 @@ import logo from "../art/logo.png";
 import { books, searchKey } from "./books";
 import { Destination } from "./destination";
 
-export function Header() {
-  const admin = typeof useMember() === "object";
+export function Header({ fallback }: { fallback: string }) {
+  const member = useMember();
+  const admin = typeof member === "object";
+  const returning = useReturning();
+  const userMenu = useRef<HTMLDetailsElement>(null);
+  const label = admin
+    ? (member.profile?.displayName ?? member.label ?? fallback)
+    : fallback;
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const search = useRef<HTMLFormElement>(null);
@@ -23,6 +29,8 @@ export function Header() {
       if (!(event.target instanceof Node)) return;
       if (menu.current && !menu.current.contains(event.target))
         menu.current.open = false;
+      if (userMenu.current && !userMenu.current.contains(event.target))
+        userMenu.current.open = false;
       if (!search.current?.contains(event.target)) setOpen(false);
     }
     document.addEventListener("pointerdown", dismiss);
@@ -41,6 +49,10 @@ export function Header() {
           if (menu.current?.open) {
             menu.current.open = false;
             menu.current.querySelector("summary")?.focus();
+          }
+          if (userMenu.current?.open) {
+            userMenu.current.open = false;
+            userMenu.current.querySelector("summary")?.focus();
           }
           if (open) {
             event.preventDefault();
@@ -139,7 +151,36 @@ export function Header() {
             </div>
           )}
         </form>
-        <AccountLink current={path === "/login"} />
+        {admin || returning ? (
+          <details
+            className="user-menu"
+            ref={userMenu}
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest("a"))
+                event.currentTarget.open = false;
+            }}
+          >
+            <summary className="btn" title={label}>
+              {label}
+            </summary>
+            <div>
+              <Destination href="/account" current={path === "/account"}>
+                Tài khoản
+              </Destination>
+              <Destination href="/setting" current={path === "/setting"}>
+                Cài đặt
+              </Destination>
+            </div>
+          </details>
+        ) : (
+          <Destination
+            className="btn"
+            href="/login"
+            current={path === "/login"}
+          >
+            Đăng nhập
+          </Destination>
+        )}
       </nav>
     </header>
   );

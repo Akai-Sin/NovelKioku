@@ -8,6 +8,13 @@ export async function initialView(
   path: string,
 ) {
   // Limit private reads to views that actually render account controls.
+  if (path === "/account" || path === "/setting") {
+    const [member, profile] = await Promise.all([
+      service.shelf(handle),
+      service.profile(handle),
+    ]);
+    return member ? { ...member, profile } : undefined;
+  }
   if (path === "/library") return service.library(handle);
   const detail = /^\/novel\/([1-9]\d*)$/.exec(path);
   if (detail && storyId(Number(detail[1]))) {

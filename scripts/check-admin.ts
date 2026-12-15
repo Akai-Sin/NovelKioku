@@ -5,7 +5,10 @@ import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../src/infrastructure/postgres/envelope.ts";
 import { randomBytes } from "node:crypto";
-import { accounts } from "../src/infrastructure/postgres/accounts.ts";
+import {
+  accounts,
+  FactorRequired,
+} from "../src/infrastructure/postgres/accounts.ts";
 
 const apiKey = process.env.NK_TEST_KEY;
 const secret = process.env.NK_ACCOUNT_TEST;
@@ -143,4 +146,80 @@ if (process.argv[2] === "alias") {
   assert.equal(await stories.read(first.id, handle), undefined);
   assert.ok(!(await service.shelf(handle, "list")));
   console.log("SINGLE_ADMIN_ONLY_OK");
+
+  const firstLogin = await service.enter("login", name, password, "isolated");
+  assert.ok(firstLogin);
+  const saved = await service.manage(firstLogin, {
+    action: "saveProfile",
+    displayName: "Người kiểm thử",
+    avatar: null,
+  });
+  assert.ok("displayName" in saved && saved.displayName === "Người kiểm thử");
+  assert.equal(
+    (await service.profile(firstLogin)).displayName,
+    "Người kiểm thử",
+  );
+  assert.ok(await initialView(stories, firstLogin, "/account"));
+  const replacement = randomUUID();
+  await service.manage(firstLogin, {
+    action: "password",
+    password,
+    nextPassword: replacement,
+  });
+  await assert.rejects(service.profile(firstLogin));
+  const next = await service.enter("login", name, replacement, "isolated");
+  assert.ok(next);
+  console.log("ADMIN_PROFILE_PASSWORD_OK");
+  const setup = await service.manage(next, {
+    action: "enroll",
+    password: replacement,
+  });
+  assert.ok(
+    "secret" in setup &&
+      typeof setup.secret === "string" &&
+      typeof setup.qr === "string" &&
+      setup.qr.startsWith("data:image/svg+xml;base64,"),
+  );
+  // Only the fresh loopback fixture participates. Never log the QR or the code.
+  const bits = Array.from(setup.secret.replace(/=+$/, ""), (c) =>
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0"),
+  ).join("");
+  const fixtureKey = Buffer.from(
+    (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)),
+  );
+  async function nextCode() {
+    await delay(31000 - (Date.now() % 30000));
+    const step = Buffer.alloc(8);
+    step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const digest = createHmac("sha1", fixtureKey).update(step).digest();
+    const value = digest.readUInt32BE(digest.readUInt8(19) & 15) & 0x7fffffff;
+    return String(value % 1000000).padStart(6, "0");
+  }
+  await service.manage(next, {
+    action: "activate",
+    factor: setup.factor,
+    code: await nextCode(),
+  });
+  await assert.rejects(service.profile(next));
+  await assert.rejects(
+    service.enter("login", name, replacement, "isolated"),
+    FactorRequired,
+  );
+  const verified = await service.enter(
+    "login",
+    name,
+    replacement,
+    "isolated",
+    await nextCode(),
+  );
+  assert.ok(verified && (await service.profile(verified)).twoFactor);
+  await service.manage(verified, {
+    action: "disable",
+    password: replacement,
+    code: await nextCode(),
+  });
+  const final = await service.enter("login", name, replacement, "isolated");
+  assert.ok(final && !(await service.profile(final)).twoFactor);
+  await service.logout(final);
+  console.log("ADMIN_AUTHENTICATOR_OK");
 }

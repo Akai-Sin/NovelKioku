@@ -229,6 +229,7 @@ export function storyService(
         (item) => item.visible,
       );
     },
+    profile: auth.profile,
     shelf(handle: string) {
       return auth.shelf(handle, "list");
     },

@@ -295,7 +295,7 @@ For the [approved Midnight Memory direction](docs/phase-12-design-direction.md),
 
 ### Phase 12.1 catalog regression
 
-Run pnpm smoke on the production build. The route allowlist covers the synthetic catalog, separate /preview workspace and health check. Unknown sample identifiers and private API routes must fail closed. /login has two modes. Both must disable credential entry without account configuration. Test the isolated Auth adapter through scripts/check-accounts.ts after the original Supabase gates. Verify two-account separation, wrong passwords, duplicate and unreserved signup denial, rate bounds, session revocation and persistence. The browser journey checks shelf columns down to 320 px, keyboard menu dismissal, original Vietnamese spelling after accent-insensitive search, cover and title navigation, reload and history, reader preferences across chapters and exact draft retention after canceling navigation. The earlier workspace, private fixtures and long-content benchmarks retain separate coverage. The preview load benchmark now measures /preview. It does not measure home page latency. Signed-in resume and cross-owner checks on the new routes require a future authorized integration.
+Run pnpm smoke on the production build. The route allowlist covers the synthetic catalog, separate /preview workspace and health check. Unknown sample identifiers and private API routes must fail closed. /login must disable credential entry without account configuration. Test the isolated Auth adapter through scripts/check-accounts.ts after the original Supabase gates. Verify two-account separation, wrong passwords, duplicate and unreserved signup denial, rate bounds, session revocation and persistence. The browser journey checks shelf columns down to 320 px, keyboard menu dismissal, original Vietnamese spelling after accent-insensitive search, cover and title navigation, reload and history, reader preferences across chapters and exact draft retention after canceling navigation. The earlier workspace, private fixtures and long-content benchmarks retain separate coverage. The preview load benchmark now measures /preview. It does not measure home page latency. Signed-in resume and cross-owner checks on the new routes require a future authorized integration.
 
 ## Member publication
 
@@ -303,7 +303,7 @@ The Ubuntu isolated stack replays the member installer twice after archive tests
 
 ## Login latency
 
-The catalog browser smoke test rejects the first simulated login, accepts the second and holds both private requests open. It requires /library and the posting link before releasing either response, with no additional document load. Measure hosted click-to-link time separately from Auth response time.
+The catalog browser smoke test rejects the first simulated login, accepts the second and requires home before private reads complete. Exercise both account menu destinations, the read-only login identifier, then the library without a document reload. The isolated Supabase test replays the profile migration and verifies profile storage, a password change, revocation, Authenticator enrollment, second-factor login and removal on a disposable administrator only. Do not log credentials, codes or setup details.
 
 ## Persistent administrator sessions
 

@@ -9,9 +9,17 @@ import {
 } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { storyId } from "../../lib/story.ts";
-import { verifyOwner, type AuthConfig } from "./session.ts";
+import { verifiedUser, verifyOwner, type AuthConfig } from "./session.ts";
 import { username, passwordAllowed } from "../../lib/credentials.ts";
 
+import {
+  parseProfile,
+  validLabel,
+  validAvatar,
+} from "../../lib/admin-profile.ts";
+import { isRevisionId } from "../../shared/revision-values.ts";
+
+export class FactorRequired extends Error {}
 class RenewalDenied extends Error {}
 export type AccountConfig = AuthConfig & { secret: string };
 function object(value: unknown): value is Record<string, unknown> {
@@ -39,9 +47,10 @@ export function accounts(config: AccountConfig) {
     path: string,
     data: unknown,
     token?: string,
+    method = "POST",
   ): Promise<unknown> {
     const response = await fetch(config.origin + path, {
-      method: "POST",
+      method,
       body: JSON.stringify(data),
       headers: {
         apikey: config.apiKey,
@@ -235,15 +244,199 @@ export function accounts(config: AccountConfig) {
       payload,
     });
   }
+  async function challenge(
+    token: string,
+    factor: string,
+    code: string,
+    subject: string,
+  ) {
+    if (!isRevisionId(factor) || !/^\d{6}$/.test(code))
+      throw new Error("INVALID_FACTOR");
+    const path = "/auth/v1/factors/" + factor;
+    const request = await post(path + "/challenge", {}, token);
+    if (!object(request) || !isRevisionId(request.id))
+      throw new Error("INVALID_CHALLENGE");
+    const result = await post(
+      path + "/verify",
+      { challenge_id: request.id, code },
+      token,
+    );
+    if (
+      !object(result) ||
+      typeof result.access_token !== "string" ||
+      typeof result.refresh_token !== "string" ||
+      !result.refresh_token
+    )
+      throw new Error("INVALID_FACTOR");
+    const account = await verifiedUser(config, result.access_token);
+    if (
+      account.id !== subject ||
+      !account.elevated ||
+      !account.verified.includes(factor)
+    )
+      throw new Error("INVALID_FACTOR");
+    return { token: result.access_token, refresh: result.refresh_token };
+  }
+  async function details(handle: string) {
+    const session = await open(handle);
+    if (!session) throw new Error("SESSION_REQUIRED");
+    const user = await verifiedUser(config, session.token);
+    if (user.verified.length && !user.elevated)
+      throw new Error("FACTOR_REQUIRED");
+    return { ...session, ...user };
+  }
+  type Admin = Awaited<ReturnType<typeof details>>;
+  function profileRpc(
+    admin: Admin,
+    op: string,
+    fields: Record<string, unknown> = {},
+  ) {
+    return post("/rest/v1/rpc/nk_profile_v1", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle: admin.digest,
+      payload: { ...fields, id: admin.id },
+    });
+  }
+  async function profile(handle: string, labelOnly = false) {
+    const admin = await details(handle);
+    const data = await profileRpc(admin, labelOnly ? "label" : "get");
+    if (!object(data)) throw new Error("PROFILE");
+    return parseProfile({ ...data, twoFactor: admin.verified.length > 0 });
+  }
+  async function confirmPassword(admin: Admin, password: unknown) {
+    if (
+      typeof password !== "string" ||
+      !passwordAllowed(password) ||
+      (await rpc("limit", mac("confirm", admin.name))) !== true
+    )
+      throw new Error("REAUTH");
+    const current = mac("password", admin.name + "\0" + password);
+    const check = await post("/auth/v1/token?grant_type=password", {
+      email: mac("alias", admin.name).slice(0, 48) + "@accounts.invalid",
+      password: current,
+    });
+    if (!object(check) || typeof check.access_token !== "string")
+      throw new Error("REAUTH");
+    try {
+      const user = await verifiedUser(config, check.access_token);
+      if (user.id !== admin.id) throw new Error("REAUTH");
+    } finally {
+      await post("/auth/v1/logout?scope=local", {}, check.access_token).catch(
+        () => undefined,
+      );
+    }
+    return current;
+  }
+  async function manage(handle: string, data: Record<string, unknown>) {
+    const admin = await details(handle);
+    const {
+      action,
+      displayName,
+      avatar,
+      password,
+      nextPassword,
+      code,
+      factor,
+    } = data;
+    if (action === "saveProfile") {
+      if (!validLabel(displayName) || !validAvatar(avatar))
+        throw new Error("PROFILE");
+      const result = await profileRpc(admin, "save", { displayName, avatar });
+      if (!object(result)) throw new Error("PROFILE");
+      return parseProfile({ ...result, twoFactor: admin.verified.length > 0 });
+    }
+    if ((await rpc("limit", mac("security", admin.name))) !== true)
+      throw new Error("LIMIT");
+    if (action === "password") {
+      if (
+        typeof nextPassword !== "string" ||
+        !passwordAllowed(nextPassword) ||
+        nextPassword === password
+      )
+        throw new Error("PASSWORD");
+      const current_password = await confirmPassword(admin, password);
+      const changed = await post(
+        "/auth/v1/user",
+        {
+          current_password,
+          password: mac("password", admin.name + "\0" + nextPassword),
+        },
+        admin.token,
+        "PUT",
+      );
+      if (!object(changed) || changed.id !== admin.id)
+        throw new Error("UPDATE");
+    } else if (action === "enroll" && !admin.verified.length) {
+      await confirmPassword(admin, password);
+      for (const id of admin.pending)
+        await post("/auth/v1/factors/" + id, {}, admin.token, "DELETE");
+      const result = await post(
+        "/auth/v1/factors",
+        {
+          factor_type: "totp",
+          issuer: "NovelKioku",
+          friendly_name: "NovelKioku",
+        },
+        admin.token,
+      );
+      if (
+        !object(result) ||
+        !isRevisionId(result.id) ||
+        !object(result.totp) ||
+        typeof result.totp.secret !== "string" ||
+        typeof result.totp.qr_code !== "string"
+      )
+        throw new Error("ENROLL");
+      return {
+        factor: result.id,
+        secret: result.totp.secret,
+        qr:
+          "data:image/svg+xml;base64," +
+          Buffer.from(result.totp.qr_code).toString("base64"),
+      };
+    } else if (
+      action === "activate" &&
+      !admin.verified.length &&
+      isRevisionId(factor) &&
+      admin.pending.includes(factor) &&
+      typeof code === "string"
+    ) {
+      await challenge(admin.token, factor, code, admin.id);
+    } else if (
+      action === "disable" &&
+      admin.verified[0] &&
+      typeof code === "string"
+    ) {
+      await confirmPassword(admin, password);
+      const fresh = await challenge(
+        admin.token,
+        admin.verified[0],
+        code,
+        admin.id,
+      );
+      await post(
+        "/auth/v1/factors/" + admin.verified[0],
+        {},
+        fresh.token,
+        "DELETE",
+      );
+    } else throw new Error("INVALID_ACTION");
+    if ((await profileRpc(admin, "revoke")) !== true) throw new Error("REVOKE");
+    return { reauthenticate: true };
+  }
   return {
     identity,
     storyRpc,
     logout,
+    profile,
+    manage,
     async enter(
       action: "register" | "login",
       input: string,
       password: string,
       source: string,
+      code?: string,
     ) {
       const name = username(input);
       if (!name || !allowed(name) || !passwordAllowed(password)) return;
@@ -278,15 +471,32 @@ export function accounts(config: AccountConfig) {
         result.user.email !== email
       )
         return;
-      const token = result.access_token;
-      const id = await verifyOwner(config, token);
+      let token = result.access_token;
+      let refresh = result.refresh_token;
+      const user = await verifiedUser(config, token);
+      const id = user.id;
       if (id !== result.user.id) return;
+      if (user.verified.length) {
+        try {
+          if (!code) throw new FactorRequired();
+          const factor = user.verified[0];
+          if (!factor) return;
+          const upgraded = await challenge(token, factor, code, id);
+          token = upgraded.token;
+          refresh = upgraded.refresh;
+        } catch (e) {
+          await post("/auth/v1/logout?scope=local", {}, token).catch(
+            () => undefined,
+          );
+          throw e;
+        }
+      }
       const handle = randomBytes(32).toString("hex");
       const digest = mac("handle", handle);
       if (
         (await rpc("create", digest, {
           id,
-          box: seal(digest, name, token, result.refresh_token, id),
+          box: seal(digest, name, token, refresh, id),
         })) !== true
       )
         return;

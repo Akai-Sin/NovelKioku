@@ -2,11 +2,16 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
+import { AccountView } from "./profile";
 import Library from "./library-view";
 import { account, useMember, useSignedIn, useReturning } from "./account";
 import { Destination } from "./destination";
 export default function AccountPages() {
-  return usePathname() === "/library" ? <Library /> : <Login />;
+  const path = usePathname();
+  if (path === "/library") return <Library />;
+  if (path === "/account" || path === "/setting")
+    return <AccountView settings={path === "/setting"} />;
+  return <Login />;
 }
 function Login() {
   const returning = useReturning();
@@ -15,6 +20,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
   const [error, message] = useState("");
   const [visible, show] = useState(false);
+  const [otp, requireCode] = useState(false);
   const title = "Đăng nhập";
   const disabled = busy || member !== "guest";
   async function submit(data: Record<string, string>) {
@@ -22,6 +28,11 @@ function Login() {
     message("");
     try {
       const result = await account(data);
+      if (result.status === 409) {
+        requireCode(true);
+        setBusy(false);
+        return;
+      }
       if (result.ok) {
         if (data.action === "logout") {
           window.location.replace("/");
@@ -29,7 +40,7 @@ function Login() {
         }
         if (!data.name) throw new Error();
         // Reuse the public layout and library view. Reloads resolve the normal route.
-        window.history.replaceState(null, "", "/library");
+        window.history.replaceState(null, "", "/");
         signedIn(data.name);
         window.scrollTo(0, 0);
         return;
@@ -38,7 +49,7 @@ function Login() {
     message(
       data.action === "logout"
         ? "Không xác nhận được việc đăng xuất. Hãy tải lại trang."
-        : "Không thể hoàn tất. Hãy kiểm tra tên đăng nhập, mật khẩu hoặc thử lại sau.",
+        : "Không thể đăng nhập. Hãy kiểm tra thông tin và mã xác nhận nếu đã bật 2FA.",
     );
     setBusy(false);
   }
@@ -58,6 +69,9 @@ function Login() {
           Đã đăng nhập với tên <strong>{member.name}</strong>.
         </p>
         <div className="tools">
+          <Destination className="back" href="/account">
+            Tài khoản
+          </Destination>
           <Destination className="btn" href="/library">
             Thư viện của tôi
           </Destination>
@@ -90,12 +104,13 @@ function Login() {
             message("Kiểm tra tên đăng nhập và độ dài mật khẩu.");
             return;
           }
-          form.reset();
+          const code = String(values.get("code") ?? "");
           show(false);
           void submit({
             action: "login",
             name,
             password,
+            ...(otp ? { code } : {}),
           });
         }}
       >
@@ -130,6 +145,20 @@ function Login() {
         >
           {visible ? "Ẩn" : "Hiện"} mật khẩu
         </button>
+        {otp && (
+          <label>
+            Mã Authenticator
+            <input
+              inputMode="numeric"
+              name="code"
+              autoComplete="one-time-code"
+              required
+              pattern="[0-9]{6}"
+              maxLength={6}
+              disabled={disabled}
+            />
+          </label>
+        )}
         {member === "disabled" && (
           <p role="status">Chưa mở dịch vụ tài khoản trên môi trường này.</p>
         )}

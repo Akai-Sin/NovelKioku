@@ -56,7 +56,7 @@ async function profile(response: Response, signal: AbortSignal): Promise<unknown
   }
 }
 
-export async function verifyOwner(config: AuthConfig, accessToken: string): Promise<string> {
+export async function verifiedUser(config: AuthConfig, accessToken: string) {
   try {
     if (!validOrigin(config.origin) || typeof accessToken !== "string" ||
         accessToken.length > 16384 || !tokenPattern.test(accessToken)) throw new Error();
@@ -70,11 +70,32 @@ export async function verifyOwner(config: AuthConfig, accessToken: string): Prom
         "id" in user && isRevisionId(user.id) &&
         "role" in user && user.role === "authenticated" &&
         "is_anonymous" in user && user.is_anonymous === false &&
-        liveClaims(accessToken, user.id)) return user.id;
+        liveClaims(accessToken, user.id)) {
+      const factors = "factors" in user ? user.factors : [];
+      if (!Array.isArray(factors)) throw new Error();
+      const verified: string[] = [];
+      const pending: string[] = [];
+      for (const item of factors as unknown[]) {
+        if (!item || typeof item !== "object" || !("id" in item) || !isRevisionId(item.id) ||
+          !("status" in item) || !("factor_type" in item) || item.factor_type !== "totp") throw new Error();
+        if (item.status === "verified") verified.push(item.id);
+        else if (item.status === "unverified") pending.push(item.id);
+        else throw new Error();
+      }
+      const claims: unknown = JSON.parse(Buffer.from(accessToken.split(".")[1] ?? "", "base64url").toString());
+      const elevated = !!claims && typeof claims === "object" && "aal" in claims && claims.aal === "aal2";
+      return {id:user.id, verified, pending, elevated};
+    }
   } catch {
     // No provider messages, headers, tokens or response bodies escape this boundary.
   }
   throw new Error("SESSION_REQUIRED");
+}
+
+export async function verifyOwner(config: AuthConfig, accessToken: string): Promise<string> {
+  const user = await verifiedUser(config, accessToken);
+  if (user.verified.length && !user.elevated) throw new Error("SESSION_REQUIRED");
+  return user.id;
 }
 
 export function createAdmission(config: AuthConfig, admittedOwner: string) {

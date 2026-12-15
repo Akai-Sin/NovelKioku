@@ -27,6 +27,7 @@ cli init
 # Disposable Auth only. Exercise actual expiry and anonymous-session rejection.
 sed -i -e 's/"jwt_expiry": 3600/"jwt_expiry": 60/' \
   -e 's/"enable_anonymous_sign_ins": false/"enable_anonymous_sign_ins": true/' supabase/config.jsonc
+sed -i '/"totp": {/,/}/s/"\(enroll_enabled\|verify_enabled\)": false/"\1": true/g' supabase/config.jsonc
 grep -q '"jwt_expiry": 60,' supabase/config.jsonc
 grep -q '"enable_anonymous_sign_ins": true' supabase/config.jsonc
 grep -q '"enable_refresh_token_rotation": true' supabase/config.jsonc
@@ -401,6 +402,9 @@ for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261214175447_single_admin.sql"
 done
 [[ "$(sql -Atc 'select count(*) from nk_accounts.sessions')" == 0 ]]
+for pass in 1 2; do
+  sql < "$root/supabase/accounts/supabase/migrations/20261215012251_administrator_profile.sql"
+done
 alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"
 [[ "$alias_hash" =~ ^[0-9a-f]{64}$ ]]
 sql -c "insert into nk_accounts.administrator(alias_hash) values('$alias_hash')"

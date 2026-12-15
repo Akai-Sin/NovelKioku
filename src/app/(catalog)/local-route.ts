@@ -6,6 +6,8 @@ export function localRoute(path: string) {
     path === "/" ||
     path === "/catalog" ||
     path === "/login" ||
+    path === "/account" ||
+    path === "/setting" ||
     path === "/library"
   )
     return { path } as const;

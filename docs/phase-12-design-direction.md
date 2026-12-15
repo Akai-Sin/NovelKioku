@@ -15,7 +15,7 @@ For each new or changed view, identify the closest existing NovelKioku flow. Com
 | Shared layout | Reuse the Midnight Memory palette, typography, spacing, controls and mobile reflow. Keep the header, content and footer stable during reloads. |
 | Navigation | Show locally available content immediately. Preserve real URLs, Back, Forward and unsaved draft protection. Never flash a login form, a loading line, guest content or a false empty state during a transition. Keep genuine errors and save feedback visible. |
 | Account | Use **Đăng nhập** for the guest action and the login heading. Keep the two labelled fields, password toggle, submit and home link. Omit registration and the three removed notes about session persistence, username format and password length. Preserve validation and persistent sign-in under the [account policy](account-access.md). |
-| Menu | Keep **Thư viện** available to all. Show **Akai Sin** consistently on return. Only a verified administrator sees **Đăng truyện**, including on Android. A display hint alone cannot enable private controls. |
+| Menu | Keep **Thư viện** available to all. Show the saved display name (default **Akai Sin**) consistently on return. Its menu opens **Tài khoản** followed by **Cài đặt**. Only a verified administrator sees **Đăng truyện**, including on Android. A display hint alone cannot enable private controls. |
 | Library | Render the verified saved count, matching books or genuine empty state, and **Truyện của tôi** together on direct reload. Avoid a heading-only intermediate frame for a valid session. Never display private content before verification or after denial. |
 | Images | Reserve dimensions, use versioned local assets for public artwork and prioritize the visible logo. On ordinary warm reloads the logo, banner and visible covers must stay in place without blinking. Keep private data out of public caches. |
 
@@ -38,7 +38,9 @@ Each destination has a real URL with working reload, back and forward navigation
 | `/novel/1001` | Both cover and title open the same detail page with cover, title, synopsis, start or resume action and chapter list |
 | `/novel/1001/chapter/1` | Dedicated reading view with comfortable line length, reading preferences and chapter navigation |
 | `/novel/1001/studio` | Contextual editing for an authorized title with draft, conflict and recovery safeguards |
-| `/login` | Sign-in destination with honest availability and session feedback |
+| `/login` | Require Authenticator when enabled and return home on successful sign-in |
+| `/account` | Circular avatar, immutable login identifier, editable display name, change password, Authenticator, library link and logout |
+| `/setting` | Reserved for future settings |
 
 ## Delivery boundaries
 
