@@ -98,22 +98,29 @@ export function AccountProvider({
         : current,
     );
   }, []);
-  const profileName =
-    typeof member === "object" && !member.profile ? member.name : null;
+  const profileName = typeof member === "object" ? member.name : null;
+  const profile = typeof member === "object" ? member.profile : undefined;
   useEffect(() => {
     if (!profileName) return;
-    let active = true;
-    void account({ action: "profile" })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const value = parseProfile(await response.json());
-        if (active) updateProfile(profileName, value);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
+    let generation = 0;
+    const refreshProfile = () => {
+      const requestId = ++generation;
+      if (document.visibilityState !== "visible") return;
+      void account({ action: "profile" })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const value = parseProfile(await response.json());
+          if (requestId === generation) updateProfile(profileName, value);
+        })
+        .catch(() => undefined);
     };
-  }, [profileName, updateProfile]);
+    if (!profile) refreshProfile();
+    document.addEventListener("visibilitychange", refreshProfile);
+    return () => {
+      generation++;
+      document.removeEventListener("visibilitychange", refreshProfile);
+    };
+  }, [profileName, profile, updateProfile]);
   const updateOwned = useCallback((name: string, owned: Listing[]) => {
     set((current) =>
       typeof current === "object" && current.name === name
@@ -162,12 +169,8 @@ export function AccountProvider({
     // A tab may outlive a session or a sign-out in another tab.
     function refresh() {
       if (document.visibilityState === "visible") void load();
-      else {
-        generation++;
-        set((previous) =>
-          typeof previous === "object" ? "returning" : previous,
-        );
-      }
+      // Cancel stale reads without unmounting the form or losing a file selection.
+      else generation++;
     }
     const timer = window.setInterval(
       () => {

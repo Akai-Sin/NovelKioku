@@ -765,6 +765,7 @@
     text-align: center;
     color: #c4b5fd;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
   .portrait input[type="file"] {
     width: 1px;
@@ -772,7 +773,7 @@
     padding: 0;
     border: 0;
   }
-  .portrait:focus-within {
+  .portrait:has(input:focus-visible) :is(img, span) {
     outline: 2px solid #c4b5fd;
     outline-offset: 5px;
   }

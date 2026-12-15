@@ -193,10 +193,44 @@ export async function catalog(browser: Browser, origin: string) {
       await accountLink.getAttribute("aria-label"),
       "Menu tài khoản · Akai Sin",
     );
-    await page.locator("input[type=file]").setInputFiles("public/icon.png");
+    const portrait = page.locator(".portrait");
+    const picker = page.waitForEvent("filechooser");
+    await portrait.click();
+    const chooser = await picker;
+    assert.equal(
+      await portrait.evaluate((el) => getComputedStyle(el).outlineStyle),
+      "none",
+    );
+    await chooser.setFiles("public/icon.png");
     const preview = page.getByAltText("Ảnh đại diện");
     await preview.waitFor();
     const avatar = await preview.getAttribute("src");
+    // Keep the same form and unsaved portrait while the session read is blocked.
+    const field = page.getByLabel("Tên hiển thị");
+    await field.fill("Tên chưa lưu");
+    const resumed = page.waitForRequest(
+      (r) => r.postData() === JSON.stringify({ action: "list" }),
+    );
+    const retained = await field.evaluate(async (input) => {
+      for (const value of ["hidden", "visible"]) {
+        Object.defineProperty(document, "visibilityState", {
+          configurable: true,
+          value,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+      Reflect.deleteProperty(document, "visibilityState");
+      return input.isConnected;
+    });
+    await resumed;
+    assert.ok(retained);
+    assert.equal(await field.inputValue(), "Tên chưa lưu");
+    assert.equal(await preview.getAttribute("src"), avatar);
+    await field.fill("Akai Sin");
+    console.log("ACCOUNT_TAB_RESUME_OK");
     assert.equal(await accountLink.innerText(), "A");
     const save = page.getByText("Lưu thay đổi", { exact: true });
     await save.click();
