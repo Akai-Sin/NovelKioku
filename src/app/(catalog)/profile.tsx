@@ -204,6 +204,8 @@ function ProfileForm({
                 alt="Ảnh đại diện"
                 width={108}
                 height={108}
+                loading="eager"
+                decoding="sync"
                 unoptimized
               />
             ) : (

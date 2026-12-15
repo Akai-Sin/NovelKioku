@@ -105,6 +105,8 @@ export async function catalog(browser: Browser, origin: string) {
   assert.ok(await page.locator("input[name=password]").isDisabled());
   // Home must open on confirmed login before private reads finish.
   let loggedIn = false;
+  let profileAvatar: string | null = null;
+  let sampleAvatar: string | null = null;
   let attempts = 0;
   let documents = 0;
   let routeRequests = 0;
@@ -139,7 +141,11 @@ export async function catalog(browser: Browser, origin: string) {
       });
     if (action === "profile")
       return route.fulfill({
-        json: { displayName: "Akai Sin", avatar: null, twoFactor: false },
+        json: {
+          displayName: "Akai Sin",
+          avatar: profileAvatar,
+          twoFactor: false,
+        },
       });
     pending.add(action);
     await blocked;
@@ -206,6 +212,7 @@ export async function catalog(browser: Browser, origin: string) {
     const preview = page.getByAltText("Ảnh đại diện");
     await preview.waitFor();
     const avatar = await preview.getAttribute("src");
+    sampleAvatar = avatar;
     // Keep the same form and unsaved portrait while the session read is blocked.
     const field = page.getByLabel("Tên hiển thị");
     await field.fill("Tên chưa lưu");
@@ -283,6 +290,79 @@ export async function catalog(browser: Browser, origin: string) {
   }
   await page.goBack();
   await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+  const resume = async () => {
+    const checks = ["list", "profile"].map((action) =>
+      page.waitForResponse(
+        (r) => r.request().postData() === JSON.stringify({ action }),
+      ),
+    );
+    await page.evaluate(async () => {
+      for (const value of ["hidden", "visible"]) {
+        Object.defineProperty(document, "visibilityState", {
+          value,
+          configurable: true,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+      Reflect.deleteProperty(document, "visibilityState");
+    });
+    for (const response of await Promise.all(checks)) await response.finished();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  };
+  assert.ok(sampleAvatar);
+  profileAvatar = sampleAvatar;
+  await resume();
+  const portraits = page.locator(".user-menu img, .portrait img");
+  await portraits.nth(1).waitFor();
+  await portraits.evaluateAll(async (images) => {
+    await Promise.all(
+      images.map((image) => (image as HTMLImageElement).decode()),
+    );
+    const observer = new MutationObserver(() => {
+      document.documentElement.dataset.accountMutation = "yes";
+    });
+    for (const selector of [".user-menu summary", ".profile"]) {
+      const root = document.querySelector(selector);
+      if (root)
+        observer.observe(root, {
+          childList: true,
+          attributes: true,
+          characterData: true,
+          subtree: true,
+        });
+    }
+    document.addEventListener(
+      "stop-account-observer",
+      () => observer.disconnect(),
+      { once: true },
+    );
+  });
+  for (let cycle = 0; cycle < 6; cycle++) await resume();
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("stop-account-observer")),
+  );
+  assert.equal(
+    await page.locator("html").getAttribute("data-account-mutation"),
+    null,
+  );
+  assert.deepEqual(
+    await portraits.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("src")),
+    ),
+    [sampleAvatar, sampleAvatar],
+  );
+  profileAvatar = null;
+  await resume();
+  await portraits.first().waitFor({ state: "detached" });
+  console.log("ACCOUNT_STABLE_FOREGROUND_OK");
   await page.goForward();
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
   assert.equal(await page.locator("html").getAttribute("data-flicker"), null);

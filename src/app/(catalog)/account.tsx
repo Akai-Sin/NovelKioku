@@ -43,6 +43,15 @@ const OwnedUpdate = createContext<(name: string, rows: Listing[]) => void>(
 export const useOwnedUpdate = () => useContext(OwnedUpdate);
 function withOwned(previous: State | "returning", next: Member): Member {
   if (typeof previous !== "object" || previous.name !== next.name) return next;
+  // Keep the context stable on foreground checks. Still settle login and
+  // discard the editor's one-time initial edition on the first shelf read.
+  if (
+    !previous.loading &&
+    !previous.edition &&
+    previous.books.length === next.books.length &&
+    previous.books.every((id, index) => id === next.books[index])
+  )
+    return previous;
   return {
     ...next,
     ...(previous.owned ? { owned: previous.owned } : {}),
@@ -92,11 +101,17 @@ export function AccountProvider({
     initial ?? (returning ? "returning" : "pending"),
   );
   const updateProfile = useCallback((name: string, value: Profile) => {
-    set((current) =>
-      typeof current === "object" && current.name === name
-        ? { ...current, profile: value }
-        : current,
-    );
+    set((current) => {
+      if (typeof current !== "object" || current.name !== name) return current;
+      const saved = current.profile;
+      if (
+        saved?.displayName === value.displayName &&
+        saved.avatar === value.avatar &&
+        saved.twoFactor === value.twoFactor
+      )
+        return current;
+      return { ...current, profile: value };
+    });
   }, []);
   const profileName = typeof member === "object" ? member.name : null;
   const profile = typeof member === "object" ? member.profile : undefined;

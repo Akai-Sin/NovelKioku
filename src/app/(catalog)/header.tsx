@@ -177,6 +177,7 @@ export function Header({
                   alt=""
                   unoptimized
                   loading="eager"
+                  decoding="sync"
                 />
               ) : (
                 label.slice(0, 1).toUpperCase()
