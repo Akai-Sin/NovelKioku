@@ -6,6 +6,10 @@ Only the [single administrator](account-access.md) can sign in at /login. Public
 
 Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No automatic import, chapter file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
 
+## Remove one chapter
+
+Select a chapter in Quản lý truyện, choose **Xóa chương** and check the chapter number and title before confirming. Chapters are positional. Later chapters move up, so old numbered reader links can point to a different chapter. Keep at least one chapter. **Hoàn tác** restores removed chapters in reverse order before saving (up to 30 removals within the 30-chapter limit). Use the ordinary save action to publish the change. Unsent edits live only in the current document. Saving creates a new edition and retains historical encrypted editions. Permanent whole-story deletion is separate.
+
 ## Permanent story deletion
 
 The owner approved permanent deletion on 2026-12-16. Only the verified administrator who owns a saved story can open **Quản lý truyện → Xóa truyện**. Verify its stored title, type **XÓA** and confirm. To keep an editable private work instead, clear the public checkbox and save. Deletion cannot be undone. It removes all application-managed editions and chapters, current artwork, shelf references, and the story record. Independent copies and provider-managed retention are outside this operation.

@@ -914,7 +914,53 @@
     padding-top: 16px;
     border-top: 1px solid var(--nk-border);
   }
-  .erase-story {
+  .author .chapter-tools {
+    select {
+      width: 100%;
+      flex-basis: 100%;
+    }
+    .control {
+      flex: 1 1 auto;
+      padding-inline: 10px;
+    }
+    .remove-chapter {
+      color: #ffbaba;
+      border-color: #946979;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    @media (min-width: 740px) {
+      select {
+        width: auto;
+        flex: 1 1 240px;
+      }
+      .control {
+        flex: none;
+        padding-inline: 16px;
+      }
+    }
+  }
+  .chapter-history {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    button {
+      color: #c4b5fd;
+      min-height: 44px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
+  .erase-story,
+  .chapter-removal {
     .erase-open {
       min-height: 44px;
       color: #ffbaba;

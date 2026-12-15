@@ -536,6 +536,43 @@ export async function catalog(browser: Browser, origin: string) {
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });
       console.log("STORY_ERASE_CANCEL_OK");
+      const removeChapter = page.locator(".remove-chapter");
+      const addChapter = page.getByText("+ Thêm chương", { exact: true });
+      const undoChapter = page.getByRole("button", {
+        name: "Hoàn tác xóa chương",
+      });
+      const chapters = page.getByLabel("Chọn chương");
+      const body = page.locator(".body-copy");
+      assert.ok(await removeChapter.isDisabled());
+      for (const index of [2, 3]) {
+        await addChapter.click();
+        await page.getByLabel("Tiêu đề chương " + index).fill("Phần " + index);
+        await body.fill("Nội dung " + index);
+      }
+      await chapters.selectOption("1");
+      await removeChapter.click();
+      assert.ok((await dialog.innerText()).includes("Phần 2"));
+      await dialog.getByText("Hủy", { exact: true }).click();
+      assert.equal(await body.inputValue(), "Nội dung 2");
+      const drop = async () => {
+        await removeChapter.click();
+        await dialog.getByText("Xóa chương", { exact: true }).click();
+      };
+      await drop();
+      assert.equal(await body.inputValue(), "Nội dung 3");
+      assert.equal(await chapters.inputValue(), "1");
+      await drop();
+      assert.equal(await body.inputValue(), "Nắng trên sân.");
+      assert.ok(await removeChapter.isDisabled());
+      await undoChapter.click();
+      await undoChapter.click();
+      assert.equal(await body.inputValue(), "Nội dung 2");
+      await chapters.selectOption("0");
+      await drop();
+      assert.equal(await body.inputValue(), "Nội dung 2");
+      assert.equal(await chapters.inputValue(), "0");
+      await undoChapter.click();
+      console.log("CHAPTER_REMOVE_UNDO_OK");
       const picker = page.locator(".cover-picker input");
       const data = readFileSync("public/icon.png");
       const choose = (size: number) =>
@@ -553,7 +590,10 @@ export async function catalog(browser: Browser, origin: string) {
       assert.equal(await image.getAttribute("src"), saved);
       await page.getByRole("button", { name: "Dùng bìa mặc định" }).click();
       await image.waitFor({ state: "detached" });
-      await page.getByRole("button", { name: "Hoàn tác", exact: true }).click();
+      await page
+        .locator(".cover-picker")
+        .getByText("Hoàn tác", { exact: true })
+        .click();
       await page.reload();
       console.log("STORY_COVER_PREVIEW_OK");
     }

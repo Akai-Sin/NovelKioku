@@ -49,6 +49,11 @@ export function Author({ id }: { id?: number }) {
   const [coverError, setCoverError] = useState("");
   const [version, base] = useState<string | null>(initial?.version ?? null);
   const [selected, select] = useState(0);
+  const chapterDialog = useRef<HTMLDialogElement>(null);
+  const [removed, remember] = useState<
+    { index: number; chapter: Story["chapters"][number] }[]
+  >([]);
+  const lastRemoved = removed.at(-1);
   const [rights, confirm] = useState(false);
   const [error, message] = useState("");
   const [busy, saving] = useState(false);
@@ -356,7 +361,7 @@ export function Author({ id }: { id?: number }) {
             <h2>Chương truyện</h2>
             <small>{data.chapters.length} / 30 chương</small>
           </div>
-          <div className="tools">
+          <div className="tools chapter-tools">
             <select
               aria-label="Chọn chương"
               value={selected}
@@ -379,21 +384,88 @@ export function Author({ id }: { id?: number }) {
             >
               + Thêm chương
             </button>
-            {selected > 0 &&
-              selected === data.chapters.length - 1 &&
-              !chapter.title &&
-              !chapter.text && (
+            <button
+              type="button"
+              className="control remove-chapter"
+              disabled={data.chapters.length === 1}
+              aria-haspopup="dialog"
+              aria-describedby="chapter-removal-note"
+              onClick={() => chapterDialog.current?.showModal()}
+            >
+              Xóa chương
+            </button>
+          </div>
+          <div className="chapter-history">
+            <small id="chapter-removal-note" aria-live="polite">
+              {removed.length
+                ? `Đã bỏ ${removed.length} chương. Lưu truyện để áp dụng.`
+                : data.chapters.length === 1
+                  ? "Truyện cần ít nhất một chương."
+                  : "Có thể hoàn tác trước khi lưu."}
+            </small>
+            <button
+              type="button"
+              disabled={!lastRemoved || data.chapters.length >= 30}
+              aria-label="Hoàn tác xóa chương"
+              onClick={() => {
+                if (!lastRemoved || data.chapters.length >= 30) return;
+                const chapters = data.chapters.slice();
+                chapters.splice(lastRemoved.index, 0, lastRemoved.chapter);
+                remember(removed.slice(0, -1));
+                select(lastRemoved.index);
+                update({ chapters });
+              }}
+            >
+              Hoàn tác
+            </button>
+          </div>
+          <div className="chapter-removal">
+            <dialog
+              ref={chapterDialog}
+              aria-labelledby="chapter-question"
+              aria-describedby="chapter-effect"
+            >
+              <h2 id="chapter-question">Xóa chương {selected + 1}?</h2>
+              <p>
+                <strong>{chapter.title.trim() || "Chưa đặt tên"}</strong>
+              </p>
+              <p id="chapter-effect">
+                Các chương sau sẽ được đánh số lại. Thay đổi chỉ có hiệu lực khi
+                bạn lưu truyện.
+              </p>
+              <div className="tools">
                 <button
                   type="button"
                   className="control"
+                  onClick={() => chapterDialog.current?.close()}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="control erase-confirm"
                   onClick={() => {
-                    select(selected - 1);
-                    update({ chapters: data.chapters.slice(0, -1) });
+                    if (
+                      data.chapters.length <= 1 ||
+                      !chapterDialog.current?.open
+                    )
+                      return;
+                    chapterDialog.current.close();
+                    const chapters = data.chapters.filter(
+                      (_, index) => index !== selected,
+                    );
+                    remember([
+                      ...removed.slice(-29),
+                      { index: selected, chapter },
+                    ]);
+                    select(Math.min(selected, chapters.length - 1));
+                    update({ chapters });
                   }}
                 >
-                  Bỏ chương trống
+                  Xóa chương
                 </button>
-              )}
+              </div>
+            </dialog>
           </div>
           <label>
             Tiêu đề chương {selected + 1}

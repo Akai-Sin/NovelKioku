@@ -313,6 +313,10 @@ Replay the renewable session migration twice. Check the extended database deadli
 
 Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.
 
+## Chapter removal checks
+
+In a disposable editor verify cancellation, first/middle/last removal, the one-chapter minimum and undo in reverse order. Check the same editor stays mounted on tab return and that the updated edition preserves other text, cover and visibility. Reload the saved version. Check both narrow and wide layouts.
+
 ## Permanent deletion checks
 
 Use disposable records only. Check cancellation, Escape, required confirmation, saved title, mobile layout and tab return. Exercise wrong account, stale version, interrupted removal, retries, replay protection and an unrelated story. Verify signed deletion and read-back on R2 loopback and authenticated removal in isolated Supabase Storage. Keep production tests read-only or intercept account requests with fixtures.
