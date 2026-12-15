@@ -6,7 +6,7 @@
 
 | Area | Verified status |
 | --- | --- |
-| Design | The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
+| Design | Apply the [standing UI rules](docs/phase-12-design-direction.md#standing-interface-rules) and [comparison checklist](TESTING.md#ui-comparison-before-and-after-a-change) to future changes. The owner accepted Phase 12.1, the Midnight Memory interface, after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). |
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
@@ -1945,3 +1945,9 @@ Before the change, the logo response finished 20–41 ms after first paint on ho
 [CI #171](https://github.com/Akai-Sin/NovelKioku/actions/runs/49419633585) passed on e29f7b0e78f0dda7217ae92dd3b918e5b9eabb02. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49419633585/job/152116330876) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49419633585/job/152116330362) passed 173 tests each, lint, types, benchmark, audit, build and smoke. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase history, replay and access checks. The isolated library test covered an empty shelf, a hidden work and denial after logout.
 
 The authorized deployment matched the tested commit. Local server rendering with synthetic fixtures confirmed initial markup for empty, populated and pending states. Guest reloads at 390 and 1440 pixels returned six samples, no publishing links and private no-store responses. The available Chrome profile was signed out, so a hosted signed-in visual reload check remains open. Phase 12.2 continues.
+
+### Standing UI comparison rules — 2026-12-15 ICT
+
+[CI #172](https://github.com/Akai-Sin/NovelKioku/actions/runs/49425354011) verified [b11bc19](https://github.com/Akai-Sin/NovelKioku/commit/b11bc19fc87f5995f3a764cb062da0f425329193). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49425354011/job/152136169464) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49425354011/job/152136169123) passed 173 tests each, lint, type checks, storage benchmark, audit, build and smoke, including artwork and logo reload checks. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and did not run isolated Supabase checks for documentation changes.
+
+AGENTS.md and HANDOFF.md now require comparison against approved interface behavior before and after changes. The design, architecture, account and testing guides reflect the current decisions. All 15 local references in added lines resolved. No deployment or progress change. Phase 12.2 remains open, including signed-in visual confirmation of library reloads on the hosted site.
