@@ -16,7 +16,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
   const path = request.get("x-nk-document");
   async function loadView() {
     if (!path) return;
-    if (!handle) return { initial: "visitor" as const, label: undefined };
+    if (!handle) return { initial: "visitor" as const, portrait: undefined };
     if (
       !returning ||
       request.get("host") !== "novelkioku.com" ||
@@ -29,16 +29,19 @@ export default async function Catalog({ children }: { children: ReactNode }) {
     if (path === "/account" || path === "/setting")
       return {
         initial: await initialView(service, handle, path),
-        label: undefined,
+        portrait: undefined,
       };
-    const [view, label] = await Promise.all([
+    const [view, profile] = await Promise.all([
       initialView(service, handle, path),
-      service
-        .profile(handle, true)
-        .then((p) => p.displayName)
-        .catch(() => undefined),
+      service.profile(handle).catch(() => undefined),
     ]);
-    return { initial: view && label ? { ...view, label } : view, label };
+    return {
+      initial: view && profile ? { ...view, profile } : view,
+      portrait:
+        !view && profile
+          ? { displayName: profile.displayName, avatar: profile.avatar }
+          : undefined,
+    };
   }
   const [stories, state] = await Promise.all([
     Promise.resolve()
@@ -56,7 +59,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         returning={returning}
         initial={state?.initial}
       >
-        <Header fallback={state?.label ?? "Akai Sin"} />
+        <Header fallback={state?.portrait} />
         <main id="content" tabIndex={-1}>
           {stories === null && (
             <p role="status">

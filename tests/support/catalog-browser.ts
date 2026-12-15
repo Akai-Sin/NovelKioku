@@ -129,6 +129,13 @@ export async function catalog(browser: Browser, origin: string) {
       return route.fulfill({ json: {} });
     }
     if (!loggedIn) return route.fulfill({ status: 401, json: {} });
+    if (action === "saveProfile")
+      return route.fulfill({
+        json: {
+          ...(route.request().postDataJSON() as Record<string, unknown>),
+          twoFactor: false,
+        },
+      });
     if (action === "profile")
       return route.fulfill({
         json: { displayName: "Akai Sin", avatar: null, twoFactor: false },
@@ -182,18 +189,33 @@ export async function catalog(browser: Browser, origin: string) {
       await page.locator("input[readonly]").inputValue(),
       "editor_test",
     );
+    assert.equal(
+      await accountLink.getAttribute("aria-label"),
+      "Menu tài khoản · Akai Sin",
+    );
+    await page.locator("input[type=file]").setInputFiles("public/icon.png");
+    const preview = page.getByAltText("Ảnh đại diện");
+    await preview.waitFor();
+    const avatar = await preview.getAttribute("src");
+    assert.equal(await accountLink.innerText(), "A");
+    const save = page.getByText("Lưu thay đổi", { exact: true });
+    await save.click();
+    assert.equal(await accountLink.locator("img").getAttribute("src"), avatar);
+    await page.getByText("Xóa ảnh", { exact: true }).click();
+    await save.click();
+    await accountLink.locator("img").waitFor({ state: "detached" });
     await page.getByRole("link", { name: "Thư viện của tôi" }).click();
     await check("/library");
     await page.locator("main a[href='/import-novel']").waitFor();
     await Promise.all([list, mine]);
-    assert.equal(await accountLink.innerText(), "Akai Sin");
+    assert.equal(await accountLink.innerText(), "A");
     assert.equal(documents, 1);
     assert.equal(await page.locator("input[name=password]").count(), 0);
   } finally {
     release();
   }
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
-  assert.equal(await accountLink.innerText(), "Akai Sin");
+  assert.equal(await accountLink.innerText(), "A");
   assert.deepEqual(pending, new Set(["list", "mine"]));
   const initialRequests = routeRequests;
   // No password form or loading message may appear, even for one render.
@@ -252,7 +274,7 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/library");
   assert.equal(documents, 1);
   assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
-  assert.equal(await accountLink.innerText(), "Akai Sin");
+  assert.equal(await accountLink.innerText(), "A");
   await page.unroute(origin + "/api/account");
   assert.equal(routeRequests, initialRequests);
   console.log("CATALOG_LOCAL_TRANSITIONS_OK");
@@ -294,7 +316,7 @@ export async function catalog(browser: Browser, origin: string) {
       );
       assert.match(html, /<header[\s>][\s\S]*?Akai Sin[\s\S]*?<\/header>/);
       await checking;
-      assert.equal(await accountLink.innerText(), "Akai Sin");
+      assert.equal(await accountLink.innerText(), "A");
       assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
     } finally {
       finish();
@@ -306,7 +328,7 @@ export async function catalog(browser: Browser, origin: string) {
       assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
     } else {
       await page.locator('main a[href="/import-novel"]').waitFor();
-      assert.equal(await accountLink.innerText(), "Akai Sin");
+      assert.equal(await accountLink.innerText(), "A");
     }
     await page.unroute(origin + "/api/account");
   }
@@ -360,7 +382,7 @@ export async function catalog(browser: Browser, origin: string) {
         await reloaded.text(),
         /Đang kiểm tra tài khoản|Đang mở truyện|Đang tải truyện đã lưu|Đăng nhập quản trị|type="password"/,
       );
-      assert.equal(await accountLink.innerText(), "Akai Sin");
+      assert.equal(await accountLink.innerText(), "A");
       assert.equal(await page.locator('input[type="password"]').count(), 0);
       assert.doesNotMatch(
         await page.locator("main").innerText(),

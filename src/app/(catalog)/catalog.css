@@ -713,23 +713,20 @@
     flex-shrink: 0;
   }
   .user-menu summary.btn {
-    display: block;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    max-width: min(20vw, 220px);
+    width: 44px;
+    height: 44px;
+    padding: 2px;
+    border-radius: 50%;
     color: #101830;
-    line-height: 24px;
+    font-size: 19px;
+  }
+  .user-menu summary img {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
   }
   .user-menu div {
     right: 0;
-  }
-  @media (max-width: 740px) {
-    .user-menu summary.btn {
-      padding: 10px 11px;
-      max-width: min(28vw, 165px);
-      font-size: 14px;
-    }
   }
   .profile {
     max-width: 540px;

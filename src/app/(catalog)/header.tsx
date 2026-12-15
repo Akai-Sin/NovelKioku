@@ -1,5 +1,6 @@
 "use client";
 import { useMember, usePublicBooks, useReturning } from "./account";
+import type { Profile } from "@/lib/admin-profile";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,14 +8,17 @@ import logo from "../art/logo.png";
 import { books, searchKey } from "./books";
 import { Destination } from "./destination";
 
-export function Header({ fallback }: { fallback: string }) {
+export function Header({
+  fallback,
+}: {
+  fallback: Pick<Profile, "displayName" | "avatar"> | undefined;
+}) {
   const member = useMember();
   const admin = typeof member === "object";
   const returning = useReturning();
   const userMenu = useRef<HTMLDetailsElement>(null);
-  const label = admin
-    ? (member.profile?.displayName ?? member.label ?? fallback)
-    : fallback;
+  const portrait = admin ? (member.profile ?? fallback) : fallback;
+  const label = portrait?.displayName ?? "Akai Sin";
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const search = useRef<HTMLFormElement>(null);
@@ -160,8 +164,23 @@ export function Header({ fallback }: { fallback: string }) {
                 event.currentTarget.open = false;
             }}
           >
-            <summary className="btn" title={label}>
-              {label}
+            <summary
+              className="btn"
+              aria-label={`Menu tài khoản · ${label}`}
+              title={label}
+            >
+              {portrait?.avatar ? (
+                <Image
+                  src={portrait.avatar}
+                  width={40}
+                  height={40}
+                  alt=""
+                  unoptimized
+                  loading="eager"
+                />
+              ) : (
+                label.slice(0, 1).toUpperCase()
+              )}
             </summary>
             <div>
               <Destination href="/account" current={path === "/account"}>

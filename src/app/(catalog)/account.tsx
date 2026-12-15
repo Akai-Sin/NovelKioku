@@ -17,7 +17,6 @@ type Member = {
   loading?: boolean;
   owned?: Listing[];
   profile?: Profile;
-  label?: string;
   edition?: Edition;
 };
 type State = Member | "visitor" | "pending" | "disabled" | "guest" | "error";
@@ -48,7 +47,6 @@ function withOwned(previous: State | "returning", next: Member): Member {
     ...next,
     ...(previous.owned ? { owned: previous.owned } : {}),
     ...(previous.profile ? { profile: previous.profile } : {}),
-    ...(previous.label ? { label: previous.label } : {}),
   };
 }
 const PublicBooks = createContext<Listing[]>([]);
@@ -96,7 +94,7 @@ export function AccountProvider({
   const updateProfile = useCallback((name: string, value: Profile) => {
     set((current) =>
       typeof current === "object" && current.name === name
-        ? { ...current, profile: value, label: value.displayName }
+        ? { ...current, profile: value }
         : current,
     );
   }, []);
