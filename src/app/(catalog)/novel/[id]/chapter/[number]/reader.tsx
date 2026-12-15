@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Destination } from "../../../../destination";
 
@@ -15,8 +14,14 @@ export function Reader({
   count: number;
 }) {
   const params = useSearchParams();
-  const [large, setLarge] = useState(params.get("size") === "large");
-  const [relaxed, setRelaxed] = useState(params.get("spacing") === "wide");
+  const large = params.get("size") === "large";
+  const relaxed = params.get("spacing") === "wide";
+  function toggle(key: string, value: string) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(key) === value) url.searchParams.delete(key);
+    else url.searchParams.set(key, value);
+    window.history.replaceState(null, "", url);
+  }
   const preferences = new URLSearchParams();
   if (large) preferences.set("size", "large");
   if (relaxed) preferences.set("spacing", "wide");
@@ -26,14 +31,14 @@ export function Reader({
         <button
           className="control"
           aria-pressed={large}
-          onClick={() => setLarge(!large)}
+          onClick={() => toggle("size", "large")}
         >
           Chữ lớn
         </button>
         <button
           className="control"
           aria-pressed={relaxed}
-          onClick={() => setRelaxed(!relaxed)}
+          onClick={() => toggle("spacing", "wide")}
         >
           Giãn dòng
         </button>

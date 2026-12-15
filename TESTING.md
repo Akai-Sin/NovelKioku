@@ -326,3 +326,5 @@ Use the [standing interface rules](docs/phase-12-design-direction.md#standing-in
 ## Local navigation and reloads
 
 Exercise home, catalog, account, library, sample detail, sample reader, sample studio, new story and story editing under a delayed synthetic session. Reload each document and inspect the initial response and rendered view. Check the returning header, absence of transient login and loading text, private controls only after validation, and no route-data requests during local navigation.
+
+For reload regressions, compare the login fields, author controls, main heading and footer position on the first and subsequent frames. Check guest forms before account verification completes, returning sessions with delayed responses and the verified editor for the requested story only. Exercise reader size and spacing changes before F5, chapter navigation and browser history. Keep the explicit scenario messages in the isolated preview.

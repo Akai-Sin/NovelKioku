@@ -229,9 +229,12 @@ export function storyService(
         (item) => item.visible,
       );
     },
+    shelf(handle: string) {
+      return auth.shelf(handle, "list");
+    },
     async library(handle: string) {
       const [member, owned] = await Promise.all([
-        auth.shelf(handle, "list"),
+        this.shelf(handle),
         this.mine(handle),
       ]);
       if (member && owned) return { ...member, owned };

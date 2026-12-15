@@ -1,4 +1,5 @@
 import Image from "next/image";
+import logo from "../art/logo.png";
 import { Panel, UiLink } from "../_ui/primitives";
 import { ComponentPreview } from "../_ui/component-preview";
 import { WorkspacePreview } from "../_ui/workspace-preview";
@@ -17,7 +18,10 @@ export default function Home() {
         <p lang="en" className="nk-muted nk-small mb-5 font-semibold tracking-[0.15em]">DEVELOPMENT PREVIEW</p>
         <div className="nk-brand">
           <Image
-            src={projectIcon.url}
+            src={logo}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
             width={projectIcon.size}
             height={projectIcon.size}
             alt=""

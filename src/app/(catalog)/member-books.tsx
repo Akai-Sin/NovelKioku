@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ShelfControl, account, useMember, usePublicBooks } from "./account";
-import { listings, type Listing } from "@/lib/story";
+import {
+  ShelfControl,
+  account,
+  useMember,
+  useOwnedUpdate,
+  usePublicBooks,
+} from "./account";
+import { listings } from "@/lib/story";
 import { Destination } from "./destination";
 import { Cover } from "./shelves";
 
@@ -50,9 +56,8 @@ export function MemberBooks({
 export function Mine({ book }: { book?: number }) {
   const member = useMember();
   const name = typeof member === "object" ? member.name : null;
-  const [rows, set] = useState<Listing[]>(() =>
-    typeof member === "object" ? (member.owned ?? []) : [],
-  );
+  const rows = typeof member === "object" ? (member.owned ?? []) : [];
+  const updateOwned = useOwnedUpdate();
   const [error, failed] = useState(false);
   useEffect(() => {
     let active = true;
@@ -62,17 +67,20 @@ export function Mine({ book }: { book?: number }) {
           if (!r.ok) throw new Error();
           const data = listings(await r.json());
           if (active) {
-            set(data);
+            updateOwned(name, data);
             failed(false);
           }
         })
         .catch(() => {
-          if (active) failed(true);
+          if (active) {
+            updateOwned(name, []);
+            failed(true);
+          }
         });
     return () => {
       active = false;
     };
-  }, [name]);
+  }, [name, updateOwned]);
   if (typeof member !== "object") return null;
   if (book)
     return rows.some((row) => row.id === book) ? (

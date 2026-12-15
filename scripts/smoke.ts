@@ -104,7 +104,7 @@ try {
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
   assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
-  assert.match(html, /<img\b[^>]*src="\/icon\.png\?v=7cae2551"/);
+  assert.match(html, /<img\b[^>]*src="\/_next\/static\/media\/logo\.[^"]+\.png"/);
   const icon = await fetch(origin + "/icon.png?v=7cae2551", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(icon.status, 200);
   assert.match(icon.headers.get("content-type") ?? "", /image\/png/);

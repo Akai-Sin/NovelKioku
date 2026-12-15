@@ -16,9 +16,22 @@ const empty: Story = {
 export function Author({ id }: { id?: number }) {
   const member = useMember();
   const name = typeof member === "object" ? member.name : null;
-  const [author, bind] = useState("");
-  const [data, set] = useState<Story>(empty);
-  const [version, base] = useState<string | null>(null);
+  const initial =
+    typeof member === "object" && id && member.edition?.id === id
+      ? member.edition
+      : undefined;
+  const [author, bind] = useState(initial && name ? name : "");
+  const [data, set] = useState<Story>(() =>
+    initial
+      ? {
+          title: initial.title,
+          summary: initial.summary,
+          visible: initial.visible,
+          chapters: initial.chapters,
+        }
+      : empty,
+  );
+  const [version, base] = useState<string | null>(initial?.version ?? null);
   const [selected, select] = useState(0);
   const [rights, confirm] = useState(false);
   const [error, message] = useState("");
@@ -83,7 +96,7 @@ export function Author({ id }: { id?: number }) {
     return (
       <section className="sheet">
         <h1>{heading}</h1>
-        {member === "guest" ? (
+        {member === "guest" || member === "visitor" ? (
           <>
             {dirty && (
               <p>
@@ -98,7 +111,7 @@ export function Author({ id }: { id?: number }) {
               target={dirty ? "_blank" : "_self"}
               rel="noopener noreferrer"
             >
-              Đăng nhập quản trị
+              Đăng nhập
             </a>
           </>
         ) : (

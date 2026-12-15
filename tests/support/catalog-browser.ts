@@ -18,20 +18,29 @@ export async function catalog(browser: Browser, origin: string) {
           bytes: entry.transferSize,
         })),
     );
-    assert.deepEqual(
-      art.map((item) => item.name).sort(),
-      ["night-lake", "sky-1280", "window"],
+    assert.deepEqual(art.map((item) => item.name).sort(), [
+      "night-lake",
+      "sky-1280",
+      "window",
+    ]);
+    assert.ok(
+      art.every((item) => item.bytes === 0),
+      JSON.stringify(art),
     );
-    assert.ok(art.every((item) => item.bytes === 0), JSON.stringify(art));
     console.log("CATALOG_ART_RELOAD_CACHE_OK");
     const logo = await home.locator(".brand img").evaluate(async (image) => {
       if (!(image instanceof HTMLImageElement)) throw new Error("Missing logo");
       await image.decode();
-      const entries = performance.getEntriesByName(image.currentSrc, "resource");
+      const entries = performance.getEntriesByName(
+        image.currentSrc,
+        "resource",
+      );
       return {
         loading: image.loading,
         decoding: image.decoding,
-        bytes: entries.map((entry) => (entry as PerformanceResourceTiming).transferSize),
+        bytes: entries.map(
+          (entry) => (entry as PerformanceResourceTiming).transferSize,
+        ),
       };
     });
     assert.deepEqual(logo, { loading: "eager", decoding: "sync", bytes: [0] });
@@ -72,6 +81,17 @@ export async function catalog(browser: Browser, origin: string) {
       path,
     );
   }
+  for (const path of ["/login", "/import-novel", "/novel/10001/studio"]) {
+    const response = await page.goto(origin + path);
+    assert.ok(response);
+    const html = await response.text();
+    assert.match(
+      html,
+      path === "/login" ? /type="password"/ : /Chỉ quản trị viên được đăng/,
+    );
+    assert.doesNotMatch(html, /class="body-copy"/);
+  }
+  console.log("GUEST_DOCUMENT_VIEWS_OK");
   await page.goto(origin + "/login");
   assert.equal(await page.getByText("Đăng ký", { exact: true }).count(), 0);
   assert.equal(
@@ -379,6 +399,9 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001/chapter/1");
   await page.getByText("Chữ lớn").click();
   await page.getByText("Giãn dòng").click();
+  await check("/novel/1001/chapter/1?size=large&spacing=wide");
+  await page.reload();
+  assert.equal(await page.locator('[aria-pressed="true"]').count(), 2);
   await page.getByText("Chương sau").click();
   await check("/novel/1001/chapter/2?size=large&spacing=wide");
   assert.equal(await page.locator('[aria-pressed="true"]').count(), 2);

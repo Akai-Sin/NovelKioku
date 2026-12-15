@@ -56,7 +56,7 @@ async function preview(browser: Browser) {
       { region: "reading-typography", background: "rgb(30, 41, 59)" },
       { region: "component-preview", background: "rgb(30, 41, 59)" },
     ]);
-    const image = page.locator('img[src^="/icon.png"]').first();
+    const image = page.locator('.nk-brand img').first();
     await image.scrollIntoViewIfNeeded();
     assert.deepEqual(await image.evaluate(async element => {
       if (!(element instanceof HTMLImageElement)) throw new Error("Expected preview icon");

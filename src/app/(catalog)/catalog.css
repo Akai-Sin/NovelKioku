@@ -559,7 +559,7 @@
   article .relaxed p {
     line-height: 2.25;
   }
-  .sheet input:disabled {
+  .sheet form:not([aria-busy="true"]) input:disabled {
     opacity: 0.72;
   }
   @media (max-width: 370px) {
@@ -620,7 +620,7 @@
     width: 100%;
     margin: 12px 0;
   }
-  button:disabled {
+  button:disabled:not([aria-busy="true"] button) {
     cursor: not-allowed;
     opacity: 0.72;
   }

@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../src/infrastructure/postgres/envelope.ts";
 import { randomBytes } from "node:crypto";
@@ -119,7 +120,24 @@ if (process.argv[2] === "alias") {
   const library = await stories.library(handle);
   assert.equal(library?.owned[0]?.id, first.id);
   assert.equal(library?.owned[0]?.visible, false);
+  const studio = "/novel/" + first.id + "/studio";
+  const view = await initialView(stories, handle, studio);
+  assert.ok(view && "edition" in view && view.edition.id === first.id);
+  assert.equal(view.edition.visible, false);
+  for (const path of ["/login", "/import-novel", "/novel/1001"]) {
+    assert.deepEqual(await initialView(stories, handle, path), {
+      name,
+      books: [],
+    });
+  }
+  assert.equal(await initialView(stories, handle, "/"), undefined);
+  assert.equal(
+    await initialView(stories, handle, studio + "/extra"),
+    undefined,
+  );
   await service.logout(handle);
+  assert.equal(await initialView(stories, handle, studio), undefined);
+  console.log("VERIFIED_DOCUMENT_VIEWS_OK");
   assert.equal(await stories.library(handle), undefined);
   console.log("VERIFIED_LIBRARY_SNAPSHOT_OK");
   assert.equal(await stories.read(first.id, handle), undefined);

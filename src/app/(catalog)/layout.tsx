@@ -1,3 +1,4 @@
+import { initialView } from "./initial-view";
 import { publication } from "@/infrastructure/publication";
 import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
@@ -12,22 +13,25 @@ export default async function Catalog({ children }: { children: ReactNode }) {
   const handle = (await cookies()).get(accountCookie)?.value ?? "";
   const returning = /^[a-f0-9]{64}$/.test(handle);
   const request = await headers();
-  // Only a verified, private document may include the initial shelf.
-  const libraryDocument =
-    returning &&
-    request.get("x-nk-library-document") === "1" &&
-    request.get("host") === "novelkioku.com" &&
-    process.env.NK_ACCOUNT_SITE === "https://novelkioku.com" &&
-    process.env.VERCEL_ENV === "production";
+  const path = request.get("x-nk-document");
+  async function loadView() {
+    if (!path) return;
+    if (!handle) return "visitor" as const;
+    if (
+      !returning ||
+      request.get("host") !== "novelkioku.com" ||
+      process.env.NK_ACCOUNT_SITE !== "https://novelkioku.com" ||
+      process.env.VERCEL_ENV !== "production"
+    )
+      return;
+    const service = publication();
+    return service ? initialView(service, handle, path) : undefined;
+  }
   const [stories, initial] = await Promise.all([
     Promise.resolve()
       .then(() => publication()?.catalog())
       .catch(() => null),
-    libraryDocument
-      ? Promise.resolve()
-          .then(() => publication()?.library(handle))
-          .catch(() => undefined)
-      : undefined,
+    loadView().catch(() => undefined),
   ]);
   return (
     <div className="nk-catalog">

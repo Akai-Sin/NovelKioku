@@ -7,16 +7,20 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("content-security-policy", policy);
   headers.set("x-nonce", nonce);
-  headers.delete("x-nk-library-document");
+  headers.delete("x-nk-document");
   if (
-    request.nextUrl.pathname === "/library" &&
     request.method === "GET" &&
     headers.get("sec-fetch-dest") === "document" &&
     headers.get("sec-fetch-mode") === "navigate" &&
     !headers.has("rsc") &&
     !headers.has("purpose") &&
     !headers.has("sec-purpose")
-  ) headers.set("x-nk-library-document", "1");
+  ) {
+    const path = request.nextUrl.pathname;
+    const site = headers.get("sec-fetch-site");
+    if (site === "none" || site === "same-origin" || site === "same-site")
+      headers.set("x-nk-document", encodeURI(path));
+  }
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");
