@@ -180,6 +180,10 @@ if (process.argv[2] === "alias") {
       typeof setup.qr === "string" &&
       setup.qr.startsWith("data:image/svg+xml;base64,"),
   );
+  const svg = Buffer.from(setup.qr.split(",")[1] ?? "", "base64").toString(
+    "utf8",
+  );
+  assert.ok(svg.includes("<svg") && svg.includes("</svg>"));
   // Only the fresh loopback fixture participates. Never log the QR or the code.
   const bits = Array.from(setup.secret.replace(/=+$/, ""), (c) =>
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0"),
