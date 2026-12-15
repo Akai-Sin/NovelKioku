@@ -45,7 +45,7 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     assert.equal(path, "/" + synthetic.bucket + "/" + key);
     assert.ok(req.headers.authorization?.startsWith("AWS4-HMAC-SHA256 "));
     assert.equal(req.headers.host, synthetic.accountId + ".r2.cloudflarestorage.com");
-    assert.ok(req.method === "PUT" || req.method === "GET");
+    assert.ok(req.method === "PUT" || req.method === "GET" || req.method === "DELETE");
     active++;
     let finished=false;
     function complete() { if (!finished) {finished=true;active--;} }
@@ -74,6 +74,12 @@ export async function loopback(attemptMs = 2000, totalMs = 6000) {
     if (state.fault === "stall" || state.fault === "stallError") {
       res.writeHead(state.fault === "stall" ? 200 : 503);
       res.write("x");
+      return;
+    }
+    if (req.method === "DELETE") {
+      objects.delete(key);
+      res.writeHead(204);
+      res.end();
       return;
     }
     if (req.method === "PUT") {

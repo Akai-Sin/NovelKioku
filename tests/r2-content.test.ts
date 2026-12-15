@@ -15,6 +15,15 @@ async function fixture(t: TestContext, attempt?: number, total?: number) {
   return env;
 }
 
+test("story erasure verifies absence, permits retries and rejects draft paths", async t => {
+  const { content, calls } = await fixture(t);
+  await assert.rejects(content.eraseRevision("drafts/" + randomUUID()), /INVALID_OBJECT_KEY/);
+  await content.createEnvelope(key, new Uint8Array(90));
+  await content.eraseRevision(key);
+  await content.eraseRevision(key);
+  assert.deepEqual(calls, ["PUT", "DELETE", "GET", "DELETE", "GET"]);
+});
+
 test("signed conditional writes preserve exact UTF-8, empty and maximum objects", async t => {
   const { content, calls } = await fixture(t);
   for (const data of [bytes, new Uint8Array(), new Uint8Array(MAX_CHAPTER_BYTES)]) {

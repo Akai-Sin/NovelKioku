@@ -79,11 +79,30 @@ export async function POST(request: NextRequest) {
       (action === "saveProfile" ? size > 83000 : size > 2048)
     )
       return reply(400);
-    if (action === "publish" || action === "edit" || action === "mine") {
+    if (
+      action === "publish" ||
+      action === "edit" ||
+      action === "mine" ||
+      action === "eraseStory"
+    ) {
       if (!handle) return reply(401);
       try {
         const stories = publication();
         if (!stories) return reply(503);
+        if (action === "eraseStory") {
+          const state = await stories.erase(handle, data);
+          if (!state) return reply(403);
+          return reply(
+            state === "conflict"
+              ? 409
+              : state === "busy"
+                ? 423
+                : state === "more"
+                  ? 202
+                  : 200,
+            { state },
+          );
+        }
         if (action === "mine")
           return reply(200, (await stories.mine(handle)) ?? []);
         if (action === "edit") {

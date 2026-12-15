@@ -70,6 +70,7 @@ if (process.argv[2] === "alias") {
   );
   assert.deepEqual(await service.shelf(handle, "list"), { name, books: [] });
   console.log("PERSISTENT_SESSION_CONCURRENT_REFRESH_OK");
+  let interruptErase = true;
   const copies = new Map<string, Uint8Array>();
   const ring = () => ({ active: 1, keys: [{ id: 1, raw: randomBytes(32) }] });
   const stories = storyService(
@@ -77,6 +78,13 @@ if (process.argv[2] === "alias") {
     {
       async createEnvelope(path, bytes) {
         if (!copies.has(path)) copies.set(path, bytes);
+      },
+      async eraseRevision(path) {
+        copies.delete(path);
+        if (interruptErase) {
+          interruptErase = false;
+          throw new Error("INTERRUPTED_ERASE");
+        }
       },
       async getEnvelope(path) {
         return copies.get(path) ?? null;
@@ -169,6 +177,63 @@ if (process.argv[2] === "alias") {
     await initialView(stories, handle, studio + "/extra"),
     undefined,
   );
+  const other = await stories.write(handle, {
+    ...record,
+    request: randomUUID(),
+  });
+  assert.ok(other && typeof other === "object");
+  const restore = await stories.write(handle, {
+    ...creation,
+    book: first.id,
+    base: clear.version,
+    request: randomUUID(),
+  });
+  assert.ok(restore && typeof restore === "object");
+  const last = await stories.write(handle, {
+    ...record,
+    book: first.id,
+    base: restore.version,
+    request: randomUUID(),
+  });
+  assert.ok(last && typeof last === "object");
+  await service.shelf(handle, "add", first.id);
+  const erase = {
+    action: "eraseStory",
+    account: name,
+    book: first.id,
+    base: last.version,
+    confirm: true,
+  };
+  assert.equal(await stories.erase("", erase), undefined);
+  assert.equal(
+    await stories.erase(handle, { ...erase, account: "different" }),
+    undefined,
+  );
+  assert.equal(
+    await stories.erase(handle, { ...erase, confirm: false }),
+    undefined,
+  );
+  assert.equal(
+    await stories.erase(handle, { ...erase, base: clear.version }),
+    "conflict",
+  );
+  assert.ok(await stories.read(first.id));
+  await assert.rejects(stories.erase(handle, erase), /INTERRUPTED_ERASE/);
+  assert.equal(await stories.read(first.id), undefined);
+  assert.equal(await stories.read(first.id, handle), undefined);
+  assert.equal(
+    (await stories.mine(handle))?.find((row) => row.id === first.id)?.erasing,
+    last.version,
+  );
+  assert.equal(await stories.erase(handle, erase), "more");
+  assert.equal(await stories.erase(handle, erase), "done");
+  assert.equal(await stories.erase(handle, erase), "done");
+  assert.equal(await stories.write(handle, creation), undefined);
+  assert.ok(!(await stories.mine(handle))?.some((row) => row.id === first.id));
+  assert.deepEqual((await service.shelf(handle, "list"))?.books, []);
+  assert.equal(copies.size, 1);
+  assert.ok(await stories.read(other.id));
+  console.log("STORY_ERASE_RETRY_ISOLATION_OK");
   await service.logout(handle);
   assert.equal(await initialView(stories, handle, studio), undefined);
   console.log("VERIFIED_DOCUMENT_VIEWS_OK");

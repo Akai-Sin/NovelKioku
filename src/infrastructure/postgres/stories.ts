@@ -13,6 +13,7 @@ import {
 import { isRevisionId } from "../../shared/revision-values.ts";
 
 export interface Objects {
+  eraseRevision?(key: string): Promise<void>;
   createEnvelope(key: string, bytes: Uint8Array): Promise<unknown>;
   getEnvelope(key: string, length: number): Promise<Uint8Array | null>;
 }
@@ -232,7 +233,59 @@ export function storyService(
     }
     return { id: r.id, version: r.revision };
   }
+  async function erase(handle: string, data: Record<string, unknown>) {
+    const { book, base, account } = data;
+    if (
+      data.action !== "eraseStory" ||
+      data.confirm !== true ||
+      Object.keys(data).sort().join() !== "account,action,base,book,confirm" ||
+      !storyId(book) ||
+      !isRevisionId(base) ||
+      !objects.eraseRevision
+    )
+      return;
+    const actor = await auth.identity(handle);
+    if (!actor || actor.name !== account) return;
+    const args = { story: book, base, id: actor.id };
+    const batch = await rpc("erase", actor.digest, args);
+    if (batch === "done" || batch === "conflict" || batch === "busy")
+      return batch;
+    if (batch === "denied") return;
+    if (
+      !Array.isArray(batch) ||
+      !batch.length ||
+      batch.length > 4 ||
+      !batch.every(isRevisionId)
+    )
+      throw new Error("ERASE_BATCH");
+    const removed: string[] = batch;
+    // Only the locked database snapshot supplies keys. No client paths.
+    const remove = objects.eraseRevision.bind(objects);
+    await Promise.all(removed.map((id) => remove("revisions/" + id)));
+    const response = await fetch(
+      config.origin + "/storage/v1/object/nk-editions",
+      {
+        method: "DELETE",
+        headers: {
+          apikey: config.apiKey,
+          authorization: "Bearer " + actor.token,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ prefixes: removed }),
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    await response.body?.cancel();
+    if (!response.ok) throw new Error("ERASE_COPY");
+    const result = await rpc("ack", actor.digest, { ...args, removed });
+    if (result === "done") return result;
+    if (Array.isArray(result) && result.length) return "more";
+    throw new Error("ERASE_CHECK");
+  }
   return {
+    erase,
     read,
     write,
     async catalog() {

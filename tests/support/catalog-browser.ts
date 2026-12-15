@@ -515,6 +515,27 @@ export async function catalog(browser: Browser, origin: string) {
     } else if (path === "/import-novel" || path === "/novel/10001/studio")
       await page.locator(".author .body-copy").waitFor();
     if (path === "/novel/10001/studio") {
+      const erase = page.getByRole("button", {
+        name: "Xóa truyện",
+        exact: true,
+      });
+      await erase.click();
+      const dialog = page.getByRole("dialog");
+      assert.ok((await dialog.innerText()).includes("Nắng"));
+      const permanent = dialog.getByRole("button", {
+        name: "Xóa vĩnh viễn",
+        exact: true,
+      });
+      assert.ok(await permanent.isDisabled());
+      await dialog.locator("input").fill("XÓA");
+      assert.ok(await permanent.isEnabled());
+      await dialog.getByText("Hủy", { exact: true }).click();
+      await dialog.waitFor({ state: "hidden" });
+      await erase.click();
+      assert.ok(await permanent.isDisabled());
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      console.log("STORY_ERASE_CANCEL_OK");
       const picker = page.locator(".cover-picker input");
       const data = readFileSync("public/icon.png");
       const choose = (size: number) =>

@@ -11,6 +11,7 @@ import {
 } from "@/lib/story";
 import { isRevisionId } from "@/shared/revision-values";
 import { useMember, account } from "./account";
+import { EraseStory } from "./erase-story";
 import { Destination } from "./destination";
 
 const blank = () => ({ title: "", text: "" });
@@ -39,6 +40,7 @@ export function Author({ id }: { id?: number }) {
         }
       : empty,
   );
+  const [savedTitle, setSavedTitle] = useState(initial?.title ?? "");
   const [originalCover, setOriginalCover] = useState(initial?.cover);
   const [replacement, setReplacement] = useState<string | null>();
   const cover =
@@ -70,6 +72,7 @@ export function Author({ id }: { id?: number }) {
             chapters: item.chapters,
             visible: item.visible,
           });
+          setSavedTitle(item.title);
           setOriginalCover(item.cover);
           base(item.version);
           bind(name);
@@ -454,6 +457,19 @@ export function Author({ id }: { id?: number }) {
           </button>
         </fieldset>
       </form>
+      {id && version && (
+        <EraseStory
+          book={id}
+          version={version}
+          title={savedTitle}
+          name={name}
+          disabled={busy || reading}
+          dirty={dirty}
+          onDone={() => {
+            leaving.current = true;
+          }}
+        />
+      )}
     </section>
   );
 }

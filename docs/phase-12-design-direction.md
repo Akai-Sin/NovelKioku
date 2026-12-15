@@ -8,6 +8,8 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
+Keep permanent deletion separate from saving in the saved story editor. Show the stored title, explicit typed confirmation and a cancel button. Resume interrupted removals from the owner library.
+
 Use the saved story cover in a fixed 3:4 frame on shelves, detail and editor views. Include artwork with the initial data, keep previews mounted across tab changes and use generated art only for stories without a custom cover.
 
 For each new or changed view, identify the closest existing NovelKioku flow. Compare its initial frame, transitions and settled state before and after the change. Follow the latest explicit owner decision where an older mockup or historical note differs. Use the [regression checklist](../TESTING.md#ui-comparison-before-and-after-a-change).

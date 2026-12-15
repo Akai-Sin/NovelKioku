@@ -8,6 +8,7 @@ import {
   usePublicBooks,
 } from "./account";
 import { listings } from "@/lib/story";
+import { EraseStory } from "./erase-story";
 import { Destination } from "./destination";
 import { Cover } from "./shelves";
 
@@ -99,19 +100,33 @@ export function Mine({ book }: { book?: number }) {
       {error ? (
         <p role="alert">Chưa tải được truyện của bạn.</p>
       ) : (
-        rows.map((row) => (
-          <Destination
-            key={row.id}
-            className="row"
-            href={"/novel/" + row.id + "/studio"}
-          >
-            <b>{row.title}</b>
-            <small>
-              {row.visible ? "Công khai" : "Đã ẩn"} · {row.count} chương
-            </small>
-            <span>Quản lý →</span>
-          </Destination>
-        ))
+        rows.map((row) =>
+          row.erasing ? (
+            <div key={row.id} className="row">
+              <b>{row.title}</b>
+              <small>Chưa xóa xong</small>
+              <EraseStory
+                book={row.id}
+                version={row.erasing}
+                title={row.title}
+                name={member.name}
+                resume
+              />
+            </div>
+          ) : (
+            <Destination
+              key={row.id}
+              className="row"
+              href={"/novel/" + row.id + "/studio"}
+            >
+              <b>{row.title}</b>
+              <small>
+                {row.visible ? "Công khai" : "Đã ẩn"} · {row.count} chương
+              </small>
+              <span>Quản lý →</span>
+            </Destination>
+          ),
+        )
       )}
     </section>
   );

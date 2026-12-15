@@ -83,7 +83,9 @@ export async function account(data: Record<string, unknown>) {
     redirect: "error",
     headers: { "content-type": "application/json", "x-nk-account": "1" },
     body: JSON.stringify(data),
-    signal: AbortSignal.timeout(data.action === "publish" ? 55000 : 20000),
+    signal: AbortSignal.timeout(
+      data.action === "publish" || data.action === "eraseStory" ? 55000 : 20000,
+    ),
   });
 }
 export function AccountProvider({

@@ -1,4 +1,4 @@
-import { GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { addAbortSignal, Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
@@ -211,6 +211,19 @@ class PrivateContent implements ChapterContentPort {
     if (!Number.isInteger(length) || length < 82 || length > MAX_CHAPTER_BYTES + 82)
       throw new Error("INVALID_CONTENT_READ_LIMIT");
     return this.#run(undefined, total => this.#read(key, length, total));
+  }
+
+  async eraseRevision(key: string) {
+    checkKey(key);
+    return this.#run(undefined, async total => {
+      await retry(total, undefined, this.#attemptMs, async signal => {
+        const result = await this.#client.send(new DeleteObjectCommand({
+          Bucket: this.#bucket, Key: key,
+        }), { abortSignal: signal });
+        if (result.$metadata.httpStatusCode !== 204) throw new StorageError("R2_UNVERIFIED");
+      });
+      if (await this.#read(key, 0, total) !== null) throw new StorageError("R2_UNVERIFIED");
+    });
   }
 
   async createEnvelope(key: string, bytes: Uint8Array) {

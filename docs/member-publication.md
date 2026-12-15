@@ -4,7 +4,13 @@
 
 Only the [single administrator](account-access.md) can sign in at /login. Public registration is closed. Open Đăng truyện at /import-novel. Supply a title, optional introduction and at least one titled Vietnamese chapter. Confirm publication rights and the Vietnamese-only rule. Public is selected by default. The checkbox can also save a work privately. In Thư viện → Truyện của tôi, the original poster can edit, add chapters, withdraw or republish. Removing a shelf reference has no effect on the story. Withdrawn links no longer resolve for readers. Copies already read or saved outside the site cannot be recalled.
 
-Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No destructive delete, automatic import, chapter file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No automatic import, chapter file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+
+## Permanent story deletion
+
+The owner approved permanent deletion on 2026-12-16. Only the verified administrator who owns a saved story can open **Quản lý truyện → Xóa truyện**. Verify its stored title, type **XÓA** and confirm. To keep an editable private work instead, clear the public checkbox and save. Deletion cannot be undone. It removes all application-managed editions and chapters, current artwork, shelf references, and the story record. Independent copies and provider-managed retention are outside this operation.
+
+Apply 20261215170822_erase_story.sql after the covers extension. The signed v3 gateway locks the current version, rejects stale edits and waits out recent unfinished writes. It withdraws the head immediately. The server processes at most four database-selected objects per request, verifies R2 absence and checks Supabase Storage metadata after authenticated removal. Failures retain a private retry entry in **Thư viện → Truyện của tôi → Tiếp tục xóa**. Opaque replay and quota records retain no title, artwork, chapter or object key. Never restore erased content from an older snapshot. Keep deletion support available during rollback until outstanding removals finish.
 
 ## Story covers
 

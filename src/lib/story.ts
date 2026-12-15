@@ -14,6 +14,7 @@ export function coverSource(value: unknown, max = 64000): value is string {
   );
 }
 export type Listing = {
+  erasing?: string;
   cover?: string;
   id: number;
   title: string;
@@ -87,6 +88,7 @@ export function listings(value: unknown): Listing[] {
       throw new Error("CATALOG");
     return {
       ...(coverSource(row.cover, 9600) ? { cover: row.cover } : {}),
+      ...(isRevisionId(row.erasing) ? { erasing: row.erasing } : {}),
       id: row.id,
       title: row.title,
       count: row.count,
