@@ -31,7 +31,7 @@ The login form waits for a successful same-origin server response before switchi
 
 ## Header during reload
 
-The dynamic, private, no-store layout passes only a boolean display hint based on the presence of a correctly formatted session cookie. The header keeps its signed-in label while the browser checks the session, including on tab return. Every other component sees a pending session. Only a successful live check unlocks private data and management controls. An expired or rejected session returns the header to the login label. No local storage or extra authentication call is required.
+Until server verification succeeds, the dynamic, private, no-store layout can use only a boolean display hint based on the presence of a correctly formatted session cookie. The header keeps its signed-in label while the browser checks the session, including on tab return. Without a verified initial library, other components see a pending session. Only a successful live check unlocks private data and management controls. An expired or rejected session returns the header to the login label. No local storage or extra authentication call is required.
 
 ## Persistent administrator sign-in
 

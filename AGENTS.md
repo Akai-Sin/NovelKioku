@@ -22,6 +22,10 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [HANDOFF.m
 
 - Keep dependency boundaries enforced by tests/architecture-boundaries.test.ts. Core feature modules cannot import UI, infrastructure, unreviewed external packages or other feature internals; shared code must not depend on higher layers. No source imports from test or script directories. During Phase 02, keep the storage prototype isolated from application composition. Review and document any necessary policy extension before changing the checks; use explicit literal imports. This test is a static architectural guard, not a replacement for runtime authorization or secret protection.
 
+## Required UI comparison for every change
+
+Before adding or changing any screen, component or behavior that affects the interface, compare the affected flow with the [approved NovelKioku interface](docs/phase-12-design-direction.md#standing-interface-rules) and the current implementation on main. Apply the same behavior to new and existing views, including shared components, desktop and Android. Preserve the owner's latest decisions unless explicitly changed. Record the comparison, relevant regression tests and any unverified states using the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change). Update these references in the same change when the owner revises a rule. This requirement continues after Phase 12.
+
 ## Security documentation
 
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [docs/security-overview.md](docs/security-overview.md) for the security architecture and readiness index. Keep these documents consistent with verified evidence and existing phase-level contracts; they do not authorize hosted changes or waive security gates.

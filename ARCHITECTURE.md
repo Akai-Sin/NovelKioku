@@ -70,9 +70,9 @@ The [encrypted server](docs/phase-04-encrypted-publication.md) replaces plaintex
 
 See the [security and readiness matrix](docs/phase-04-readiness.md) for verified boundaries and outstanding hosted checks.
 
-### Phase 12.1 synthetic catalog
+### Catalog navigation and verified library
 
-The [approved navigation](docs/phase-12-design-direction.md) lives in the App Router catalog group. Only invented public samples are allowed in its client-side search and route lookup. Numeric sample IDs have no relation to private records. The separate /preview path preserves the original component and scenario harness. The separate account boundary below supersedes the original login placeholder. Import controls remain disabled and the sample editor uses page memory only. Navigation uses full document links to respect the unsaved-draft unload warning. Never substitute private data into these fixtures. Private access still requires the server-side owner, session and recovery gates.
+The [approved navigation](docs/phase-12-design-direction.md) lives in the App Router catalog group. Search combines built-in samples with public listings. Local route lookup uses the built-in sample metadata. Numeric sample IDs have no relation to private records. The separate /preview path preserves the original component and scenario harness. The separate account boundary below supersedes the original login placeholder. The verified administrator can publish. The sample editor uses page memory only. Local catalog views share a document, while editor boundaries retain document navigation to preserve unsaved-draft warnings. A direct library document can include the verified shelf and owned listings under the [account policy](docs/account-access.md#account-and-library-navigation). Never substitute private data into these fixtures. Private access still requires the server-side owner, session and recovery gates.
 
 ## Account boundary — 2026-12-14 ICT
 

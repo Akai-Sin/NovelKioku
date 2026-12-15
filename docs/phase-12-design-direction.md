@@ -1,16 +1,29 @@
 # Midnight Memory — approved design direction
 
-The owner approved this direction on 2026-12-14 ICT for [Phase 12.1](phase-12-production-release.md). It supersedes the single-page sidebar design reviewed in CI #151. The implementation still needs separate visual acceptance.
+The owner approved this direction on 2026-12-14 ICT for [Phase 12.1](phase-12-production-release.md). It supersedes the single-page sidebar design reviewed in CI #151. The owner accepted Phase 12.1 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). The decisions below include subsequent refinements.
 
 [Desktop concept at 1440 px](design/home-1440.png) · [Mobile concept at 390 px](design/home-390.png)
 
 These synthetic mockups establish hierarchy and visual character. Sample titles, artwork and account states are illustrative.
 
+## Standing interface rules
+
+For each new or changed view, identify the closest existing NovelKioku flow. Compare its initial frame, transitions and settled state before and after the change. Follow the latest explicit owner decision where an older mockup or historical note differs. Use the [regression checklist](../TESTING.md#ui-comparison-before-and-after-a-change).
+
+| Area | Behavior to preserve |
+| --- | --- |
+| Shared layout | Reuse the Midnight Memory palette, typography, spacing, controls and mobile reflow. Keep the header, content and footer stable during reloads. |
+| Navigation | Show locally available content immediately. Preserve real URLs, Back, Forward and unsaved draft protection. Never flash a login form, a loading line, guest content or a false empty state during a transition. Keep genuine errors and save feedback visible. |
+| Account | Use **Đăng nhập** for the guest action and the login heading. Keep the two labelled fields, password toggle, submit and home link. Omit registration and the three removed notes about session persistence, username format and password length. Preserve validation and persistent sign-in under the [account policy](account-access.md). |
+| Menu | Keep **Thư viện** available to all. Show **Akai Sin** consistently on return. Only a verified administrator sees **Đăng truyện**, including on Android. A display hint alone cannot enable private controls. |
+| Library | Render the verified saved count, matching books or genuine empty state, and **Truyện của tôi** together on direct reload. Avoid a heading-only intermediate frame for a valid session. Never display private content before verification or after denial. |
+| Images | Reserve dimensions, use versioned local assets for public artwork and prioritize the visible logo. On ordinary warm reloads the logo, banner and visible covers must stay in place without blinking. Keep private data out of public caches. |
+
 ## Home and navigation
 
 - Keep the official NovelKioku icon and Midnight Memory colors. Use deep navy surfaces, restrained violet accents, legible Vietnamese typography and prominent covers. Keep development progress, scenarios and component tests outside the reading experience.
-- Start the header with **Menu** opening **Thư viện** and **Đăng truyện**. The brand returns home. Give title search the center and **Đăng nhập** the right edge when signed out. On phones place full-width search below the compact header. Match titles with or without Vietnamese diacritics while preserving the original spelling.
-- Center a wide, replaceable banner below the header. Use the supplied sky artwork on the home page. Serve local WebP variants at 800, 1280 and 2304 pixels wide. Keep both faces visible to the right and place the text near the bottom on narrow screens. The night lake remains available to previews. Keep banner changes independent of navigation and catalog layout.
+- Start the header with **Menu** and follow the access rules above. The brand returns home. Give title search the center and **Đăng nhập** the right edge when signed out. On phones place full-width search below the compact header. Match titles with or without Vietnamese diacritics while preserving the original spelling.
+- Center a wide, replaceable banner below the header. Use the supplied sky artwork on the home page. Set **NovelKioku** in an ice-blue to lavender gradient (#cef3ff, #bbcaff, #e5ceff) with a readable solid fallback. Set **Novel for memories.** in solid peach (#ffe3d6). Serve local WebP variants at 800, 1280 and 2304 pixels wide. Keep both faces visible to the right and place the text near the bottom on narrow screens. The night lake remains available to previews. Keep banner changes independent of navigation and catalog layout.
 - Show **Đọc tiếp** only for a signed-in reader with verified saved progress. Present newly added titles as a cover grid, then recent chapter updates. Aim for six columns on desktop, three on tablets and two on phones. Allow reflow for zoom and long titles.
 
 ## Destination contract
@@ -20,8 +33,8 @@ Each destination has a real URL with working reload, back and forward navigation
 | Path | Reader experience |
 | --- | --- |
 | `/` | Home with search, banner and permitted shelves |
-| `/library` | Thư viện with the reader’s own searchable catalog |
-| `/import-novel` | Đăng truyện adds Vietnamese translations to the private library without publishing them |
+| `/library` | Public samples for guests and the verified administrator’s saved shelf and managed stories after sign-in |
+| `/import-novel` | Only the administrator can publish Vietnamese translations or save privately with the visibility control |
 | `/novel/1001` | Both cover and title open the same detail page with cover, title, synopsis, start or resume action and chapter list |
 | `/novel/1001/chapter/1` | Dedicated reading view with comfortable line length, reading preferences and chapter navigation |
 | `/novel/1001/studio` | Contextual editing for an authorized title with draft, conflict and recovery safeguards |
@@ -33,4 +46,4 @@ Use local synthetic fixtures in isolated review. Keep the demo separate. A URL n
 
 This decision grants no new backend, authentication, cover storage, remote fetch, production route or deployment authority. Defer unsupported operations and show their actual availability. Preserve the existing architecture and recovery guarantees.
 
-Start with the home page and navigation, then verify the cover-to-detail-to-reader journey and secondary destinations. Follow [TESTING.md](../TESTING.md) and obtain owner approval of the revised implementation before closing 12.1.
+Preserve the accepted cover-to-detail-to-reader journey and verify affected secondary destinations on every revision.

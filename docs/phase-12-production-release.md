@@ -5,9 +5,11 @@ Current access policy supersedes earlier registration and member workflows. [One
 
 **Status on 2026-12-15 ICT** — Phase 12.1 accepted, Phase 12.2 in progress, Phase 12.3 pending. Overall weighted progress is 98%. The [account policy](account-access.md) limits publication to one administrator and keeps published stories public. Release remains pending. See [current evidence](../PROJECT_STATUS.md).
 
+The [standing interface rules](phase-12-design-direction.md#standing-interface-rules) apply to all later additions and revisions, including work after release.
+
 ## 12.1 — Final UI/UX Polish
 
-Follow the [approved multi-page Midnight Memory direction](phase-12-design-direction.md) for a reading-first Vietnamese private library. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
+Follow the [approved multi-page Midnight Memory direction](phase-12-design-direction.md) for public Vietnamese reading and a private administrator library. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
 
 ### Scope
 
@@ -82,4 +84,4 @@ The owner authorized [username accounts and private shelves](account-access.md) 
 
 ### Single administrator live — 2026-12-15 ICT
 
-[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Production checks verified guest reading, denied registration, administrator sign-in, private history isolation and logout. Previous application sessions were revoked. No prior data was reassigned or deleted.
+[CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), previously deployed on [novelkioku.com](https://novelkioku.com). Production checks verified guest reading, denied registration, administrator sign-in, private history isolation and logout. Previous application sessions were revoked. No prior data was reassigned or deleted.

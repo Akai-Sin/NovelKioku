@@ -12,12 +12,13 @@ This root document is the durable entry point for resuming work. It complements 
 3. Check the actual latest GitHub Actions run(s) and reconcile all completed unrecorded runs before any implementation push. Stop if a CI run is active; never create overlapping runs.
 4. Treat a task document sent to Codex as the user's instruction to begin that milestone immediately. Do not ask again to start. Work only within that scope. If the next step is CLI-dependent, the chat-side agent must stop and prepare a concrete handoff; the user chooses when Codex takes over. Do not bypass that boundary with remote terminal or new CI jobs.
 5. Implement small, verifiable changes, follow the TypeScript-first rule, review necessary dependency/boundary exceptions and update corresponding documentation. Run the applicable checks, record evidence and stop at the agreed acceptance boundary.
+6. For every interface change, follow the [standing comparison rules](docs/phase-12-design-direction.md#standing-interface-rules) and [before/after checks](TESTING.md#ui-comparison-before-and-after-a-change). Report any remaining device or signed-in checks.
 
 ## Resume snapshot — 2026-12-15 ICT
 
-The owner accepted the [Midnight Memory design](docs/phase-12-design-direction.md). Phase 12.1 is complete. Development progress is **98%**, with 11/12 full phases and 1/3 Phase 12 checkpoints accepted.
+Use [PROJECT_STATUS.md](PROJECT_STATUS.md) for the latest deployment and outstanding checks. The owner accepted the [Midnight Memory design](docs/phase-12-design-direction.md). Phase 12.1 is complete. Development progress is **98%**, with 11/12 full phases and 1/3 Phase 12 checkpoints accepted.
 
-[CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), now live on [novelkioku.com](https://novelkioku.com) in Singapore. Login reuses the current document. Keep both private reads independently authorized.
+[CI #159](https://github.com/Akai-Sin/NovelKioku/actions/runs/49363077890) verified [4c32069](https://github.com/Akai-Sin/NovelKioku/commit/4c32069fb05cfbfb59237d9f963d57609364363d), previously deployed on [novelkioku.com](https://novelkioku.com) in Singapore. Login reuses the current document. Keep both private reads independently authorized.
 
 [CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), previously deployed on [novelkioku.com](https://novelkioku.com). Registration is closed. The hosted administrator login and logout checks passed. The previously hidden test work remains under its retired identity.
 

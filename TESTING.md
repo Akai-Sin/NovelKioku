@@ -313,6 +313,16 @@ Replay the renewable session migration twice. Check the extended database deadli
 
 Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.
 
+## UI comparison before and after a change
+
+Use the [standing interface rules](docs/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.
+
+1. Capture the current behavior on main and identify the expected difference. Compare the same state on desktop and a narrow Android viewport. Include touch, keyboard focus, long titles and overflow where relevant. Distinguish emulation from a physical device.
+2. Exercise a direct URL, click or tap, Back, Forward, ordinary F5 and a cold load. Observe the first frame through the final state, using a recording or DOM checks to catch brief flashes. Compare positions of the header, relevant rows and footer. A final screenshot alone cannot establish stability.
+3. For account-dependent UI, check guest, delayed verification, verified administrator and expired or denied access. Test empty and populated shelves with synthetic data. Confirm the menu, labels and controls match each state and real failures remain actionable.
+4. For artwork, check the correct responsive source, reserved dimensions and warm reload transfers with browser caching enabled. Compare resource completion with first paint and visually check for blank frames. Cold loads may download images.
+5. Extend regression coverage for changed behavior. Record the reference, expected and observed differences, devices, checks, failures and unverified cases in the handoff or status report. Follow normal CI and deployment rules. After an authorized deployment repeat affected checks on the live site and distinguish hosted results from fixtures.
+
 ## Local navigation and reloads
 
 Exercise home, catalog, account, library, sample detail, sample reader, sample studio, new story and story editing under a delayed synthetic session. Reload each document and inspect the initial response and rendered view. Check the returning header, absence of transient login and loading text, private controls only after validation, and no route-data requests during local navigation.
