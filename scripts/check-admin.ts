@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../src/infrastructure/postgres/envelope.ts";
@@ -103,9 +104,25 @@ if (process.argv[2] === "alias") {
       visible: true,
     },
   };
-  const first = await stories.write(handle, record);
+  const png = readFileSync(new URL("../public/icon.png", import.meta.url));
+  const source = (size: number) =>
+    "data:image/png;base64," +
+    Buffer.concat([png, Buffer.alloc(size - png.length)]).toString("base64");
+  assert.equal(
+    await stories.write(handle, { ...record, cover: source(200001) }),
+    "invalidCover",
+  );
+  const creation = { ...record, cover: source(200000) };
+  const first = await stories.write(handle, creation);
   assert.ok(first && typeof first === "object");
   assert.equal((await stories.read(first.id))?.title, record.content.title);
+  const art = (await stories.read(first.id))?.cover;
+  assert.ok(art?.startsWith("data:image/webp;base64,"));
+  const thumb = (await stories.catalog()).find(
+    (row) => row.id === first.id,
+  )?.cover;
+  assert.ok(thumb && thumb.length <= 9600);
+  assert.deepEqual(await stories.write(handle, creation), first);
   const changed = await stories.write(handle, {
     ...record,
     book: first.id,
@@ -127,6 +144,20 @@ if (process.argv[2] === "alias") {
   const view = await initialView(stories, handle, studio);
   assert.ok(view && "edition" in view && view.edition.id === first.id);
   assert.equal(view.edition.visible, false);
+  assert.equal(view.edition.cover, art);
+  assert.equal(library?.owned[0]?.cover, thumb);
+  assert.ok(!(await stories.catalog()).some((row) => row.id === first.id));
+  const clear = await stories.write(handle, {
+    ...record,
+    book: first.id,
+    base: changed.version,
+    request: randomUUID(),
+    cover: null,
+    content: { ...record.content, visible: false },
+  });
+  assert.ok(clear && typeof clear === "object");
+  assert.equal((await stories.read(first.id, handle))?.cover, undefined);
+  console.log("STORY_COVER_REPLAY_VISIBILITY_OK");
   for (const path of ["/login", "/import-novel", "/novel/1001"]) {
     assert.deepEqual(await initialView(stories, handle, path), {
       name,

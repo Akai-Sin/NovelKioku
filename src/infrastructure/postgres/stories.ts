@@ -1,8 +1,10 @@
 import "server-only";
+import { prepareCover } from "./story-cover.ts";
 import { accounts, type AccountConfig } from "./accounts.ts";
 import { digest, keyring, overhead, type Scope } from "./envelope.ts";
 import {
   publicationFields,
+  coverSource,
   story,
   storyId,
   record,
@@ -151,7 +153,12 @@ export function storyService(
     if (!bytes) throw new Error("MISSING");
     const value = await decode(r, bytes);
     if (!viewer && !value.visible) return;
-    return { id, version: r.revision, ...value };
+    return {
+      id,
+      version: r.revision,
+      ...value,
+      ...(record(row) && coverSource(row.cover) ? { cover: row.cover } : {}),
+    };
   }
   async function write(handle: string, data: Record<string, unknown>) {
     const { request, base, book } = data;
@@ -167,11 +174,14 @@ export function storyService(
       return;
     const actor = await auth.identity(handle);
     if (!actor || actor.name !== data.account) return;
+    const artwork = await prepareCover(data.cover);
+    if (!artwork) return "invalidCover";
     const text = JSON.stringify(parsed);
     const mac = await fingerprint({ owner: actor.id, request, base }, text);
     const args = {
       id: actor.id,
       story: book,
+      coverIntent: artwork.coverIntent,
       base,
       request,
       mac,
@@ -208,6 +218,7 @@ export function storyService(
       if (fresh?.id !== actor.id) throw new Error("EXPIRED");
       const committed = await rpc("finish", actor.digest, {
         ...args,
+        ...artwork,
         story: r.id,
         title: parsed.title,
         count: parsed.chapters.length,

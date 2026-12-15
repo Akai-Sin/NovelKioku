@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
   )
     return reply(403);
   const size = Number(headers.get("content-length"));
-  if (!Number.isInteger(size) || size < 2 || size > 264192) return reply(400);
+  if (!Number.isInteger(size) || size < 2 || size > 531000) return reply(400);
   const secret = process.env.NK_ACCOUNT_SECRET;
   const origin = process.env.NK_ACCOUNT_ORIGIN;
   const apiKey = process.env.NK_ACCOUNT_KEY;
@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
           return owned ? reply(200, owned) : reply(403);
         }
         const result = await stories.write(handle, data);
+        if (result === "invalidCover") return reply(422);
         if (result === "conflict") return reply(409);
         if (result === "limit") return reply(429);
         return result ? reply(200, result) : reply(403);

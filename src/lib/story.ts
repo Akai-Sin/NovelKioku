@@ -5,13 +5,22 @@ export type Story = {
   chapters: { title: string; text: string }[];
   visible: boolean;
 };
+export const maxCoverBytes = 200_000;
+export function coverSource(value: unknown, max = 64000): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= max &&
+    /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(value)
+  );
+}
 export type Listing = {
+  cover?: string;
   id: number;
   title: string;
   count: number;
   visible: boolean;
 };
-export type Edition = Story & { id: number; version: string };
+export type Edition = Story & { id: number; version: string; cover?: string };
 export const storyId = (n: unknown): n is number =>
   typeof n === "number" &&
   Number.isSafeInteger(n) &&
@@ -77,6 +86,7 @@ export function listings(value: unknown): Listing[] {
     )
       throw new Error("CATALOG");
     return {
+      ...(coverSource(row.cover, 9600) ? { cover: row.cover } : {}),
       id: row.id,
       title: row.title,
       count: row.count,
@@ -87,9 +97,11 @@ export function listings(value: unknown): Listing[] {
 export function edition(value: unknown): Edition | undefined {
   if (!record(value) || !storyId(value.id) || !isRevisionId(value.version))
     return;
-  const { id, version, ...rest } = value;
+  const { id, version, cover, ...rest } = value;
   const parsed = story(rest);
-  return parsed ? { ...parsed, id, version } : undefined;
+  return parsed
+    ? { ...parsed, id, version, ...(coverSource(cover) ? { cover } : {}) }
+    : undefined;
 }
 
 export function publicationFields(data: Record<string, unknown>) {
@@ -102,6 +114,7 @@ export function publicationFields(data: Record<string, unknown>) {
     "request",
     "rights",
   ];
+  if (Object.hasOwn(data, "cover")) required.push("cover");
   return (
     data.action === "publish" &&
     Object.keys(data).length === required.length &&

@@ -4,7 +4,13 @@
 
 Only the [single administrator](account-access.md) can sign in at /login. Public registration is closed. Open Đăng truyện at /import-novel. Supply a title, optional introduction and at least one titled Vietnamese chapter. Confirm publication rights and the Vietnamese-only rule. Public is selected by default. The checkbox can also save a work privately. In Thư viện → Truyện của tôi, the original poster can edit, add chapters, withdraw or republish. Removing a shelf reference has no effect on the story. Withdrawn links no longer resolve for readers. Copies already read or saved outside the site cannot be recalled.
 
-Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No destructive delete, automatic import, file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No destructive delete, automatic import, chapter file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+
+## Story covers
+
+Choose or replace a static JPEG, PNG or WebP up to **200 KB (200,000 bytes inclusive)** and 24 megapixels in the editor. Use 3:4 artwork for the centered crop. Preview changes remain in the tab until publication. Undo restores the stored cover. Reset restores the generated design. The administrator must hold rights to the image.
+
+Apply the standalone 20261215024943_story_covers.sql extension after member stories. The v2 gateway delegates access and version checks to v1 and commits the current cover and thumbnail as story metadata in the same transaction as the head. The reservation binds the image digest or keep/remove intent. Only visible works return art to readers. Server-side Sharp (already in the Next.js lockfile) decodes the original and encodes metadata-free WebP data URLs limited to 64,000 and 9,600 bytes. The original is discarded. Cover metadata requires database backup and is outside the encrypted chapter copies and the 256 KiB text allowance. Keep source images independently.
 
 ## Access and storage
 

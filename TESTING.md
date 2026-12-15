@@ -313,6 +313,10 @@ Replay the renewable session migration twice. Check the extended database deadli
 
 Browser smoke checks watch the rendered page during verified account, shelf, detail, chapter, home and search navigation. Assert no extra document loads or transient login and loading text. Delay the account response on direct account, import and studio visits. Require no private form while waiting, then verify the correct controls. Test a denied session separately and retain the draft navigation warning.
 
+## Story cover checks
+
+Check a 200,000 byte image and reject 200,001 bytes without replacing the preview. Verify default, replace, undo, save and private withdrawal. Confirm the same portrait-shaped area on desktop and Android before and after a tab switch, reload and navigation. Isolated Supabase checks replay the installer and verify ownership, thumbnail visibility, retry, retention and removal. Use synthetic covers.
+
 ## UI comparison before and after a change
 
 Use the [standing interface rules](docs/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.

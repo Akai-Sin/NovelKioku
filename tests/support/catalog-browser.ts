@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { Browser } from "playwright-core";
 
 export async function catalog(browser: Browser, origin: string) {
@@ -433,6 +434,28 @@ export async function catalog(browser: Browser, origin: string) {
       assert.equal(await page.locator("main h1").innerText(), "Quản trị");
     } else if (path === "/import-novel" || path === "/novel/10001/studio")
       await page.locator(".author .body-copy").waitFor();
+    if (path === "/novel/10001/studio") {
+      const picker = page.locator(".cover-picker input");
+      const data = readFileSync("public/icon.png");
+      const choose = (size: number) =>
+        picker.setInputFiles({
+          name: "cover.png",
+          mimeType: "image/png",
+          buffer: Buffer.concat([data, Buffer.alloc(size - data.length)]),
+        });
+      await choose(200000);
+      const image = page.locator(".cover-picker img");
+      await image.waitFor();
+      const saved = await image.getAttribute("src");
+      await choose(200001);
+      await page.locator(".cover-picker [role=alert]").waitFor();
+      assert.equal(await image.getAttribute("src"), saved);
+      await page.getByRole("button", { name: "Dùng bìa mặc định" }).click();
+      await image.waitFor({ state: "detached" });
+      await page.getByRole("button", { name: "Hoàn tác", exact: true }).click();
+      await page.reload();
+      console.log("STORY_COVER_PREVIEW_OK");
+    }
     assert.doesNotMatch(
       await page.locator("main").innerText(),
       /Đang kiểm tra tài khoản|Đang mở truyện|Đang tải truyện đã lưu|Đăng nhập quản trị/,

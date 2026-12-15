@@ -51,7 +51,7 @@ export async function Published({
         ← Truyện đã đăng
       </Destination>
       <div className="detail">
-        <Cover book={{ art: id % 6 }} />
+        <Cover book={{ art: id % 6, cover:book.cover }} />
         <div>
           <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
           <h1>{book.title}</h1>

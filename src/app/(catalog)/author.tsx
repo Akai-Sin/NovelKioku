@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { edition, story, storyId, record, type Story } from "@/lib/story";
+import { Cover } from "./shelves";
+import {
+  maxCoverBytes,
+  edition,
+  story,
+  storyId,
+  record,
+  type Story,
+} from "@/lib/story";
 import { isRevisionId } from "@/shared/revision-values";
 import { useMember, account } from "./account";
 import { Destination } from "./destination";
@@ -31,6 +39,12 @@ export function Author({ id }: { id?: number }) {
         }
       : empty,
   );
+  const [originalCover, setOriginalCover] = useState(initial?.cover);
+  const [replacement, setReplacement] = useState<string | null>();
+  const cover =
+    replacement === undefined ? originalCover : (replacement ?? undefined);
+  const [reading, setReading] = useState(false);
+  const [coverError, setCoverError] = useState("");
   const [version, base] = useState<string | null>(initial?.version ?? null);
   const [selected, select] = useState(0);
   const [rights, confirm] = useState(false);
@@ -56,6 +70,7 @@ export function Author({ id }: { id?: number }) {
             chapters: item.chapters,
             visible: item.visible,
           });
+          setOriginalCover(item.cover);
           base(item.version);
           bind(name);
           message("");
@@ -146,8 +161,42 @@ export function Author({ id }: { id?: number }) {
       ),
     });
   }
+  function replaceCover(value: string | null | undefined) {
+    setReplacement(value);
+    setCoverError("");
+    update({});
+  }
+  async function chooseCover(file: File) {
+    if (
+      file.size > maxCoverBytes ||
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    ) {
+      setCoverError("Chọn ảnh JPG, PNG hoặc WebP tối đa 200 KB.");
+      return;
+    }
+    setReading(true);
+    try {
+      const src = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          typeof reader.result === "string" ? resolve(reader.result) : reject();
+        reader.onerror = () => reject();
+        reader.readAsDataURL(file);
+      });
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      if (image.naturalWidth * image.naturalHeight > 24_000_000)
+        throw new Error();
+      replaceCover(src);
+    } catch {
+      setCoverError("Không đọc được ảnh. Chọn ảnh tĩnh tối đa 24 megapixel.");
+    } finally {
+      setReading(false);
+    }
+  }
   async function submit() {
-    if (lock.current) return;
+    if (lock.current || reading) return;
     if (!story(data) || !rights) {
       message(
         "Nhập tên truyện, tiêu đề và nội dung từng chương, kiểm tra dung lượng và xác nhận quyền đăng.",
@@ -173,8 +222,14 @@ export function Author({ id }: { id?: number }) {
         base: version,
         book: id ?? null,
         content: data,
+        ...(replacement === undefined ? {} : { cover: replacement }),
         rights: true,
       });
+      if (result.status === 422) {
+        pending.current = null;
+        setCoverError("Không thể xử lý ảnh bìa. Vui lòng chọn ảnh tĩnh khác.");
+        return;
+      }
       if (result.status === 409) {
         message(
           "Truyện đã được sửa ở tab khác. Bản của bạn vẫn ở đây. Hãy sao chép phần cần giữ trước khi tải lại.",
@@ -231,6 +286,51 @@ export function Author({ id }: { id?: number }) {
         }}
       >
         <fieldset disabled={busy}>
+          <div className="cover-picker">
+            <Cover book={{ art: (id ?? 0) % 6, cover }} />
+            <div>
+              <strong>Ảnh bìa</strong>
+              <small id="cover-format">
+                JPG, PNG, WebP · Tối đa 200 KB · Tỉ lệ 3:4
+              </small>
+              <div className="tools">
+                <label className="btn">
+                  {cover ? "Đổi ảnh bìa" : "Chọn ảnh bìa"}
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="cover-format"
+                    disabled={reading}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void chooseCover(file);
+                    }}
+                  />
+                </label>
+                {cover && (
+                  <button
+                    type="button"
+                    disabled={reading}
+                    onClick={() => replaceCover(null)}
+                  >
+                    Dùng bìa mặc định
+                  </button>
+                )}
+                {replacement !== undefined && (
+                  <button
+                    type="button"
+                    disabled={reading}
+                    onClick={() => replaceCover(undefined)}
+                  >
+                    Hoàn tác
+                  </button>
+                )}
+              </div>
+              {coverError && <p role="alert">{coverError}</p>}
+            </div>
+          </div>
           <label>
             Tên truyện
             <input
@@ -344,7 +444,7 @@ export function Author({ id }: { id?: number }) {
             className="control"
             type="submit"
             aria-busy={busy}
-            disabled={busy || !rights || bytes > 262144}
+            disabled={busy || reading || !rights || bytes > 262144}
           >
             {data.visible
               ? id

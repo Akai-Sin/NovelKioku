@@ -44,7 +44,7 @@ export function MemberBooks({
       <div className="shelves">
         {entries.slice(0, home ? 6 : entries.length).map((item) => (
           <Destination key={item.id} href={"/novel/" + item.id}>
-            <Cover book={{ art: item.id % 6 }} />
+            <Cover book={{ art: item.id % 6, cover: item.cover }} />
             <strong>{item.title}</strong>
             <small>{item.count} chương</small>
           </Destination>

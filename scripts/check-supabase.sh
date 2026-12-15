@@ -386,6 +386,7 @@ sql < "$root/supabase/accounts/install.sql"
 sql < "$root/supabase/accounts/install.sql"
 for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261214170955_member_stories.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261215024943_story_covers.sql"
 done
 account_test="$(openssl rand -hex 32)"
 fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
