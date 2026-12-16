@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { ChapterList } from "../../../../chapter-list";
 import { useSearchParams } from "next/navigation";
 import { Destination } from "../../../../destination";
 
@@ -11,14 +13,15 @@ export function Reader({
   paragraphs,
   root,
   position,
-  count,
+  titles,
 }: {
   fingerprint: number;
   paragraphs: string[];
   root: string;
   position: number;
-  count: number;
+  titles: string[];
 }) {
+  const [open, setOpen] = useState(false);
   const body = useReadingPosition(
     root.slice(0, -"/chapter/".length),
     position,
@@ -43,6 +46,28 @@ export function Reader({
   }
   return (
     <>
+      <div className="chapter-heading">
+        <small>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            Chương {position}
+          </button>
+        </small>
+        <h1>{titles[position - 1]}</h1>
+      </div>
+      {open && (
+        <ChapterList
+          titles={titles}
+          position={position}
+          root={root}
+          suffix={suffix}
+          dismiss={() => setOpen(false)}
+        />
+      )}
       <label className="tools reader-size">
         Cỡ chữ
         <select
@@ -70,7 +95,7 @@ export function Reader({
       <div className="tools">
         {[-1, 1].map((step) => {
           const next = position + step;
-          if (next < 1 || next > count) return null;
+          if (next < 1 || next > titles.length) return null;
           return (
             <Destination key={next} className="btn" href={root + next + suffix}>
               {step === 1 ? "Chương sau" : "Chương trước"}

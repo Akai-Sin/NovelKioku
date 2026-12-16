@@ -127,16 +127,12 @@ function SampleChapter({ book, number }: { book: Book; number: string }) {
       <Destination className="back" href={"/novel/" + id}>
         ← {book.title}
       </Destination>
-      <div className="chapter-heading">
-        <small>Chương {number}</small>
-        <h1>{title}</h1>
-      </div>
       <Reader
+        titles={book.chapters.map(([name]) => name)}
         fingerprint={chapterKey(title, paragraphs.join("\n"))}
         paragraphs={paragraphs}
         root={"/novel/" + id + "/chapter/"}
         position={Number(number)}
-        count={2}
       />
     </article>
   );

@@ -32,16 +32,13 @@ export async function Published({
         <Destination className="back" href={root}>
           ← {book.title}
         </Destination>
-        <div className="chapter-heading">
-          <small>Chương {n}</small>
-          <h1>{chapter.title}</h1>
-        </div>
         <Reader
+          key={n}
+          titles={book.chapters.map((chapter) => chapter.title)}
           fingerprint={chapterKey(chapter.title, chapter.text)}
           paragraphs={[chapter.text]}
           root={root + "/chapter/"}
           position={n}
-          count={book.chapters.length}
         />
       </article>
     );

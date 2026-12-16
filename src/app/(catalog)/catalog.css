@@ -568,6 +568,110 @@
     font-size: 16px;
     font-weight: 600;
   }
+  .chapter-heading button {
+    position: relative;
+    padding: 0 24px;
+    min-height: 44px;
+    margin-block: -10px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .chapter-heading button::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    top: calc(50% - 5px);
+    right: 8px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    transform: rotate(45deg);
+  }
+  .chapter-heading button:hover {
+    color: #e0d6ff;
+  }
+  .chapter-list {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(480px, calc(100% - 32px));
+    max-height: 85dvh;
+    color: var(--nk-text);
+    background: #182339;
+    border: 1px solid #465672;
+    border-radius: 18px;
+    padding: 14px;
+    overscroll-behavior: contain;
+  }
+  .chapter-list[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chapter-list::backdrop {
+    background: #060c1bc9;
+  }
+  .chapter-list-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-left: 6px;
+  }
+  .chapter-list-bar h2 {
+    font-size: 20px;
+  }
+  .chapter-list button {
+    cursor: pointer;
+  }
+  .chapter-list-bar button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 26px;
+    color: #b4bcff;
+  }
+  .chapter-list ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .chapter-list li :is(a, button) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    gap: 2px 8px;
+    border-radius: 10px;
+    text-align: left;
+    outline-offset: -3px;
+  }
+  .chapter-list li strong {
+    grid-column: 1;
+    font-weight: 600;
+  }
+  .chapter-list li span {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 13px;
+    color: #cdc5ff;
+  }
+  .chapter-list li button[aria-current="page"] {
+    background: #303d61;
+    color: var(--nk-text);
+  }
+  .chapter-list li button small {
+    color: #c3cfff;
+  }
+  .chapter-list a:hover,
+  .chapter-list-bar button:hover {
+    background: #23324e;
+  }
   .reader-size {
     min-height: 44px;
     gap: 9px;

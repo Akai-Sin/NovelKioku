@@ -721,6 +721,18 @@ export async function catalog(browser: Browser, origin: string) {
         el.clientHeight >= 30 && el.clientHeight < 40 && el.clientWidth < 86,
     ),
   );
+  const trigger = heading.getByRole("button", { name: "Chương 1" });
+  await trigger.click();
+  const contents = page.getByRole("dialog", { name: "Danh sách chương" });
+  await contents.waitFor();
+  assert.equal(await contents.locator("li").count(), 2);
+  assert.match(
+    await contents.locator('[aria-current="page"]').innerText(),
+    /Hiên nhà/,
+  );
+  await page.keyboard.press("Escape");
+  await contents.waitFor({ state: "hidden" });
+  assert.ok(await trigger.evaluate((el) => document.activeElement === el));
   await verifySize(21);
   for (const px of [14, 40, 23]) {
     await size.selectOption(String(px));
@@ -729,8 +741,11 @@ export async function catalog(browser: Browser, origin: string) {
   }
   await page.reload();
   await verifySize(23);
-  await page.getByText("Chương sau").click();
+  await trigger.click();
+  await contents.getByRole("link", { name: /Một tách trà/ }).click();
+  await contents.waitFor({ state: "hidden" });
   await check("/novel/1001/chapter/2?size=23");
+  console.log("QUICK_CHAPTER_NAVIGATION_OK");
   await page
     .locator("article .chapter-heading")
     .getByText("Chương 2", { exact: true })
