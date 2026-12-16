@@ -3,6 +3,7 @@ export const books = [
   {
     id: "1001",
     art: 0,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Sau cơn mưa",
     summary:
       "Một chiều mưa, tôi trở về căn nhà bên hồ và tìm thấy chiếc lá mình đã ép từ mùa hạ trước.",
@@ -22,6 +23,7 @@ export const books = [
   {
     id: "1002",
     art: 1,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Ánh đèn bên cửa sổ",
     summary:
       "Mỗi tối, một ô cửa phía bên kia con ngõ lại sáng lên theo một nhịp khác nhau.",
@@ -41,6 +43,7 @@ export const books = [
   {
     id: "1003",
     art: 2,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Mùa hạ năm ấy",
     summary: "Một chuyến đò sớm và lời hẹn trở về vào ngày phượng nở.",
     chapters: [
@@ -59,6 +62,7 @@ export const books = [
   {
     id: "1004",
     art: 3,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Gió qua miền nhớ",
     summary: "Lá thư gửi từ miền núi mang theo âm thanh của một cánh rừng.",
     chapters: [
@@ -77,6 +81,7 @@ export const books = [
   {
     id: "1005",
     art: 4,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Bên kia chân trời",
     summary:
       "Trên cầu thang dẫn lên đài quan sát, hai chị em cùng tìm một vì sao.",
@@ -96,6 +101,7 @@ export const books = [
   {
     id: "1006",
     art: 5,
+    discovery: { writer: "", genres: [], status: "Hoàn thành" },
     title: "Đêm trên sông",
     summary: "Một người lái đò đón vị khách cuối cùng dưới chân ngọn hải đăng.",
     chapters: [

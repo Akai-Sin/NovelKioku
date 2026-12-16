@@ -1,3 +1,4 @@
+import { StoryInfo } from "./classification";
 import { notFound } from "next/navigation";
 import { publication } from "@/infrastructure/publication";
 import { storyId } from "@/lib/story";
@@ -53,6 +54,7 @@ export async function Published({
         <div>
           <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
           <h1>{book.title}</h1>
+          <StoryInfo value={book.discovery} />
           <p className="story-text">{book.summary}</p>
           <div className="tools">
             <ReadingLinks

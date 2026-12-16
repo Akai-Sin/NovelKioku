@@ -1,5 +1,45 @@
 import { isRevisionId } from "../shared/revision-values.ts";
+export function genreKey(name: string) {
+  return name.trim().normalize("NFC").replace(/\s+/gu, " ").toLowerCase();
+}
+export function uniqueGenres(names: readonly string[]) {
+  const seen = new Map<string, string>();
+  for (const name of names) {
+    const key = genreKey(name);
+    if (key && !seen.has(key))
+      seen.set(key, name.trim().normalize("NFC").replace(/\s+/gu, " "));
+  }
+  return [...seen.values()];
+}
+export const statuses = [
+  "Đang ra",
+  "Hoàn thành",
+  "Tạm ngưng",
+  "Ngừng phát hành",
+];
+export type Discovery = { writer: string; genres: string[]; status: string };
+export const unclassified: Discovery = { writer: "", genres: [], status: "" };
+function discovery(value: unknown): Discovery | undefined {
+  if (
+    !record(value) ||
+    Object.keys(value).sort().join() !== "genres,status,writer" ||
+    !field(value.writer, 120, false) ||
+    typeof value.status !== "string" ||
+    (value.status !== "" && !statuses.includes(value.status)) ||
+    !Array.isArray(value.genres) ||
+    !value.genres.every((g: unknown) => field(g, 480) && !g.includes(",")) ||
+    value.genres.join(",").length > 480 ||
+    uniqueGenres(value.genres).length !== value.genres.length
+  )
+    return;
+  return {
+    writer: value.writer.trim(),
+    genres: uniqueGenres(value.genres),
+    status: value.status,
+  };
+}
 export type Story = {
+  discovery?: Discovery;
   title: string;
   summary: string;
   chapters: { title: string; text: string }[];
@@ -14,6 +54,7 @@ export function coverSource(value: unknown, max = 64000): value is string {
   );
 }
 export type Listing = {
+  discovery?: Discovery;
   erasing?: string;
   cover?: string;
   id: number;
@@ -42,7 +83,10 @@ function field(x: unknown, max: number | null, required = true): x is string {
 export function story(value: unknown): Story | undefined {
   if (
     !record(value) ||
-    Object.keys(value).sort().join() !== "chapters,summary,title,visible" ||
+    Object.keys(value).sort().join() !==
+      (Object.hasOwn(value, "discovery")
+        ? "chapters,discovery,summary,title,visible"
+        : "chapters,summary,title,visible") ||
     !field(value.title, 120) ||
     !field(value.summary, 1200, false) ||
     typeof value.visible !== "boolean" ||
@@ -61,7 +105,10 @@ export function story(value: unknown): Story | undefined {
       return;
     chapters.push({ title: c.title, text: c.text });
   }
+  const meta = discovery(value.discovery);
+  if (Object.hasOwn(value, "discovery") && !meta) return;
   const result = {
+    ...(meta ? { discovery: meta } : {}),
     title: value.title,
     summary: value.summary,
     visible: value.visible,
@@ -82,7 +129,9 @@ export function listings(value: unknown): Listing[] {
       typeof row.visible !== "boolean"
     )
       throw new Error("CATALOG");
+    const meta = discovery(row.discovery);
     return {
+      ...(meta ? { discovery: meta } : {}),
       ...(coverSource(row.cover, 9600) ? { cover: row.cover } : {}),
       ...(isRevisionId(row.erasing) ? { erasing: row.erasing } : {}),
       id: row.id,

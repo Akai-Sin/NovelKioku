@@ -34,7 +34,7 @@ For each new or changed view, identify the closest existing NovelKioku flow. Com
 ## Home and navigation
 
 - Keep the official NovelKioku icon and Midnight Memory colors. Use deep navy surfaces, restrained violet accents, legible Vietnamese typography and prominent covers. Keep development progress, scenarios and component tests outside the reading experience.
-- Start the header with **Menu** and follow the access rules above. The brand returns home. Give title search the center and **Đăng nhập** the right edge when signed out. On phones place full-width search below the compact header. Match titles with or without Vietnamese diacritics while preserving the original spelling.
+- Start the header with **Menu** and follow the access rules above. The brand returns home. Give title and writer search with optional genre, status and sorting controls the center and **Đăng nhập** the right edge when signed out. On phones place full-width search below the compact header. Match titles with or without Vietnamese diacritics while preserving the original spelling.
 - Center a wide, replaceable banner below the header. Use the supplied sky artwork on the home page. Set **NovelKioku** in an ice-blue to lavender gradient (#cef3ff, #bbcaff, #e5ceff) with a readable solid fallback. Set **Novel for memories.** in solid peach (#ffe3d6). Serve local WebP variants at 800, 1280 and 2304 pixels wide. Keep both faces visible to the right and place the text near the bottom on narrow screens. The night lake remains available to previews. Keep banner changes independent of navigation and catalog layout.
 - Show **Đọc tiếp** only for a signed-in reader with verified saved progress. Present newly added titles as a cover grid, then recent chapter updates. Aim for six columns on desktop, three on tablets and two on phones. Allow reflow for zoom and long titles.
 
@@ -46,7 +46,7 @@ Each destination has a real URL with working reload, back and forward navigation
 | --- | --- |
 | `/` | Home with search, banner and permitted shelves |
 | `/library` | Public samples for guests and the verified administrator’s saved shelf and managed stories after sign-in |
-| `/import-novel` | Only the administrator can preview TXT/EPUB, publish Vietnamese translations or manually save a private draft |
+| `/import-novel` | Only the administrator can classify a story, preview TXT/EPUB, publish Vietnamese translations or manually save a private draft |
 | `/import-novel/draft` | Show only verified owned private stories, including hidden works, after a successful draft save or direct visit |
 | `/novel/1001` | Both cover and title open the same detail page with cover, title, synopsis, start or resume action and chapter list |
 | `/novel/1001/chapter/1` | Dedicated reading view with comfortable line length, reading preferences and chapter navigation |

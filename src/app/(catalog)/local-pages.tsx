@@ -1,4 +1,5 @@
 "use client";
+import { StoryInfo } from "./classification";
 import { usePathname, notFound } from "next/navigation";
 import { localRoute } from "./local-route";
 import type { Book } from "./books";
@@ -86,6 +87,7 @@ function SampleNovel({ book }: { book: Book }) {
         <div>
           <small>TRUYỆN MẪU · {book.chapters.length} CHƯƠNG</small>
           <h1>{book.title}</h1>
+          <StoryInfo value={book.discovery} />
           <p>{book.summary}</p>
           <div className="tools">
             <ReadingLinks

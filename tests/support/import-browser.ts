@@ -104,6 +104,20 @@ export async function importBrowser(browser: Browser, origin: string) {
     await apply.click();
     assert.equal(await page.locator(".body-copy").inputValue(), "Gió nhẹ.");
     assert.equal(writes, 0);
+    await page.getByLabel("Tác giả", { exact: true }).fill("Tác giả mẫu");
+    await page.getByLabel("Trạng thái truyện").selectOption("Đang ra");
+    await page
+      .getByLabel("Thể loại", { exact: true })
+      .fill("Du hành, Truyện ngắn, du hành, Bỏ");
+    await page.getByRole("button", { name: "Bỏ thể loại Bỏ" }).click();
+    const boxes = await page
+      .locator(".save-story button")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.getBoundingClientRect().toJSON()),
+      );
+    assert.equal(boxes.length, 2);
+    assert.equal(boxes[0]?.top, boxes[1]?.top);
+    assert.equal(boxes[0]?.height, boxes[1]?.height);
     const save = async () => {
       await page.getByLabel(/Tôi có quyền/).check();
       await page.getByRole("button", { name: "Lưu nháp", exact: true }).click();
@@ -134,6 +148,15 @@ export async function importBrowser(browser: Browser, origin: string) {
     await other.close();
     assert.deepEqual(await row.boundingBox(), before);
     await page.locator('main a[href="/novel/10001/studio"]').click();
+    assert.equal(
+      await page.getByLabel("Tác giả", { exact: true }).inputValue(),
+      "Tác giả mẫu",
+    );
+    assert.equal(
+      await page.getByLabel("Trạng thái truyện").inputValue(),
+      "Đang ra",
+    );
+    assert.equal(await page.locator(".genre-options button").count(), 2);
     await page.locator(".body-copy").fill("Nắng sớm.");
     await save();
     assert.equal(saved?.chapters[0]?.text, "Nắng sớm.");

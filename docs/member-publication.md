@@ -6,6 +6,12 @@ Only the [single administrator](account-access.md) can sign in at /login. Public
 
 Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
 
+## Genres, status and search
+
+Đăng truyện and Quản lý truyện accept an optional writer credit (independent of the account), custom genres separated by commas or Enter and one publication status. Old works stay unclassified until edited. The header searches sample and public titles or writer credits without requiring accents. Use the sliders button to combine a genre and status, sort by title or chapter count, or reset the filters. The genre list comes only from public works. Case and spacing variants are grouped. Private drafts never feed this search.
+
+Apply the additive account extension 20261216201933_story_discovery.sql after v4 and before deploying this build. The v5 gateway delegates authorization and publication to v4 and attaches bounded discovery metadata to the same edition in the finish transaction. Catalog reads join the current head only. Preserve this metadata with database backups. The encrypted story also carries the optional fields. Older clients cannot read newly classified editions. If a release fails after a classified write, keep a compatible reader and suspend writes until repaired. Do not drop metadata or restore a stale database.
+
 ## Import and manual drafts
 
 Choose **Nhập TXT/EPUB** on the new or existing editor. Review each chapter before adding. TXT supports UTF-8 and BOM-marked UTF-16, Vietnamese numbered headings, Roman numerals and a single chapter fallback. EPUB uses the package spine and XHTML text headings. It excludes navigation, scripts and images. Encrypted books and invalid XML are unsupported. The browser loads [zip.js 2.27.0](zip-js-LICENSE.txt) on demand with native decompression. Each file and the extracted XML budget are limited to 64 MiB with up to 20,000 file entries, independent of publication size. Review Vietnamese language, chapter boundaries and rights manually. Repeated normalized titles or text block the batch. Nothing is sent until explicit save.

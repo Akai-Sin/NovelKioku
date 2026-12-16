@@ -36,6 +36,11 @@ export async function checkStories(
   const auth = accounts(config);
   const content = {
     title: "Đèn trên đồi",
+    discovery: {
+      writer: "Tác giả mẫu",
+      status: "Đang ra",
+      genres: ["Đời thường"],
+    },
     summary: "Một buổi tối.",
     chapters: [
       {
@@ -65,6 +70,7 @@ export async function checkStories(
   assert.deepEqual(await service.write(a, create), published);
   assert.equal(source.size, 1);
   assert.equal((await service.catalog())[0]?.id, id);
+  assert.deepEqual((await service.catalog())[0]?.discovery, content.discovery);
   assert.deepEqual((await service.read(id))?.chapters, content.chapters);
   assert.deepEqual(await service.mine(b), []);
   const update = {
@@ -174,12 +180,15 @@ export async function checkStories(
     summary: long.summary,
     title: long.title,
     visible: long.visible,
+    discovery: long.discovery,
   };
   assert.deepEqual(
     await service.write(a, { ...attempt, content: reordered }),
     large,
   );
   assert.equal((await service.catalog())[0]?.count, 132);
+  assert.deepEqual((await service.catalog())[0]?.discovery, long.discovery);
+  console.log("STORY_DISCOVERY_REPLAY_OK");
   assert.deepEqual((await service.read(id))?.chapters, long.chapters);
   assert.equal(await service.read(id, b), undefined);
   source.clear();

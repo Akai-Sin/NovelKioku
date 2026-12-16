@@ -901,6 +901,18 @@ export async function catalog(browser: Browser, origin: string) {
   }
   console.log("PER_STORY_RESUME_OK");
   const input = page.getByRole("searchbox");
+  await page.getByRole("button", { name: "Tìm kiếm nâng cao" }).click();
+  await input.fill("mua ha");
+  await page.getByLabel("Lọc trạng thái").selectOption("Hoàn thành");
+  assert.equal(await page.locator("#matches a").count(), 1);
+  assert.match(await page.locator("#matches a").innerText(), /Mùa hạ năm ấy/);
+  await page.getByLabel("Lọc trạng thái").selectOption("Tạm ngưng");
+  assert.equal(await page.locator("#matches a").count(), 0);
+  await page.getByRole("button", { name: "Đặt lại", exact: true }).click();
+  await page.getByLabel("Sắp xếp kết quả").selectOption("name");
+  assert.equal(await page.locator("#matches a").count(), 6);
+  await page.getByRole("button", { name: "Tìm kiếm nâng cao" }).click();
+  console.log("ADVANCED_DISCOVERY_OK");
   await input.fill("zzz");
   await page.getByText("Không tìm thấy truyện phù hợp.").waitFor();
   await input.fill("anh den");

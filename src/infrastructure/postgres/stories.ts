@@ -420,6 +420,7 @@ export function storyService(
         ...artwork,
         story: r.id,
         title: parsed.title,
+        discovery: parsed.discovery,
         count: parsed.chapters.length,
         visible: parsed.visible,
         checksum,

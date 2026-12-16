@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
+import { Classification } from "./classification";
 import { ImportBook } from "./import-book";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
+  unclassified,
+  uniqueGenres,
   maxCoverBytes,
   edition,
   story,
@@ -37,6 +40,7 @@ export function Author({ id }: { id?: number }) {
     initial
       ? {
           title: initial.title,
+          discovery: initial.discovery ?? unclassified,
           summary: initial.summary,
           visible: initial.visible,
           chapters: initial.chapters,
@@ -81,6 +85,7 @@ export function Author({ id }: { id?: number }) {
         if (active) {
           set({
             title: item.title,
+            discovery: item.discovery ?? unclassified,
             summary: item.summary,
             chapters: item.chapters,
             visible: item.visible,
@@ -218,7 +223,16 @@ export function Author({ id }: { id?: number }) {
   }
   async function submit(draft = false) {
     if (lock.current || reading) return;
-    if (!story(data) || !rights) {
+    const normalized = data.discovery
+      ? {
+          ...data,
+          discovery: {
+            ...data.discovery,
+            genres: uniqueGenres(data.discovery.genres),
+          },
+        }
+      : data;
+    if (!story(normalized) || !rights) {
       message(
         "Nhập tên truyện, tiêu đề và nội dung từng chương, xác nhận quyền đăng.",
       );
@@ -236,7 +250,7 @@ export function Author({ id }: { id?: number }) {
     const request = pending.current?.request ?? crypto.randomUUID();
     pending.current = { request, content: data, draft };
     const copy = draft && published;
-    const payload = draft ? { ...data, visible: false } : data;
+    const payload = draft ? { ...normalized, visible: false } : normalized;
     const artwork = copy ? cover : replacement;
     lock.current = true;
     saving(true);
@@ -392,6 +406,10 @@ export function Author({ id }: { id?: number }) {
               onChange={(e) => update({ title: e.target.value })}
             />
           </label>
+          <Classification
+            value={data.discovery ?? unclassified}
+            change={(discovery) => update({ discovery })}
+          />
           <label>
             Giới thiệu
             <textarea

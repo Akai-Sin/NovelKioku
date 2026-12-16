@@ -121,9 +121,9 @@
     padding: 9px 14px;
   }
   nav form input {
-    padding-left: 46px;
+    padding-inline: 46px;
   }
-  nav form svg {
+  nav form > svg {
     position: absolute;
     left: 15px;
     top: 12px;
@@ -942,9 +942,6 @@
     opacity: 0.65;
     cursor: not-allowed;
   }
-  button[type="submit"] {
-    margin-top: 22px;
-  }
 }
 .nk-catalog .shelves + .shelves {
   margin-top: 24px;
@@ -1546,5 +1543,115 @@
   }
   .save-story {
     margin-top: 16px;
+  }
+}
+
+.nk-catalog {
+  .author .save-story {
+    align-items: stretch;
+    button {
+      margin: 0;
+      min-height: 46px;
+    }
+    @media (max-width: 480px) {
+      button {
+        flex: 1 1 auto;
+        padding-inline: 10px;
+      }
+    }
+  }
+  .book-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    label {
+      min-width: 0;
+    }
+    select {
+      display: block;
+      margin-top: 8px;
+      font-weight: 400;
+    }
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+  .genre-options,
+  .story-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .genre-options button,
+  .story-info span,
+  .story-info strong {
+    background: #19253c;
+    color: #d9defb;
+    border: 1px solid #536280;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .genre-options button {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .genre-options button:hover {
+    background: #a5b4fc;
+    color: #10182c;
+    border-color: #a5b4fc;
+  }
+  .story-info {
+    margin: 12px 0;
+  }
+  .story-info strong {
+    color: #c4b5fd;
+  }
+  nav .filter-trigger {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    color: #c4b5fd;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  nav .filter-trigger[aria-expanded="true"] {
+    background: #334155;
+  }
+  #matches {
+    max-height: min(68dvh, 560px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  #matches small {
+    display: block;
+    color: #b6c3dd;
+    margin-top: 3px;
+  }
+  .filters {
+    display: grid;
+    gap: 8px;
+    padding: 6px;
+  }
+  .filters .line {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .filters button {
+    color: #c4b5fd;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .filters select {
+    min-width: 0;
   }
 }

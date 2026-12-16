@@ -140,3 +140,39 @@ test("story transfer preserves split Unicode, old documents and large catalogs",
     150,
   );
 });
+
+test("story discovery fields are optional, bounded and stable on replay", () => {
+  const data = {
+    title: "Đêm",
+    summary: "",
+    visible: false,
+    chapters: [{ title: "Gió", text: "Gió về." }],
+  };
+  const meta = {
+    writer: "Người kể",
+    genres: ["Học đường", "Đời thường"],
+    status: "Đang ra",
+  };
+  assert.deepEqual(story({ ...data, discovery: meta })?.discovery?.genres, [
+    "Học đường",
+    "Đời thường",
+  ]);
+  for (const change of [
+    { genres: ["Khác", "Khác"] },
+    { genres: [""] },
+    { genres: ["Mưa", " mưa "] },
+    { status: "Lạ" },
+    { writer: "a".repeat(121) },
+    { owner: "x" },
+  ])
+    assert.equal(
+      story({ ...data, discovery: { ...meta, ...change } }),
+      undefined,
+    );
+  assert.deepEqual(
+    listings([
+      { id: 10001, title: "Gió", visible: true, count: 1, discovery: null },
+    ]),
+    [{ id: 10001, title: "Gió", visible: true, count: 1 }],
+  );
+});

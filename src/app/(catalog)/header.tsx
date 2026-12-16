@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import logo from "../art/logo.png";
+import { genreKey, uniqueGenres, statuses } from "@/lib/story";
 import { books, searchKey } from "./books";
 import { Destination } from "./destination";
 
@@ -24,10 +25,37 @@ export function Header({
   const search = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [advanced, toggle] = useState(false);
+  const [genre, setGenre] = useState("");
+  const [status, setStatus] = useState("");
+  const [sort, order] = useState("");
+  function clearFilters() {
+    setGenre("");
+    setStatus("");
+    order("");
+  }
   const key = searchKey(query);
-  const matches = [...usePublicBooks(), ...books].filter((book) =>
-    searchKey(book.title).includes(key),
-  );
+  const published = usePublicBooks();
+  const genres = uniqueGenres(
+    published.flatMap((b) => b.discovery?.genres ?? []),
+  ).sort((a, b) => a.localeCompare(b, "vi"));
+  const library = [...published, ...books];
+  const count = (book: (typeof library)[number]) =>
+    "count" in book ? book.count : book.chapters.length;
+  const matches = library.filter((book) => {
+    const info = book.discovery;
+    return (
+      (!genre || info?.genres.some((g) => genreKey(g) === genreKey(genre))) &&
+      (!status || (info?.status || "Chưa cập nhật") === status) &&
+      (!key ||
+        searchKey(book.title).includes(key) ||
+        searchKey(info?.writer ?? "").includes(key))
+    );
+  });
+  if (sort === "name")
+    matches.sort((a, b) => a.title.localeCompare(b.title, "vi"));
+  if (sort === "many" || sort === "few")
+    matches.sort((a, b) => (count(a) - count(b)) * (sort === "many" ? -1 : 1));
   useEffect(() => {
     function dismiss(event: Event) {
       if (!(event.target instanceof Node)) return;
@@ -114,11 +142,13 @@ export function Header({
             if (event.target instanceof Element && event.target.closest("a")) {
               setOpen(false);
               setQuery("");
+              clearFilters();
+              toggle(false);
             }
           }}
           onSubmit={(event) => {
             event.preventDefault();
-            if (key) search.current?.querySelector("a")?.click();
+            if (key || advanced) search.current?.querySelector("a")?.click();
           }}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -127,8 +157,8 @@ export function Header({
           </svg>
           <input
             type="search"
-            placeholder="Tìm tên truyện…"
-            aria-label="Tìm tên truyện"
+            placeholder="Tìm truyện, tác giả…"
+            aria-label="Tìm tên truyện hoặc tác giả"
             autoComplete="off"
             maxLength={150}
             value={query}
@@ -139,11 +169,82 @@ export function Header({
               setOpen(true);
             }}
           />
-          {key && open && (
+          <button
+            className="filter-trigger"
+            type="button"
+            aria-label="Tìm kiếm nâng cao"
+            aria-expanded={advanced && open}
+            onClick={() => {
+              if (advanced && open) {
+                toggle(false);
+                clearFilters();
+                setOpen(!!key);
+              } else {
+                toggle(true);
+                setOpen(true);
+              }
+            }}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8" />
+              <circle cx="9" cy="6" r="2" />
+              <circle cx="15" cy="12" r="2" />
+              <circle cx="11" cy="18" r="2" />
+            </svg>
+          </button>
+          {(key || advanced) && open && (
             <div id="matches">
+              {advanced && (
+                <div className="filters">
+                  <div className="line">
+                    <strong>Tìm kiếm nâng cao</strong>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearFilters();
+                        setQuery("");
+                      }}
+                    >
+                      Đặt lại
+                    </button>
+                  </div>
+                  <select
+                    aria-label="Lọc thể loại"
+                    value={genre}
+                    onChange={(e) => setGenre(e.target.value)}
+                  >
+                    <option value="">Tất cả thể loại</option>
+                    {genres.map((g) => (
+                      <option key={g}>{g}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Lọc trạng thái"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option value="">Tất cả trạng thái</option>
+                    {[...statuses, "Chưa cập nhật"].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Sắp xếp kết quả"
+                    value={sort}
+                    onChange={(e) => order(e.target.value)}
+                  >
+                    <option value="">Thứ tự mặc định</option>
+                    <option value="name">Tên truyện A–Z</option>
+                    <option value="many">Nhiều chương nhất</option>
+                    <option value="few">Ít chương nhất</option>
+                  </select>
+                </div>
+              )}
               <span
                 role="status"
-                className={matches.length ? "sr-only" : "block p-3"}
+                className={
+                  matches.length && !advanced ? "sr-only" : "block p-3"
+                }
               >
                 {matches.length
                   ? matches.length + " kết quả"
@@ -152,6 +253,17 @@ export function Header({
               {matches.map((book) => (
                 <Destination key={book.id} href={"/novel/" + book.id}>
                   {book.title}
+                  {advanced && (
+                    <small>
+                      {[
+                        book.discovery?.writer,
+                        book.discovery?.status || "Chưa cập nhật",
+                        count(book) + " chương",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                  )}
                 </Destination>
               ))}
             </div>
