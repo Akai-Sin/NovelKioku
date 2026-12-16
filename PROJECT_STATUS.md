@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49763372740) verified [be439f8](https://github.com/Akai-Sin/NovelKioku/commit/be439f8fe70121f2d1020adabf3d5346e2e3f29e), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with a chapter font size selector. |
+| Deployment | [CI #188](https://github.com/Akai-Sin/NovelKioku/actions/runs/49771070980) verified [ad2c0bd](https://github.com/Akai-Sin/NovelKioku/commit/ad2c0bd4ed6f22d5b043d23b7a3fcd3db473171a), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with persistent reader font size. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -2033,3 +2033,7 @@ Deployed manually to sin1 with owner approval. A native Cỡ chữ selector repl
 ### Remember chapter size across books — 2026-12-16 ICT
 
 [CI #187](https://github.com/Akai-Sin/NovelKioku/actions/runs/49769168021) tested 5c8760554854f865b3c341923dfa0ffd10082b95. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49769168021/job/153323214293) passed, skipping the three Linux database steps. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49769168021/job/153323213905) skipped Windows setup, passed database checks and failed smoke before reader checks because the login alert selector also matched the Next.js route announcer. Cache and setup post-steps were skipped on failure. Both passed 175 tests each and audit. Scope the assertion to the login failure text inside main and rerun before deploying. Phase 12.2 remains open.
+
+[CI #188](https://github.com/Akai-Sin/NovelKioku/actions/runs/49771070980) verified ad2c0bd4ed6f22d5b043d23b7a3fcd3db473171a after the selector correction. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49771070980/job/153329694341) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49771070980/job/153329694729) passed 175 tests each, lint, types, storage benchmark, build, audit and browser smoke with no failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks.
+
+Deployed manually to sin1 after owner approval. Local and hosted Chrome tests using separate temporary profiles at 360 and 1280 CSS pixels confirmed 29 px on a second sample after closing and reopening Chrome. Selecting 21 px again overrode an older 29 px link after restart. Initial HTML, sampled frames and in-page navigation agreed. The size-only cookie lasts up to 400 days from selection, subject to browser settings. No physical Android verification. Continue Phase 12.2 at 98% overall.
