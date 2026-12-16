@@ -706,6 +706,25 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001/chapter/1?size=23");
   await page.getByText("Chương 1 / 2", { exact: true }).waitFor();
   await verifySize(23);
+  const cookie = (await page.context().cookies()).find(
+    (c) => c.name === "nk-reader-size",
+  );
+  assert.equal(cookie?.value, "23");
+  assert.ok(cookie.expires > Date.now() / 1000);
+  const other = await browser.newPage({
+    storageState: await page.context().storageState(),
+  });
+  try {
+    const response = await other.goto(origin + "/novel/1002/chapter/1");
+    assert.ok(response);
+    assert.match(await response.text(), /class="reader-size-23"/);
+    assert.equal(
+      await other.getByRole("combobox", { name: "Cỡ chữ" }).inputValue(),
+      "23",
+    );
+  } finally {
+    await other.close();
+  }
   await size.selectOption("21");
   await check("/novel/1001/chapter/1");
   await verifySize(21);

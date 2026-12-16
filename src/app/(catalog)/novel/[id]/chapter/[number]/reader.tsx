@@ -2,8 +2,8 @@
 import { useSearchParams } from "next/navigation";
 import { Destination } from "../../../../destination";
 
-const defaultSize = "21";
-const sizes = Array.from({ length: 27 }, (_, i) => String(i + 14));
+import { useReaderPreference } from "../../../../reader-preference";
+import { defaultSize, sizes, validSize } from "../../../../reader-size";
 
 export function Reader({
   paragraphs,
@@ -18,14 +18,13 @@ export function Reader({
 }) {
   const params = useSearchParams();
   const requested = params.get("size");
+  const preference = useReaderPreference();
   const size =
-    requested === "large"
-      ? "26"
-      : requested && sizes.includes(requested)
-        ? requested
-        : defaultSize;
+    preference.size ??
+    (requested === "large" ? "26" : (validSize(requested) ?? defaultSize));
   const suffix = size === defaultSize ? "" : "?size=" + size;
   function changeSize(value: string) {
+    preference.save(value);
     const url = new URL(window.location.href);
     url.searchParams.delete("spacing");
     if (value === defaultSize) url.searchParams.delete("size");

@@ -8,7 +8,7 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
-For public and sample chapters, use one Cỡ chữ selector from 14 to 40 px in 1 px steps. Start at 21 px with proportional line height. Carry the size in the URL across reload and adjacent chapters. Keep the heading and navigation unchanged. Accept legacy large links at 26 px and ignore legacy spacing.
+For public and sample chapters, use one Cỡ chữ selector from 14 to 40 px in 1 px steps. Start at 21 px with proportional line height. Remember an explicit selection across all books in the same browser with a 400-day first-party cookie containing only the size. Apply it in the initial HTML and on local navigation. Use URL sizes as a fallback when there is no saved preference. Keep the heading and navigation unchanged. Accept legacy large links at 26 px and ignore legacy spacing.
 
 Show the actual chapter count without a fixed ceiling. Split large transfers transparently and avoid a quadratic option list when ordering long works. Keep chapter ordering in a dialog that preserves the active chapter, tentative order and unsaved text on tab return. Keep chapter removal beside the chapter selector. Confirm the number and title, preserve the editor and allow undo before saving. Keep permanent deletion separate from saving in the saved story editor. Show the stored title, explicit typed confirmation and a cancel button. Resume interrupted removals from the owner library.
 

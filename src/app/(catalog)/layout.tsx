@@ -4,13 +4,16 @@ import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
 import { accountCookie } from "@/app/account-cookie";
 import { Header } from "./header";
+import { ReaderPreference } from "./reader-preference";
+import { sizeCookie, validSize } from "./reader-size";
 import "./catalog.css";
 import { AccountProvider } from "./account";
 
 export const dynamic = "force-dynamic";
 
 export default async function Catalog({ children }: { children: ReactNode }) {
-  const handle = (await cookies()).get(accountCookie)?.value ?? "";
+  const jar = await cookies();
+  const handle = jar.get(accountCookie)?.value ?? "";
   const returning = /^[a-f0-9]{64}$/.test(handle);
   const request = await headers();
   const path = request.get("x-nk-document");
@@ -66,7 +69,9 @@ export default async function Catalog({ children }: { children: ReactNode }) {
               Tạm thời không tải được danh mục truyện đã đăng.
             </p>
           )}
-          {children}
+          <ReaderPreference initial={validSize(jar.get(sizeCookie)?.value)}>
+            {children}
+          </ReaderPreference>
         </main>
       </AccountProvider>
       <footer>
