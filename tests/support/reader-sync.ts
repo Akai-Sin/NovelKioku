@@ -41,7 +41,7 @@ export async function readerSync(browser: Browser, origin: string) {
   const first = await device(360);
   try {
     await first.getByText("Đọc từ đầu").click();
-    await first.getByText("Chương sau").click();
+    await first.locator(".chapter-top").getByText("Chương sau").click();
     await first
       .locator("article .chapter-heading")
       .getByText("Chương 2", { exact: true })

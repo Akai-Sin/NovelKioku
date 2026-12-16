@@ -382,7 +382,7 @@ export async function catalog(browser: Browser, origin: string) {
   await page.getByRole("button", { name: "Bỏ khỏi thư viện" }).waitFor();
   await page.getByText("Đọc từ đầu").click();
   await check("/novel/1001/chapter/1");
-  await page.getByText("Chương sau").click();
+  await page.locator(".chapter-bottom").getByText("Chương sau").click();
   await check("/novel/1001/chapter/2");
   await page.locator(".brand").click();
   await check("/");
@@ -708,7 +708,9 @@ export async function catalog(browser: Browser, origin: string) {
         number &&
         title &&
         number.bottom <= title.top &&
-        number.left === title.left &&
+        Math.abs(
+          number.left + number.width / 2 - title.left - title.width / 2,
+        ) < 1 &&
         Array.from(el.children).every(
           (child) => getComputedStyle(child).textAlign === "center",
         )
@@ -721,6 +723,8 @@ export async function catalog(browser: Browser, origin: string) {
         el.clientHeight >= 30 && el.clientHeight < 40 && el.clientWidth < 86,
     ),
   );
+  assert.equal(await heading.locator(".previous").count(), 0);
+  assert.equal(await heading.locator(".next").innerText(), "Chương sau");
   const trigger = heading.getByRole("button", { name: "Chương 1" });
   await trigger.click();
   const contents = page.getByRole("dialog", { name: "Danh sách chương" });
@@ -774,7 +778,9 @@ export async function catalog(browser: Browser, origin: string) {
   await bottom.click();
   await contents.getByRole("link", { name: /Một tách trà/ }).click();
   await check("/novel/1001/chapter/2?size=23");
-  await page.getByText("Chương trước").click();
+  await heading.getByRole("button", { name: "Chương 2" }).waitFor();
+  assert.equal(await heading.locator(".next").count(), 0);
+  await heading.getByText("Chương trước").click();
   console.log("BOTTOM_CHAPTER_PICKER_OK");
   await check("/novel/1001/chapter/1?size=23");
   await page
@@ -809,7 +815,7 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001");
   await page.getByRole("link", { name: "Đọc tiếp · Chương 1" }).click();
   await check("/novel/1001/chapter/1");
-  await page.getByText("Chương sau").click();
+  await heading.getByText("Chương sau").click();
   await check("/novel/1001/chapter/2");
   await page
     .locator("article .chapter-heading")

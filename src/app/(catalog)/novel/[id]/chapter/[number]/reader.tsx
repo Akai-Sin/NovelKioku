@@ -44,19 +44,37 @@ export function Reader({
     else url.searchParams.set("size", value);
     window.history.replaceState(null, "", url);
   }
+  const previous = position > 1 && (
+    <Destination className="btn previous" href={root + (position - 1) + suffix}>
+      Chương trước
+    </Destination>
+  );
+  const next = position < titles.length && (
+    <Destination className="btn next" href={root + (position + 1) + suffix}>
+      Chương sau
+    </Destination>
+  );
   return (
     <>
       <div className="chapter-heading">
-        <small>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-          >
-            Chương {position}
-          </button>
-        </small>
+        <div
+          className="tools chapter-navigation chapter-top"
+          role="group"
+          aria-label="Điều hướng đầu chương"
+        >
+          {previous}
+          <small>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={() => setOpen(true)}
+            >
+              Chương {position}
+            </button>
+          </small>
+          {next}
+        </div>
         <h1>{titles[position - 1]}</h1>
       </div>
       {open && (
@@ -93,18 +111,11 @@ export function Reader({
         ))}
       </div>
       <div
-        className="tools chapter-navigation"
+        className="tools chapter-navigation chapter-bottom"
         role="group"
-        aria-label="Điều hướng chương"
+        aria-label="Điều hướng cuối chương"
       >
-        {position > 1 && (
-          <Destination
-            className="btn previous"
-            href={root + (position - 1) + suffix}
-          >
-            Chương trước
-          </Destination>
-        )}
+        {previous}
         <button
           type="button"
           className="control"
@@ -114,14 +125,7 @@ export function Reader({
         >
           Danh sách chương
         </button>
-        {position < titles.length && (
-          <Destination
-            className="btn next"
-            href={root + (position + 1) + suffix}
-          >
-            Chương sau
-          </Destination>
-        )}
+        {next}
       </div>
     </>
   );
