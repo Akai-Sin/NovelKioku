@@ -46,9 +46,14 @@ jobs:
       - name: Verify PostgreSQL baseline and rollback
         if: runner.os == 'Linux'
         run: |
-          docker run --rm --network none --user postgres --entrypoint bash \
+          image='postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7'
+          if ! docker pull "$image"; then
+            image="mirror.gcr.io/library/$image"
+            docker pull "$image"
+          fi
+          docker run --pull never --rm --network none --user postgres --entrypoint bash \
             --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
-            postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7 \
+            "$image" \
             scripts/check-postgres-drafts.sh
       - name: Select Supabase checks for database changes or manual runs
         id: database
