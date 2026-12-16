@@ -54,7 +54,13 @@ export function MemberBooks({
     </>
   );
 }
-export function Mine({ book }: { book?: number }) {
+export function Mine({
+  book,
+  drafts = false,
+}: {
+  book?: number;
+  drafts?: boolean;
+}) {
   const member = useMember();
   const name = typeof member === "object" ? member.name : null;
   const rows = typeof member === "object" ? (member.owned ?? []) : [];
@@ -82,7 +88,22 @@ export function Mine({ book }: { book?: number }) {
       active = false;
     };
   }, [name, updateOwned]);
-  if (typeof member !== "object") return null;
+  if (typeof member !== "object")
+    return drafts ? (
+      <section>
+        <h1>Bản nháp</h1>
+        {member === "guest" || member === "visitor" ? (
+          <Destination href="/login" className="back">
+            Đăng nhập để xem bản nháp
+          </Destination>
+        ) : (
+          member !== "pending" && (
+            <p role="alert">Chưa thể xác minh tài khoản.</p>
+          )
+        )}
+      </section>
+    ) : null;
+  const shown = drafts ? rows.filter((row) => !row.visible) : rows;
   if (book)
     return rows.some((row) => row.id === book) ? (
       <Destination className="back" href={"/novel/" + book + "/studio"}>
@@ -92,15 +113,17 @@ export function Mine({ book }: { book?: number }) {
   return (
     <section>
       <div className="line">
-        <h2>Truyện của tôi</h2>
+        {drafts ? <h1>Bản nháp</h1> : <h2>Truyện của tôi</h2>}
         <Destination className="back" href="/import-novel">
           Đăng truyện →
         </Destination>
       </div>
       {error ? (
         <p role="alert">Chưa tải được truyện của bạn.</p>
+      ) : drafts && member.owned && !shown.length ? (
+        <p>Chưa có bản nháp.</p>
       ) : (
-        rows.map((row) =>
+        shown.map((row) =>
           row.erasing ? (
             <div key={row.id} className="row">
               <b>{row.title}</b>
@@ -121,7 +144,7 @@ export function Mine({ book }: { book?: number }) {
             >
               <b>{row.title}</b>
               <small>
-                {row.visible ? "Công khai" : "Đã ẩn"} · {row.count} chương
+                {row.visible ? "Công khai" : "Riêng tư"} · {row.count} chương
               </small>
               <span>Quản lý →</span>
             </Destination>

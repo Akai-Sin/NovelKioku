@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
+import { ImportBook } from "./import-book";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
@@ -42,6 +43,7 @@ export function Author({ id }: { id?: number }) {
         }
       : empty,
   );
+  const [published, setPublished] = useState(initial?.visible ?? false);
   const [savedTitle, setSavedTitle] = useState(initial?.title ?? "");
   const [originalCover, setOriginalCover] = useState(initial?.cover);
   const [replacement, setReplacement] = useState<string | null>();
@@ -60,7 +62,11 @@ export function Author({ id }: { id?: number }) {
   const [error, message] = useState("");
   const [busy, saving] = useState(false);
   const [dirty, touch] = useState(false);
-  const pending = useRef<{ request: string; content: Story } | null>(null);
+  const pending = useRef<{
+    request: string;
+    content: Story;
+    draft: boolean;
+  } | null>(null);
   const lock = useRef(false);
   const leaving = useRef(false);
   useEffect(() => {
@@ -80,6 +86,7 @@ export function Author({ id }: { id?: number }) {
             visible: item.visible,
           });
           setSavedTitle(item.title);
+          setPublished(item.visible);
           setOriginalCover(item.cover);
           base(item.version);
           bind(name);
@@ -158,6 +165,10 @@ export function Author({ id }: { id?: number }) {
     );
   const chapter = data.chapters[selected];
   if (!chapter) return null;
+  const retained =
+    data.chapters.length === 1 && !chapter.title && !chapter.text
+      ? []
+      : data.chapters;
   function update(change: Partial<Story>) {
     if (!author && name) bind(name);
     touch(true);
@@ -205,7 +216,7 @@ export function Author({ id }: { id?: number }) {
       setReading(false);
     }
   }
-  async function submit() {
+  async function submit(draft = false) {
     if (lock.current || reading) return;
     if (!story(data) || !rights) {
       message(
@@ -213,30 +224,36 @@ export function Author({ id }: { id?: number }) {
       );
       return;
     }
-    if (pending.current && pending.current.content !== data) {
+    if (
+      pending.current &&
+      (pending.current.content !== data || pending.current.draft !== draft)
+    ) {
       message(
         "Lần lưu trước chưa rõ kết quả. Kiểm tra Truyện của tôi trước khi gửi bản khác.",
       );
       return;
     }
     const request = pending.current?.request ?? crypto.randomUUID();
-    pending.current = { request, content: data };
+    pending.current = { request, content: data, draft };
+    const copy = draft && published;
+    const payload = draft ? { ...data, visible: false } : data;
+    const artwork = copy ? cover : replacement;
     lock.current = true;
     saving(true);
     message("");
     try {
       let result: Response | undefined;
-      for await (const content of transfer(data, replacement)) {
+      for await (const content of transfer(payload, artwork)) {
         result = await account({
           action: "publish",
           account: name,
           request,
-          base: version,
-          book: id ?? null,
+          base: copy ? null : version,
+          book: copy ? null : (id ?? null),
           content,
-          ...(replacement === undefined || "part" in content
+          ...(artwork === undefined || "part" in content
             ? {}
-            : { cover: replacement }),
+            : { cover: artwork }),
           rights: true,
         });
         if (result.status !== 202) break;
@@ -276,7 +293,11 @@ export function Author({ id }: { id?: number }) {
         throw new Error();
       leaving.current = true;
       window.location.replace(
-        data.visible ? "/novel/" + response.id : "/library",
+        draft
+          ? "/import-novel/draft"
+          : payload.visible
+            ? "/novel/" + response.id
+            : "/library",
       );
     } catch {
       message(
@@ -294,14 +315,29 @@ export function Author({ id }: { id?: number }) {
       </Destination>
       <div className="line">
         <h1>{heading}</h1>
+        <Destination className="back" href="/import-novel/draft">
+          Bản nháp →
+        </Destination>
       </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void submit();
+          void submit(!data.visible && !published);
         }}
       >
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy || reading}>
+          <ImportBook
+            current={retained}
+            reading={setReading}
+            apply={({ title, chapters }) => {
+              update({
+                title: data.title || title,
+                chapters: [...retained, ...chapters],
+              });
+              select(retained.length);
+              confirm(false);
+            }}
+          />
           <div className="cover-picker">
             <Cover book={{ art: (id ?? 0) % 6, cover }} />
             <div>
@@ -502,7 +538,10 @@ export function Author({ id }: { id?: number }) {
               onChange={(e) => changeChapter({ text: e.target.value })}
             />
           </label>
-          <small>Thay đổi chưa lưu chỉ có trong tab này.</small>
+          <small>
+            Nhấn Lưu nháp để lưu riêng tư. Thay đổi chưa lưu chỉ có trong tab
+            này.
+          </small>
           <label className="check">
             <input
               type="checkbox"
@@ -523,21 +562,36 @@ export function Author({ id }: { id?: number }) {
           <p>
             {data.visible
               ? "Người đọc không cần tài khoản."
-              : "Chỉ bạn xem được truyện trong mục Truyện của tôi."}
+              : "Chỉ bạn xem được truyện trong mục Bản nháp."}
           </p>
           {error && <p role="alert">{error}</p>}
-          <button
-            className="control"
-            type="submit"
-            aria-busy={busy}
-            disabled={busy || reading || !rights}
-          >
-            {data.visible
-              ? id
-                ? "Cập nhật công khai"
-                : "Đăng công khai"
-              : "Lưu và ẩn truyện"}
-          </button>
+          {published && (
+            <p>Lưu nháp tạo bản sao riêng tư, giữ nguyên truyện công khai.</p>
+          )}
+          <div className="tools save-story">
+            <button
+              type="button"
+              className="control"
+              disabled={busy || reading || !rights}
+              onClick={() => void submit(true)}
+            >
+              Lưu nháp
+            </button>
+            {(data.visible || published) && (
+              <button
+                className="control"
+                type="submit"
+                aria-busy={busy}
+                disabled={busy || reading || !rights}
+              >
+                {data.visible
+                  ? id
+                    ? "Cập nhật công khai"
+                    : "Đăng công khai"
+                  : "Lưu và ẩn truyện"}
+              </button>
+            )}
+          </div>
         </fieldset>
       </form>
       {id && version && (

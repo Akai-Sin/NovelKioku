@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const routes: unknown = JSON.parse(readFileSync(".next/server/app-paths-manifest.json","utf8"));
 assert.ok(routes && typeof routes === "object");
 assert.deepEqual(Object.keys(routes).sort(), [
-  "/(catalog)/account/page", "/(catalog)/catalog/page", "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
+  "/(catalog)/account/page", "/(catalog)/catalog/page", "/(catalog)/import-novel/draft/page", "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
   "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
   "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/(catalog)/setting/page", "/_global-error/page",
   "/_not-found/page", "/api/account/route", "/api/health/route", "/preview/page",
@@ -146,7 +146,7 @@ try {
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }
-  for (const path of ["/login", "/account", "/setting", "/import-novel", "/library", "/novel/1001", "/novel/1001/chapter/1", "/novel/1001/studio"]) {
+  for (const path of ["/login", "/account", "/setting", "/import-novel", "/import-novel/draft", "/library", "/novel/1001", "/novel/1001/chapter/1", "/novel/1001/studio"]) {
     const sample = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });
     assert.equal(sample.status, 200);
     assert.match(sample.headers.get("cache-control") ?? "", /no-store/);

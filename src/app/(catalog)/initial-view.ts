@@ -15,7 +15,8 @@ export async function initialView(
     ]);
     return member ? { ...member, profile } : undefined;
   }
-  if (path === "/library") return service.library(handle);
+  if (path === "/library" || path === "/import-novel/draft")
+    return service.library(handle);
   const detail = /^\/novel\/([1-9]\d*)$/.exec(path);
   if (detail && storyId(Number(detail[1]))) {
     const data = await service.library(handle);

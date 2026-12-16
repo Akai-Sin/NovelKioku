@@ -1522,3 +1522,29 @@
     }
   }
 }
+
+.nk-catalog .author {
+  .book-import {
+    margin: 16px 0;
+    input[hidden] {
+      display: none;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .excerpt {
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 32dvh;
+      padding: 12px;
+      background: var(--nk-bg);
+      border-radius: 12px;
+      line-height: 1.7;
+    }
+  }
+  .save-story {
+    margin-top: 16px;
+  }
+}

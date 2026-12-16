@@ -4,7 +4,19 @@
 
 Only the [single administrator](account-access.md) can sign in at /login. Public registration is closed. Open Đăng truyện at /import-novel. Supply a title, optional introduction and at least one titled Vietnamese chapter. Confirm publication rights and the Vietnamese-only rule. Public is selected by default. The checkbox can also save a work privately. In Thư viện → Truyện của tôi, the original poster can edit, add chapters, withdraw or republish. Removing a shelf reference has no effect on the story. Withdrawn links no longer resolve for readers. Copies already read or saved outside the site cannot be recalled.
 
-Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No automatic import, chapter file upload, collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
+
+## Import and manual drafts
+
+Choose **Nhập TXT/EPUB** on the new or existing editor. Review each chapter before adding. TXT supports UTF-8 and BOM-marked UTF-16, Vietnamese numbered headings, Roman numerals and a single chapter fallback. EPUB uses the package spine and XHTML text headings. It excludes navigation, scripts and images. Encrypted books and invalid XML are unsupported. The browser loads [zip.js 2.27.0](zip-js-LICENSE.txt) on demand with native decompression. Each file and the extracted XML budget are limited to 64 MiB with up to 20,000 file entries, independent of publication size. Review Vietnamese language, chapter boundaries and rights manually. Repeated normalized titles or text block the batch. Nothing is sent until explicit save.
+
+**Lưu nháp** requires the rights declaration, story title and nonempty titled chapters. It saves privately even with the public checkbox selected. It creates a separate private story for a public work, leaving the original untouched. Publishing that copy creates a separate listing. Reopening an existing private work updates it with revision protection. Successful saves go to **/import-novel/draft**, including previously hidden stories. Use the existing visibility control to withdraw a public story.
+
+| Data | Destination and access | Lifetime and removal |
+| --- | --- | --- |
+| File and extracted preview | Admin tab memory only | Cancel or leave the page |
+| Unsaved edits | Admin tab memory only | Leave after the unsaved warning |
+| Confirmed draft | Same owner-checked private publication and backup path as hidden works | Until changed or erased with Xóa truyện. Publishing makes the current edition public. |
 
 ## Reorder chapters
 

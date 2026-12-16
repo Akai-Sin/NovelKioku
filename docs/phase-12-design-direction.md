@@ -46,7 +46,8 @@ Each destination has a real URL with working reload, back and forward navigation
 | --- | --- |
 | `/` | Home with search, banner and permitted shelves |
 | `/library` | Public samples for guests and the verified administrator’s saved shelf and managed stories after sign-in |
-| `/import-novel` | Only the administrator can publish Vietnamese translations or save privately with the visibility control |
+| `/import-novel` | Only the administrator can preview TXT/EPUB, publish Vietnamese translations or manually save a private draft |
+| `/import-novel/draft` | Show only verified owned private stories, including hidden works, after a successful draft save or direct visit |
 | `/novel/1001` | Both cover and title open the same detail page with cover, title, synopsis, start or resume action and chapter list |
 | `/novel/1001/chapter/1` | Dedicated reading view with comfortable line length, reading preferences and chapter navigation |
 | `/novel/1001/studio` | Contextual editing for an authorized title with draft, conflict and recovery safeguards |

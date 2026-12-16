@@ -85,7 +85,9 @@ export function Header({
             {admin && (
               <Destination
                 href="/import-novel"
-                current={path === "/import-novel"}
+                current={
+                  path === "/import-novel" || path === "/import-novel/draft"
+                }
               >
                 Đăng truyện
               </Destination>
