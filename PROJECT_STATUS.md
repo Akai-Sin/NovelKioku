@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #197](https://github.com/Akai-Sin/NovelKioku/actions/runs/49890182534) verified [c531993](https://github.com/Akai-Sin/NovelKioku/commit/c531993664d744693caf8794dbad7e252e2258e6), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with TXT/EPUB preview and [private drafts](https://novelkioku.com/import-novel/draft). |
+| Deployment | [CI #199](https://github.com/Akai-Sin/NovelKioku/actions/runs/49898663088) verified [768f0db](https://github.com/Akai-Sin/NovelKioku/commit/768f0db34a7235014fdee44ee9b1b63da3110b3c), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with custom genres, status and advanced search. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -2091,3 +2091,9 @@ Deployed manually to sin1 after approval. The editor now previews local TXT/EPUB
 ### Discovery CI infrastructure interruption — 2026-12-17 ICT
 
 [CI #198](https://github.com/Akai-Sin/NovelKioku/actions/runs/49897168599) checked f1bb4ae07a93d2e519a32e7938c78c08b4353ee7. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49897168599/job/153773618784) passed including browser smoke and skipped the three Linux database steps. Both platforms passed 178 tests and audit with no known vulnerabilities. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49897168599/job/153773619401) skipped Windows setup and failed to download PostgreSQL on Docker Hub authentication. The [retry](https://github.com/Akai-Sin/NovelKioku/actions/runs/49897168599/job/153777481232) hit HTTP 429. Neither reached database verification, cache, build or smoke. No deployment. Retry the same pinned image through the Google mirror on pull failure and run all gates. Phase 12.2 remains at 98% overall.
+
+### Custom genres and advanced search — 2026-12-17 ICT
+
+[CI #199](https://github.com/Akai-Sin/NovelKioku/actions/runs/49898663088) verified 768f0db34a7235014fdee44ee9b1b63da3110b3c. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49898663088/job/153779083282) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49898663088/job/153779083788) passed 178 tests each, lint, types, storage benchmark, build, audit and browser smoke including ADVANCED_DISCOVERY_OK. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks including STORY_DISCOVERY_REPLAY_OK.
+
+Applied the approved account extension 20261216201933 directly to Supabase Cloud and verified anonymous direct table access remains denied. Existing editions were left unclassified. Deployed manually to sin1. Verified public search after reload and equal save-button positions and heights on hosted Chrome at 320, 390 and 1280 px. Editor tab checks used a simulated account. Local synthetic checks verified custom genre grouping, writer search and sorting. No physical Android test or real admin story writes. Continue Phase 12.2 at 98% overall.
