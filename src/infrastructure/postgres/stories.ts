@@ -498,6 +498,7 @@ export function storyService(
       return (await gallery("catalog")).filter((item) => item.visible);
     },
     profile: auth.profile,
+    reading: auth.reading,
     shelf(handle: string) {
       return auth.shelf(handle, "list");
     },

@@ -1,3 +1,4 @@
+import { validMark, type Mark } from "@/lib/reader-sync";
 // Public reader only. Persist numeric anchors, never story text or account data.
 export const positionPrefix = "nk:reading:1:";
 
@@ -13,42 +14,10 @@ export function chapterKey(title: string, text: string) {
   return hash >>> 0;
 }
 
-export type Mark = {
-  chapter: number;
-  key: number;
-  y: number;
-  width: number;
-  height: number;
-  start: number;
-  paragraph: number;
-  offset: number;
-  top: number;
-};
-
 export function loadMark(root: string): Mark | null {
   try {
     const m = JSON.parse(localStorage.getItem(positionPrefix + root) ?? "null");
-    if (
-      !m ||
-      ![
-        m.chapter,
-        m.key,
-        m.y,
-        m.width,
-        m.height,
-        m.start,
-        m.paragraph,
-        m.offset,
-        m.top,
-      ].every(Number.isSafeInteger) ||
-      m.chapter < 1 ||
-      m.key < 0 ||
-      m.y < 0 ||
-      m.paragraph < -1 ||
-      m.offset < 0
-    )
-      return null;
-    return m;
+    return validMark(m) ? m : null;
   } catch {
     return null;
   }

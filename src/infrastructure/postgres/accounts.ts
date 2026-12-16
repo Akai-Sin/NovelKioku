@@ -1,4 +1,5 @@
 import "server-only";
+import { isReading, validChange, type Change } from "../../lib/reader-sync.ts";
 import {
   createHmac,
   createHash,
@@ -437,6 +438,19 @@ export function accounts(config: AccountConfig) {
     storyRpc,
     logout,
     profile,
+    async reading(handle: string, update?: Change) {
+      if (update !== undefined && !validChange(update))
+        throw new Error("INVALID_READING");
+      const admin = await details(handle);
+      const result = await post("/rest/v1/rpc/nk_reader_sync_v1", {
+        proof: mac("rpc", "v1"),
+        op: update ? "save" : "list",
+        handle: admin.digest,
+        payload: { ...update, id: admin.id },
+      });
+      if (!isReading(result)) throw new Error("READING_UNAVAILABLE");
+      return result;
+    },
     manage,
     async enter(
       action: "register" | "login",

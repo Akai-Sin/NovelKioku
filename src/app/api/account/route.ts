@@ -1,3 +1,4 @@
+import { validChange } from "@/lib/reader-sync";
 import { NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
 import { storyId, record } from "@/lib/story";
@@ -148,6 +149,11 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (action === "reading" && fields === "action,update") {
+      if (!handle) return reply(401);
+      if (!validChange(data.update)) return reply(400);
+      return reply(200, await service.reading(handle, data.update));
+    }
     if (action === "profile" && fields === "action")
       return reply(200, await service.profile(handle));
     if (
@@ -199,9 +205,11 @@ export async function POST(request: NextRequest) {
         action,
         "book" in data && typeof data.book === "number" ? data.book : undefined,
       );
-      return result
-        ? reply(200, result, action === "list" ? handle : undefined)
-        : reply(401);
+      if (result && action === "list") {
+        const reading = await service.reading(handle).catch(() => undefined);
+        return reply(200, { ...result, reading }, handle);
+      }
+      return result ? reply(200, result) : reply(401);
     }
     return reply(400);
   } catch (error) {

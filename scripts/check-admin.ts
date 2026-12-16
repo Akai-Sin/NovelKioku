@@ -218,6 +218,23 @@ if (process.argv[2] === "alias") {
     "conflict",
   );
   assert.ok(await stories.read(first.id));
+  const progress = {
+    chapter: 1,
+    key: 87231,
+    y: 120,
+    width: 360,
+    height: 500,
+    start: 330,
+    paragraph: -1,
+    offset: 0,
+    top: 0,
+  };
+  await service.reading(handle, {
+    book: first.id,
+    revision: 0,
+    value: progress,
+  });
+  assert.deepEqual((await service.reading(handle))[first.id]?.value, progress);
   await assert.rejects(stories.erase(handle, erase), /INTERRUPTED_ERASE/);
   assert.equal(await stories.read(first.id), undefined);
   assert.equal(await stories.read(first.id, handle), undefined);
@@ -232,6 +249,7 @@ if (process.argv[2] === "alias") {
   assert.ok(!(await stories.mine(handle))?.some((row) => row.id === first.id));
   assert.deepEqual((await service.shelf(handle, "list"))?.books, []);
   assert.equal(copies.size, 1);
+  assert.equal((await service.reading(handle))[first.id], undefined);
   assert.ok(await stories.read(other.id));
   console.log("STORY_ERASE_RETRY_ISOLATION_OK");
   const long = await stories.write(handle, {
@@ -360,6 +378,41 @@ if (process.argv[2] === "alias") {
   assert.equal(publicRows.filter((item) => created.has(item.id)).length, 121);
   assert.equal(ownRows?.filter((item) => created.has(item.id)).length, 121);
   console.log("CATALOG_121_STORIES_OK");
+  const mark = {
+    chapter: 2,
+    key: 332415,
+    y: 500,
+    width: 328,
+    height: 1100,
+    start: 320,
+    paragraph: 0,
+    offset: 63,
+    top: -3,
+  };
+  const peer = accounts({ origin, apiKey, secret });
+  assert.deepEqual(await service.reading(final), {});
+  await service.reading(final, { book: 0, revision: 0, value: "29" });
+  await service.reading(final, { book: 1001, revision: 0, value: mark });
+  const peerSession = await peer.enter("login", name, replacement, "peer");
+  assert.ok(peerSession && peerSession !== final);
+  const snapshot = await peer.reading(peerSession);
+  assert.deepEqual(snapshot[1001]?.value, mark);
+  assert.equal(snapshot[0]?.value, "29");
+  const stale = await peer.reading(peerSession, {
+    book: 0,
+    revision: 0,
+    value: "18",
+  });
+  assert.equal(stale[0]?.value, "29");
+  await assert.rejects(
+    service.reading(final, { book: 0, revision: 1, value: "90" }),
+  );
+  await assert.rejects(service.reading(handle));
+  await assert.rejects(peer.reading(randomBytes(32).toString("hex")));
   await service.logout(final);
+  await assert.rejects(service.reading(final));
+  assert.equal((await peer.reading(peerSession))[0]?.value, "29");
+  await peer.logout(peerSession);
+  console.log("PRIVATE_READER_SYNC_OK");
   console.log("ADMIN_AUTHENTICATOR_OK");
 }

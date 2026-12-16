@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useReaderPreference } from "./reader-preference";
 import { Destination } from "./destination";
 import { capture, loadMark, restore, storeMark } from "./reading-position";
 
@@ -13,30 +14,39 @@ function subscribe(update: () => void) {
 }
 
 export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
+  const { cloud, waiting } = useReaderPreference();
+  const book = Number(root.split("/")[2]);
+  function current(server = false) {
+    const mark = cloud
+      ? cloud.mark(book)
+      : waiting || server
+        ? null
+        : loadMark(root);
+    if (!mark) return 0;
+    if (keys[mark.chapter - 1] === mark.key) return mark.chapter;
+    const index = keys.indexOf(mark.key);
+    return index >= 0 && keys.lastIndexOf(mark.key) === index ? index + 1 : 0;
+  }
   const chapter = useSyncExternalStore(
     subscribe,
-    () => {
-      const mark = loadMark(root);
-      if (!mark) return 0;
-      if (keys[mark.chapter - 1] === mark.key) return mark.chapter;
-      const index = keys.indexOf(mark.key);
-      return index >= 0 && keys.lastIndexOf(mark.key) === index ? index + 1 : 0;
-    },
-    () => 0,
+    () => current(),
+    () => current(true),
   );
   useLayoutEffect(() => {
     const init = document.getElementById("nk-reading-init");
-    const mark = loadMark(root);
+    const mark = cloud || waiting ? null : loadMark(root);
     if (chapter || !mark || !keys.includes(mark.key))
       init?.removeAttribute("data-resume");
     return () => init?.removeAttribute("data-resume");
-  }, [chapter, root, keys]);
+  }, [chapter, root, keys, cloud, waiting]);
   return (
     <>
       <Destination
         className="btn"
         href={root + "/chapter/1"}
-        onFollow={() => storeMark(root, null)}
+        onFollow={() =>
+          cloud ? cloud.restart(book) : !waiting && storeMark(root, null)
+        }
       >
         Đọc từ đầu
       </Destination>
@@ -55,38 +65,63 @@ export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
 
 export function useReadingPosition(root: string, chapter: number, key: number) {
   const ref = useRef<HTMLDivElement>(null);
+  const { cloud, waiting, epoch } = useReaderPreference();
+  const previous = useRef("");
+  const book = Number(root.split("/")[2]);
   useLayoutEffect(() => {
     const body = ref.current;
-    if (!body) return;
-    const saved = loadMark(root);
+    if (!body || waiting) return;
+    const identity =
+      root + "/" + chapter + "/" + key + (cloud ? "/account" : "/guest");
+    const entering = previous.current !== identity;
+    previous.current = identity;
+    const restart = cloud?.consumeRestart(book);
+    const saved = cloud ? (restart ? null : cloud.mark(book)) : loadMark(root);
     const mark = saved?.key === key ? saved : null;
     const path = location.pathname;
     history.scrollRestoration = "manual";
     let frame = 0;
     let dirty = false;
+    let restoredY = -1;
     function flush() {
       cancelAnimationFrame(frame);
       frame = 0;
       if (!dirty || !body?.isConnected || location.pathname !== path) return;
       dirty = false;
-      storeMark(root, capture(body, chapter, key));
+      const value = capture(body, chapter, key);
+      if (cloud) cloud.write(book, value);
+      else storeMark(root, value);
     }
     function scroll() {
-      if (document.hidden || location.pathname !== path) return;
+      if (
+        document.hidden ||
+        location.pathname !== path ||
+        window.scrollY === restoredY
+      )
+        return;
+      restoredY = -1;
       dirty = true;
       if (!frame) frame = requestAnimationFrame(flush);
     }
     function visibility() {
-      if (document.hidden) flush();
+      if (document.hidden) {
+        flush();
+        cloud?.flush();
+      }
     }
     function activate() {
       if (document.hidden) return;
       if (!body) return;
       const init = document.getElementById("nk-reading-init");
-      if (init?.dataset.restored !== path) restore(body, mark);
+      if (init?.dataset.restored !== path && (entering || mark || restart))
+        restore(body, mark);
+      restoredY = window.scrollY;
       init?.removeAttribute("data-restored");
       init?.removeAttribute("data-restore");
-      dirty = true;
+      dirty =
+        !cloud ||
+        !!restart ||
+        (entering && (!mark || mark.chapter !== chapter));
       flush();
       window.addEventListener("scroll", scroll, { passive: true });
       document.removeEventListener("visibilitychange", activate);
@@ -97,6 +132,7 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", visibility);
     return () => {
+      cloud?.flush();
       history.scrollRestoration = "auto";
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
@@ -104,6 +140,6 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
       document.removeEventListener("visibilitychange", activate);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [root, chapter, key]);
+  }, [root, chapter, key, cloud, waiting, book, epoch]);
   return ref;
 }

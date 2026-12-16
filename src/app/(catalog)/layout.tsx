@@ -16,7 +16,7 @@ const prepareReader = `try {
   const script = document.currentScript;
   const parts = location.pathname.split("/");
   if (parts[1] === "novel") {
-    const saved = JSON.parse(localStorage.getItem("${positionPrefix}/novel/" + parts[2]) || "null");
+    const saved = JSON.parse(script.dataset.anchor ?? (localStorage.getItem("${positionPrefix}/novel/" + parts[2]) || "null"));
     if (saved && parts[3] === "chapter" && saved.y > 0 && saved.chapter === Number(parts[4])) {
       history.scrollRestoration = "manual";
       script.dataset.restore = "";
@@ -82,16 +82,31 @@ export default async function Catalog({ children }: { children: ReactNode }) {
           : undefined,
     };
   }
-  const [stories, state] = await Promise.all([
+  const [stories, state, reading] = await Promise.all([
     Promise.resolve()
       .then(() => publication()?.catalog())
       .catch(() => null),
     loadView().catch(() => undefined),
+    path &&
+    returning &&
+    request.get("host") === "novelkioku.com" &&
+    process.env.NK_ACCOUNT_SITE === "https://novelkioku.com"
+      ? publication()
+          ?.reading(handle)
+          .catch(() => undefined)
+      : undefined,
   ]);
   return (
     <div className="nk-catalog">
       <script
         id="nk-reading-init"
+        data-anchor={
+          returning
+            ? JSON.stringify(
+                reading?.[path?.split("/")[2] ?? ""]?.value ?? null,
+              )
+            : undefined
+        }
         nonce={request.get("x-nonce") ?? undefined}
         suppressHydrationWarning
       >
@@ -112,7 +127,10 @@ export default async function Catalog({ children }: { children: ReactNode }) {
               Tạm thời không tải được danh mục truyện đã đăng.
             </p>
           )}
-          <ReaderPreference initial={validSize(jar.get(sizeCookie)?.value)}>
+          <ReaderPreference
+            snapshot={reading}
+            initial={validSize(jar.get(sizeCookie)?.value)}
+          >
             {children}
           </ReaderPreference>
         </main>

@@ -30,12 +30,14 @@ export function Reader({
   const size =
     preference.size ??
     (requested === "large" ? "26" : (validSize(requested) ?? defaultSize));
-  const suffix = size === defaultSize ? "" : "?size=" + size;
+  const suffix =
+    preference.cloud || size === defaultSize ? "" : "?size=" + size;
   function changeSize(value: string) {
     preference.save(value);
     const url = new URL(window.location.href);
     url.searchParams.delete("spacing");
-    if (value === defaultSize) url.searchParams.delete("size");
+    if (preference.cloud || value === defaultSize)
+      url.searchParams.delete("size");
     else url.searchParams.set("size", value);
     window.history.replaceState(null, "", url);
   }

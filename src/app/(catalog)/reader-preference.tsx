@@ -1,22 +1,69 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { sizeCookie, validSize } from "./reader-size";
 
+import type { Reading } from "@/lib/reader-sync";
+import { useMember, useReturning } from "./account";
+import { ReaderCloud } from "./reader-cloud";
+
+const zero = () => 0;
 const Preference = createContext<{
   size: string | undefined;
+  cloud: ReaderCloud | undefined;
+  waiting: boolean;
+  epoch: number;
   save: (value: string) => void;
 } | null>(null);
 
 export function ReaderPreference({
+  snapshot,
   initial,
   children,
 }: {
+  snapshot: Reading | undefined;
   initial: string | undefined;
   children: ReactNode;
 }) {
-  const [size, setSize] = useState(initial);
+  const [guest, setSize] = useState(initial);
+  const member = useMember();
+  const returning = useReturning();
+  const remote = typeof member === "object" ? member.reading : undefined;
+  const signed =
+    typeof member === "object" ||
+    returning ||
+    (member === "error" && !!snapshot);
+  const [store] = useState(() => new ReaderCloud(snapshot ?? {}));
+  const cloud = signed && (remote || snapshot) ? store : undefined;
+  const waiting = signed && !cloud;
+  const epoch = useSyncExternalStore(store.subscribe, store.snapshot, zero);
+  useLayoutEffect(() => {
+    if (remote) store.merge(remote);
+  }, [remote, store]);
+  useLayoutEffect(() => {
+    if (!cloud) return;
+    const flush = () => {
+      if (document.hidden) cloud.flush();
+    };
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", cloud.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("pagehide", cloud.flush);
+      cloud.cancel();
+    };
+  }, [cloud]);
+  const size = signed ? cloud?.size() : guest;
   function save(value: string) {
     if (!validSize(value)) return;
+    if (cloud) return cloud.write(0, value);
+    if (waiting) return;
     setSize(value);
     try {
       const secure = location.protocol === "https:" ? "; Secure" : "";
@@ -26,7 +73,9 @@ export function ReaderPreference({
     }
   }
   return (
-    <Preference.Provider value={{ size, save }}>{children}</Preference.Provider>
+    <Preference.Provider value={{ size, save, cloud, waiting, epoch }}>
+      {children}
+    </Preference.Provider>
   );
 }
 

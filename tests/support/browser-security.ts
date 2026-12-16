@@ -1,3 +1,4 @@
+import { readerSync } from "./reader-sync.ts";
 import { environment,latencyMs,samples,warmup } from "./baseline.ts";
 import { privateView } from "../../src/infrastructure/http/private-view.ts";
 import { syntheticShelf } from "./shelf-browser.ts";
@@ -656,6 +657,7 @@ const other = createServer((_, res) => res.end("sibling"));
 try {
   await preview(browser);
   await catalog(browser, "http://127.0.0.1:3100");
+  await readerSync(browser, "http://127.0.0.1:3100");
   await syntheticShelf(browser);
   await syntheticEditor(browser);
   await accessibility(browser, "http://127.0.0.1:3100");

@@ -8,10 +8,12 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { isReading, type Reading } from "@/lib/reader-sync";
 import { parseProfile, type Profile } from "@/lib/admin-profile";
 import type { Edition, Listing } from "@/lib/story";
 
 type Member = {
+  reading?: Reading;
   name: string;
   books: number[];
   loading?: boolean;
@@ -32,7 +34,13 @@ async function readMember(response: Response): Promise<Member> {
     !value.books.every(Number.isInteger)
   )
     throw new Error("INVALID_SHELF");
-  return { name: value.name, books: value.books };
+  return {
+    name: value.name,
+    books: value.books,
+    ...("reading" in value && isReading(value.reading)
+      ? { reading: value.reading }
+      : {}),
+  };
 }
 const ShelfUpdate = createContext<(previous: Member, next: Member) => void>(
   () => {},
@@ -51,8 +59,17 @@ function withOwned(previous: State | "returning", next: Member): Member {
     previous.books.length === next.books.length &&
     previous.books.every((id, index) => id === next.books[index])
   )
-    return previous;
+    return next.reading &&
+      (!previous.reading ||
+        Object.keys(previous.reading).length !==
+          Object.keys(next.reading).length ||
+        Object.entries(next.reading).some(
+          ([id, row]) => previous.reading?.[id]?.revision !== row.revision,
+        ))
+      ? { ...previous, reading: next.reading }
+      : previous;
   return {
+    ...(previous.reading ? { reading: previous.reading } : {}),
     ...next,
     ...(previous.owned ? { owned: previous.owned } : {}),
     ...(previous.profile ? { profile: previous.profile } : {}),
@@ -78,6 +95,7 @@ export function useMember() {
 export async function account(data: Record<string, unknown>) {
   return fetch("/api/account", {
     method: "POST",
+    keepalive: data.action === "reading",
     credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
