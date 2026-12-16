@@ -678,16 +678,35 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001");
   await page.getByText("Đọc từ đầu").click();
   await check("/novel/1001/chapter/1");
-  await page.getByText("Chữ lớn").click();
-  await page.getByText("Giãn dòng").click();
-  await check("/novel/1001/chapter/1?size=large&spacing=wide");
+  const size = page.getByRole("combobox", { name: "Cỡ chữ" });
+  async function verifySize(px: number) {
+    assert.equal(await size.inputValue(), String(px));
+    assert.equal(
+      await page
+        .locator("article .story-text")
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontSize),
+      px + "px",
+    );
+    assert.equal(await page.getByText("Giãn dòng").count(), 0);
+  }
+  await verifySize(21);
+  for (const px of [14, 40, 23]) {
+    await size.selectOption(String(px));
+    await check("/novel/1001/chapter/1?size=" + px);
+    await verifySize(px);
+  }
   await page.reload();
-  assert.equal(await page.locator('[aria-pressed="true"]').count(), 2);
+  await verifySize(23);
   await page.getByText("Chương sau").click();
-  await check("/novel/1001/chapter/2?size=large&spacing=wide");
-  assert.equal(await page.locator('[aria-pressed="true"]').count(), 2);
+  await check("/novel/1001/chapter/2?size=23");
+  await verifySize(23);
   await page.getByText("Chương trước").click();
-  await check("/novel/1001/chapter/1?size=large&spacing=wide");
+  await check("/novel/1001/chapter/1?size=23");
+  await verifySize(23);
+  await size.selectOption("21");
+  await check("/novel/1001/chapter/1");
+  await verifySize(21);
   await page.locator(".brand").click();
   await page.locator(".shelves strong").first().click();
   await check("/novel/1001");

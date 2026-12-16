@@ -557,15 +557,92 @@
     color: var(--nk-text);
     border: 1px solid var(--nk-control-border);
   }
-  .tools .control[aria-pressed="true"] {
-    background: #c4b5fd;
-    color: #101830;
+  .reader-size select {
+    width: auto;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
   }
-  article .large p {
-    font-size: 1.625rem;
+  /* Explicit sizes keep server-rendered text compatible with the inline style policy. */
+  .reader-size-14 p {
+    font-size: 14px;
   }
-  article .relaxed p {
-    line-height: 2.25;
+  .reader-size-15 p {
+    font-size: 15px;
+  }
+  .reader-size-16 p {
+    font-size: 16px;
+  }
+  .reader-size-17 p {
+    font-size: 17px;
+  }
+  .reader-size-18 p {
+    font-size: 18px;
+  }
+  .reader-size-19 p {
+    font-size: 19px;
+  }
+  .reader-size-20 p {
+    font-size: 20px;
+  }
+  .reader-size-21 p {
+    font-size: 21px;
+  }
+  .reader-size-22 p {
+    font-size: 22px;
+  }
+  .reader-size-23 p {
+    font-size: 23px;
+  }
+  .reader-size-24 p {
+    font-size: 24px;
+  }
+  .reader-size-25 p {
+    font-size: 25px;
+  }
+  .reader-size-26 p {
+    font-size: 26px;
+  }
+  .reader-size-27 p {
+    font-size: 27px;
+  }
+  .reader-size-28 p {
+    font-size: 28px;
+  }
+  .reader-size-29 p {
+    font-size: 29px;
+  }
+  .reader-size-30 p {
+    font-size: 30px;
+  }
+  .reader-size-31 p {
+    font-size: 31px;
+  }
+  .reader-size-32 p {
+    font-size: 32px;
+  }
+  .reader-size-33 p {
+    font-size: 33px;
+  }
+  .reader-size-34 p {
+    font-size: 34px;
+  }
+  .reader-size-35 p {
+    font-size: 35px;
+  }
+  .reader-size-36 p {
+    font-size: 36px;
+  }
+  .reader-size-37 p {
+    font-size: 37px;
+  }
+  .reader-size-38 p {
+    font-size: 38px;
+  }
+  .reader-size-39 p {
+    font-size: 39px;
+  }
+  .reader-size-40 p {
+    font-size: 40px;
   }
   .sheet form:not([aria-busy="true"]) input:disabled {
     opacity: 0.72;

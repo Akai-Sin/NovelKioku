@@ -2,6 +2,9 @@
 import { useSearchParams } from "next/navigation";
 import { Destination } from "../../../../destination";
 
+const defaultSize = "21";
+const sizes = Array.from({ length: 27 }, (_, i) => String(i + 14));
+
 export function Reader({
   paragraphs,
   root,
@@ -14,36 +17,37 @@ export function Reader({
   count: number;
 }) {
   const params = useSearchParams();
-  const large = params.get("size") === "large";
-  const relaxed = params.get("spacing") === "wide";
-  function toggle(key: string, value: string) {
+  const requested = params.get("size");
+  const size =
+    requested === "large"
+      ? "26"
+      : requested && sizes.includes(requested)
+        ? requested
+        : defaultSize;
+  const suffix = size === defaultSize ? "" : "?size=" + size;
+  function changeSize(value: string) {
     const url = new URL(window.location.href);
-    if (url.searchParams.get(key) === value) url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
+    url.searchParams.delete("spacing");
+    if (value === defaultSize) url.searchParams.delete("size");
+    else url.searchParams.set("size", value);
     window.history.replaceState(null, "", url);
   }
-  const preferences = new URLSearchParams();
-  if (large) preferences.set("size", "large");
-  if (relaxed) preferences.set("spacing", "wide");
   return (
     <>
-      <div className="tools">
-        <button
-          className="control"
-          aria-pressed={large}
-          onClick={() => toggle("size", "large")}
+      <label className="tools reader-size">
+        Cỡ chữ
+        <select
+          value={size}
+          onChange={(event) => changeSize(event.currentTarget.value)}
         >
-          Chữ lớn
-        </button>
-        <button
-          className="control"
-          aria-pressed={relaxed}
-          onClick={() => toggle("spacing", "wide")}
-        >
-          Giãn dòng
-        </button>
-      </div>
-      <div className={(large ? "large " : "") + (relaxed ? "relaxed" : "")}>
+          {sizes.map((value) => (
+            <option key={value} value={value}>
+              {value} px
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className={"reader-size-" + size}>
         {paragraphs.map((p, i) => (
           <p className="story-text" key={i}>
             {p}
@@ -55,15 +59,7 @@ export function Reader({
           const next = position + step;
           if (next < 1 || next > count) return null;
           return (
-            <Destination
-              key={next}
-              className="btn"
-              href={
-                root +
-                next +
-                (preferences.size ? "?" + preferences.toString() : "")
-              }
-            >
+            <Destination key={next} className="btn" href={root + next + suffix}>
               {step === 1 ? "Chương sau" : "Chương trước"}
             </Destination>
           );

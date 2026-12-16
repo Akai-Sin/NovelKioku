@@ -8,6 +8,8 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
+For public and sample chapters, use one Cỡ chữ selector from 14 to 40 px in 1 px steps. Start at 21 px with proportional line height. Carry the size in the URL across reload and adjacent chapters. Keep the heading and navigation unchanged. Accept legacy large links at 26 px and ignore legacy spacing.
+
 Show the actual chapter count without a fixed ceiling. Split large transfers transparently and avoid a quadratic option list when ordering long works. Keep chapter ordering in a dialog that preserves the active chapter, tentative order and unsaved text on tab return. Keep chapter removal beside the chapter selector. Confirm the number and title, preserve the editor and allow undo before saving. Keep permanent deletion separate from saving in the saved story editor. Show the stored title, explicit typed confirmation and a cancel button. Resume interrupted removals from the owner library.
 
 Use the saved story cover in a fixed 3:4 frame on shelves, detail and editor views. Include artwork with the initial data, keep previews mounted across tab changes and use generated art only for stories without a custom cover.
