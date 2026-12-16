@@ -8,6 +8,8 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
+Show Đang đọc below the banner only for available books with unfinished positions. Use one compact card per book, latest read first, linking directly to its saved chapter. Keep legacy undated positions after dated ones. Reopening updates recency even without scrolling. Preserve existing anchors when only the screen geometry changes. Reserve the guest row before hydration and render the signed-in row from the private snapshot. Keep the strip horizontally navigable with touch, keyboard and arrow controls.
+
 When signed in, use the private account snapshot for chapter size and one anchor per public or sample book, with no copying to or from guest storage. Apply it in the initial document and on foreground refresh. Preserve the mounted reader, scroll and controls on unchanged responses. See [account sync](account-access.md#reader-sync).
 
 For guests, keep one reading position per public or sample book in this browser. Show Đọc tiếp with the saved chapter beside Đọc từ đầu. The latter restarts at the top of chapter one. Save only numeric location and layout metadata plus a chapter fingerprint in local storage. Retain the visible text anchor across reflow, restore before showing a saved chapter and never reset on a tab switch. Match unchanged chapters after reordering and omit ambiguous or obsolete resume links. This device-local feature is separate from private account progress.

@@ -96,7 +96,7 @@ export class ReaderCloud {
           ? value === row.value
           : typeof row.value === "object" &&
             Object.entries(row.value).every(
-              ([k, v]) => value[k as keyof Mark] === v,
+              ([k, v]) => k === "readAt" || value[k as keyof Mark] === v,
             );
       if (!match || value === this.pending.get(book)) this.pending.delete(book);
       if (!match) this.notify();

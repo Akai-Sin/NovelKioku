@@ -1,0 +1,138 @@
+"use client";
+
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { usePublicBooks } from "./account";
+import { books } from "./books";
+import { Destination } from "./destination";
+import { useReaderPreference } from "./reader-preference";
+import { chapterKey, loadMark, positionPrefix } from "./reading-position";
+import { Cover } from "./shelves";
+
+const samples = books.map((book) => ({
+  id: Number(book.id),
+  title: book.title,
+  art: book.art,
+  cover: undefined,
+  count: book.chapters.length,
+  keys: book.chapters.map(([title, ...paragraphs]) =>
+    chapterKey(title, paragraphs.join("\n")),
+  ),
+}));
+
+function subscribe(refresh: () => void) {
+  function changed(event: StorageEvent) {
+    if (event.key === null || event.key.startsWith(positionPrefix)) refresh();
+  }
+  window.addEventListener("storage", changed);
+  window.addEventListener("pageshow", refresh);
+  return () => {
+    window.removeEventListener("storage", changed);
+    window.removeEventListener("pageshow", refresh);
+  };
+}
+
+export function ReadingNow() {
+  const { cloud, waiting } = useReaderPreference();
+  const catalog = usePublicBooks();
+  const track = useRef<HTMLDivElement>(null);
+  const items = [
+    ...samples,
+    ...catalog
+      .filter((row) => row.visible && !row.erasing)
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        count: row.count,
+        art: row.id % 6,
+        cover: row.cover,
+        keys: undefined,
+      })),
+  ];
+  // Only the account snapshot is available to server rendering. Guest anchors
+  // stay in this browser. A primitive snapshot avoids redraws on tab return.
+  function snapshot(server = false) {
+    if (waiting || (server && !cloud)) return "";
+    return items
+      .flatMap(({ id, count, keys }, index) => {
+        const mark = cloud ? cloud.mark(id) : loadMark("/novel/" + id);
+        if (
+          !mark ||
+          mark.chapter > count ||
+          (mark.end && mark.chapter === count)
+        )
+          return [];
+        if (keys && keys[mark.chapter - 1] !== mark.key) return [];
+        return [{ index, chapter: mark.chapter, time: mark.readAt ?? 0 }];
+      })
+      .sort((a, b) => b.time - a.time || a.index - b.index)
+      .map((row) => row.index + "/" + row.chapter)
+      .join(",");
+  }
+  const order = useSyncExternalStore(
+    subscribe,
+    () => snapshot(),
+    () => snapshot(true),
+  );
+  useLayoutEffect(() => {
+    const init = document.getElementById("nk-reading-init");
+    if (order || !snapshot()) init?.removeAttribute("data-recent");
+    return () => init?.removeAttribute("data-recent");
+  });
+  if (!order) return <div className="recent-space" aria-hidden="true" />;
+  function move(direction: number) {
+    const row = track.current;
+    if (row)
+      row.scrollBy({
+        left: direction * (row.clientWidth + 16),
+        behavior: "instant",
+      });
+  }
+  return (
+    <section aria-labelledby="reading-now" className="recent">
+      <div className="line">
+        <h2 id="reading-now">Đang đọc</h2>
+        <div className="recent-nav">
+          <button
+            type="button"
+            aria-label="Xem truyện đang đọc trước"
+            onClick={() => move(-1)}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            aria-label="Xem truyện đang đọc tiếp theo"
+            onClick={() => move(1)}
+          >
+            →
+          </button>
+        </div>
+      </div>
+      <div className="recent-track" ref={track}>
+        {order.split(",").map((pair) => {
+          const [index, chapter] = pair.split("/");
+          const item = items[Number(index)];
+          if (!item) return null;
+          return (
+            <Destination
+              key={item.id}
+              className="recent-item"
+              href={"/novel/" + item.id + "/chapter/" + chapter}
+            >
+              <Cover book={item} />
+              <span className="recent-text">
+                <strong>{item.title}</strong>
+                <small>
+                  Chương {chapter} / {item.count}
+                </small>
+              </span>
+              <span className="recent-arrow" aria-hidden="true">
+                →
+              </span>
+            </Destination>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -229,12 +229,15 @@ if (process.argv[2] === "alias") {
     offset: 0,
     top: 0,
   };
-  await service.reading(handle, {
+  const savedProgress = await service.reading(handle, {
     book: first.id,
     revision: 0,
     value: progress,
   });
-  assert.deepEqual((await service.reading(handle))[first.id]?.value, progress);
+  assert.deepEqual(
+    (await service.reading(handle))[first.id]?.value,
+    savedProgress[first.id]?.value,
+  );
   await assert.rejects(stories.erase(handle, erase), /INTERRUPTED_ERASE/);
   assert.equal(await stories.read(first.id), undefined);
   assert.equal(await stories.read(first.id, handle), undefined);
@@ -396,7 +399,34 @@ if (process.argv[2] === "alias") {
   const peerSession = await peer.enter("login", name, replacement, "peer");
   assert.ok(peerSession && peerSession !== final);
   const snapshot = await peer.reading(peerSession);
-  assert.deepEqual(snapshot[1001]?.value, mark);
+  const position = snapshot[1001]?.value;
+  assert.ok(
+    position &&
+      typeof position === "object" &&
+      position.readAt &&
+      position.readAt > 0,
+  );
+  assert.deepEqual(position, { ...mark, readAt: position.readAt, end: 0 });
+  const newer = await peer.reading(peerSession, {
+    book: 1002,
+    revision: 0,
+    value: { ...mark, end: 1, readAt: 1 },
+  });
+  const recent = newer[1002]?.value;
+  assert.ok(
+    recent &&
+      typeof recent === "object" &&
+      recent.readAt &&
+      recent.readAt > position.readAt &&
+      recent.end === 1,
+  );
+  const conflict = await service.reading(final, {
+    book: 1001,
+    revision: 0,
+    value: { ...mark, end: 1 },
+  });
+  assert.deepEqual(conflict[1001], snapshot[1001]);
+  console.log("READING_RECENCY_OK");
   assert.equal(snapshot[0]?.value, "29");
   const stale = await peer.reading(peerSession, {
     book: 0,

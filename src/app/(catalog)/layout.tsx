@@ -7,6 +7,7 @@ import { AccountProvider } from "./account";
 import { Header } from "./header";
 import { ReaderPreference } from "./reader-preference";
 import { sizeCookie, validSize } from "./reader-size";
+import { books } from "./books";
 import { positionPrefix } from "./reading-position";
 import "./catalog.css";
 
@@ -15,6 +16,13 @@ import "./catalog.css";
 const prepareReader = `try {
   const script = document.currentScript;
   const parts = location.pathname.split("/");
+  if (location.pathname === "/" && !script.hasAttribute("data-anchor")) {
+    const catalog = JSON.parse(script.dataset.catalog || "[]");
+    if (catalog.some(([id,count]) => {
+      const mark = JSON.parse(localStorage.getItem("${positionPrefix}/novel/" + id) || "null");
+      return mark && mark.chapter > 0 && mark.chapter <= count && !(mark.end && mark.chapter === count);
+    })) script.dataset.recent = "";
+  }
   if (parts[1] === "novel") {
     const saved = JSON.parse(script.dataset.anchor ?? (localStorage.getItem("${positionPrefix}/novel/" + parts[2]) || "null"));
     if (saved && parts[3] === "chapter" && saved.y > 0 && saved.chapter === Number(parts[4])) {
@@ -100,6 +108,14 @@ export default async function Catalog({ children }: { children: ReactNode }) {
     <div className="nk-catalog">
       <script
         id="nk-reading-init"
+        data-catalog={
+          !returning && path === "/"
+            ? JSON.stringify([
+                ...books.map((b) => [b.id, b.chapters.length]),
+                ...(stories ?? []).map((b) => [b.id, b.count]),
+              ])
+            : undefined
+        }
         data-anchor={
           returning
             ? JSON.stringify(

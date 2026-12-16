@@ -769,6 +769,50 @@ export async function catalog(browser: Browser, origin: string) {
     await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
     await mobile.waitForURL(origin + "/novel/1001/chapter/2");
     await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+    await mobile.goto(origin + "/novel/1002/chapter/1");
+    await mobile.waitForFunction(
+      () => localStorage.getItem("nk:reading:1:/novel/1002") !== null,
+    );
+    await mobile.goto(origin);
+    const recent = mobile.locator(".recent-item");
+    await recent.nth(1).waitFor();
+    assert.deepEqual(
+      await recent.evaluateAll((links) =>
+        links.map((a) => a.getAttribute("href")),
+      ),
+      ["/novel/1002/chapter/1", "/novel/1001/chapter/2"],
+    );
+    await mobile
+      .getByRole("button", { name: "Xem truyện đang đọc tiếp theo" })
+      .click();
+    await recent.nth(1).click();
+    await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+    await mobile.goto(origin);
+    await recent.first().waitFor();
+    await mobile.reload();
+    await recent.first().waitFor();
+    assert.equal(
+      await recent.first().getAttribute("href"),
+      "/novel/1001/chapter/2",
+    );
+    await recent.first().click();
+    await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+    await mobile.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await mobile.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("nk:reading:1:/novel/1001") ?? "null")
+          ?.end === 1,
+    );
+    await mobile.goto(origin);
+    await recent.first().waitFor();
+    assert.equal(await recent.count(), 1);
+    assert.equal(
+      await recent.first().getAttribute("href"),
+      "/novel/1002/chapter/1",
+    );
+    console.log("RECENT_READING_HOME_OK");
   } finally {
     await mobile.close();
   }

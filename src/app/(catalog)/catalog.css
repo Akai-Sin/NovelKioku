@@ -1223,3 +1223,103 @@
 .nk-catalog:has(#nk-reading-init[data-restore]) {
   visibility: hidden;
 }
+
+.nk-catalog {
+  .recent-space {
+    display: none;
+  }
+  &:has(#nk-reading-init[data-recent]) .recent-space,
+  .recent {
+    display: flow-root;
+    padding-top: 22px;
+  }
+  &:has(#nk-reading-init[data-recent]) .recent-space {
+    height: 192px;
+  }
+  .recent .line {
+    margin: 0 0 10px;
+    min-height: 44px;
+  }
+  .recent-nav {
+    display: none;
+    gap: 6px;
+  }
+  .recent-nav button {
+    height: 44px;
+    width: 44px;
+    font-size: 21px;
+    color: #c4b5fd;
+    border: 1px solid #526487;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .recent-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 32px) / 3);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .recent-item {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    scroll-snap-align: start;
+    min-height: 116px;
+    padding: 12px 16px 12px 12px;
+    background: var(--nk-surface);
+    border: 1px solid var(--nk-border);
+    border-radius: 14px;
+  }
+  .recent-item:focus-visible {
+    outline-offset: -4px;
+  }
+  .recent-item:hover,
+  .recent-nav button:hover {
+    border-color: #a5b4fc;
+  }
+  .recent-item .cover {
+    flex: 0 0 66px;
+  }
+  .recent-text {
+    min-width: 0;
+  }
+  .recent-text strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.35;
+  }
+  .recent-text small {
+    display: block;
+    margin-top: 6px;
+    color: #b4bcff;
+  }
+  .recent-arrow {
+    margin-left: auto;
+    font-size: 20px;
+    color: #b4bcff;
+  }
+  .recent:has(.recent-item:nth-child(4)) .recent-nav {
+    display: flex;
+  }
+  @media (max-width: 960px) {
+    .recent-track {
+      grid-auto-columns: calc((100% - 16px) / 2);
+    }
+    .recent:has(.recent-item:nth-child(3)) .recent-nav {
+      display: flex;
+    }
+  }
+  @media (max-width: 640px) {
+    .recent-track {
+      grid-auto-columns: 100%;
+    }
+    .recent:has(.recent-item:nth-child(2)) .recent-nav {
+      display: flex;
+    }
+  }
+}

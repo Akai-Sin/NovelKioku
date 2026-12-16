@@ -89,6 +89,13 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
       if (!dirty || !body?.isConnected || location.pathname !== path) return;
       dirty = false;
       const value = capture(body, chapter, key);
+      value.readAt = Date.now();
+      value.end =
+        value.y > 0 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 1
+          ? 1
+          : 0;
       if (cloud) cloud.write(book, value);
       else storeMark(root, value);
     }
@@ -118,11 +125,21 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
       restoredY = window.scrollY;
       init?.removeAttribute("data-restored");
       init?.removeAttribute("data-restore");
-      dirty =
-        !cloud ||
-        !!restart ||
-        (entering && (!mark || mark.chapter !== chapter));
-      flush();
+      // Reopening updates recency without rewriting the saved text anchor
+      // just because this device has a different viewport.
+      if (entering && mark && !restart) {
+        const touched = {
+          ...mark,
+          chapter,
+          readAt: Date.now(),
+          end: mark.end ?? 0,
+        };
+        if (cloud) cloud.write(book, touched);
+        else storeMark(root, touched);
+      } else {
+        dirty = entering || !!restart;
+        flush();
+      }
       window.addEventListener("scroll", scroll, { passive: true });
       document.removeEventListener("visibilitychange", activate);
     }

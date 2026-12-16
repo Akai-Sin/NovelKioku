@@ -1,6 +1,8 @@
 import { record, storyId } from "./story.ts";
 
 export type Mark = {
+  readAt?: number;
+  end?: 0 | 1;
   chapter: number;
   key: number;
   y: number;
@@ -13,14 +15,18 @@ export type Mark = {
 };
 
 export function validMark(m: unknown): m is Mark {
+  if (!record(m)) return false;
+  const { readAt, end, ...anchor } = m;
   if (
-    !record(m) ||
-    Object.keys(m).sort().join() !==
-      "chapter,height,key,offset,paragraph,start,top,width,y"
+    readAt !== undefined &&
+    (typeof readAt !== "number" || !Number.isSafeInteger(readAt) || readAt < 0)
   )
     return false;
+  if (end !== undefined && end !== 0 && end !== 1) return false;
   return (
-    Object.values(m).every(
+    Object.keys(anchor).sort().join() ===
+      "chapter,height,key,offset,paragraph,start,top,width,y" &&
+    Object.values(anchor).every(
       (v) =>
         typeof v === "number" &&
         Number.isSafeInteger(v) &&

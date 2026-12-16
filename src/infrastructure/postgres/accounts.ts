@@ -442,7 +442,7 @@ export function accounts(config: AccountConfig) {
       if (update !== undefined && !validChange(update))
         throw new Error("INVALID_READING");
       const admin = await details(handle);
-      const result = await post("/rest/v1/rpc/nk_reader_sync_v1", {
+      const result = await post("/rest/v1/rpc/nk_reader_sync_v2", {
         proof: mac("rpc", "v1"),
         op: update ? "save" : "list",
         handle: admin.digest,

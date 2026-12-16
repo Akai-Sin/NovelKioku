@@ -69,7 +69,10 @@ export async function readerSync(browser: Browser, origin: string) {
     );
     const second = await device(412);
     try {
-      await second.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
+      await second.locator(".brand").click();
+      await second
+        .locator('.recent-item[href="/novel/1001/chapter/2"]')
+        .click();
       await second.getByText("Chương 2 / 2", { exact: true }).waitFor();
       assert.equal(await size(second).inputValue(), "40");
       const top = await second.evaluate((m) => {

@@ -3,6 +3,7 @@ import { usePathname, notFound } from "next/navigation";
 import { localRoute } from "./local-route";
 import type { Book } from "./books";
 import { ShelfControl } from "./account";
+import { ReadingNow } from "./reading-now";
 import { MemberBooks } from "./member-books";
 import { Cover, Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
@@ -34,6 +35,7 @@ function Home() {
         <h1>NovelKioku</h1>
         <p>Novel for memories.</p>
       </section>
+      <ReadingNow />
       <MemberBooks home />
       <div className="line">
         <h2>Truyện mẫu</h2>
