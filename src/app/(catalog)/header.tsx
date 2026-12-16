@@ -164,24 +164,23 @@ export function Header({
                 event.currentTarget.open = false;
             }}
           >
-            <summary
-              className="btn"
-              aria-label={`Menu tài khoản · ${label}`}
-              title={label}
-            >
-              {portrait?.avatar ? (
-                <Image
-                  src={portrait.avatar}
-                  width={40}
-                  height={40}
-                  alt=""
-                  unoptimized
-                  loading="eager"
-                  decoding="sync"
-                />
-              ) : (
-                label.slice(0, 1).toUpperCase()
-              )}
+            <summary aria-label={`Menu tài khoản · ${label}`} title={label}>
+              <span className="display-name">{portrait?.displayName}</span>
+              <span className="menu-avatar" aria-hidden="true">
+                {portrait?.avatar ? (
+                  <Image
+                    src={portrait.avatar}
+                    width={40}
+                    height={40}
+                    alt=""
+                    unoptimized
+                    loading="eager"
+                    decoding="sync"
+                  />
+                ) : (
+                  label.slice(0, 1).toUpperCase()
+                )}
+              </span>
             </summary>
             <div>
               <Destination href="/account" current={path === "/account"}>

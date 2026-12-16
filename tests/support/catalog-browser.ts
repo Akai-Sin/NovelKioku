@@ -204,6 +204,10 @@ export async function catalog(browser: Browser, origin: string) {
       await accountLink.getAttribute("aria-label"),
       "Menu tài khoản · Akai Sin",
     );
+    assert.equal(
+      await accountLink.locator(".display-name").innerText(),
+      "Akai Sin",
+    );
     const portrait = page.locator(".portrait");
     const picker = page.waitForEvent("filechooser");
     await portrait.click();
@@ -243,7 +247,7 @@ export async function catalog(browser: Browser, origin: string) {
     assert.equal(await preview.getAttribute("src"), avatar);
     await field.fill("Akai Sin");
     console.log("ACCOUNT_TAB_RESUME_OK");
-    assert.equal(await accountLink.innerText(), "A");
+    assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
     const save = page.getByText("Lưu thay đổi", { exact: true });
     await save.click();
     assert.equal(await accountLink.locator("img").getAttribute("src"), avatar);
@@ -254,14 +258,14 @@ export async function catalog(browser: Browser, origin: string) {
     await check("/library");
     await page.locator("main a[href='/import-novel']").waitFor();
     await Promise.all([list, mine]);
-    assert.equal(await accountLink.innerText(), "A");
+    assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
     assert.equal(documents, 1);
     assert.equal(await page.locator("input[name=password]").count(), 0);
   } finally {
     release();
   }
   await page.getByText("1 truyện đã lưu", { exact: true }).waitFor();
-  assert.equal(await accountLink.innerText(), "A");
+  assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
   assert.deepEqual(pending, new Set(["list", "mine"]));
   const initialRequests = routeRequests;
   // No password form or loading message may appear, even for one render.
@@ -393,7 +397,7 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/library");
   assert.equal(documents, 1);
   assert.equal(await page.locator("html").getAttribute("data-flicker"), null);
-  assert.equal(await accountLink.innerText(), "A");
+  assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
   await page.unroute(origin + "/api/account");
   assert.equal(routeRequests, initialRequests);
   console.log("CATALOG_LOCAL_TRANSITIONS_OK");
@@ -435,7 +439,7 @@ export async function catalog(browser: Browser, origin: string) {
       );
       assert.match(html, /<header[\s>][\s\S]*?Akai Sin[\s\S]*?<\/header>/);
       await checking;
-      assert.equal(await accountLink.innerText(), "A");
+      assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
       assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
     } finally {
       finish();
@@ -447,7 +451,7 @@ export async function catalog(browser: Browser, origin: string) {
       assert.equal(await page.locator('a[href="/import-novel"]').count(), 0);
     } else {
       await page.locator('main a[href="/import-novel"]').waitFor();
-      assert.equal(await accountLink.innerText(), "A");
+      assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
     }
     await page.unroute(origin + "/api/account");
   }
@@ -501,7 +505,7 @@ export async function catalog(browser: Browser, origin: string) {
         await reloaded.text(),
         /Đang kiểm tra tài khoản|Đang mở truyện|Đang tải truyện đã lưu|Đăng nhập quản trị|type="password"/,
       );
-      assert.equal(await accountLink.innerText(), "A");
+      assert.equal(await accountLink.locator(".menu-avatar").innerText(), "A");
       assert.equal(await page.locator('input[type="password"]').count(), 0);
       assert.doesNotMatch(
         await page.locator("main").innerText(),
@@ -694,6 +698,26 @@ export async function catalog(browser: Browser, origin: string) {
     );
     assert.equal(await page.getByText("Giãn dòng").count(), 0);
   }
+  const heading = page.locator(".chapter-heading");
+  assert.equal(await heading.locator("small").innerText(), "Chương 1");
+  assert.ok(
+    await heading.evaluate((el) => {
+      const number = el.querySelector("small")?.getBoundingClientRect();
+      const title = el.querySelector("h1")?.getBoundingClientRect();
+      return (
+        number &&
+        title &&
+        number.bottom <= title.top &&
+        number.left === title.left
+      );
+    }),
+  );
+  assert.ok(
+    await size.evaluate(
+      (el) =>
+        el.clientHeight >= 30 && el.clientHeight < 40 && el.clientWidth < 86,
+    ),
+  );
   await verifySize(21);
   for (const px of [14, 40, 23]) {
     await size.selectOption(String(px));
@@ -704,11 +728,17 @@ export async function catalog(browser: Browser, origin: string) {
   await verifySize(23);
   await page.getByText("Chương sau").click();
   await check("/novel/1001/chapter/2?size=23");
-  await page.getByText("Chương 2 / 2", { exact: true }).waitFor();
+  await page
+    .locator("article .chapter-heading")
+    .getByText("Chương 2", { exact: true })
+    .waitFor();
   await verifySize(23);
   await page.getByText("Chương trước").click();
   await check("/novel/1001/chapter/1?size=23");
-  await page.getByText("Chương 1 / 2", { exact: true }).waitFor();
+  await page
+    .locator("article .chapter-heading")
+    .getByText("Chương 1", { exact: true })
+    .waitFor();
   await verifySize(23);
   const cookie = (await page.context().cookies()).find(
     (c) => c.name === "nk-reader-size",
@@ -739,7 +769,10 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001/chapter/1");
   await page.getByText("Chương sau").click();
   await check("/novel/1001/chapter/2");
-  await page.getByText("Chương 2 / 2", { exact: true }).waitFor();
+  await page
+    .locator("article .chapter-heading")
+    .getByText("Chương 2", { exact: true })
+    .waitFor();
   await page.goto(origin + "/novel/1002");
   assert.equal(await page.getByRole("link", { name: /Đọc tiếp/ }).count(), 0);
   await page.goto(origin + "/novel/1001");

@@ -42,7 +42,10 @@ export async function readerSync(browser: Browser, origin: string) {
   try {
     await first.getByText("Đọc từ đầu").click();
     await first.getByText("Chương sau").click();
-    await first.getByText("Chương 2 / 2", { exact: true }).waitFor();
+    await first
+      .locator("article .chapter-heading")
+      .getByText("Chương 2", { exact: true })
+      .waitFor();
     await size(first).selectOption("40");
     await first.waitForFunction(
       () =>
@@ -73,7 +76,10 @@ export async function readerSync(browser: Browser, origin: string) {
       await second
         .locator('.recent-item[href="/novel/1001/chapter/2"]')
         .click();
-      await second.getByText("Chương 2 / 2", { exact: true }).waitFor();
+      await second
+        .locator("article .chapter-heading")
+        .getByText("Chương 2", { exact: true })
+        .waitFor();
       assert.equal(await size(second).inputValue(), "40");
       const top = await second.evaluate((m) => {
         const node =

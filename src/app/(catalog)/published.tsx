@@ -32,11 +32,9 @@ export async function Published({
         <Destination className="back" href={root}>
           ← {book.title}
         </Destination>
-        <div className="line">
+        <div className="chapter-heading">
+          <small>Chương {n}</small>
           <h1>{chapter.title}</h1>
-          <small>
-            Chương {n} / {book.chapters.length}
-          </small>
         </div>
         <Reader
           fingerprint={chapterKey(chapter.title, chapter.text)}
