@@ -6,6 +6,8 @@ import { ShelfControl } from "./account";
 import { MemberBooks } from "./member-books";
 import { Cover, Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
+import { ReadingLinks } from "./resume";
+import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 import AccountPages from "./account-pages";
 
@@ -84,9 +86,12 @@ function SampleNovel({ book }: { book: Book }) {
           <h1>{book.title}</h1>
           <p>{book.summary}</p>
           <div className="tools">
-            <Destination className="btn" href={root + "/chapter/1"}>
-              Đọc từ đầu
-            </Destination>
+            <ReadingLinks
+              root={root}
+              keys={book.chapters.map(([title, ...parts]) =>
+                chapterKey(title, parts.join("\n")),
+              )}
+            />
             <ShelfControl book={Number(book.id)} />
             <Destination className="back" href={root + "/studio"}>
               Studio mẫu
@@ -127,6 +132,7 @@ function SampleChapter({ book, number }: { book: Book; number: string }) {
         </small>
       </div>
       <Reader
+        fingerprint={chapterKey(title, paragraphs.join("\n"))}
         paragraphs={paragraphs}
         root={"/novel/" + id + "/chapter/"}
         position={Number(number)}

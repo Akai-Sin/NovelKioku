@@ -3,11 +3,47 @@ import { publication } from "@/infrastructure/publication";
 import type { ReactNode } from "react";
 import { cookies, headers } from "next/headers";
 import { accountCookie } from "@/app/account-cookie";
+import { AccountProvider } from "./account";
 import { Header } from "./header";
 import { ReaderPreference } from "./reader-preference";
 import { sizeCookie, validSize } from "./reader-size";
+import { positionPrefix } from "./reading-position";
 import "./catalog.css";
-import { AccountProvider } from "./account";
+
+// Run before streamed chapter HTML can paint. Only fixed script text is emitted.
+// Clear the guard even if hydration fails, so the server text stays readable.
+const prepareReader = `try {
+  const script = document.currentScript;
+  const parts = location.pathname.split("/");
+  if (parts[1] === "novel") {
+    const saved = JSON.parse(localStorage.getItem("${positionPrefix}/novel/" + parts[2]) || "null");
+    if (saved && parts[3] === "chapter" && saved.y > 0 && saved.chapter === Number(parts[4])) {
+      history.scrollRestoration = "manual";
+      script.dataset.restore = "";
+      const reveal = () => script.removeAttribute("data-restore");
+      setTimeout(reveal, 4000);
+      // On an unchanged layout the server HTML can resume before hydration.
+      function resumeFrame() {
+        if (!script.hasAttribute("data-restore")) return;
+        const body = document.querySelector("[data-reading-key]");
+        if (!body || !document.querySelector(".nk-catalog footer")) {
+          requestAnimationFrame(resumeFrame);
+          return;
+        }
+        if (Number(body.dataset.readingKey) === saved.key &&
+            body.offsetWidth === saved.width && body.offsetHeight === saved.height &&
+            Math.round(body.getBoundingClientRect().top + scrollY) === saved.start &&
+            Number.isSafeInteger(saved.y)) {
+          scrollTo(0, saved.y);
+          script.dataset.restored = location.pathname;
+          reveal();
+        }
+      }
+      requestAnimationFrame(resumeFrame);
+    }
+    if (saved && parts.length === 3) script.dataset.resume = "";
+  }
+} catch { }`;
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +90,13 @@ export default async function Catalog({ children }: { children: ReactNode }) {
   ]);
   return (
     <div className="nk-catalog">
+      <script
+        id="nk-reading-init"
+        nonce={request.get("x-nonce") ?? undefined}
+        suppressHydrationWarning
+      >
+        {prepareReader}
+      </script>
       <a className="nk-skip nk-link nk-touch-link" href="#content">
         Đến nội dung
       </a>

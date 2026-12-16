@@ -1211,3 +1211,15 @@
     }
   }
 }
+
+/* Reserve the saved control while the detail page hydrates. */
+.nk-catalog .resume-space {
+  display: none;
+}
+.nk-catalog:has(#nk-reading-init[data-resume]) .resume-space {
+  display: inline-flex;
+  visibility: hidden;
+}
+.nk-catalog:has(#nk-reading-init[data-restore]) {
+  visibility: hidden;
+}

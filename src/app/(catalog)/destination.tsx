@@ -13,11 +13,13 @@ export function Destination({
   children,
   className,
   current,
+  onFollow,
 }: {
   href: string;
   children: ReactNode;
   className?: string;
   current?: boolean;
+  onFollow?: () => void;
 }) {
   const path = usePathname();
   if (!editor(path) && !editor(href)) {
@@ -25,9 +27,11 @@ export function Destination({
       <Link
         href={href}
         prefetch={false}
+        scroll={!href.includes("/chapter/")}
         className={className}
         aria-current={current ? "page" : undefined}
         onNavigate={(event) => {
+          onFollow?.();
           const target = new URL(href, window.location.href);
           if (
             target.origin !== window.location.origin ||

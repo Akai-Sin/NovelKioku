@@ -5,6 +5,8 @@ import { Cover } from "./shelves";
 import { Destination } from "./destination";
 import { ShelfControl } from "./account";
 import { Mine } from "./member-books";
+import { ReadingLinks } from "./resume";
+import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 
 export function memberId(input: string) {
@@ -37,6 +39,7 @@ export async function Published({
           </small>
         </div>
         <Reader
+          fingerprint={chapterKey(chapter.title, chapter.text)}
           paragraphs={[chapter.text]}
           root={root + "/chapter/"}
           position={n}
@@ -51,15 +54,18 @@ export async function Published({
         ← Truyện đã đăng
       </Destination>
       <div className="detail">
-        <Cover book={{ art: id % 6, cover:book.cover }} />
+        <Cover book={{ art: id % 6, cover: book.cover }} />
         <div>
           <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
           <h1>{book.title}</h1>
           <p className="story-text">{book.summary}</p>
           <div className="tools">
-            <Destination className="btn" href={root + "/chapter/1"}>
-              Đọc từ đầu
-            </Destination>
+            <ReadingLinks
+              root={root}
+              keys={book.chapters.map((chapter) =>
+                chapterKey(chapter.title, chapter.text),
+              )}
+            />
             <ShelfControl book={id} />
             <Mine book={id} />
           </div>

@@ -735,6 +735,44 @@ export async function catalog(browser: Browser, origin: string) {
   await page.locator(".brand").click();
   await page.locator(".shelves strong").first().click();
   await check("/novel/1001");
+  await page.getByRole("link", { name: "Đọc tiếp · Chương 1" }).click();
+  await check("/novel/1001/chapter/1");
+  await page.getByText("Chương sau").click();
+  await check("/novel/1001/chapter/2");
+  await page.getByText("Chương 2 / 2", { exact: true }).waitFor();
+  await page.goto(origin + "/novel/1002");
+  assert.equal(await page.getByRole("link", { name: /Đọc tiếp/ }).count(), 0);
+  await page.goto(origin + "/novel/1001");
+  await page.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
+  await check("/novel/1001/chapter/2");
+  await page.locator("article .back").click();
+  await check("/novel/1001");
+  const mobile = await browser.newPage({
+    viewport: { width: 360, height: 420 },
+  });
+  try {
+    await mobile.goto(origin + "/novel/1001/chapter/2");
+    await mobile.waitForFunction(
+      () => localStorage.getItem("nk:reading:1:/novel/1001") !== null,
+    );
+    await mobile.getByRole("combobox", { name: "Cỡ chữ" }).selectOption("40");
+    await mobile.waitForFunction(() => location.search === "?size=40");
+    await mobile.evaluate(() => window.scrollTo(0, 545));
+    await mobile.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("nk:reading:1:/novel/1001") ?? "null")
+          ?.y === 545,
+    );
+    await mobile.reload();
+    await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+    await mobile.goto(origin + "/novel/1001");
+    await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
+    await mobile.waitForURL(origin + "/novel/1001/chapter/2");
+    await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+  } finally {
+    await mobile.close();
+  }
+  console.log("PER_STORY_RESUME_OK");
   const input = page.getByRole("searchbox");
   await input.fill("zzz");
   await page.getByText("Không tìm thấy truyện phù hợp.").waitFor();

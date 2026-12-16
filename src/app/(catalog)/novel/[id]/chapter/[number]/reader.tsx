@@ -2,20 +2,28 @@
 import { useSearchParams } from "next/navigation";
 import { Destination } from "../../../../destination";
 
+import { useReadingPosition } from "../../../../resume";
 import { useReaderPreference } from "../../../../reader-preference";
 import { defaultSize, sizes, validSize } from "../../../../reader-size";
 
 export function Reader({
+  fingerprint,
   paragraphs,
   root,
   position,
   count,
 }: {
+  fingerprint: number;
   paragraphs: string[];
   root: string;
   position: number;
   count: number;
 }) {
+  const body = useReadingPosition(
+    root.slice(0, -"/chapter/".length),
+    position,
+    fingerprint,
+  );
   const params = useSearchParams();
   const requested = params.get("size");
   const preference = useReaderPreference();
@@ -46,7 +54,11 @@ export function Reader({
           ))}
         </select>
       </label>
-      <div className={"reader-size-" + size}>
+      <div
+        ref={body}
+        data-reading-key={fingerprint}
+        className={"reader-size-" + size}
+      >
         {paragraphs.map((p, i) => (
           <p className="story-text" key={i}>
             {p}
