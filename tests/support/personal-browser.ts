@@ -1,3 +1,4 @@
+import { validChange, type Reading } from "../../src/lib/reader-sync.ts";
 import assert from "node:assert/strict";
 import type { Browser } from "playwright-core";
 import { record } from "../../src/lib/story.ts";
@@ -9,6 +10,7 @@ export async function personalBrowser(browser: Browser, origin: string) {
   });
   const p = await context.newPage();
   p.setDefaultTimeout(8500);
+  const reading: Reading = {};
   let signed = false;
   let data = emptyPersonal;
   const reader = "reader_test";
@@ -30,7 +32,15 @@ export async function personalBrowser(browser: Browser, origin: string) {
         data = { ...body.update, revision: data.revision + 1 };
         return route.fulfill({ json: { reader, data } });
       }
-      return route.fulfill({ json: { personal: { reader, data } } });
+      if (body.action === "reading") {
+        assert.ok(validChange(body.update));
+        const { book, value, revision } = body.update;
+        reading[book] = { value, revision: revision + 1 };
+        return route.fulfill({ json: reading });
+      }
+      return route.fulfill({
+        json: { personal: { reader, data, reading, scope: "a".repeat(32) } },
+      });
     });
     await p.goto(origin + "/login");
     await p.getByRole("button", { name: "Tạo tài khoản" }).click();
@@ -70,6 +80,11 @@ export async function personalBrowser(browser: Browser, origin: string) {
     await p.locator('.personal a[href="/novel/1001"]').click();
     await p.locator('a[href="/novel/1001/chapter/1"]').first().click();
     await p.locator(".story-text").first().waitFor();
+    await p.waitForResponse(
+      (r) =>
+        r.url() === origin + "/api/account" &&
+        r.request().postDataJSON()?.action === "reading",
+    );
     await p.goto(origin + "/history");
     await p.locator('.reading-log a[href="/novel/1001/chapter/1"]').waitFor();
     assert.ok(

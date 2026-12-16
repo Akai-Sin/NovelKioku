@@ -91,13 +91,14 @@ export default async function Catalog({ children }: { children: ReactNode }) {
           : undefined,
     };
   }
+  const readerSession = /^r_[a-f0-9]{64}$/.test(handle);
   const [stories, state, reading, personal] = await Promise.all([
     Promise.resolve()
       .then(() => publication()?.catalog())
       .catch(() => null),
     loadView().catch(() => undefined),
     path &&
-    returning &&
+    (returning || readerSession) &&
     request.get("host") === "novelkioku.com" &&
     process.env.NK_ACCOUNT_SITE === "https://novelkioku.com"
       ? publication()
@@ -105,7 +106,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
           .catch(() => undefined)
       : undefined,
     path &&
-    (returning || /^r_[a-f0-9]{64}$/.test(handle)) &&
+    (returning || readerSession) &&
     request.get("host") === "novelkioku.com" &&
     process.env.VERCEL_ENV === "production" &&
     process.env.NK_ACCOUNT_SITE === "https://novelkioku.com"
@@ -128,7 +129,8 @@ export default async function Catalog({ children }: { children: ReactNode }) {
             : undefined
         }
         data-anchor={
-          returning
+          returning ||
+          (personal?.reader && reading?.[path?.split("/")[2] ?? ""])
             ? JSON.stringify(
                 reading?.[path?.split("/")[2] ?? ""]?.value ?? null,
               )
@@ -146,7 +148,9 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         stories={stories ?? []}
         returning={returning}
         initial={state?.initial}
-        personal={personal}
+        personal={
+          personal?.reader && reading ? { ...personal, reading } : personal
+        }
       >
         <Header fallback={state?.portrait} />
         <main id="content" tabIndex={-1}>
@@ -156,7 +160,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
             </p>
           )}
           <ReaderPreference
-            snapshot={reading}
+            snapshot={returning ? reading : undefined}
             initial={validSize(jar.get(sizeCookie)?.value)}
           >
             {children}

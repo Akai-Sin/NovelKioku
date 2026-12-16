@@ -1,6 +1,6 @@
 # NovelKioku — Codex Handoff
 
-Current access policy supersedes earlier registration and member workflows. Readers can register for favorites and collections. Only [one administrator](docs/account-access.md) may publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+Current access policy supersedes earlier registration and member workflows. Readers can register for favorites, collections, synchronized history, reading positions and font size. Only [one administrator](docs/account-access.md) may publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
 
 
 This root document is the durable entry point for resuming work. It complements [AGENTS.md](AGENTS.md), the canonical rules, and [PROJECT_STATUS.md](PROJECT_STATUS.md), the canonical live status log. Do not rely on a conversation, an old handoff, or this dated snapshot instead of the repository.

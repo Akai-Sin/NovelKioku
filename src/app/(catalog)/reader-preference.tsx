@@ -10,7 +10,8 @@ import {
 import { sizeCookie, validSize } from "./reader-size";
 
 import type { Reading } from "@/lib/reader-sync";
-import { useMember, useReturning } from "./account";
+import { books } from "./books";
+import { useLists, usePublicBooks, useMember, useReturning } from "./account";
 import { ReaderCloud } from "./reader-cloud";
 
 const zero = () => 0;
@@ -34,18 +35,35 @@ export function ReaderPreference({
   const [guest, setSize] = useState(initial);
   const member = useMember();
   const returning = useReturning();
-  const remote = typeof member === "object" ? member.reading : undefined;
+  const { view } = useLists();
+  const catalog = usePublicBooks();
+  const reader = view?.reader ?? undefined;
+  const remote = reader
+    ? view?.reading
+    : typeof member === "object"
+      ? member.reading
+      : undefined;
   const signed =
+    !!reader ||
     typeof member === "object" ||
     returning ||
     (member === "error" && !!snapshot);
-  const [store] = useState(() => new ReaderCloud(snapshot ?? {}));
-  const cloud = signed && (remote || snapshot) ? store : undefined;
+  const seed = reader ? remote : snapshot;
+  const [store, reset] = useState(() => new ReaderCloud(seed ?? {}, reader));
+  if (store.reader !== reader) reset(new ReaderCloud(remote ?? {}, reader));
+  const cloud = signed && (remote || seed) ? store : undefined;
   const waiting = signed && !cloud;
   const epoch = useSyncExternalStore(store.subscribe, store.snapshot, zero);
   useLayoutEffect(() => {
     if (remote) store.merge(remote);
   }, [remote, store]);
+  useLayoutEffect(() => {
+    if (view?.scope && cloud)
+      cloud.adopt(view.scope, [
+        ...books.map((b) => Number(b.id)),
+        ...catalog.map((b) => b.id),
+      ]);
+  }, [view?.scope, cloud, catalog]);
   useLayoutEffect(() => {
     if (!cloud) return;
     const flush = () => {

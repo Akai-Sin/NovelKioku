@@ -7,14 +7,20 @@ import {
 } from "../../src/lib/reader-sync.ts";
 
 export async function readerSync(browser: Browser, origin: string) {
+  await syncDevices(browser, origin, false);
+  await syncDevices(browser, origin, true);
+}
+async function syncDevices(browser: Browser, origin: string, reader: boolean) {
   const rows: Reading = {};
   let saves = 0;
   async function device(width: number) {
     const page = await browser.newPage({ viewport: { width, height: 420 } });
     page.setDefaultTimeout(7000);
     await page.route(origin + "/api/account", async (route) => {
-      const { action, update } = route.request().postDataJSON();
+      const body = route.request().postDataJSON();
+      const { action, update } = body;
       if (action === "reading") {
+        assert.equal(body.reader, reader ? "reader_test" : undefined);
         assert.ok(validChange(update));
         const { book, revision, value } = update;
         if ((rows[book]?.revision ?? 0) === revision) {
@@ -25,7 +31,16 @@ export async function readerSync(browser: Browser, origin: string) {
       }
       if (action === "list")
         return route.fulfill({
-          json: { name: "editor_test", books: [], reading: rows },
+          json: reader
+            ? {
+                personal: {
+                  reader: "reader_test",
+                  scope: "a".repeat(32),
+                  data: { revision: 0, favorites: [], collections: [] },
+                  reading: rows,
+                },
+              }
+            : { name: "editor_test", books: [], reading: rows },
         });
       if (action === "profile")
         return route.fulfill({
@@ -33,8 +48,26 @@ export async function readerSync(browser: Browser, origin: string) {
         });
       return route.fulfill({ json: [] });
     });
+    if (reader && rows[1001]) {
+      await page.addInitScript((anchor) => {
+        const old = JSON.stringify({
+          ...anchor,
+          chapter: 1,
+          y: 10,
+          readAt: 1234,
+          end: 1,
+        });
+        const root = "nk:reading:1:";
+        localStorage.setItem(root + "/novel/1003", old);
+        localStorage.setItem(root + "b".repeat(32) + "/novel/1004", old);
+        for (const id of [1001, 1002])
+          localStorage.setItem(root + "a".repeat(32) + "/novel/" + id, old);
+      }, rows[1001].value as object);
+    }
     await page.goto(origin + "/novel/1001");
-    await page.locator("header .user-menu summary").waitFor();
+    await page
+      .locator(reader ? ".reader-profile" : "header .user-menu summary")
+      .waitFor();
     return page;
   }
   const size = (page: Page) => page.getByRole("combobox", { name: "Cỡ chữ" });
@@ -72,7 +105,12 @@ export async function readerSync(browser: Browser, origin: string) {
     );
     const second = await device(412);
     try {
-      await second.locator(".brand").click();
+      if (reader) {
+        await second.reload();
+        await second.locator(".reader-profile").waitFor();
+        await second.locator("header nav details summary").first().click();
+        await second.locator('header a[href="/history"]').click();
+      } else await second.locator(".brand").click();
       await second
         .locator('.recent-item[href="/novel/1001/chapter/2"]')
         .click();
@@ -80,6 +118,14 @@ export async function readerSync(browser: Browser, origin: string) {
         .locator("article .chapter-heading")
         .getByText("Chương 2", { exact: true })
         .waitFor();
+      if (reader) {
+        assert.deepEqual(Object.keys(rows), ["0", "1001", "1002"]);
+        assert.equal(rows[1002]?.revision, 1);
+        assert.ok(
+          typeof rows[1002].value === "object" &&
+            rows[1002].value.readAt === 1234,
+        );
+      }
       assert.equal(await size(second).inputValue(), "40");
       const top = await second.evaluate((m) => {
         const node =
@@ -115,7 +161,9 @@ export async function readerSync(browser: Browser, origin: string) {
         ),
         false,
       );
-      console.log("TWO_DEVICE_READER_SYNC_OK");
+      console.log(
+        reader ? "TWO_DEVICE_READER_ACCOUNT_OK" : "TWO_DEVICE_READER_SYNC_OK",
+      );
     } finally {
       await second.close();
     }

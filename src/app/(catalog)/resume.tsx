@@ -77,14 +77,19 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
     const body = ref.current;
     if (!body || waiting) return;
     const identity =
-      root + "/" + chapter + "/" + key + (cloud ? "/account" : "/guest");
+      personalRoot +
+      "/" +
+      chapter +
+      "/" +
+      key +
+      (cloud ? "/account" : "/guest");
     const entering = previous.current !== identity;
     previous.current = identity;
     const restart = cloud?.consumeRestart(book);
     const saved = cloud
       ? restart
         ? null
-        : cloud.mark(book)
+        : (cloud.mark(book) ?? (cloud.reader ? loadMark(personalRoot) : null))
       : loadMark(personalRoot);
     const mark = saved?.key === key ? saved : null;
     const path = location.pathname;
@@ -166,6 +171,6 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
       document.removeEventListener("visibilitychange", activate);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [root, personalRoot, chapter, key, cloud, waiting, book, epoch]);
+  }, [personalRoot, chapter, key, cloud, waiting, book, epoch]);
   return ref;
 }

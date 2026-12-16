@@ -1,3 +1,4 @@
+import { isReading, type Reading } from "./reader-sync.ts";
 import { record, storyId } from "./story.ts";
 export type Collection = { name: string; books: number[] };
 export type Personal = {
@@ -61,12 +62,14 @@ export function toggleId(ids: number[], id: number) {
 }
 export type PersonalView = {
   scope?: string;
+  reading?: Reading;
   reader: string | null;
   data: Personal;
 };
 export function validView(value: unknown): value is PersonalView {
   return (
     record(value) &&
+    (value.reading === undefined || isReading(value.reading)) &&
     (value.scope === undefined ||
       value.scope === "" ||
       (typeof value.scope === "string" &&

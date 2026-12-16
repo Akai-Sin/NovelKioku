@@ -534,16 +534,31 @@ export function accounts(config: AccountConfig) {
     storyRpc,
     logout,
     profile,
-    async reading(handle: string, update?: Change) {
+    async reading(
+      handle: string,
+      update?: Change,
+      reader?: string,
+      legacy = false,
+    ) {
       if (update !== undefined && !validChange(update))
         throw new Error("INVALID_READING");
-      const admin = await details(handle);
-      const result = await post("/rest/v1/rpc/nk_reader_sync_v2", {
-        proof: mac("rpc", "v1"),
-        op: update ? "save" : "list",
-        handle: admin.digest,
-        payload: { ...update, id: admin.id },
-      });
+      const scoped = /^r_[a-f0-9]{64}$/.test(handle);
+      if (update && scoped !== (reader !== undefined))
+        throw new Error("SESSION_CHANGED");
+      const admin = scoped ? undefined : await details(handle);
+      const result = await post(
+        scoped
+          ? "/rest/v1/rpc/nk_reader_progress_v1"
+          : "/rest/v1/rpc/nk_reader_sync_v2",
+        {
+          proof: mac("rpc", "v1"),
+          op: update ? "save" : "list",
+          handle: admin?.digest ?? mac("reader-token", handle),
+          payload: admin
+            ? { ...update, id: admin.id }
+            : { ...update, reader, legacy },
+        },
+      );
       if (!isReading(result)) throw new Error("READING_UNAVAILABLE");
       return result;
     },

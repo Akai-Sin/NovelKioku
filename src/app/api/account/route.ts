@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
     const reader = /^r_[a-f0-9]{64}$/.test(handle);
     if (
       reader &&
+      action !== "reading" &&
       action !== "personal" &&
       action !== "logout" &&
       action !== "list" &&
@@ -166,8 +167,11 @@ export async function POST(request: NextRequest) {
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
     if (reader && action === "list" && fields === "action") {
-      const personal = await service.personal(handle);
-      return reply(200, { personal });
+      const [personal, reading] = await Promise.all([
+        service.personal(handle),
+        service.reading(handle).catch(() => undefined),
+      ]);
+      return reply(200, { personal: { ...personal, reading } });
     }
     if (
       action === "personal" &&
@@ -187,7 +191,23 @@ export async function POST(request: NextRequest) {
         await service.personal(handle, data.update, data.reader),
       );
     }
-    if (action === "reading" && fields === "action,update") {
+    if (
+      reader &&
+      action === "reading" &&
+      fields === "action,legacy,reader,update"
+    ) {
+      if (
+        typeof data.reader !== "string" ||
+        typeof data.legacy !== "boolean" ||
+        !validChange(data.update)
+      )
+        return reply(400);
+      return reply(
+        200,
+        await service.reading(handle, data.update, data.reader, data.legacy),
+      );
+    }
+    if (!reader && action === "reading" && fields === "action,update") {
       if (!handle) return reply(401);
       if (!validChange(data.update)) return reply(400);
       return reply(200, await service.reading(handle, data.update));

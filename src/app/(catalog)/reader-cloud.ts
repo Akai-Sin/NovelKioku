@@ -1,4 +1,10 @@
-import { isReading, type Mark, type Reading } from "@/lib/reader-sync";
+import { loadMark } from "./reading-position";
+import {
+  validChange,
+  isReading,
+  type Mark,
+  type Reading,
+} from "@/lib/reader-sync";
 import { account } from "./account";
 
 // In-memory only. Each device must present the last acknowledged revision.
@@ -11,7 +17,10 @@ export class ReaderCloud {
   private listeners = new Set<() => void>();
   private epoch = 0;
   private resetBook?: number;
-  constructor(initial: Reading) {
+  readonly reader: string | undefined;
+  private legacy = new Map<number, Mark>();
+  constructor(initial: Reading, reader?: string) {
+    this.reader = reader;
     this.rows = { ...initial };
   }
   subscribe = (listener: () => void) => {
@@ -40,12 +49,46 @@ export class ReaderCloud {
     if (changed) this.notify();
     this.flush();
   }
+  adopt(scope: string, ids: number[]) {
+    if (!this.reader || !scope) return;
+    let added = false;
+    for (const id of ids) {
+      if (this.rows[id] || this.pending.has(id)) continue;
+      const mark = loadMark(scope + "/novel/" + id);
+      if (mark && validChange({ book: id, revision: 0, value: mark })) {
+        this.legacy.set(id, mark);
+        added = true;
+      }
+    }
+    if (added) {
+      this.notify();
+      void this.migrate();
+    }
+  }
+  private migrating = false;
+  private async migrate() {
+    if (this.migrating) return;
+    this.migrating = true;
+    try {
+      for (const [book, value] of this.legacy) {
+        if (!this.rows[book] && !this.pending.has(book)) {
+          this.pending.set(book, value);
+          await this.send(book);
+          if (!this.rows[book]) break;
+        }
+        this.legacy.delete(book);
+      }
+    } finally {
+      this.migrating = false;
+    }
+  }
   size() {
     const size = this.pending.get(0) ?? this.rows[0]?.value;
     return typeof size === "string" ? size : undefined;
   }
   mark(book: number) {
-    const value = this.pending.get(book) ?? this.rows[book]?.value;
+    const value =
+      this.pending.get(book) ?? this.rows[book]?.value ?? this.legacy.get(book);
     return typeof value === "object" ? value : null;
   }
   restart(book: number) {
@@ -72,6 +115,7 @@ export class ReaderCloud {
     for (const timer of this.timers.values()) window.clearTimeout(timer);
     this.timers.clear();
     this.pending.clear();
+    this.legacy.clear();
   }
   private async send(book: number) {
     window.clearTimeout(this.timers.get(book));
@@ -83,6 +127,9 @@ export class ReaderCloud {
     try {
       const response = await account({
         action: "reading",
+        ...(this.reader
+          ? { reader: this.reader, legacy: this.legacy.get(book) === value }
+          : {}),
         update: { book, value, revision },
       });
       if (!response.ok) return;

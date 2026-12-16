@@ -437,7 +437,42 @@ if (process.argv[2] === "alias") {
     await peer.personal(second, { ...lists, favorites: [] }, "reader_alpha"),
     nextLists,
   );
+  assert.deepEqual(await peer.reading(a), {});
+  await peer.reading(a, { book: 0, revision: 0, value: "32" }, "reader_alpha");
+  const imported = await peer.reading(
+    a,
+    { book: 1001, revision: 0, value: { ...mark, readAt: 1234, end: 1 } },
+    "reader_alpha",
+    true,
+  );
+  assert.deepEqual(imported[1001]?.value, { ...mark, readAt: 1234, end: 1 });
+  const otherDevice = await peer.reading(second);
+  assert.equal(otherDevice[0]?.value, "32");
+  assert.deepEqual(otherDevice[1001], imported[1001]);
+  const back = await peer.reading(
+    second,
+    { book: 1001, revision: 1, value: { ...mark, chapter: 1, y: 30 } },
+    "reader_alpha",
+  );
+  assert.equal(back[1001]?.revision, 2);
+  assert.deepEqual(
+    await peer.reading(
+      a,
+      { book: 1001, revision: 1, value: mark },
+      "reader_alpha",
+    ),
+    back,
+  );
+  assert.deepEqual(await peer.reading(b), {});
+  await assert.rejects(
+    peer.reading(b, { book: 0, revision: 0, value: "30" }, "reader_alpha"),
+  );
+  await assert.rejects(
+    peer.reading(final, { book: 0, revision: 0, value: "30" }, "reader_alpha"),
+  );
   await peer.readerLogout(a);
+  await assert.rejects(peer.reading(a));
+  console.log("READER_PROGRESS_ISOLATION_OK");
   await assert.rejects(peer.personal(a));
   assert.equal((await peer.personal(final, lists)).data.revision, 1);
   console.log("READER_COLLECTION_ISOLATION_OK");

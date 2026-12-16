@@ -126,15 +126,14 @@ export function AccountProvider({
 }) {
   const [view, setView] = useState(personal);
   function merge(next: PersonalView, refresh = false) {
-    setView((prev) =>
-      !refresh && prev?.reader !== next.reader
-        ? prev
-        : prev &&
-            prev.reader === next.reader &&
-            prev.data.revision >= next.data.revision
-          ? prev
-          : next,
-    );
+    setView((prev) => {
+      if (!prev || prev.reader !== next.reader) return refresh ? next : prev;
+      const latest = prev.data.revision >= next.data.revision ? prev : next;
+      const reading = next.reading ?? prev.reading;
+      return reading && reading !== latest.reading
+        ? { ...latest, reading }
+        : latest;
+    });
   }
   const [member, set] = useState<State | "returning">(
     initial ?? (returning ? "returning" : "pending"),
