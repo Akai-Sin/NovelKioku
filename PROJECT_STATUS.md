@@ -1,6 +1,6 @@
 # NovelKioku — Project Status
 
-## Current status — 2026-12-16 ICT
+## Current status — 2026-12-17 ICT
 
 **98% weighted development progress** · 11/12 phases complete · Phase 12 at 1/3 · v0.1.0 unreleased
 
@@ -2055,3 +2055,7 @@ After approval, applied the standalone Supabase account migration, verified the 
 [CI #191](https://github.com/Akai-Sin/NovelKioku/actions/runs/49831768670) verified ede61609ab0759cb555791874b0eedaeb2294759. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49831768670/job/153541373383) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49831768670/job/153541374231) passed 175 tests each, lint, types, storage benchmark, build, audit and browser smoke including RECENT_READING_HOME_OK and TWO_DEVICE_READER_SYNC_OK. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access. READING_RECENCY_OK verified server ordering, completion state and stale write rejection.
 
 After approval, applied the additive account migration, verified the v2 function, RLS and revoked direct access, and deployed manually to sin1. The home page now shows Đang đọc below the banner for unfinished books, most recent first. Undated positions remain available. Local and deployed Chrome checks at 320, 360 and 1280 CSS pixels verified sorting, horizontal controls, chapter navigation, stable shelf position across reload frames and identical screenshots on tab return. Two contexts with intercepted account responses verified foreground reordering and legacy positions. No live administrator writes or physical Android test. Continue Phase 12.2 at 98% overall.
+
+### Reader and profile presentation — 2026-12-17 ICT
+
+[CI #192](https://github.com/Akai-Sin/NovelKioku/actions/runs/49854051842) verified 17724f61516b62d7a2245f461a7846ce6baa96c9. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49854051842/job/153620874367) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49854051842/job/153620873828) passed 175 tests each, lint, types, storage benchmark, build, audit and browser smoke. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks. The chapter number now precedes the title, the font size selector is compact and the saved name appears beside the round avatar. Hold deployment for the requested centered alignment and its own regression checks. Phase 12.2 remains open.

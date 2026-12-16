@@ -708,7 +708,10 @@ export async function catalog(browser: Browser, origin: string) {
         number &&
         title &&
         number.bottom <= title.top &&
-        number.left === title.left
+        number.left === title.left &&
+        Array.from(el.children).every(
+          (child) => getComputedStyle(child).textAlign === "center",
+        )
       );
     }),
   );
