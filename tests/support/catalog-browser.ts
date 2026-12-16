@@ -700,9 +700,11 @@ export async function catalog(browser: Browser, origin: string) {
   await verifySize(23);
   await page.getByText("Chương sau").click();
   await check("/novel/1001/chapter/2?size=23");
+  await page.getByText("Chương 2 / 2", { exact: true }).waitFor();
   await verifySize(23);
   await page.getByText("Chương trước").click();
   await check("/novel/1001/chapter/1?size=23");
+  await page.getByText("Chương 1 / 2", { exact: true }).waitFor();
   await verifySize(23);
   await size.selectOption("21");
   await check("/novel/1001/chapter/1");
