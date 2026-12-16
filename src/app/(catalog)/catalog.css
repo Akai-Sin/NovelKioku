@@ -557,6 +557,39 @@
     color: var(--nk-text);
     border: 1px solid var(--nk-control-border);
   }
+  .chapter-navigation {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+  }
+  .chapter-navigation > * {
+    grid-row: 1;
+    text-align: center;
+  }
+  .chapter-navigation .previous {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .chapter-navigation .control {
+    grid-column: 2;
+  }
+  .chapter-navigation .next {
+    grid-column: 3;
+    justify-self: end;
+  }
+  @media (max-width: 580px) {
+    .chapter-navigation {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 6px;
+    }
+    .chapter-navigation :is(.btn, button.control) {
+      width: 100%;
+      padding: 7px 4px;
+      font-size: 14px;
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+  }
   .chapter-heading {
     margin: 16px 0 12px;
     text-align: center;

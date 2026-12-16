@@ -751,7 +751,31 @@ export async function catalog(browser: Browser, origin: string) {
     .getByText("Chương 2", { exact: true })
     .waitFor();
   await verifySize(23);
+  const bottom = page.getByRole("button", {
+    name: "Danh sách chương",
+    exact: true,
+  });
+  await bottom.scrollIntoViewIfNeeded();
+  const atBottom = await page.evaluate(() => window.scrollY);
+  await bottom.click();
+  await contents.waitFor();
+  assert.match(
+    await contents.locator('[aria-current="page"]').innerText(),
+    /Một tách trà/,
+  );
+  await page.keyboard.press("Escape");
+  await contents.waitFor({ state: "detached" });
+  assert.equal(await page.evaluate(() => window.scrollY), atBottom);
+  assert.ok(await bottom.evaluate((el) => document.activeElement === el));
+  await bottom.click();
+  await contents.getByRole("link", { name: /Hiên nhà/ }).click();
+  await contents.waitFor({ state: "detached" });
+  await check("/novel/1001/chapter/1?size=23");
+  await bottom.click();
+  await contents.getByRole("link", { name: /Một tách trà/ }).click();
+  await check("/novel/1001/chapter/2?size=23");
   await page.getByText("Chương trước").click();
+  console.log("BOTTOM_CHAPTER_PICKER_OK");
   await check("/novel/1001/chapter/1?size=23");
   await page
     .locator("article .chapter-heading")

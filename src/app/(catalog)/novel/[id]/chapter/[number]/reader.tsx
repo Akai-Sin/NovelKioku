@@ -92,16 +92,36 @@ export function Reader({
           </p>
         ))}
       </div>
-      <div className="tools">
-        {[-1, 1].map((step) => {
-          const next = position + step;
-          if (next < 1 || next > titles.length) return null;
-          return (
-            <Destination key={next} className="btn" href={root + next + suffix}>
-              {step === 1 ? "Chương sau" : "Chương trước"}
-            </Destination>
-          );
-        })}
+      <div
+        className="tools chapter-navigation"
+        role="group"
+        aria-label="Điều hướng chương"
+      >
+        {position > 1 && (
+          <Destination
+            className="btn previous"
+            href={root + (position - 1) + suffix}
+          >
+            Chương trước
+          </Destination>
+        )}
+        <button
+          type="button"
+          className="control"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+        >
+          Danh sách chương
+        </button>
+        {position < titles.length && (
+          <Destination
+            className="btn next"
+            href={root + (position + 1) + suffix}
+          >
+            Chương sau
+          </Destination>
+        )}
       </div>
     </>
   );
