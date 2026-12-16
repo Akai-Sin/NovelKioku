@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [One administrator](docs/account-access.md) can sign in. Registration is closed and retired accounts have no application access. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #195](https://github.com/Akai-Sin/NovelKioku/actions/runs/49876753210) verified [bd34971](https://github.com/Akai-Sin/NovelKioku/commit/bd349717117df9a0f8568108164c4cc7c8daf9e5), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with the chapter list available at both ends of the reader. |
+| Deployment | [CI #196](https://github.com/Akai-Sin/NovelKioku/actions/runs/49880813916) verified [2d2c2a2](https://github.com/Akai-Sin/NovelKioku/commit/2d2c2a2afb3b4427552bb5fe75bf083a4b5f2b0e), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with chapter navigation above the title and after the text. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -2075,3 +2075,9 @@ Deployed manually to sin1 after approval. The centered chapter number opens a mo
 [CI #195](https://github.com/Akai-Sin/NovelKioku/actions/runs/49876753210) verified bd349717117df9a0f8568108164c4cc7c8daf9e5. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49876753210/job/153701315706) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49876753210/job/153701315258) passed 175 tests each, lint, types, storage benchmark, build, audit and browser smoke including BOTTOM_CHAPTER_PICKER_OK and TWO_DEVICE_READER_SYNC_OK. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks.
 
 Deployed manually to sin1 after approval. Both ends of the reader now open the same dialog. Local and hosted Chrome checks at 320, 360 and 1280 CSS pixels verified centering with either link absent, reload stability, tab return screenshots, scroll preservation on dismissal and font size across chapter jumps. A local synthetic 132-chapter fixture verified all three controls stay in one row from 320 to 1280 px and support filtering. No physical Android test. Continue Phase 12.2 at 98% overall.
+
+### Navigation beside the chapter number — 2026-12-17 ICT
+
+[CI #196](https://github.com/Akai-Sin/NovelKioku/actions/runs/49880813916) verified 2d2c2a2afb3b4427552bb5fe75bf083a4b5f2b0e. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49880813916/job/153715597046) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49880813916/job/153715597670) passed 175 tests each, lint, types, storage benchmark, build, audit and browser smoke. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks.
+
+Deployed manually to sin1 after approval. Local and production Chrome checks at 320, 360 and 1280 px verified both directions, chapter selection, stable heading on reload, matching screenshots after tab switches and retained font size. A synthetic 132-chapter local test verified the three controls share a row at 320, 360, 580, 581 and 1280 px. No physical Android test. Continue Phase 12.2 at 98% overall.
