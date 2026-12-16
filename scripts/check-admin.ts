@@ -234,6 +234,29 @@ if (process.argv[2] === "alias") {
   assert.equal(copies.size, 1);
   assert.ok(await stories.read(other.id));
   console.log("STORY_ERASE_RETRY_ISOLATION_OK");
+  const long = await stories.write(handle, {
+    ...record,
+    request: randomUUID(),
+    content: {
+      ...record.content,
+      chapters: [{ title: "Mưa", text: "Đêm ".repeat(110000) }],
+    },
+  });
+  assert.ok(long && typeof long === "object");
+  let removed = await stories.erase(handle, {
+    ...erase,
+    book: long.id,
+    base: long.version,
+  });
+  while (removed === "more")
+    removed = await stories.erase(handle, {
+      ...erase,
+      book: long.id,
+      base: long.version,
+    });
+  assert.equal(removed, "done");
+  assert.equal(copies.size, 1);
+  console.log("SEGMENTED_ERASE_OK");
   await service.logout(handle);
   assert.equal(await initialView(stories, handle, studio), undefined);
   console.log("VERIFIED_DOCUMENT_VIEWS_OK");
@@ -320,6 +343,23 @@ if (process.argv[2] === "alias") {
   });
   const final = await service.enter("login", name, replacement, "isolated");
   assert.ok(final && !(await service.profile(final)).twoFactor);
+  // Disposable local provider only. Cross both former creation caps and a page boundary.
+  const created = new Set<number>();
+  for (let i = 0; i < 121; i++) {
+    const saved = await stories.write(final, {
+      ...record,
+      request: randomUUID(),
+      content: { ...record.content, title: "Truyện thử " + (i + 1) },
+    });
+    assert.ok(saved && typeof saved === "object");
+    created.add(saved.id);
+  }
+  assert.equal(created.size, 121);
+  const publicRows = await stories.catalog();
+  const ownRows = await stories.mine(final);
+  assert.equal(publicRows.filter((item) => created.has(item.id)).length, 121);
+  assert.equal(ownRows?.filter((item) => created.has(item.id)).length, 121);
+  console.log("CATALOG_121_STORIES_OK");
   await service.logout(final);
   console.log("ADMIN_AUTHENTICATOR_OK");
 }

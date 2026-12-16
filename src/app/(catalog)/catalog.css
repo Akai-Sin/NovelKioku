@@ -1077,6 +1077,15 @@
         background: #293655;
         border-radius: 10px;
       }
+      .order-number {
+        margin: 0;
+        padding: 4px;
+        text-align: center;
+        appearance: textfield;
+        &::-webkit-inner-spin-button {
+          appearance: none;
+        }
+      }
       select {
         width: 100%;
         padding: 6px;

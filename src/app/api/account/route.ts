@@ -7,6 +7,31 @@ import {
 } from "@/infrastructure/postgres/accounts.ts";
 import { accountCookie as cookie } from "@/app/account-cookie";
 
+// Streaming keeps large authenticated editor responses outside the buffered path.
+function privateDocument(value: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  let offset = 0;
+  return new NextResponse(
+    new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (offset >= bytes.length) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(bytes.subarray(offset, offset + 65536));
+        offset += 65536;
+      },
+    }),
+    {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    },
+  );
+}
+
 function reply(status: number, body: unknown = {}, handle?: string) {
   const response = NextResponse.json(body, {
     status,
@@ -104,14 +129,15 @@ export async function POST(request: NextRequest) {
           );
         }
         if (action === "mine")
-          return reply(200, (await stories.mine(handle)) ?? []);
+          return privateDocument((await stories.mine(handle)) ?? []);
         if (action === "edit") {
           if (!storyId(data.book) || Object.keys(data).length !== 2)
             return reply(400);
           const owned = await stories.read(data.book, handle);
-          return owned ? reply(200, owned) : reply(403);
+          return owned ? privateDocument(owned) : reply(403);
         }
         const result = await stories.write(handle, data);
+        if (result === "staged") return reply(202);
         if (result === "invalidCover") return reply(422);
         if (result === "conflict") return reply(409);
         if (result === "limit") return reply(429);

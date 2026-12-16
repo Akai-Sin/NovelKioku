@@ -12,7 +12,7 @@ In **Quản lý truyện → Sắp xếp**, choose a new position by number or u
 
 ## Remove one chapter
 
-Select a chapter in Quản lý truyện, choose **Xóa chương** and check the chapter number and title before confirming. Chapters are positional. Later chapters move up, so old numbered reader links can point to a different chapter. Keep at least one chapter. **Hoàn tác** restores removed chapters in reverse order before saving (up to 30 removals within the 30-chapter limit). Use the ordinary save action to publish the change. Unsent edits live only in the current document. Saving creates a new edition and retains historical encrypted editions. Permanent whole-story deletion is separate.
+Select a chapter in Quản lý truyện, choose **Xóa chương** and check the chapter number and title before confirming. Chapters are positional. Later chapters move up, so old numbered reader links can point to a different chapter. Keep at least one chapter. **Hoàn tác** restores removed chapters in reverse order before saving (up to 30 recent removals). Use the ordinary save action to publish the change. Unsent edits live only in the current document. Saving creates a new edition and retains historical encrypted editions. Permanent whole-story deletion is separate.
 
 ## Permanent story deletion
 
@@ -24,7 +24,7 @@ Apply 20261215170822_erase_story.sql after the covers extension. The signed v3 g
 
 Choose or replace a static JPEG, PNG or WebP up to **200 KB (200,000 bytes inclusive)** and 24 megapixels in the editor. Use 3:4 artwork for the centered crop. Preview changes remain in the tab until publication. Undo restores the stored cover. Reset restores the generated design. The administrator must hold rights to the image.
 
-Apply the standalone 20261215024943_story_covers.sql extension after member stories. The v2 gateway delegates access and version checks to v1 and commits the current cover and thumbnail as story metadata in the same transaction as the head. The reservation binds the image digest or keep/remove intent. Only visible works return art to readers. Server-side Sharp (already in the Next.js lockfile) decodes the original and encodes metadata-free WebP data URLs limited to 64,000 and 9,600 bytes. The original is discarded. Cover metadata requires database backup and is outside the encrypted chapter copies and the 256 KiB text allowance. Keep source images independently.
+Apply the standalone 20261215024943_story_covers.sql extension after member stories. The v2 gateway delegates access and version checks to v1 and commits the current cover and thumbnail as story metadata in the same transaction as the head. The reservation binds the image digest or keep/remove intent. Only visible works return art to readers. Server-side Sharp (already in the Next.js lockfile) decodes the original and encodes metadata-free WebP data URLs limited to 64,000 and 9,600 bytes. The original is discarded. Cover metadata requires database backup and is outside the encrypted chapter copies and text transfer blocks. Keep source images independently.
 
 ## Access and storage
 
@@ -34,9 +34,15 @@ Apply supabase/accounts/install.sql first on a fresh account project, configure 
 
 An author-scoped request UUID reserves a story and immutable edition. The server validates the authenticated encrypted NKCE envelope from private R2, then checks an identical private Supabase Storage copy by reading it back. Only then does a transaction compare the base version, check the live session and advance visibility. A lost response can be retried. A stale update cannot overwrite a newer edition. Keep uncommitted objects private pending reference review.
 
+## Long stories and catalog paging
+
+Apply 20261216012637_segmented_stories.sql after the erase extension before switching the server to nk_story_v4. Existing single-object editions need no rewrite. Keep the v4 reader available after any segmented publication. An older server cannot open a manifest.
+
+The editor automatically splits larger UTF-8 documents into 192 KiB blocks before sending. Each block fits an existing 256 KiB plaintext slot after Base64 encoding. The original edition and its numbered parts share a story, with distinct authenticated object identifiers. PostgreSQL holds metadata. R2 and Supabase Storage hold encrypted immutable bytes. Replaying the same request reuses the same slots. A partial transfer leaves the prior edition visible. The server checks both copies, assembles the ordered blocks, validates the full SHA-256, parses the story and commits the encrypted manifest with the existing compare-and-swap rule. Private reads, recovery and deletion include the parts. Catalog and part metadata are fetched in groups of 64. The current reader assembles the entire edition in memory even for one chapter. Large books can therefore take longer to open and consume more traffic. The editor uses direct numeric entry for positions in lists above 50 chapters.
+
 ## Free-tier limits and rollback
 
-The initial limits are 30 chapters and 256 KiB of UTF-8 JSON per story, 20 stories and 60 reservations per rolling day per author (the 20-story limit is cumulative). Site limits are 120 stories, 4,000 reservations, 256 MiB of reserved ciphertext per store and 500,000 authorized edition lookups per UTC month. Failed reservations with allocated objects consume capacity. These are application limits. Provider traffic, retries, bandwidth, shared usage and billing require separate monitoring. Defer writes before provider exhaustion. Never enable automatic paid upgrades.
+The v4 publishing path has no fixed chapter count, chapter body size, total text per story or number of stories. The shared free-tier safeguards still apply across the site. Each store has a combined 256 MiB ciphertext budget including historical and incomplete writes. The public and private head lookup meter remains at 500,000 per UTC month. The cover limit remains 200,000 bytes. Browser memory, network throughput, provider timeouts and available storage constrain practical size. Keep independent originals. Failed reservations with allocated objects consume capacity. These are application limits. Provider traffic, retries, bandwidth, shared usage and billing require separate monitoring. Defer writes before provider exhaustion. Never enable automatic paid upgrades.
 
 Suspend publication by disabling the server-side administrator setting and redeploying. Keep single-admin enforcement in place. Keep the schema, both stores and all keys. With intact metadata and keys, an authorized operator with the owner's live session can use storyService.read(id, handle, true) in a controlled server environment for a missing primary. It authenticates the independent copy, creates only if absent and checks the result. There is no public restore endpoint. Quarantine corruption for investigation. A second object copy alone cannot recover a lost database or lost keys. Full hosted disaster recovery remains open.
 

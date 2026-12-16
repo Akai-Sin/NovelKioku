@@ -75,7 +75,7 @@ export function accounts(config: AccountConfig) {
     if (!reader) throw new Error("ACCOUNT_EMPTY");
     // Enrollment includes the full QR as SVG. Keep the normal account limit elsewhere.
     const gallery =
-      path === "/rest/v1/rpc/nk_story_v3" &&
+      path === "/rest/v1/rpc/nk_story_v4" &&
       object(data) &&
       (data.op === "catalog" || data.op === "mine");
     const bytes = Buffer.alloc(
@@ -244,7 +244,7 @@ export function accounts(config: AccountConfig) {
     handle: string,
     payload: Record<string, unknown>,
   ) {
-    return post("/rest/v1/rpc/nk_story_v3", {
+    return post("/rest/v1/rpc/nk_story_v4", {
       proof: mac("rpc", "v1"),
       op,
       handle,

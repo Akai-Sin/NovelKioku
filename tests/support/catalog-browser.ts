@@ -601,6 +601,11 @@ export async function catalog(browser: Browser, origin: string) {
       await chapters.selectOption("0");
       assert.equal(await body.inputValue(), "Nắng trên sân.");
       console.log("CHAPTER_ORDER_OK");
+      for (let i = 3; i < 32; i++) await addChapter.click();
+      assert.equal(await chapters.locator("option").count(), 32);
+      assert.equal(await body.getAttribute("maxlength"), null);
+      assert.ok(await addChapter.isEnabled());
+      console.log("LONG_STORY_EDITOR_OK");
       const picker = page.locator(".cover-picker input");
       const data = readFileSync("public/icon.png");
       const choose = (size: number) =>

@@ -4,6 +4,7 @@ import {
   accounts,
   type AccountConfig,
 } from "../../src/infrastructure/postgres/accounts.ts";
+import { transfer } from "../../src/lib/story-transfer.ts";
 import { storyService } from "../../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../../src/infrastructure/postgres/envelope.ts";
 
@@ -140,4 +141,47 @@ export async function checkStories(
   await assert.rejects(auth.shelf(b, "add", id));
   assert.deepEqual((await auth.shelf(b, "remove", id))?.books, []);
   console.log("MEMBER_STORY_OWNER_REPLAY_RECOVERY_OK");
+  const long = {
+    ...content,
+    chapters: Array.from({ length: 132 }, (_, i) => ({
+      title: "Phần " + (i + 1),
+      text: i === 30 ? "Đêm mưa 🌧️\r\n".repeat(27000) : "Gió thổi.",
+    })),
+  };
+  const attempt = {
+    ...create,
+    request: randomUUID(),
+    book: id,
+    base: hidden.version,
+    content: long,
+  };
+  const parts = await Array.fromAsync(transfer(long));
+  assert.ok(parts.length > 3);
+  const start = { ...attempt, content: parts[0] };
+  assert.equal(await service.write(b, start), undefined);
+  interrupt = true;
+  await assert.rejects(service.write(a, start), /INJECTED_LOST_ACK/);
+  assert.equal(await service.write(a, start), "staged");
+  assert.equal(await service.read(id), undefined);
+  await assert.rejects(
+    service.write(a, { ...attempt, content: parts.at(-1) }),
+    /INCOMPLETE/,
+  );
+  const large = await service.write(a, attempt);
+  assert.ok(large && typeof large === "object");
+  assert.deepEqual(await service.write(a, attempt), large);
+  assert.equal((await service.catalog())[0]?.count, 132);
+  assert.deepEqual((await service.read(id))?.chapters, long.chapters);
+  assert.equal(await service.read(id, b), undefined);
+  source.clear();
+  assert.deepEqual((await restored.read(id, a, true))?.chapters, long.chapters);
+  const unpublished = await service.write(a, {
+    ...attempt,
+    base: large.version,
+    request: randomUUID(),
+    content: { ...long, visible: false },
+  });
+  assert.ok(unpublished && typeof unpublished === "object");
+  assert.equal(await service.read(id), undefined);
+  console.log("SEGMENTED_STORY_RETRY_RECOVERY_OK");
 }

@@ -30,10 +30,10 @@ export const storyId = (n: unknown): n is number =>
 export function record(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
-function field(x: unknown, max: number, required = true): x is string {
+function field(x: unknown, max: number | null, required = true): x is string {
   return (
     typeof x === "string" &&
-    x.length <= max &&
+    (max === null || x.length <= max) &&
     (!required || !!x.trim()) &&
     x.isWellFormed() &&
     !x.includes("\0")
@@ -47,8 +47,7 @@ export function story(value: unknown): Story | undefined {
     !field(value.summary, 1200, false) ||
     typeof value.visible !== "boolean" ||
     !Array.isArray(value.chapters) ||
-    !value.chapters.length ||
-    value.chapters.length > 30
+    !value.chapters.length
   )
     return;
   const chapters: Story["chapters"] = [];
@@ -57,7 +56,7 @@ export function story(value: unknown): Story | undefined {
       !record(c) ||
       Object.keys(c).sort().join() !== "text,title" ||
       !field(c.title, 120) ||
-      !field(c.text, 262144)
+      !field(c.text, null)
     )
       return;
     chapters.push({ title: c.title, text: c.text });
@@ -68,21 +67,18 @@ export function story(value: unknown): Story | undefined {
     visible: value.visible,
     chapters,
   };
-  return new TextEncoder().encode(JSON.stringify(result)).length <= 262144
-    ? result
-    : undefined;
+  return result;
 }
 export function listings(value: unknown): Listing[] {
-  if (!Array.isArray(value) || value.length > 120) throw new Error("CATALOG");
+  if (!Array.isArray(value)) throw new Error("CATALOG");
   return value.map((row) => {
     if (
       !record(row) ||
       !storyId(row.id) ||
       !field(row.title, 120) ||
       typeof row.count !== "number" ||
-      !Number.isInteger(row.count) ||
       row.count < 1 ||
-      row.count > 30 ||
+      !Number.isSafeInteger(row.count) ||
       typeof row.visible !== "boolean"
     )
       throw new Error("CATALOG");

@@ -1,4 +1,11 @@
 import "server-only";
+import {
+  manifest,
+  partBytes,
+  slotBytes,
+  type Manifest,
+  transfer,
+} from "../../lib/story-transfer.ts";
 import { prepareCover } from "./story-cover.ts";
 import { accounts, type AccountConfig } from "./accounts.ts";
 import { digest, keyring, overhead, type Scope } from "./envelope.ts";
@@ -78,9 +85,7 @@ export function storyService(
       r.checksum ?? digest(bytes),
     );
     if ((await fingerprint(r, text)) !== r.mac) throw new Error("MISMATCH");
-    const value = story(JSON.parse(text));
-    if (!value) throw new Error("INVALID_STORY");
-    return value;
+    return text;
   }
   async function backup(token: string, r: Ref, body?: Uint8Array) {
     const url =
@@ -142,17 +147,19 @@ export function storyService(
     const r = reference(row);
     if (!r.checksum || r.id !== id || (viewer && viewer.id !== r.owner))
       throw new Error("INVALID_HEAD");
-    const path = "revisions/" + r.object;
-    let bytes = await objects.getEnvelope(path, r.bytes);
-    if (!bytes && recover && viewer) {
-      const copy = await backup(viewer.token, r);
-      if (!copy) throw new Error("COPY_MISSING");
-      await decode(r, copy);
-      await objects.createEnvelope(path, copy);
-      bytes = await objects.getEnvelope(path, r.bytes);
-    }
-    if (!bytes) throw new Error("MISSING");
-    const value = await decode(r, bytes);
+    const text = await loadObject(r, recover ? viewer?.token : undefined);
+    const decoded: unknown = JSON.parse(text);
+    const info = manifest(decoded);
+    const value = info
+      ? await assemble(
+          r,
+          info,
+          viewer ? "editParts" : "publicParts",
+          viewer?.digest ?? "",
+          recover ? viewer?.token : undefined,
+        )
+      : story(decoded);
+    if (!value) throw new Error("INVALID_STORY");
     if (!viewer && !value.visible) return;
     return {
       id,
@@ -161,28 +168,180 @@ export function storyService(
       ...(record(row) && coverSource(row.cover) ? { cover: row.cover } : {}),
     };
   }
-  async function write(handle: string, data: Record<string, unknown>) {
-    const { request, base, book } = data;
-    const parsed = story(data.content);
+  async function loadObject(r: Ref, token?: string) {
+    if (!r.checksum) throw new Error("NOT_SEALED");
+    const path = "revisions/" + r.object;
+    let bytes = await objects.getEnvelope(path, r.bytes);
+    if (!bytes && token) {
+      const copy = await backup(token, r);
+      if (!copy) throw new Error("COPY_MISSING");
+      await decode(r, copy);
+      await objects.createEnvelope(path, copy);
+      bytes = await objects.getEnvelope(path, r.bytes);
+    }
+    if (!bytes) throw new Error("MISSING");
+
+    return decode(r, bytes);
+  }
+
+  async function storeObject(r: Ref, text: string, token: string) {
+    const path = "revisions/" + r.object;
+    const sealed = await keys.seal(1, r, text);
+    await objects.createEnvelope(path, sealed);
+    const primary = await objects.getEnvelope(path, r.bytes);
+    if (!primary || (await decode(r, primary)) !== text)
+      throw new Error("VERIFY");
+    await backup(token, r, primary);
+    const copy = await backup(token, r);
+    if (!copy || !copy.equals(primary) || (await decode(r, copy)) !== text)
+      throw new Error("COPY_VERIFY");
+
+    return digest(primary);
+  }
+
+  async function assemble(
+    root: Ref,
+    info: Manifest,
+    op: "editParts" | "publicParts" | "stagedParts",
+    handle: string,
+    token?: string,
+  ) {
+    const count = Math.ceil(info.size / partBytes);
+    const chunks: Buffer[] = [];
+    for (let offset = 0; offset < count; offset += 64) {
+      const page = await rpc(op, handle, {
+        id: root.owner,
+        story: root.id,
+        base: root.revision,
+        request: root.request,
+        segment: offset,
+      });
+      if (!Array.isArray(page) || page.length !== Math.min(count - offset, 64))
+        throw new Error("INCOMPLETE");
+      for (let start = 0; start < page.length; start += 3) {
+        const group: unknown[] = page.slice(start, start + 3);
+        chunks.push(
+          ...(await Promise.all(
+            group.map(async (row, i) => {
+              const part = reference(row);
+              const index = offset + start + i;
+              if (
+                !record(row) ||
+                row.segment !== index ||
+                part.owner !== root.owner ||
+                part.id !== root.id ||
+                part.base !== root.revision
+              )
+                throw new Error("WRONG_PART");
+              const chunk = Buffer.from(
+                await loadObject(part, token),
+                "base64",
+              );
+              if (
+                chunk.length !==
+                Math.min(partBytes, info.size - index * partBytes)
+              )
+                throw new Error("PART_LENGTH");
+              return chunk;
+            }),
+          )),
+        );
+      }
+    }
+    const bytes = Buffer.concat(chunks);
+    if (bytes.length !== info.size || digest(bytes) !== info.sha256)
+      throw new Error("PART_DIGEST");
+    const value = story(
+      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
+    );
+    if (!value) throw new Error("INVALID_STORY");
+    return value;
+  }
+
+  async function write(
+    handle: string,
+    data: Record<string, unknown>,
+  ): Promise<
+    | { id: number; version: string }
+    | "staged"
+    | "invalidCover"
+    | "limit"
+    | "conflict"
+    | undefined
+  > {
+    const { request, base, book, content } = data;
     if (
       !publicationFields(data) ||
       data.rights !== true ||
       !isRevisionId(request) ||
-      !parsed ||
       (base !== null && !isRevisionId(base)) ||
       !(book === null ? base === null : storyId(book) && isRevisionId(base))
     )
       return;
+    const info = manifest(content);
+    let parsed = story(content);
+    if (!info && !parsed) return;
+    const text = JSON.stringify(info ?? parsed);
+    if (parsed && Buffer.byteLength(text) > slotBytes) {
+      if (
+        data.cover !== undefined &&
+        data.cover !== null &&
+        typeof data.cover !== "string"
+      )
+        return;
+      const { cover, ...fields } = data;
+      for await (const chunk of transfer(parsed, cover)) {
+        const result = await write(handle, {
+          ...("part" in chunk ? fields : data),
+          content: chunk,
+        });
+        if (result !== "staged") return result;
+      }
+      return;
+    }
     const actor = await auth.identity(handle);
     if (!actor || actor.name !== data.account) return;
-    const artwork = await prepareCover(data.cover);
-    if (!artwork) return "invalidCover";
-    const text = JSON.stringify(parsed);
+    const piece =
+      info && record(content) && "part" in content ? content : undefined;
+    const artwork = piece
+      ? { coverIntent: piece.intent }
+      : await prepareCover(data.cover);
+    if (
+      !artwork ||
+      typeof artwork.coverIntent !== "string" ||
+      !/^(keep|remove|[0-9a-f]{64})$/.test(artwork.coverIntent)
+    )
+      return "invalidCover";
+    if (info && record(content)) {
+      if (piece) {
+        const { index, part } = piece;
+        if (
+          Object.keys(piece).sort().join() !==
+            "index,intent,part,sha256,size" ||
+          data.cover !== undefined ||
+          typeof index !== "number" ||
+          !Number.isSafeInteger(index) ||
+          index < 0 ||
+          index >= Math.ceil(info.size / partBytes) ||
+          typeof part !== "string" ||
+          part.length > slotBytes ||
+          Buffer.from(part, "base64").toString("base64") !== part ||
+          Buffer.from(part, "base64").length !==
+            Math.min(partBytes, info.size - index * partBytes)
+        )
+          return;
+      } else if (Object.keys(content).sort().join() !== "sha256,size") return;
+    }
     const mac = await fingerprint({ owner: actor.id, request, base }, text);
     const args = {
       id: actor.id,
       story: book,
       coverIntent: artwork.coverIntent,
+      // Reject a transfer before staging if even the complete free space cannot hold it.
+      projected: info
+        ? 4 * Math.ceil(info.size / 3) +
+          overhead * Math.ceil(info.size / partBytes)
+        : 0,
       base,
       request,
       mac,
@@ -201,20 +360,59 @@ export function storyService(
     )
       throw new Error("INVALID_RESERVATION");
     if (!r.checksum) {
-      const path = "revisions/" + r.object;
-      const sealed = await keys.seal(1, r, text);
-      await objects.createEnvelope(path, sealed);
-      const primary = await objects.getEnvelope(path, r.bytes);
-      if (!primary || JSON.stringify(await decode(r, primary)) !== text)
-        throw new Error("VERIFY");
-      await backup(actor.token, r, primary);
-      const copy = await backup(actor.token, r);
       if (
-        !copy ||
-        !copy.equals(primary) ||
-        JSON.stringify(await decode(r, copy)) !== text
-      )
-        throw new Error("COPY_VERIFY");
+        piece &&
+        typeof piece.part === "string" &&
+        typeof piece.index === "number"
+      ) {
+        const raw = digest(Buffer.from(r.revision + "/" + piece.index));
+        const key = [
+          raw.slice(0, 8),
+          raw.slice(8, 12),
+          "4" + raw.slice(13, 16),
+          "8" + raw.slice(17, 20),
+          raw.slice(20, 32),
+        ].join("-");
+        const partMac = await fingerprint(
+          { owner: actor.id, request: key, base: r.revision },
+          piece.part,
+        );
+        const options = {
+          id: actor.id,
+          story: r.id,
+          base: r.revision,
+          segment: piece.index,
+          request: key,
+          bytes: piece.part.length + overhead,
+          mac: partMac,
+        };
+        const result = await rpc("segment", actor.digest, options);
+        if (result === "limit") return result;
+        const segment = reference(result);
+        if (
+          segment.owner !== actor.id ||
+          segment.request !== key ||
+          segment.base !== r.revision ||
+          segment.id !== r.id ||
+          segment.mac !== partMac
+        )
+          throw new Error("PART_SCOPE");
+        if (!segment.checksum) {
+          const checksum = await storeObject(segment, piece.part, actor.token);
+          const sealed = reference(
+            await rpc("sealPart", actor.digest, { ...options, checksum }),
+          );
+          if (
+            sealed.checksum !== checksum ||
+            sealed.revision !== segment.revision
+          )
+            throw new Error("PART_COMMIT");
+        }
+        return "staged";
+      }
+      if (info) parsed = await assemble(r, info, "stagedParts", actor.digest);
+      if (!parsed) return;
+      const checksum = await storeObject(r, text, actor.token);
       const fresh = await auth.identity(handle);
       if (fresh?.id !== actor.id) throw new Error("EXPIRED");
       const committed = await rpc("finish", actor.digest, {
@@ -224,11 +422,11 @@ export function storyService(
         title: parsed.title,
         count: parsed.chapters.length,
         visible: parsed.visible,
-        checksum: digest(primary),
+        checksum,
       });
       if (committed === "conflict") return committed;
       const saved = reference(committed);
-      if (saved.revision !== r.revision || saved.checksum !== digest(primary))
+      if (saved.revision !== r.revision || saved.checksum !== checksum)
         throw new Error("COMMIT");
     }
     return { id: r.id, version: r.revision };
@@ -284,14 +482,20 @@ export function storyService(
     if (Array.isArray(result) && result.length) return "more";
     throw new Error("ERASE_CHECK");
   }
+  async function gallery(op: "catalog" | "mine", handle = "", id?: string) {
+    const rows: ReturnType<typeof listings> = [];
+    for (;;) {
+      const page = listings(await rpc(op, handle, { id, offset: rows.length }));
+      rows.push(...page);
+      if (page.length < 64) return rows;
+    }
+  }
   return {
     erase,
     read,
     write,
     async catalog() {
-      return listings(await rpc("catalog", "", {})).filter(
-        (item) => item.visible,
-      );
+      return (await gallery("catalog")).filter((item) => item.visible);
     },
     profile: auth.profile,
     shelf(handle: string) {
@@ -308,7 +512,7 @@ export function storyService(
     async mine(handle: string) {
       const actor = await auth.identity(handle);
       if (!actor) return;
-      return listings(await rpc("mine", actor.digest, { id: actor.id }));
+      return gallery("mine", actor.digest, actor.id);
     },
   };
 }

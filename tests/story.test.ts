@@ -1,3 +1,4 @@
+import { transfer, slotBytes } from "../src/lib/story-transfer.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -25,12 +26,24 @@ test("publication validates the complete UTF-8 document without altering Vietnam
     { title: " " },
     { visible: "true" },
     { chapters: [] },
-    { chapters: Array(31).fill(chapter) },
-    { chapters: [{ ...chapter, text: "ơ".repeat(132000) }] },
+    { chapters: [{ ...chapter, text: " " }] },
     { chapters: [{ ...chapter, text: "\ud800" }] },
     { chapters: [{ ...chapter, original: "blocked" }] },
   ])
     assert.equal(story({ ...data, ...change }), undefined);
+  const large = {
+    ...data,
+    chapters: [
+      ...Array.from({ length: 300 }, () => chapter),
+      { ...chapter, text: "ơ".repeat(300000) },
+    ],
+  };
+  assert.deepEqual(story(large), large);
+  assert.equal(
+    listings([{ id: 10001, title: "Dài", count: 301, visible: true }])[0]
+      ?.count,
+    301,
+  );
   assert.ok(storyId(10001));
   assert.ok(!storyId(1001) && !storyId("10001"));
   assert.deepEqual(
@@ -71,4 +84,50 @@ test("publication accepts the editor fields in any order and rejects extra owner
   assert.ok(!publicationFields({ ...fields, owner: "other" }));
   assert.ok(!publicationFields({ ...fields, action: "edit" }));
   assert.ok(!publicationFields({ action: "publish" }));
+});
+
+test("story transfer preserves split Unicode, old documents and large catalogs", async () => {
+  const entry = { title: "Mưa", text: "Gió" };
+  const input = {
+    title: "Truyện",
+    summary: "",
+    visible: true,
+    chapters: [entry],
+  };
+  assert.deepEqual(await Array.fromAsync(transfer(input)), [input]);
+  const exact = {
+    ...input,
+    chapters: [
+      {
+        ...entry,
+        text: "a".repeat(
+          slotBytes -
+            Buffer.byteLength(JSON.stringify(input)) +
+            Buffer.byteLength(entry.text),
+        ),
+      },
+    ],
+  };
+  assert.equal((await Array.fromAsync(transfer(exact))).length, 1);
+  const data = {
+    ...input,
+    chapters: [{ ...entry, text: "🌿 Nắng nhẹ\r\n".repeat(310000) }],
+  };
+  const blocks = await Array.fromAsync(transfer(data));
+  const parts = blocks.flatMap((item) =>
+    "part" in item ? [Buffer.from(item.part, "base64")] : [],
+  );
+  assert.ok(parts.length > 20);
+  assert.equal(Buffer.concat(parts).toString("utf8"), JSON.stringify(data));
+  assert.equal(
+    listings(
+      Array.from({ length: 150 }, (_, i) => ({
+        id: 10001 + i,
+        title: "Mưa",
+        count: 301,
+        visible: true,
+      })),
+    ).length,
+    150,
+  );
 });

@@ -86,17 +86,45 @@ export function ChapterOrder({
                 data-original={original}
                 aria-current={original === selected ? "true" : undefined}
               >
-                <select
-                  aria-label={"Vị trí của " + label}
-                  value={index}
-                  onChange={(e) => move(index, Number(e.target.value))}
-                >
-                  {rows.map((_, i) => (
-                    <option key={i} value={i}>
-                      {i + 1}
-                    </option>
-                  ))}
-                </select>
+                {rows.length > 50 ? (
+                  <input
+                    className="order-number"
+                    type="number"
+                    inputMode="numeric"
+                    aria-label={"Vị trí của " + label}
+                    min={1}
+                    max={rows.length}
+                    key={index}
+                    defaultValue={index + 1}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                      }
+                    }}
+                    onBlur={(event) => {
+                      const target = event.currentTarget.valueAsNumber;
+                      if (
+                        event.currentTarget.checkValidity() &&
+                        Number.isInteger(target)
+                      )
+                        move(index, target - 1);
+                      else event.currentTarget.value = String(index + 1);
+                    }}
+                  />
+                ) : (
+                  <select
+                    aria-label={"Vị trí của " + label}
+                    value={index}
+                    onChange={(e) => move(index, Number(e.target.value))}
+                  >
+                    {rows.map((_, i) => (
+                      <option key={i} value={i}>
+                        {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <div>
                   <strong>{title}</strong>
                   <small>

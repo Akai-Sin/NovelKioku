@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { transfer } from "@/lib/story-transfer";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
@@ -208,7 +209,7 @@ export function Author({ id }: { id?: number }) {
     if (lock.current || reading) return;
     if (!story(data) || !rights) {
       message(
-        "Nhập tên truyện, tiêu đề và nội dung từng chương, kiểm tra dung lượng và xác nhận quyền đăng.",
+        "Nhập tên truyện, tiêu đề và nội dung từng chương, xác nhận quyền đăng.",
       );
       return;
     }
@@ -224,16 +225,24 @@ export function Author({ id }: { id?: number }) {
     saving(true);
     message("");
     try {
-      const result = await account({
-        action: "publish",
-        account: name,
-        request,
-        base: version,
-        book: id ?? null,
-        content: data,
-        ...(replacement === undefined ? {} : { cover: replacement }),
-        rights: true,
-      });
+      let result: Response | undefined;
+      for await (const content of transfer(data, replacement)) {
+        result = await account({
+          action: "publish",
+          account: name,
+          request,
+          base: version,
+          book: id ?? null,
+          content,
+          ...(replacement === undefined || "part" in content
+            ? {}
+            : { cover: replacement }),
+          rights: true,
+        });
+        if (result.status !== 202) break;
+        await result.body?.cancel();
+      }
+      if (!result || result.status === 202) throw new Error();
       if (result.status === 422) {
         pending.current = null;
         setCoverError("Không thể xử lý ảnh bìa. Vui lòng chọn ảnh tĩnh khác.");
@@ -278,7 +287,6 @@ export function Author({ id }: { id?: number }) {
       saving(false);
     }
   }
-  const bytes = new TextEncoder().encode(JSON.stringify(data)).length;
   return (
     <section className="author">
       <Destination className="back" href="/library">
@@ -286,7 +294,6 @@ export function Author({ id }: { id?: number }) {
       </Destination>
       <div className="line">
         <h1>{heading}</h1>
-        <small>{Math.ceil(bytes / 1024)} / 256 KiB</small>
       </div>
       <form
         onSubmit={(e) => {
@@ -360,7 +367,7 @@ export function Author({ id }: { id?: number }) {
           </label>
           <div className="line">
             <h2>Chương truyện</h2>
-            <small>{data.chapters.length} / 30 chương</small>
+            <small>{data.chapters.length} chương</small>
           </div>
           <div className="tools chapter-tools">
             <select
@@ -377,7 +384,6 @@ export function Author({ id }: { id?: number }) {
             <button
               type="button"
               className="control"
-              disabled={data.chapters.length >= 30}
               onClick={() => {
                 select(data.chapters.length);
                 update({ chapters: [...data.chapters, blank()] });
@@ -414,10 +420,10 @@ export function Author({ id }: { id?: number }) {
             </small>
             <button
               type="button"
-              disabled={!lastRemoved || data.chapters.length >= 30}
+              disabled={!lastRemoved}
               aria-label="Hoàn tác xóa chương"
               onClick={() => {
-                if (!lastRemoved || data.chapters.length >= 30) return;
+                if (!lastRemoved) return;
                 const chapters = data.chapters.slice();
                 chapters.splice(lastRemoved.index, 0, lastRemoved.chapter);
                 remember(removed.slice(0, -1));
@@ -491,16 +497,12 @@ export function Author({ id }: { id?: number }) {
               className="body-copy"
               required
               rows={14}
-              maxLength={262144}
               placeholder="Chỉ nhập bản dịch tiếng Việt"
               value={chapter.text}
               onChange={(e) => changeChapter({ text: e.target.value })}
             />
           </label>
-          <small>
-            Thay đổi chưa lưu chỉ có trong tab này. Tổng dung lượng bao gồm tất
-            cả các chương.
-          </small>
+          <small>Thay đổi chưa lưu chỉ có trong tab này.</small>
           <label className="check">
             <input
               type="checkbox"
@@ -528,7 +530,7 @@ export function Author({ id }: { id?: number }) {
             className="control"
             type="submit"
             aria-busy={busy}
-            disabled={busy || reading || !rights || bytes > 262144}
+            disabled={busy || reading || !rights}
           >
             {data.visible
               ? id
