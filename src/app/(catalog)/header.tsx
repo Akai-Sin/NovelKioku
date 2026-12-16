@@ -1,5 +1,5 @@
 "use client";
-import { useMember, usePublicBooks, useReturning } from "./account";
+import { useLists, useMember, usePublicBooks, useReturning } from "./account";
 import type { Profile } from "@/lib/admin-profile";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -15,6 +15,7 @@ export function Header({
   fallback: Pick<Profile, "displayName" | "avatar"> | undefined;
 }) {
   const member = useMember();
+  const reader = useLists().view?.reader;
   const admin = typeof member === "object";
   const returning = useReturning();
   const userMenu = useRef<HTMLDetailsElement>(null);
@@ -120,6 +121,15 @@ export function Header({
                 Đăng truyện
               </Destination>
             )}
+            <Destination href="/favorite" current={path === "/favorite"}>
+              Yêu thích
+            </Destination>
+            <Destination href="/collection" current={path === "/collection"}>
+              Bộ sưu tập
+            </Destination>
+            <Destination href="/history" current={path === "/history"}>
+              Lịch sử đọc
+            </Destination>
           </div>
         </details>
         <Destination href="/" className="brand" current={path === "/"}>
@@ -269,7 +279,11 @@ export function Header({
             </div>
           )}
         </form>
-        {admin || returning ? (
+        {reader ? (
+          <Destination className="btn reader-profile" href="/login">
+            {reader}
+          </Destination>
+        ) : admin || returning ? (
           <details
             className="user-menu"
             ref={userMenu}

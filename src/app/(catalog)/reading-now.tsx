@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { usePublicBooks } from "./account";
+import { useLists, usePublicBooks } from "./account";
 import { books } from "./books";
 import { Destination } from "./destination";
 import { useReaderPreference } from "./reader-preference";
@@ -31,8 +31,9 @@ function subscribe(refresh: () => void) {
   };
 }
 
-export function ReadingNow() {
+export function ReadingNow({ history = false }: { history?: boolean }) {
   const { cloud, waiting } = useReaderPreference();
+  const scope = useLists().view?.scope ?? "";
   const catalog = usePublicBooks();
   const track = useRef<HTMLDivElement>(null);
   const items = [
@@ -51,14 +52,14 @@ export function ReadingNow() {
   // Only the account snapshot is available to server rendering. Guest anchors
   // stay in this browser. A primitive snapshot avoids redraws on tab return.
   function snapshot(server = false) {
-    if (waiting || (server && !cloud)) return "";
+    if (waiting || (server && !cloud)) return history ? "pending" : "";
     return items
       .flatMap(({ id, count, keys }, index) => {
-        const mark = cloud ? cloud.mark(id) : loadMark("/novel/" + id);
+        const mark = cloud ? cloud.mark(id) : loadMark(scope + "/novel/" + id);
         if (
           !mark ||
           mark.chapter > count ||
-          (mark.end && mark.chapter === count)
+          (!history && mark.end && mark.chapter === count)
         )
           return [];
         if (keys && keys[mark.chapter - 1] !== mark.key) return [];
@@ -78,6 +79,58 @@ export function ReadingNow() {
     if (order || !snapshot()) init?.removeAttribute("data-recent");
     return () => init?.removeAttribute("data-recent");
   });
+  if (history)
+    return (
+      <section className="personal">
+        <div className="line">
+          <h1>Lịch sử đọc</h1>
+        </div>
+        {order === "pending" ? null : order ? (
+          <div className="reading-log">
+            {order.split(",").map((pair) => {
+              const [index, chapter] = pair.split("/");
+              const item = items[Number(index)];
+              if (!item) return null;
+              const mark = cloud
+                ? cloud.mark(item.id)
+                : loadMark(scope + "/novel/" + item.id);
+              return (
+                <Destination
+                  key={item.id}
+                  className="recent-item"
+                  href={"/novel/" + item.id + "/chapter/" + chapter}
+                >
+                  <Cover book={item} />
+                  <span className="recent-text">
+                    <strong>{item.title}</strong>
+                    <small>
+                      Chương {chapter} / {item.count}
+                      {mark?.end && Number(chapter) === item.count
+                        ? " · Đã đọc xong"
+                        : ""}
+                    </small>
+                    {mark?.readAt ? (
+                      <small>
+                        {new Date(mark.readAt).toLocaleString("vi-VN", {
+                          timeZone: "Asia/Ho_Chi_Minh",
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </small>
+                    ) : null}
+                  </span>
+                  <span className="recent-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Destination>
+              );
+            })}
+          </div>
+        ) : (
+          !waiting && <p className="personal-empty">Bạn chưa đọc truyện nào.</p>
+        )}
+      </section>
+    );
   if (!order) return <div className="recent-space" aria-hidden="true" />;
   function move(direction: number) {
     const row = track.current;

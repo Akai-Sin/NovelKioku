@@ -1,7 +1,9 @@
 import "server-only";
+import { validPersonal, validView, type Personal } from "../../lib/personal.ts";
 import { isReading, validChange, type Change } from "../../lib/reader-sync.ts";
 import {
   createHmac,
+  scrypt,
   createHash,
   randomBytes,
   randomUUID,
@@ -433,7 +435,101 @@ export function accounts(config: AccountConfig) {
     if ((await profileRpc(admin, "revoke")) !== true) throw new Error("REVOKE");
     return { reauthenticate: true };
   }
+  function personalRpc(
+    op: string,
+    digest: string,
+    payload: Record<string, unknown>,
+  ) {
+    return post("/rest/v1/rpc/nk_personal_v1", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle: digest,
+      payload,
+    });
+  }
   return {
+    async readerEnter(
+      join: boolean,
+      input: string,
+      password: string,
+      source: string,
+    ) {
+      const name = username(input);
+      if (
+        !name ||
+        !passwordAllowed(password) ||
+        (!local && !process.env.NK_ADMIN_NAME) ||
+        name === process.env.NK_ADMIN_NAME ||
+        name === "admin" ||
+        name === "administrator"
+      )
+        return;
+      if (
+        (await rpc("limit", mac("reader-source", source))) !== true ||
+        (await rpc("limit", mac("reader-name", name))) !== true
+      )
+        return;
+      const verifier = await new Promise<string>((resolve, reject) =>
+        scrypt(
+          mac("reader-password", password),
+          mac("reader-salt", name),
+          32,
+          { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 },
+          (error, key) =>
+            error ? reject(error) : resolve(key.toString("hex")),
+        ),
+      );
+      const handle = "r_" + randomBytes(32).toString("hex");
+      if (
+        (await personalRpc(
+          join ? "join" : "login",
+          mac("reader-token", handle),
+          { name, verifier },
+        )) === true
+      )
+        return handle;
+      return undefined;
+    },
+    async readerLogout(handle: string) {
+      return personalRpc("logout", mac("reader-token", handle), {});
+    },
+    async personal(
+      handle: string,
+      update?: Personal,
+      expectedReader: string | null = null,
+    ) {
+      if (update !== undefined && !validPersonal(update))
+        throw new Error("INVALID_LIST");
+      const reader = /^r_[a-f0-9]{64}$/.test(handle);
+      if (update && reader !== (expectedReader !== null))
+        throw new Error("SESSION_CHANGED");
+      const admin = reader ? undefined : await details(handle);
+      const result = await personalRpc(
+        update ? "save" : "get",
+        admin?.digest ?? mac("reader-token", handle),
+        {
+          ...(admin ? { id: admin.id } : {}),
+          ...(update
+            ? {
+                reader: expectedReader,
+                revision: update.revision,
+                content: {
+                  favorites: update.favorites,
+                  collections: update.collections,
+                },
+              }
+            : {}),
+        },
+      );
+      if (!validView(result) || (result.reader !== null) !== reader)
+        throw new Error("LIST_UNAVAILABLE");
+      return {
+        ...result,
+        scope: result.reader
+          ? mac("reader-position", result.reader).slice(0, 32)
+          : "",
+      };
+    },
     identity,
     storyRpc,
     logout,

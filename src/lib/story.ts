@@ -12,7 +12,7 @@ export function uniqueGenres(names: readonly string[]) {
   return [...seen.values()];
 }
 export const statuses = [
-  "Đang ra",
+  "Đang tiến hành",
   "Hoàn thành",
   "Tạm ngưng",
   "Ngừng phát hành",
@@ -25,7 +25,9 @@ function discovery(value: unknown): Discovery | undefined {
     Object.keys(value).sort().join() !== "genres,status,writer" ||
     !field(value.writer, 120, false) ||
     typeof value.status !== "string" ||
-    (value.status !== "" && !statuses.includes(value.status)) ||
+    (value.status !== "" &&
+      value.status !== "Đang ra" &&
+      !statuses.includes(value.status)) ||
     !Array.isArray(value.genres) ||
     !value.genres.every((g: unknown) => field(g, 480) && !g.includes(",")) ||
     value.genres.join(",").length > 480 ||
@@ -35,7 +37,7 @@ function discovery(value: unknown): Discovery | undefined {
   return {
     writer: value.writer.trim(),
     genres: uniqueGenres(value.genres),
-    status: value.status,
+    status: value.status === "Đang ra" ? "Đang tiến hành" : value.status,
   };
 }
 export type Story = {

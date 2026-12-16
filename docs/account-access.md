@@ -1,12 +1,18 @@
-# Single administrator access
+# Reader and administrator access
 
-The owner's decision on 2026-12-15 ICT supersedes registration and member publishing. Anyone can read published works. Only the designated administrator can use /login, manage the private shelf, publish and edit their own works. Keep all old users and their data inaccessible without transferring their ownership. No account deletion or archive migration.
+Visitors can read public stories. Choose **Tạo tài khoản** on /login to register with a username and password. Reader identities never open administrator sessions or create Supabase Auth identities. Only the designated administrator can publish, manage stories and use the private admin shelf. Historical accounts and their data remain isolated.
+
+## Reader lists
+
+On story details, toggle **Yêu thích** or open **Bộ sưu tập** to create or select named lists. The three menu routes are /favorite, /collection and /history. Removing a list leaves stories and favorites intact. History includes the latest position per available story, including completed stories. Guests and readers retain numeric anchors on the current browser in separate namespaces. The administrator keeps existing cloud progress. Clear site storage to remove device history.
+
+Apply 20261216210116_reader_collections.sql after the admin profile extension. Reader tables have RLS and no direct browser grants. The proof-gated account service uses per-name and per-source throttling, a server-secret based per-name salt and password input with scrypt, and separate random reader session handles with keyed digests and a fixed 400-day expiry. Sign out through the reader name. No email recovery. Preserve the account secret. Personal lists use revision checks and authenticated account binding. Only IDs and collection names are submitted for list storage. A stale write returns current data. Keep the account extension when rolling the frontend back and preserve database backups. Never enable privileged self-enrollment.
 
 ## Enforcement and retention
 
-- /login accepts a username and password, followed by an Authenticator code when enabled. The API rejects registration. The server compares the canonical name to production-only NK_ADMIN_NAME on both sign-in and session opening. No administrator name or password belongs in the repository. Login accepts 14–128 Unicode characters to support the designated credential. No email recovery.
+- /login accepts a username and password, followed by an Authenticator code when enabled. The legacy administrator registration action stays closed. The server compares the canonical name to production-only NK_ADMIN_NAME on both sign-in and session opening. No administrator name or password belongs in the repository. Login accepts 14–128 Unicode characters to support the designated credential. No email recovery.
 - Supabase Auth receives a domain-separated HMAC credential and opaque alias. New sessions use a rolling 400-day Secure HttpOnly SameSite Strict host cookie. The server stores a keyed handle digest and AES-GCM sealed identity, access token and refresh token. Preserve the account secret. The existing per-source and per-name limits remain in effect for admitted attempts.
-- A singleton UUID foreign key limits all application sessions, including those used by the story gateway. The migration removes non-admin application sessions and closes alias reservations. Auth insertion requires an unbound administrator row with the correct alias hash inside its five-minute window. Direct backup access also checks the pinned UUID. Completed enrollment closes the window immediately.
+- A singleton UUID foreign key limits all administrator sessions, including those used by the story gateway. The migration removes non-admin application sessions and closes alias reservations. Auth insertion requires an unbound administrator row with the correct alias hash inside its five-minute window. Direct backup access also checks the pinned UUID. Completed enrollment closes the window immediately.
 - Retain historical metadata, private shelves, encrypted editions and Auth records. No old identity is promoted. The private archive remains separate. See [publication and recovery](member-publication.md).
 
 ## Deployment order

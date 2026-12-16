@@ -8,6 +8,9 @@ export function localRoute(path: string) {
     path === "/login" ||
     path === "/account" ||
     path === "/setting" ||
+    path === "/favorite" ||
+    path === "/collection" ||
+    path === "/history" ||
     path === "/library"
   )
     return { path } as const;

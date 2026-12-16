@@ -1,3 +1,5 @@
+import { validPersonal } from "@/lib/personal";
+import { username } from "@/lib/credentials";
 import { validChange } from "@/lib/reader-sync";
 import { NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
@@ -100,9 +102,23 @@ export async function POST(request: NextRequest) {
     if (!record(data)) return reply(400);
     const { action } = data;
     if (action === "register") return reply(403);
+    const reader = /^r_[a-f0-9]{64}$/.test(handle);
+    if (
+      reader &&
+      action !== "personal" &&
+      action !== "logout" &&
+      action !== "list" &&
+      action !== "login" &&
+      action !== "joinReader"
+    )
+      return reply(401);
     if (
       action !== "publish" &&
-      (action === "saveProfile" ? size > 83000 : size > 2048)
+      (action === "personal"
+        ? size > 54000
+        : action === "saveProfile"
+          ? size > 83000
+          : size > 2048)
     )
       return reply(400);
     if (
@@ -149,6 +165,28 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (reader && action === "list" && fields === "action") {
+      const personal = await service.personal(handle);
+      return reply(200, { personal });
+    }
+    if (
+      action === "personal" &&
+      (fields === "action" || fields === "action,reader,update")
+    ) {
+      if (!handle) return reply(401);
+      if (fields === "action")
+        return reply(200, await service.personal(handle));
+      if (
+        (data.reader !== null && typeof data.reader !== "string") ||
+        !validPersonal(data.update) ||
+        Buffer.byteLength(JSON.stringify(data.update)) > 48000
+      )
+        return reply(400);
+      return reply(
+        200,
+        await service.personal(handle, data.update, data.reader),
+      );
+    }
     if (action === "reading" && fields === "action,update") {
       if (!handle) return reply(401);
       if (!validChange(data.update)) return reply(400);
@@ -167,14 +205,15 @@ export async function POST(request: NextRequest) {
     }
     if (action === "logout" && fields === "action") {
       try {
-        await service.logout(handle);
+        if (reader) await service.readerLogout(handle);
+        else await service.logout(handle);
         return reply(200, {}, "");
       } catch {
         return reply(503, {}, "");
       }
     }
     if (
-      action === "login" &&
+      (action === "login" || action === "joinReader") &&
       (fields === "action,name,password" ||
         fields === "action,code,name,password") &&
       "name" in data &&
@@ -184,6 +223,21 @@ export async function POST(request: NextRequest) {
     ) {
       const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
       if (!source) return reply(503);
+      if (
+        action === "joinReader" ||
+        (!local && username(data.name) !== process.env.NK_ADMIN_NAME)
+      ) {
+        if (fields !== "action,name,password") return reply(403);
+        const session = await service.readerEnter(
+          action === "joinReader",
+          data.name,
+          data.password,
+          source,
+        );
+        if (session && reader)
+          await service.readerLogout(handle).catch(() => undefined);
+        return session ? reply(200, { reader: true }, session) : reply(401);
+      }
       const fresh = await service.enter(
         action,
         data.name,
@@ -192,7 +246,10 @@ export async function POST(request: NextRequest) {
         typeof data.code === "string" ? data.code : undefined,
       );
       if (!fresh) return reply(401);
-      if (handle) await service.logout(handle).catch(() => undefined);
+      if (handle)
+        await (
+          reader ? service.readerLogout(handle) : service.logout(handle)
+        ).catch(() => undefined);
       return reply(200, {}, fresh);
     }
     if (
@@ -206,8 +263,11 @@ export async function POST(request: NextRequest) {
         "book" in data && typeof data.book === "number" ? data.book : undefined,
       );
       if (result && action === "list") {
-        const reading = await service.reading(handle).catch(() => undefined);
-        return reply(200, { ...result, reading }, handle);
+        const [reading, personal] = await Promise.all([
+          service.reading(handle).catch(() => undefined),
+          service.personal(handle).catch(() => undefined),
+        ]);
+        return reply(200, { ...result, reading, personal }, handle);
       }
       return result ? reply(200, result) : reply(401);
     }

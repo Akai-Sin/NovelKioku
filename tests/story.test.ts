@@ -151,8 +151,13 @@ test("story discovery fields are optional, bounded and stable on replay", () => 
   const meta = {
     writer: "Người kể",
     genres: ["Học đường", "Đời thường"],
-    status: "Đang ra",
+    status: "Đang tiến hành",
   };
+  assert.equal(
+    story({ ...data, discovery: { ...meta, status: "Đang ra" } })?.discovery
+      ?.status,
+    "Đang tiến hành",
+  );
   assert.deepEqual(story({ ...data, discovery: meta })?.discovery?.genres, [
     "Học đường",
     "Đời thường",

@@ -15,16 +15,17 @@ import "./catalog.css";
 // Clear the guard even if hydration fails, so the server text stays readable.
 const prepareReader = `try {
   const script = document.currentScript;
+  const scope=script.dataset.scope || "";
   const parts = location.pathname.split("/");
   if (location.pathname === "/" && !script.hasAttribute("data-anchor")) {
     const catalog = JSON.parse(script.dataset.catalog || "[]");
     if (catalog.some(([id,count]) => {
-      const mark = JSON.parse(localStorage.getItem("${positionPrefix}/novel/" + id) || "null");
+      const mark = JSON.parse(localStorage.getItem("${positionPrefix}" + scope + "/novel/" + id) || "null");
       return mark && mark.chapter > 0 && mark.chapter <= count && !(mark.end && mark.chapter === count);
     })) script.dataset.recent = "";
   }
   if (parts[1] === "novel") {
-    const saved = JSON.parse(script.dataset.anchor ?? (localStorage.getItem("${positionPrefix}/novel/" + parts[2]) || "null"));
+    const saved = JSON.parse(script.dataset.anchor ?? (localStorage.getItem("${positionPrefix}" + scope + "/novel/" + parts[2]) || "null"));
     if (saved && parts[3] === "chapter" && saved.y > 0 && saved.chapter === Number(parts[4])) {
       history.scrollRestoration = "manual";
       script.dataset.restore = "";
@@ -90,7 +91,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
           : undefined,
     };
   }
-  const [stories, state, reading] = await Promise.all([
+  const [stories, state, reading, personal] = await Promise.all([
     Promise.resolve()
       .then(() => publication()?.catalog())
       .catch(() => null),
@@ -103,11 +104,21 @@ export default async function Catalog({ children }: { children: ReactNode }) {
           ?.reading(handle)
           .catch(() => undefined)
       : undefined,
+    path &&
+    (returning || /^r_[a-f0-9]{64}$/.test(handle)) &&
+    request.get("host") === "novelkioku.com" &&
+    process.env.VERCEL_ENV === "production" &&
+    process.env.NK_ACCOUNT_SITE === "https://novelkioku.com"
+      ? publication()
+          ?.personal(handle)
+          .catch(() => undefined)
+      : undefined,
   ]);
   return (
     <div className="nk-catalog">
       <script
         id="nk-reading-init"
+        data-scope={personal?.scope}
         data-catalog={
           !returning && path === "/"
             ? JSON.stringify([
@@ -135,6 +146,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         stories={stories ?? []}
         returning={returning}
         initial={state?.initial}
+        personal={personal}
       >
         <Header fallback={state?.portrait} />
         <main id="content" tabIndex={-1}>

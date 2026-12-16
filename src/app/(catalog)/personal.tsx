@@ -1,0 +1,252 @@
+"use client";
+import { useRef, useState } from "react";
+import { collectionKey, toggleId, type Personal } from "@/lib/personal";
+import { usePersonal } from "./personal-store";
+import { books } from "./books";
+import { usePublicBooks } from "./account";
+import { Cover } from "./shelves";
+import { Destination } from "./destination";
+
+function Create({ book, name }: { book?: number; name?: string }) {
+  const { data, save, busy, error } = usePersonal();
+  const [input, set] = useState(name ?? "");
+  const title = input.trim();
+  const duplicate = data.collections.some(
+    (c) => c.name !== name && collectionKey(c.name) === collectionKey(title),
+  );
+  return (
+    <form
+      className="create-set"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!title || duplicate) return;
+        const collections = name
+          ? data.collections.map((c) =>
+              c.name === name ? { ...c, name: title } : c,
+            )
+          : [{ name: title, books: book ? [book] : [] }, ...data.collections];
+        if ((await save({ ...data, collections })) && !name) set("");
+      }}
+    >
+      <input
+        aria-label={name ? "Đổi tên bộ sưu tập" : "Tên bộ sưu tập"}
+        maxLength={80}
+        placeholder="Tên bộ sưu tập"
+        value={input}
+        onChange={(e) => set(e.target.value)}
+      />
+      <button
+        className="control"
+        disabled={busy || !title || duplicate || title === name}
+      >
+        {name ? "Đổi tên" : "Tạo mới"}
+      </button>
+      {error && <small role="alert">{error}</small>}
+      {duplicate && <small role="alert">Tên bộ sưu tập đã có.</small>}
+    </form>
+  );
+}
+function toggleCollection(data: Personal, name: string, book: number) {
+  return {
+    ...data,
+    collections: data.collections.map((c) =>
+      c.name === name ? { ...c, books: toggleId(c.books, book) } : c,
+    ),
+  };
+}
+export function PersonalActions({ book }: { book: number }) {
+  const { data, save, busy, error, ready } = usePersonal();
+  const favorite = data.favorites.includes(book);
+  const ref = useRef<HTMLDialogElement>(null);
+  if (!ready) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="control favorite-action"
+        aria-pressed={favorite}
+        disabled={!ready || busy}
+        onClick={() =>
+          void save({ ...data, favorites: toggleId(data.favorites, book) })
+        }
+      >
+        <span aria-hidden="true">{favorite ? "♥" : "♡"}</span> Yêu thích
+      </button>
+      <button
+        type="button"
+        className="control"
+        disabled={!ready}
+        onClick={() => ref.current?.showModal()}
+      >
+        Bộ sưu tập
+      </button>
+      {error && <span role="alert">{error}</span>}
+      <dialog className="set-dialog" ref={ref} aria-label="Bộ sưu tập">
+        <div className="line">
+          <h2>Bộ sưu tập</h2>
+          <button
+            type="button"
+            className="control"
+            onClick={() => ref.current?.close()}
+          >
+            Đóng
+          </button>
+        </div>
+        <Create book={book} />
+        {error && <p role="alert">{error}</p>}
+        {data.collections.map((c) => (
+          <label key={c.name}>
+            <input
+              type="checkbox"
+              checked={c.books.includes(book)}
+              disabled={busy}
+              onChange={() => void save(toggleCollection(data, c.name, book))}
+            />
+            {c.name}
+          </label>
+        ))}
+        <Destination href="/collection" className="back">
+          Quản lý bộ sưu tập →
+        </Destination>
+      </dialog>
+    </>
+  );
+}
+
+function PersonalList({ ids, name }: { ids: number[]; name?: string }) {
+  const { data, save, busy, error } = usePersonal();
+  const items = new Map(
+    [
+      ...books.map((b) => ({
+        id: Number(b.id),
+        title: b.title,
+        art: b.art,
+        count: b.chapters.length,
+        cover: undefined,
+      })),
+      ...usePublicBooks().map((b) => ({ ...b, art: b.id % 6 })),
+    ].map((b) => [b.id, b] as const),
+  );
+  return (
+    <div className="reading-log">
+      {error && <p role="alert">{error}</p>}
+      {ids.map((id) => {
+        const b = items.get(id);
+        return (
+          <div className="personal-row" key={id}>
+            {b ? (
+              <Destination href={"/novel/" + id} className="recent-item">
+                <Cover book={b} />
+                <span className="recent-text">
+                  <strong>{b.title}</strong>
+                  <small>{b.count} chương</small>
+                </span>
+              </Destination>
+            ) : (
+              <span>Truyện không khả dụng</span>
+            )}
+            <button
+              type="button"
+              className="remove-item"
+              disabled={busy}
+              aria-label={
+                (name ? "Bỏ khỏi bộ sưu tập" : "Bỏ yêu thích") +
+                " · " +
+                (b?.title ?? id)
+              }
+              onClick={() =>
+                void save(
+                  name
+                    ? toggleCollection(data, name, id)
+                    : { ...data, favorites: toggleId(ids, id) },
+                )
+              }
+            >
+              Bỏ
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+export function PersonalPage({ favorites = false }: { favorites?: boolean }) {
+  const { data, ready, busy, save, error, guest } = usePersonal();
+  const [manage, edit] = useState("");
+  return (
+    <section className="personal">
+      <div className="line">
+        <h1>{favorites ? "Yêu thích" : "Bộ sưu tập"}</h1>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {guest && (
+        <Destination className="btn" href="/login">
+          Đăng nhập hoặc tạo tài khoản
+        </Destination>
+      )}
+      {ready &&
+        (favorites ? (
+          data.favorites.length ? (
+            <PersonalList ids={data.favorites} />
+          ) : (
+            <p>Nhấn Yêu thích trên trang truyện để lưu vào đây.</p>
+          )
+        ) : (
+          <>
+            <Create />
+            {!data.collections.length && (
+              <p>Tạo bộ sưu tập rồi thêm truyện từ trang truyện.</p>
+            )}
+            {data.collections.map((c) => (
+              <section key={c.name} className="book-set">
+                <div className="line">
+                  <h2>
+                    {c.name} · {c.books.length}
+                  </h2>
+                  <button
+                    type="button"
+                    className="control"
+                    onClick={() => edit(manage === c.name ? "" : c.name)}
+                  >
+                    {manage === c.name ? "Đóng" : "Quản lý"}
+                  </button>
+                </div>
+                {manage === c.name && (
+                  <>
+                    <Create name={c.name} />
+                    <button
+                      type="button"
+                      className="remove-item"
+                      disabled={busy}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Xóa bộ sưu tập “" +
+                              c.name +
+                              "”? Các truyện vẫn được giữ nguyên.",
+                          )
+                        )
+                          void save({
+                            ...data,
+                            collections: data.collections.filter(
+                              (row) => row !== c,
+                            ),
+                          });
+                      }}
+                    >
+                      Xóa bộ sưu tập
+                    </button>
+                  </>
+                )}
+                {c.books.length ? (
+                  <PersonalList ids={c.books} name={c.name} />
+                ) : (
+                  <p>Chưa có truyện trong bộ sưu tập.</p>
+                )}
+              </section>
+            ))}
+          </>
+        ))}
+    </section>
+  );
+}

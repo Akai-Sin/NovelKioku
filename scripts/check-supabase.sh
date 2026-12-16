@@ -410,6 +410,8 @@ for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261215012251_administrator_profile.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261216105316_reader_sync.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261216151829_reading_recency.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261216210116_reader_collections.sql"
+  [[ "$(sql -Atc "select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select') and not has_table_privilege('authenticated',oid,'insert')) from pg_class where oid in ('nk_accounts.readers'::regclass,'nk_accounts.reader_sessions'::regclass,'nk_accounts.personal'::regclass)")" == t ]]
   [[ "$(sql -Atc "select relrowsecurity and not has_table_privilege('anon','nk_accounts.reader_sync','select') and not has_table_privilege('authenticated','nk_accounts.reader_sync','insert') from pg_class where oid='nk_accounts.reader_sync'::regclass")" == t ]]
 done
 alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"

@@ -4,7 +4,13 @@ import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
 import { AccountView } from "./profile";
 import Library from "./library-view";
-import { account, useMember, useSignedIn, useReturning } from "./account";
+import {
+  account,
+  useLists,
+  useMember,
+  useSignedIn,
+  useReturning,
+} from "./account";
 import { Destination } from "./destination";
 export default function AccountPages() {
   const path = usePathname();
@@ -21,7 +27,9 @@ function Login() {
   const [error, message] = useState("");
   const [visible, show] = useState(false);
   const [otp, requireCode] = useState(false);
-  const title = "Đăng nhập";
+  const reader = useLists().view?.reader;
+  const [join, register] = useState(false);
+  const title = join ? "Tạo tài khoản" : "Đăng nhập";
   const disabled = busy || member !== "guest";
   async function submit(data: Record<string, string>) {
     setBusy(true);
@@ -39,6 +47,16 @@ function Login() {
           return;
         }
         if (!data.name) throw new Error();
+        const response: unknown = await result.json();
+        if (
+          response &&
+          typeof response === "object" &&
+          "reader" in response &&
+          response.reader === true
+        ) {
+          window.location.replace("/");
+          return;
+        }
         // Reuse the public layout and library view. Reloads resolve the normal route.
         window.history.replaceState(null, "", "/");
         signedIn(data.name);
@@ -49,10 +67,31 @@ function Login() {
     message(
       data.action === "logout"
         ? "Không xác nhận được việc đăng xuất. Hãy tải lại trang."
-        : "Không thể đăng nhập. Hãy kiểm tra thông tin và mã xác nhận nếu đã bật 2FA.",
+        : join
+          ? "Không thể tạo tài khoản. Hãy thử tên khác hoặc thử lại sau."
+          : "Không thể đăng nhập. Hãy kiểm tra thông tin và mã xác nhận nếu đã bật 2FA.",
     );
     setBusy(false);
   }
+  if (reader)
+    return (
+      <section className="sheet account">
+        <h1>Tài khoản độc giả</h1>
+        <p>{reader}</p>
+        <div className="tools">
+          <Destination href="/favorite">Yêu thích</Destination>
+          <Destination href="/collection">Bộ sưu tập</Destination>
+          <button
+            className="control"
+            disabled={busy}
+            onClick={() => void submit({ action: "logout" })}
+          >
+            Đăng xuất
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+      </section>
+    );
   if (member === "error")
     return <p role="alert">Không thể kết nối. Vui lòng tải lại trang.</p>;
   if (member === "pending")
@@ -88,7 +127,7 @@ function Login() {
     );
   return (
     <section className="sheet account">
-      <h1>Đăng nhập</h1>
+      <h1>{title}</h1>
       <form
         aria-busy={member === "visitor"}
         key={title}
@@ -107,7 +146,7 @@ function Login() {
           const code = String(values.get("code") ?? "");
           show(false);
           void submit({
-            action: "login",
+            action: join ? "joinReader" : "login",
             name,
             password,
             ...(otp ? { code } : {}),
@@ -134,7 +173,7 @@ function Login() {
             required
             disabled={disabled}
             type={visible ? "text" : "password"}
-            autoComplete="current-password"
+            autoComplete={join ? "new-password" : "current-password"}
           />
         </label>
         <button
@@ -171,7 +210,26 @@ function Login() {
         >
           {title}
         </button>
+        {join && (
+          <p>
+            Tên đăng nhập gồm 3–32 chữ cái không dấu, số hoặc dấu gạch dưới. Mật
+            khẩu từ 14 đến 128 ký tự.
+          </p>
+        )}
       </form>
+      <button
+        className="reveal"
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          register(!join);
+          requireCode(false);
+          show(false);
+          message("");
+        }}
+      >
+        {join ? "Quay lại đăng nhập" : "Tạo tài khoản"}
+      </button>
       <Destination className="back" href="/">
         ← Về trang chủ
       </Destination>

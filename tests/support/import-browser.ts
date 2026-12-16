@@ -105,7 +105,7 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(await page.locator(".body-copy").inputValue(), "Gió nhẹ.");
     assert.equal(writes, 0);
     await page.getByLabel("Tác giả", { exact: true }).fill("Tác giả mẫu");
-    await page.getByLabel("Trạng thái truyện").selectOption("Đang ra");
+    await page.getByLabel("Trạng thái truyện").selectOption("Đang tiến hành");
     await page
       .getByLabel("Thể loại", { exact: true })
       .fill("Du hành, Truyện ngắn, du hành, Bỏ");
@@ -154,7 +154,7 @@ export async function importBrowser(browser: Browser, origin: string) {
     );
     assert.equal(
       await page.getByLabel("Trạng thái truyện").inputValue(),
-      "Đang ra",
+      "Đang tiến hành",
     );
     assert.equal(await page.locator(".genre-options button").count(), 2);
     await page.locator(".body-copy").fill("Nắng sớm.");

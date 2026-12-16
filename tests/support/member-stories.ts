@@ -38,7 +38,7 @@ export async function checkStories(
     title: "Đèn trên đồi",
     discovery: {
       writer: "Tác giả mẫu",
-      status: "Đang ra",
+      status: "Đang tiến hành",
       genres: ["Đời thường"],
     },
     summary: "Một buổi tối.",

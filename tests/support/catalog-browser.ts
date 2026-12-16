@@ -1,9 +1,11 @@
+import { personalBrowser } from "./personal-browser.ts";
 import { importBrowser } from "./import-browser.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Browser } from "playwright-core";
 
 export async function catalog(browser: Browser, origin: string) {
+  await personalBrowser(browser, origin);
   await importBrowser(browser, origin);
   // Use a separate page because Playwright request interception disables caching.
   const home = await browser.newPage();
@@ -96,7 +98,10 @@ export async function catalog(browser: Browser, origin: string) {
   }
   console.log("GUEST_DOCUMENT_VIEWS_OK");
   await page.goto(origin + "/login");
-  assert.equal(await page.getByText("Đăng ký", { exact: true }).count(), 0);
+  assert.equal(
+    await page.getByRole("button", { name: "Tạo tài khoản" }).count(),
+    1,
+  );
   assert.equal(
     await page.locator("input[name=password]").getAttribute("autocomplete"),
     "current-password",
@@ -520,6 +525,14 @@ export async function catalog(browser: Browser, origin: string) {
       .locator('header a[href="/import-novel"]')
       .waitFor({ state: "attached" });
     if (path === "/login") {
+      assert.deepEqual(
+        await page
+          .locator("header nav details")
+          .first()
+          .locator("a")
+          .allTextContents(),
+        ["Thư viện", "Đăng truyện", "Yêu thích", "Bộ sưu tập", "Lịch sử đọc"],
+      );
       await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
       assert.equal(await page.locator("main h1").innerText(), "Quản trị");
     } else if (path === "/import-novel" || path === "/novel/10001/studio")

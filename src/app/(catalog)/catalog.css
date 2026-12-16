@@ -1655,3 +1655,114 @@
     min-width: 0;
   }
 }
+
+.nk-catalog {
+  nav details:first-child > div {
+    max-height: 72dvh;
+    overflow-y: auto;
+  }
+  .reader-profile {
+    max-width: 25%;
+    overflow-wrap: anywhere;
+  }
+  .favorite-action span {
+    font-size: 20px;
+    margin-right: 6px;
+  }
+  .favorite-action[aria-pressed="true"] {
+    color: #ffc1d3;
+    border-color: #dd93ad;
+    background: #40293e;
+  }
+  .personal {
+    max-width: 840px;
+    margin: auto;
+    overflow-wrap: anywhere;
+  }
+  .reading-log {
+    display: grid;
+    gap: 12px;
+  }
+  .personal-row,
+  .create-set {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .personal-row .recent-item,
+  .create-set input {
+    flex: 1;
+    min-width: 0;
+  }
+  .create-set {
+    margin: 18px 0;
+    flex-wrap: wrap;
+  }
+  .create-set small {
+    flex-basis: 100%;
+  }
+  .book-set {
+    border-top: 1px solid var(--nk-border);
+    margin-top: 24px;
+  }
+  .remove-item {
+    padding: 10px;
+    color: #ffbaba;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .set-dialog {
+    margin: auto;
+    width: min(460px, calc(100% - 32px));
+    max-height: 85dvh;
+    overflow: auto;
+    background: #1e293b;
+    color: var(--nk-text);
+    border: 1px solid #536280;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .set-dialog::backdrop {
+    background: #060c1bc9;
+  }
+  .set-dialog .line {
+    margin: 0;
+  }
+  .set-dialog label {
+    display: flex;
+    gap: 10px;
+    min-height: 48px;
+    align-items: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .set-dialog input[type="checkbox"] {
+    width: 20px;
+    min-height: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: #a5b4fc;
+  }
+  .set-dialog .back {
+    display: inline-flex;
+    margin-top: 16px;
+  }
+}
+
+.nk-catalog {
+  @media (max-width: 380px) {
+    .set-dialog .create-set input {
+      flex-basis: 100%;
+    }
+    .set-dialog .create-set button {
+      width: 100%;
+    }
+  }
+  .reader-profile {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    text-align: center;
+  }
+}

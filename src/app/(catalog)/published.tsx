@@ -1,3 +1,4 @@
+import { PersonalActions } from "./personal";
 import { StoryInfo } from "./classification";
 import { notFound } from "next/navigation";
 import { publication } from "@/infrastructure/publication";
@@ -64,6 +65,7 @@ export async function Published({
               )}
             />
             <ShelfControl book={id} />
+            <PersonalActions book={id} />
             <Mine book={id} />
           </div>
         </div>

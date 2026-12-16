@@ -393,6 +393,54 @@ if (process.argv[2] === "alias") {
     top: -3,
   };
   const peer = accounts({ origin, apiKey, secret });
+  const a = await peer.readerEnter(
+    true,
+    "reader_alpha",
+    password,
+    "reader-test",
+  );
+  const b = await peer.readerEnter(
+    true,
+    "reader_beta",
+    password,
+    "reader-test",
+  );
+  assert.ok(a && b);
+  assert.equal(
+    await peer.readerEnter(true, "reader_alpha", password, "reader-test"),
+    undefined,
+  );
+  assert.equal(
+    await peer.readerEnter(false, "reader_alpha", randomUUID(), "reader-test"),
+    undefined,
+  );
+  const lists = {
+    revision: 0,
+    favorites: [1001],
+    collections: [{ name: "Mùa hạ", books: [1002] }],
+  };
+  const nextLists = await peer.personal(a, lists, "reader_alpha");
+  assert.equal(nextLists.data.revision, 1);
+  assert.equal((await peer.personal(b)).data.favorites.length, 0);
+  await assert.rejects(peer.personal(b, lists, "reader_alpha"));
+  await assert.rejects(peer.personal(a, lists, null));
+  assert.equal(await peer.identity(a), undefined);
+  const second = await peer.readerEnter(
+    false,
+    "reader_alpha",
+    password,
+    "reader-test",
+  );
+  assert.ok(second);
+  assert.deepEqual(await peer.personal(second), nextLists);
+  assert.deepEqual(
+    await peer.personal(second, { ...lists, favorites: [] }, "reader_alpha"),
+    nextLists,
+  );
+  await peer.readerLogout(a);
+  await assert.rejects(peer.personal(a));
+  assert.equal((await peer.personal(final, lists)).data.revision, 1);
+  console.log("READER_COLLECTION_ISOLATION_OK");
   assert.deepEqual(await service.reading(final), {});
   await service.reading(final, { book: 0, revision: 0, value: "29" });
   await service.reading(final, { book: 1001, revision: 0, value: mark });

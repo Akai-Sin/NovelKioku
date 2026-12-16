@@ -10,6 +10,7 @@ import {
 } from "react";
 import { isReading, type Reading } from "@/lib/reader-sync";
 import { parseProfile, type Profile } from "@/lib/admin-profile";
+import { validView, type PersonalView } from "@/lib/personal";
 import type { Edition, Listing } from "@/lib/story";
 
 type Member = {
@@ -22,8 +23,7 @@ type Member = {
   edition?: Edition;
 };
 type State = Member | "visitor" | "pending" | "disabled" | "guest" | "error";
-async function readMember(response: Response): Promise<Member> {
-  const value: unknown = await response.json();
+function parseMember(value: unknown): Member {
   if (
     !value ||
     typeof value !== "object" ||
@@ -106,17 +106,36 @@ export async function account(data: Record<string, unknown>) {
     ),
   });
 }
+const Lists = createContext<{
+  view: PersonalView | undefined;
+  merge: (view: PersonalView) => void;
+}>({ view: undefined, merge: () => {} });
+export const useLists = () => useContext(Lists);
 export function AccountProvider({
+  personal,
   children,
   stories,
   returning,
   initial,
 }: {
+  personal: PersonalView | undefined;
   initial: Member | "visitor" | undefined;
   returning: boolean;
   children: ReactNode;
   stories: Listing[];
 }) {
+  const [view, setView] = useState(personal);
+  function merge(next: PersonalView, refresh = false) {
+    setView((prev) =>
+      !refresh && prev?.reader !== next.reader
+        ? prev
+        : prev &&
+            prev.reader === next.reader &&
+            prev.data.revision >= next.data.revision
+          ? prev
+          : next,
+    );
+  }
   const [member, set] = useState<State | "returning">(
     initial ?? (returning ? "returning" : "pending"),
   );
@@ -186,19 +205,37 @@ export function AccountProvider({
       try {
         const result = await account({ action: "list" });
         if (!active || requestId !== generation) return;
+        if (result.status === 503) setView(undefined);
         if (result.status === 503)
           return set((previous) =>
             previous === "returning" || typeof previous === "object"
               ? "error"
               : "disabled",
           );
-        if (result.status === 401) return set("guest");
+        if (result.status === 401) {
+          setView(undefined);
+          return set("guest");
+        }
         if (!result.ok) throw new Error();
-        const value = await readMember(result);
+        const body: unknown = await result.json();
+        if (!active || requestId !== generation) return;
+        if (
+          body &&
+          typeof body === "object" &&
+          "personal" in body &&
+          validView(body.personal)
+        ) {
+          merge(body.personal, true);
+          if (body.personal.reader) return set("guest");
+        } else setView(undefined);
+        const value = parseMember(body);
         if (active && requestId === generation)
           set((previous) => withOwned(previous, value));
       } catch {
-        if (active && requestId === generation) set("error");
+        if (active && requestId === generation) {
+          setView(undefined);
+          set("error");
+        }
       }
     }
     // A tab may outlive a session or a sign-out in another tab.
@@ -234,7 +271,11 @@ export function AccountProvider({
         <ShelfUpdate.Provider value={updateShelf}>
           <OwnedUpdate.Provider value={updateOwned}>
             <ProfileUpdate.Provider value={updateProfile}>
-              <Context.Provider value={member}>{children}</Context.Provider>
+              <Context.Provider value={member}>
+                <Lists.Provider value={{ view, merge }}>
+                  {children}
+                </Lists.Provider>
+              </Context.Provider>
             </ProfileUpdate.Provider>
           </OwnedUpdate.Provider>
         </ShelfUpdate.Provider>
@@ -259,7 +300,7 @@ export function ShelfControl({ book }: { book: number }) {
           try {
             const r = await account({ action: added ? "remove" : "add", book });
             if (r.ok) {
-              const next = await readMember(r);
+              const next = parseMember(await r.json());
               if (
                 next.name !== member.name ||
                 next.books.includes(book) === added

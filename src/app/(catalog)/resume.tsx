@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useLists } from "./account";
 import { useReaderPreference } from "./reader-preference";
 import { Destination } from "./destination";
 import { capture, loadMark, restore, storeMark } from "./reading-position";
@@ -15,13 +16,14 @@ function subscribe(update: () => void) {
 
 export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
   const { cloud, waiting } = useReaderPreference();
+  const personalRoot = (useLists().view?.scope ?? "") + root;
   const book = Number(root.split("/")[2]);
   function current(server = false) {
     const mark = cloud
       ? cloud.mark(book)
       : waiting || server
         ? null
-        : loadMark(root);
+        : loadMark(personalRoot);
     if (!mark) return 0;
     if (keys[mark.chapter - 1] === mark.key) return mark.chapter;
     const index = keys.indexOf(mark.key);
@@ -34,18 +36,20 @@ export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
   );
   useLayoutEffect(() => {
     const init = document.getElementById("nk-reading-init");
-    const mark = cloud || waiting ? null : loadMark(root);
+    const mark = cloud || waiting ? null : loadMark(personalRoot);
     if (chapter || !mark || !keys.includes(mark.key))
       init?.removeAttribute("data-resume");
     return () => init?.removeAttribute("data-resume");
-  }, [chapter, root, keys, cloud, waiting]);
+  }, [chapter, personalRoot, keys, cloud, waiting]);
   return (
     <>
       <Destination
         className="btn"
         href={root + "/chapter/1"}
         onFollow={() =>
-          cloud ? cloud.restart(book) : !waiting && storeMark(root, null)
+          cloud
+            ? cloud.restart(book)
+            : !waiting && storeMark(personalRoot, null)
         }
       >
         Đọc từ đầu
@@ -67,6 +71,7 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
   const ref = useRef<HTMLDivElement>(null);
   const { cloud, waiting, epoch } = useReaderPreference();
   const previous = useRef("");
+  const personalRoot = (useLists().view?.scope ?? "") + root;
   const book = Number(root.split("/")[2]);
   useLayoutEffect(() => {
     const body = ref.current;
@@ -76,7 +81,11 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
     const entering = previous.current !== identity;
     previous.current = identity;
     const restart = cloud?.consumeRestart(book);
-    const saved = cloud ? (restart ? null : cloud.mark(book)) : loadMark(root);
+    const saved = cloud
+      ? restart
+        ? null
+        : cloud.mark(book)
+      : loadMark(personalRoot);
     const mark = saved?.key === key ? saved : null;
     const path = location.pathname;
     history.scrollRestoration = "manual";
@@ -97,7 +106,7 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
           ? 1
           : 0;
       if (cloud) cloud.write(book, value);
-      else storeMark(root, value);
+      else storeMark(personalRoot, value);
     }
     function scroll() {
       if (
@@ -135,7 +144,7 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
           end: mark.end ?? 0,
         };
         if (cloud) cloud.write(book, touched);
-        else storeMark(root, touched);
+        else storeMark(personalRoot, touched);
       } else {
         dirty = entering || !!restart;
         flush();
@@ -157,6 +166,6 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
       document.removeEventListener("visibilitychange", activate);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [root, chapter, key, cloud, waiting, book, epoch]);
+  }, [root, personalRoot, chapter, key, cloud, waiting, book, epoch]);
   return ref;
 }

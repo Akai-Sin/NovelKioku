@@ -1,4 +1,5 @@
 "use client";
+import { PersonalActions, PersonalPage } from "./personal";
 import { StoryInfo } from "./classification";
 import { usePathname, notFound } from "next/navigation";
 import { localRoute } from "./local-route";
@@ -25,6 +26,11 @@ export default function LocalPages() {
     return <SampleNovel key={path} book={route.book} />;
   }
   if (route.path === "/") return <Home />;
+  if (route.path === "/favorite" || route.path === "/collection")
+    return (
+      <PersonalPage key={route.path} favorites={route.path === "/favorite"} />
+    );
+  if (route.path === "/history") return <ReadingNow history />;
   if (route.path === "/catalog") return <Catalog />;
   return <AccountPages />;
 }
@@ -97,6 +103,7 @@ function SampleNovel({ book }: { book: Book }) {
               )}
             />
             <ShelfControl book={Number(book.id)} />
+            <PersonalActions book={Number(book.id)} />
             <Destination className="back" href={root + "/studio"}>
               Studio mẫu
             </Destination>

@@ -2,7 +2,7 @@
 
 ## Using the editor
 
-Only the [single administrator](account-access.md) can sign in at /login. Public registration is closed. Open Đăng truyện at /import-novel. Supply a title, optional introduction and at least one titled Vietnamese chapter. Confirm publication rights and the Vietnamese-only rule. Public is selected by default. The checkbox can also save a work privately. In Thư viện → Truyện của tôi, the original poster can edit, add chapters, withdraw or republish. Removing a shelf reference has no effect on the story. Withdrawn links no longer resolve for readers. Copies already read or saved outside the site cannot be recalled.
+Only the [single administrator](account-access.md) may publish. Reader registration grants no publication access. Open Đăng truyện at /import-novel. Supply a title, optional introduction and at least one titled Vietnamese chapter. Confirm publication rights and the Vietnamese-only rule. Public is selected by default. The checkbox can also save a work privately. In Thư viện → Truyện của tôi, the original poster can edit, add chapters, withdraw or republish. Removing a shelf reference has no effect on the story. Withdrawn links no longer resolve for readers. Copies already read or saved outside the site cannot be recalled.
 
 Keep an independent local copy. Unsent changes live in the tab only. After an ambiguous failure retry the same form unchanged. After a conflict copy your changes before reloading the newest edition. No collaborator access or author transfer. A declaration by the administrator does not verify language or legal rights automatically.
 

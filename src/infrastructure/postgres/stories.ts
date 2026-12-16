@@ -500,6 +500,7 @@ export function storyService(
     },
     profile: auth.profile,
     reading: auth.reading,
+    personal:auth.personal,
     shelf(handle: string) {
       return auth.shelf(handle, "list");
     },
