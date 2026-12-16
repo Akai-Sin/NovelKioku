@@ -165,7 +165,11 @@ export async function catalog(browser: Browser, origin: string) {
     await page.locator("main button[type=submit]").click();
   };
   await login();
-  await page.getByRole("alert").waitFor();
+  await page
+    .locator("main")
+    .getByRole("alert")
+    .filter({ hasText: "Không thể đăng nhập" })
+    .waitFor();
   assert.equal(page.url(), origin + "/login");
   assert.equal(
     await page.locator('header a[href="/login"]').innerText(),
