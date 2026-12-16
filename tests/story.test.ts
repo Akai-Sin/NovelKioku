@@ -114,6 +114,15 @@ test("story transfer preserves split Unicode, old documents and large catalogs",
     chapters: [{ ...entry, text: "🌿 Nắng nhẹ\r\n".repeat(310000) }],
   };
   const blocks = await Array.fromAsync(transfer(data));
+  const reordered = {
+    chapters: data.chapters.map(({ title, text }) => ({ text, title })),
+    visible: true,
+    summary: data.summary,
+    title: data.title,
+  };
+  const retry = await Array.fromAsync(transfer(reordered));
+  assert.equal(retry.length, blocks.length);
+  assert.ok(JSON.stringify(retry) === JSON.stringify(blocks));
   const parts = blocks.flatMap((item) =>
     "part" in item ? [Buffer.from(item.part, "base64")] : [],
   );

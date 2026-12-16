@@ -1,4 +1,4 @@
-import { record, type Story } from "./story.ts";
+import { record, story, type Story } from "./story.ts";
 
 // Wire sizes only. Each Base64 string fits one existing NKCE plaintext slot.
 export const slotBytes = 262144;
@@ -24,9 +24,12 @@ async function sha(bytes: Uint8Array<ArrayBuffer>) {
   ).join("");
 }
 export async function* transfer(content: Story, cover?: string | null) {
-  const bytes = new TextEncoder().encode(JSON.stringify(content));
+  // Browser and server retries must produce identical bytes regardless of insertion order.
+  const normalized = story(content);
+  if (!normalized) throw new Error("INVALID_STORY");
+  const bytes = new TextEncoder().encode(JSON.stringify(normalized));
   if (bytes.length <= slotBytes) {
-    yield content;
+    yield normalized;
     return;
   }
   const info = { size: bytes.length, sha256: await sha(bytes) };

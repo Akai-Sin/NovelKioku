@@ -169,7 +169,16 @@ export async function checkStories(
   );
   const large = await service.write(a, attempt);
   assert.ok(large && typeof large === "object");
-  assert.deepEqual(await service.write(a, attempt), large);
+  const reordered = {
+    chapters: long.chapters.map(({ text, title }) => ({ text, title })),
+    summary: long.summary,
+    title: long.title,
+    visible: long.visible,
+  };
+  assert.deepEqual(
+    await service.write(a, { ...attempt, content: reordered }),
+    large,
+  );
   assert.equal((await service.catalog())[0]?.count, 132);
   assert.deepEqual((await service.read(id))?.chapters, long.chapters);
   assert.equal(await service.read(id, b), undefined);
