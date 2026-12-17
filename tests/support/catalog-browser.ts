@@ -748,15 +748,13 @@ export async function catalog(browser: Browser, origin: string) {
       const label = getComputedStyle(button);
       const heading = getComputedStyle(title);
       return (
-        heading.fontSize === "34px" &&
+        heading.fontSize === "32px" &&
         label.fontFamily === heading.fontFamily &&
         label.fontWeight === heading.fontWeight &&
-        (innerWidth <= 580
-          ? Math.abs(
-              parseFloat(label.fontSize) -
-                Math.min(34, Math.max(18, innerWidth * 0.08 - 9)),
-            ) < 0.1
-          : label.fontSize === heading.fontSize)
+        Math.abs(
+          parseFloat(label.fontSize) -
+            Math.min(26, Math.max(18, innerWidth * 0.08 - 9)),
+        ) < 0.1
       );
     }),
   );

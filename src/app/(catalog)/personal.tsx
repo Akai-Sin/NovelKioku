@@ -5,10 +5,13 @@ import { usePersonal } from "./personal-store";
 import { books } from "./books";
 import { usePublicBooks } from "./account";
 import { Cover } from "./shelves";
-import { Destination } from "./destination";
+import { Destination, followLocal } from "./destination";
+import { collectionPath, localRoute } from "./local-route";
+import { useRouter } from "next/navigation";
 
 function Create({ book, name }: { book?: number; name?: string }) {
   const { data, save, busy, error } = usePersonal();
+  const router = useRouter();
   const [input, set] = useState(name ?? "");
   const title = input.trim();
   const duplicate = data.collections.some(
@@ -25,7 +28,13 @@ function Create({ book, name }: { book?: number; name?: string }) {
               c.name === name ? { ...c, name: title } : c,
             )
           : [{ name: title, books: book ? [book] : [] }, ...data.collections];
-        if ((await save({ ...data, collections })) && !name) set("");
+        const form = e.currentTarget;
+        if (!(await save({ ...data, collections })) || !form.isConnected)
+          return;
+        const href = collectionPath(title);
+        form.closest("dialog")?.close();
+        if (localRoute(window.location.pathname)) followLocal(href, !!name);
+        else router.push(href);
       }}
     >
       <input
@@ -170,13 +179,41 @@ function PersonalList({ ids, name }: { ids: number[]; name?: string }) {
     </div>
   );
 }
-export function PersonalPage({ favorites = false }: { favorites?: boolean }) {
+export function PersonalPage({
+  favorites = false,
+  collection = "",
+}: {
+  favorites?: boolean;
+  collection?: string;
+}) {
   const { data, ready, busy, save, error, guest } = usePersonal();
-  const [manage, edit] = useState("");
+  const [manage, edit] = useState(false);
+  const selected =
+    collection &&
+    data.collections.find(
+      (row) => collectionKey(row.name) === collectionKey(collection),
+    );
   return (
     <section className="personal">
+      {collection && (
+        <Destination className="back" href="/collection">
+          ← Bộ sưu tập
+        </Destination>
+      )}
       <div className="line">
-        <h1>{favorites ? "Yêu thích" : "Bộ sưu tập"}</h1>
+        <h1>
+          {favorites ? "Yêu thích" : selected ? selected.name : "Bộ sưu tập"}
+        </h1>
+        {selected && (
+          <button
+            type="button"
+            className="control"
+            aria-expanded={manage}
+            onClick={() => edit(!manage)}
+          >
+            {manage ? "Đóng" : "Quản lý"}
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {guest && (
@@ -191,6 +228,49 @@ export function PersonalPage({ favorites = false }: { favorites?: boolean }) {
           ) : (
             <p>Nhấn Yêu thích trên trang truyện để lưu vào đây.</p>
           )
+        ) : collection ? (
+          selected ? (
+            <section className="book-set">
+              {manage && (
+                <>
+                  <Create key={selected.name} name={selected.name} />
+                  <button
+                    type="button"
+                    className="remove-item"
+                    disabled={busy}
+                    onClick={async (e) => {
+                      const button = e.currentTarget;
+                      if (
+                        !window.confirm(
+                          "Xóa bộ sưu tập “" +
+                            selected.name +
+                            "”? Các truyện vẫn được giữ nguyên.",
+                        )
+                      )
+                        return;
+                      const saved = await save({
+                        ...data,
+                        collections: data.collections.filter(
+                          (row) => row !== selected,
+                        ),
+                      });
+                      if (saved && button.isConnected)
+                        followLocal("/collection", true);
+                    }}
+                  >
+                    Xóa bộ sưu tập
+                  </button>
+                </>
+              )}
+              {selected.books.length ? (
+                <PersonalList ids={selected.books} name={selected.name} />
+              ) : (
+                <p>Chưa có truyện trong bộ sưu tập.</p>
+              )}
+            </section>
+          ) : (
+            <p>Không tìm thấy bộ sưu tập này.</p>
+          )
         ) : (
           <>
             <Create />
@@ -198,52 +278,15 @@ export function PersonalPage({ favorites = false }: { favorites?: boolean }) {
               <p>Tạo bộ sưu tập rồi thêm truyện từ trang truyện.</p>
             )}
             {data.collections.map((c) => (
-              <section key={c.name} className="book-set">
-                <div className="line">
-                  <h2>
-                    {c.name} · {c.books.length}
-                  </h2>
-                  <button
-                    type="button"
-                    className="control"
-                    onClick={() => edit(manage === c.name ? "" : c.name)}
-                  >
-                    {manage === c.name ? "Đóng" : "Quản lý"}
-                  </button>
-                </div>
-                {manage === c.name && (
-                  <>
-                    <Create name={c.name} />
-                    <button
-                      type="button"
-                      className="remove-item"
-                      disabled={busy}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "Xóa bộ sưu tập “" +
-                              c.name +
-                              "”? Các truyện vẫn được giữ nguyên.",
-                          )
-                        )
-                          void save({
-                            ...data,
-                            collections: data.collections.filter(
-                              (row) => row !== c,
-                            ),
-                          });
-                      }}
-                    >
-                      Xóa bộ sưu tập
-                    </button>
-                  </>
-                )}
-                {c.books.length ? (
-                  <PersonalList ids={c.books} name={c.name} />
-                ) : (
-                  <p>Chưa có truyện trong bộ sưu tập.</p>
-                )}
-              </section>
+              <Destination
+                key={c.name}
+                className="row"
+                href={collectionPath(c.name)}
+              >
+                <b>{c.name}</b>
+                <small>{c.books.length} truyện</small>
+                <span aria-hidden="true">→</span>
+              </Destination>
             ))}
           </>
         ))}

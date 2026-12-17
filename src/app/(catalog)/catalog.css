@@ -595,8 +595,8 @@
     margin: 16px 0 12px;
     text-align: center;
   }
-  .chapter-heading :is(h1, button) {
-    font-size: 34px;
+  .chapter-heading h1 {
+    font-size: 32px;
   }
   .chapter-top {
     margin-bottom: 12px;
@@ -608,6 +608,7 @@
     color: #b4bcff;
   }
   .chapter-heading button {
+    font-size: clamp(18px, 8vw - 9px, 26px);
     position: relative;
     padding: 0 16px;
     min-height: 44px;
@@ -628,7 +629,6 @@
   }
   @media (max-width: 580px) {
     .chapter-heading button {
-      font-size: clamp(18px, 8vw - 9px, 34px);
       padding-inline: 10px;
     }
     .chapter-heading button::after {

@@ -28,7 +28,11 @@ export default function LocalPages() {
   if (route.path === "/") return <Home />;
   if (route.path === "/favorite" || route.path === "/collection")
     return (
-      <PersonalPage key={route.path} favorites={route.path === "/favorite"} />
+      <PersonalPage
+        key={path}
+        collection={"name" in route ? route.name : ""}
+        favorites={route.path === "/favorite"}
+      />
     );
   if (route.path === "/history") return <ReadingNow history />;
   if (route.path === "/catalog") return <Catalog />;

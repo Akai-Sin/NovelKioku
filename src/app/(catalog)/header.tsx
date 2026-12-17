@@ -124,7 +124,12 @@ export function Header({
             <Destination href="/favorite" current={path === "/favorite"}>
               Yêu thích
             </Destination>
-            <Destination href="/collection" current={path === "/collection"}>
+            <Destination
+              href="/collection"
+              current={
+                path === "/collection" || path.startsWith("/collection/")
+              }
+            >
               Bộ sưu tập
             </Destination>
             <Destination href="/history" current={path === "/history"}>

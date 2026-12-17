@@ -6,8 +6,20 @@ import type { ReactNode } from "react";
 
 // Keep editors on their own document so browser Back also guards unsaved drafts.
 function editor(path: string) {
-  return path === "/import-novel" || path.endsWith("/studio");
+  return (
+    path === "/import-novel" ||
+    (path.startsWith("/novel/") && path.endsWith("/studio"))
+  );
 }
+export function followLocal(href: string, replace = false) {
+  if (new URL(href, window.location.href).href !== window.location.href) {
+    if (replace) window.history.replaceState(null, "", href);
+    else window.history.pushState(null, "", href);
+  }
+  window.scrollTo(0, 0);
+  document.getElementById("content")?.focus({ preventScroll: true });
+}
+
 export function Destination({
   href,
   children,
@@ -40,10 +52,7 @@ export function Destination({
           )
             return;
           event.preventDefault();
-          if (target.href !== window.location.href)
-            window.history.pushState(null, "", href);
-          window.scrollTo(0, 0);
-          document.getElementById("content")?.focus({ preventScroll: true });
+          followLocal(href);
         }}
       >
         {children}
