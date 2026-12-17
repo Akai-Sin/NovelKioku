@@ -10,7 +10,7 @@
 | Public reading | Anyone can read public chapters and samples without signing in. |
 | Accounts | [Reader accounts](docs/account-access.md) use separate sessions for personal lists. Only one administrator can publish. Retired accounts remain isolated. |
 | Publication | Only the administrator may post and manage their own stories. Existing private test data remains isolated. |
-| Deployment | [CI #201](https://github.com/Akai-Sin/NovelKioku/actions/runs/49910131596) verified [c22cbe7](https://github.com/Akai-Sin/NovelKioku/commit/c22cbe750e955d5000a751e841727c11c03a0191), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with cross-device progress for readers. |
+| Deployment | [CI #206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) verified [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8), deployed to [novelkioku.com](https://novelkioku.com) in Singapore with a saved chapter indicator. |
 | Remaining work | Phase 12.2 and 12.3 remain open. Verify hosted database and key recovery, quota monitoring, physical devices and manual screen-reader behavior. |
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
@@ -2133,3 +2133,9 @@ Compared with 23fc000, /collection now lists names and counts. Both creation flo
 [CI #205](https://github.com/Akai-Sin/NovelKioku/actions/runs/49961089532) verified 1dc2995dc8383189612306fabbf90a2c43a902ca. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49961089532/job/153996263547) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49961089532/job/153996263021) passed 178 tests each, lint, typecheck, storage benchmarks, build and browser smoke. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access checks.
 
 Deployed the approved commit to novelkioku.com and www.novelkioku.com. Compared with d1f6030, fixed number/title sizes replace the fluid number and 32 px title at mobile widths. Local and hosted Chrome verified 20/28 px at 320, 360, 384, 390 and 580 px and 24/32 px at 581 and 1280 px. Reload geometry, the 44 px target, touch activation and Escape dismissal passed. Local history and keyboard checks passed. Health returned HTTP 200. Next review on physical Android. Phase 12.2 remains at 98% overall.
+
+### Saved chapter indicator — 2026-12-17 ICT
+
+[CI #206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) verified ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313/job/154011542503) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313/job/154011543120) passed 178 tests each, lint, types, storage benchmark, audit, build and browser smoke including CURRENT_CHAPTER_DOT_OK and both simulated account sync flows. No failures or known audit findings. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase checks.
+
+After approval, deployed to sin1 and verified the domain SHA. Before and after deployment, Chrome at 360 and 1280 px showed unchanged row positions on the sample story. The guest marker appeared once after loading browser progress on reload, remained on tab refresh and moved when reading backwards. Verified touch emulation, keyboard and Back. No physical Android or live signed-in test. Next verify published details on a physical device. Phase 12.2 remains at 98% overall.
