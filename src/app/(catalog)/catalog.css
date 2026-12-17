@@ -595,6 +595,9 @@
     margin: 16px 0 12px;
     text-align: center;
   }
+  .chapter-heading :is(h1, button) {
+    font-size: 34px;
+  }
   .chapter-top {
     margin-bottom: 12px;
   }
@@ -625,7 +628,7 @@
   }
   @media (max-width: 580px) {
     .chapter-heading button {
-      font-size: clamp(20px, 9vw - 10px, 38px);
+      font-size: clamp(18px, 8vw - 9px, 34px);
       padding-inline: 10px;
     }
     .chapter-heading button::after {
