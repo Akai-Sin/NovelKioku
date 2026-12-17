@@ -333,6 +333,10 @@ Use disposable records only. Check cancellation, Escape, required confirmation, 
 
 Check a 200,000 byte image and reject 200,001 bytes without replacing the preview. Verify default, replace, undo, save and private withdrawal. Confirm the same portrait-shaped area on desktop and Android before and after a tab switch, reload and navigation. Isolated Supabase checks replay the installer and verify ownership, thumbnail visibility, retry, retention and removal. Use synthetic covers.
 
+## Current chapter on story details
+
+Previously only the resume link identified the saved chapter on story details. Require CURRENT_CHAPTER_DOT_OK after guest reload and the same single marker in the two-device reader and administrator checks. On sample and published details, use the validated resume chapter for the dot next to its number. Verify an unread story has no dot. Check that switching chapters moves the dot without shifting rows on mobile or desktop. Guest progress comes from browser storage after hydration.
+
 ## UI comparison before and after a change
 
 Use the [standing interface rules](docs/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.

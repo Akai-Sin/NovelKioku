@@ -851,8 +851,10 @@ export async function catalog(browser: Browser, origin: string) {
     .locator("article .chapter-heading")
     .getByText("Chương 2", { exact: true })
     .waitFor();
+  const marker = '.row .chapter-number[aria-current="location"]';
   await page.goto(origin + "/novel/1002");
   assert.equal(await page.getByRole("link", { name: /Đọc tiếp/ }).count(), 0);
+  assert.equal(await page.locator(marker).count(), 0);
   await page.goto(origin + "/novel/1001");
   await page.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
   await check("/novel/1001/chapter/2");
@@ -877,6 +879,15 @@ export async function catalog(browser: Browser, origin: string) {
     await mobile.reload();
     await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
     await mobile.goto(origin + "/novel/1001");
+    await mobile.locator(marker).waitFor();
+    await mobile.reload();
+    const dot = mobile.locator(marker);
+    assert.equal(await dot.innerText(), "Chương 2");
+    assert.equal(
+      await dot.evaluate((el) => getComputedStyle(el, "::after").width),
+      "7px",
+    );
+    console.log("CURRENT_CHAPTER_DOT_OK");
     await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
     await mobile.waitForURL(origin + "/novel/1001/chapter/2");
     await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);

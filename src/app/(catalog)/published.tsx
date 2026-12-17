@@ -7,7 +7,7 @@ import { Cover } from "./shelves";
 import { Destination } from "./destination";
 import { ShelfControl } from "./account";
 import { Mine } from "./member-books";
-import { ReadingLinks } from "./resume";
+import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
 import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 
@@ -46,7 +46,12 @@ export async function Published({
     );
   }
   return (
-    <>
+    <ReadingProgress
+      root={root}
+      keys={book.chapters.map((chapter) =>
+        chapterKey(chapter.title, chapter.text),
+      )}
+    >
       <Destination className="back" href="/catalog">
         ← Truyện đã đăng
       </Destination>
@@ -58,12 +63,7 @@ export async function Published({
           <StoryInfo value={book.discovery} />
           <p className="story-text">{book.summary}</p>
           <div className="tools">
-            <ReadingLinks
-              root={root}
-              keys={book.chapters.map((chapter) =>
-                chapterKey(chapter.title, chapter.text),
-              )}
-            />
+            <ReadingLinks root={root} />
             <ShelfControl book={id} />
             <PersonalActions book={id} />
             <Mine book={id} />
@@ -79,11 +79,11 @@ export async function Published({
           key={i}
           href={root + "/chapter/" + (i + 1)}
         >
-          <small>Chương {i + 1}</small>
+          <ChapterNumber number={i + 1} />
           <b>{chapter.title}</b>
           <span>→</span>
         </Destination>
       ))}
-    </>
+    </ReadingProgress>
   );
 }

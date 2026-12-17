@@ -351,6 +351,22 @@
     margin-left: auto;
     color: #afbbff;
   }
+  .row .chapter-number {
+    position: relative;
+    width: fit-content;
+    padding-inline-end: 14px;
+  }
+  .row .chapter-number[aria-current="location"]::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #afbbff;
+  }
   .row b {
     flex: 1;
   }

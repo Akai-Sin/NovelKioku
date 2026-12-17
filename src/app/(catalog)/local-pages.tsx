@@ -9,7 +9,7 @@ import { ReadingNow } from "./reading-now";
 import { MemberBooks } from "./member-books";
 import { Cover, Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
-import { ReadingLinks } from "./resume";
+import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
 import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 import AccountPages from "./account-pages";
@@ -88,7 +88,12 @@ function Catalog() {
 function SampleNovel({ book }: { book: Book }) {
   const root = "/novel/" + book.id;
   return (
-    <>
+    <ReadingProgress
+      root={root}
+      keys={book.chapters.map(([title, ...parts]) =>
+        chapterKey(title, parts.join("\n")),
+      )}
+    >
       <Destination className="back" href="/library">
         ← Thư viện
       </Destination>
@@ -100,12 +105,7 @@ function SampleNovel({ book }: { book: Book }) {
           <StoryInfo value={book.discovery} />
           <p>{book.summary}</p>
           <div className="tools">
-            <ReadingLinks
-              root={root}
-              keys={book.chapters.map(([title, ...parts]) =>
-                chapterKey(title, parts.join("\n")),
-              )}
-            />
+            <ReadingLinks root={root} />
             <ShelfControl book={Number(book.id)} />
             <PersonalActions book={Number(book.id)} />
             <Destination className="back" href={root + "/studio"}>
@@ -123,12 +123,12 @@ function SampleNovel({ book }: { book: Book }) {
           className="row"
           href={root + "/chapter/" + (i + 1)}
         >
-          <small>Chương {i + 1}</small>
+          <ChapterNumber number={i + 1} />
           <b>{title}</b>
           <span aria-hidden="true">→</span>
         </Destination>
       ))}
-    </>
+    </ReadingProgress>
   );
 }
 

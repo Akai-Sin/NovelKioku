@@ -105,6 +105,12 @@ async function syncDevices(browser: Browser, origin: string, reader: boolean) {
     );
     const second = await device(412);
     try {
+      assert.equal(
+        await second
+          .locator('.row .chapter-number[aria-current="location"]')
+          .innerText(),
+        "Chương 2",
+      );
       if (reader) {
         await second.reload();
         await second.locator(".reader-profile").waitFor();

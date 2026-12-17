@@ -1,5 +1,12 @@
 "use client";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { useLists } from "./account";
 import { useReaderPreference } from "./reader-preference";
 import { Destination } from "./destination";
@@ -14,7 +21,17 @@ function subscribe(update: () => void) {
   };
 }
 
-export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
+const CurrentChapter = createContext(0);
+
+export function ReadingProgress({
+  root,
+  keys,
+  children,
+}: {
+  root: string;
+  keys: number[];
+  children: ReactNode;
+}) {
   const { cloud, waiting } = useReaderPreference();
   const personalRoot = (useLists().view?.scope ?? "") + root;
   const book = Number(root.split("/")[2]);
@@ -41,6 +58,30 @@ export function ReadingLinks({ root, keys }: { root: string; keys: number[] }) {
       init?.removeAttribute("data-resume");
     return () => init?.removeAttribute("data-resume");
   }, [chapter, personalRoot, keys, cloud, waiting]);
+  return (
+    <CurrentChapter.Provider value={chapter}>
+      {children}
+    </CurrentChapter.Provider>
+  );
+}
+
+export function ChapterNumber({ number }: { number: number }) {
+  const current = useContext(CurrentChapter) === number;
+  return (
+    <small
+      className="chapter-number"
+      aria-current={current ? "location" : undefined}
+    >
+      Chương {number}
+    </small>
+  );
+}
+
+export function ReadingLinks({ root }: { root: string }) {
+  const chapter = useContext(CurrentChapter);
+  const { cloud, waiting } = useReaderPreference();
+  const personalRoot = (useLists().view?.scope ?? "") + root;
+  const book = Number(root.split("/")[2]);
   return (
     <>
       <Destination
