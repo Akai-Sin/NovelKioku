@@ -153,7 +153,8 @@
   h3 {
     margin: 0;
   }
-  h1 {
+  h1,
+  .chapter-heading button {
     font:
       600 38px/1.2 "Times New Roman",
       serif;
@@ -602,8 +603,6 @@
     display: grid;
     place-items: center;
     color: #b4bcff;
-    font-size: 16px;
-    font-weight: 600;
   }
   .chapter-heading button {
     position: relative;
@@ -626,8 +625,11 @@
   }
   @media (max-width: 580px) {
     .chapter-heading button {
-      font-size: 14px;
-      padding-inline: 13px;
+      font-size: clamp(20px, 9vw - 10px, 38px);
+      padding-inline: 10px;
+    }
+    .chapter-heading button::after {
+      right: -2px;
     }
   }
   .chapter-heading button:hover {

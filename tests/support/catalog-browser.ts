@@ -741,6 +741,21 @@ export async function catalog(browser: Browser, origin: string) {
   assert.equal(await heading.locator(".previous").count(), 0);
   assert.equal(await heading.locator(".next").innerText(), "Chương sau");
   const trigger = heading.getByRole("button", { name: "Chương 1" });
+  assert.ok(
+    await trigger.evaluate((button) => {
+      const title = button.closest(".chapter-heading")?.querySelector("h1");
+      if (!title) return false;
+      const label = getComputedStyle(button);
+      const heading = getComputedStyle(title);
+      return (
+        label.fontFamily === heading.fontFamily &&
+        label.fontWeight === heading.fontWeight &&
+        (innerWidth <= 580
+          ? parseFloat(label.fontSize) >= 20
+          : label.fontSize === heading.fontSize)
+      );
+    }),
+  );
   await trigger.click();
   const contents = page.getByRole("dialog", { name: "Danh sách chương" });
   await contents.waitFor();
