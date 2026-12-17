@@ -747,14 +747,12 @@ export async function catalog(browser: Browser, origin: string) {
       if (!title) return false;
       const label = getComputedStyle(button);
       const heading = getComputedStyle(title);
+      const mobile = innerWidth <= 580;
       return (
-        heading.fontSize === "32px" &&
+        heading.fontSize === (mobile ? "28px" : "32px") &&
+        label.fontSize === (mobile ? "20px" : "24px") &&
         label.fontFamily === heading.fontFamily &&
-        label.fontWeight === heading.fontWeight &&
-        Math.abs(
-          parseFloat(label.fontSize) -
-            Math.min(26, Math.max(18, innerWidth * 0.08 - 9)),
-        ) < 0.1
+        label.fontWeight === heading.fontWeight
       );
     }),
   );
