@@ -15,6 +15,21 @@
 
 See the [hosted verification report](#single-administrator-live--2026-12-15-ict), [account scope](docs/account-access.md) and [roadmap](ROADMAP.md). The dated entries below preserve the scope and results at each milestone.
 
+## Early CI records reconciled from GitHub Actions
+
+These historical SHAs identify the original runs before the commit history rewrite. Runs 1 through 5 had only an Ubuntu job. Windows was not configured.
+
+| Run | Tested commit | Result and checks |
+| --- | --- | --- |
+| [#1](https://github.com/Akai-Sin/NovelKioku/actions/runs/46199420748) | `94ddc31a0e67740b634d27cb4df562b6ce4abec2` | Failed frozen install due to missing pnpm-lock.yaml. Lint, types, tests, audit, build and setup-node cleanup skipped. |
+| [#2](https://github.com/Akai-Sin/NovelKioku/actions/runs/46200090956) | `1de5b4ace39003e7405a07ce7a65e2f77138b14d` | Install passed. Lint failed on an anonymous default export warning in postcss.config.mjs. Types, tests, audit, build and setup-node cleanup skipped. |
+| [#3](https://github.com/Akai-Sin/NovelKioku/actions/runs/46200243531) | `5caf1d72c982fb9a2b2ec2ec4ce343b87f999811` | All steps passed, 4 tests, no audit findings. Both earlier failures cleared. |
+| [#4](https://github.com/Akai-Sin/NovelKioku/actions/runs/46280312712) | `1b85001915c17e68364bbf7be226c444fbd837ac` | All steps passed, 4 tests, no audit findings. |
+| [#5](https://github.com/Akai-Sin/NovelKioku/actions/runs/46281933175) | `006e8496ba969d6be1c1605c686e4dddd9ab28eb` | All steps passed, 4 tests, no audit findings. |
+| [#16](https://github.com/Akai-Sin/NovelKioku/actions/runs/48941260771) | `5c70133f87d0ac6a6b3e41c643017922a59be370` | Ubuntu and Windows passed 26 tests each. Both audits passed the high threshold with one low finding each. Only Ubuntu skipped Windows setup. |
+
+The later CI #206 audit reported no known vulnerabilities. This reconciliation adds no phase credit or new blockers. Continue Phase 12.2 at 98% overall with the physical-device checks listed above.
+
 ## Phase 01 acceptance — 2026-12-12
 
 - Foundation is **10/10 (100%)**. The protected preview and cloud account readiness checks are complete. Foundation accounts for 5% of the full roadmap. At Foundation acceptance, Phase 02 was 4/6 and weighted checklist progress was 9.67%. Phase 02 has since been accepted at 6/6; see the current acceptance section below.
