@@ -7,6 +7,8 @@ This root document is the durable entry point for resuming work. It complements 
 
 ## Start or resume
 
+Follow the [engineering workflow](AGENTS.md#engineering-workflow) when resuming. Identify assumptions and unresolved decisions, pair planned steps with checks and carry any unverified criteria into the handoff.
+
 1. Read AGENTS.md, PROJECT_STATUS.md (latest entries), ROADMAP.md, [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and the current phase documents.
 2. Fetch the repository, inspect the current main HEAD and local working tree; preserve unrelated changes. Do not reset or force-push.
 3. Check the actual latest GitHub Actions run(s) and reconcile all completed unrecorded runs before any implementation push. Stop if a CI run is active; never create overlapping runs.

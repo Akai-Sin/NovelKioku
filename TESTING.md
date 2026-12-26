@@ -5,6 +5,10 @@ Current access policy supersedes earlier registration and member workflows. Read
 
 This is the root testing guide. [AGENTS.md](AGENTS.md) defines mandatory rules; [.github/workflows/ci.yml](.github/workflows/ci.yml) is the executable CI definition. [PROJECT_STATUS.md](PROJECT_STATUS.md) records actual results. Never report an unrun or skipped gate as passing.
 
+## Task-specific verification
+
+Apply the [engineering workflow](AGENTS.md#engineering-workflow) before editing. For a bug, demonstrate the failure with a regression test and rerun it after the fix. For validation, test rejected inputs first and confirm valid inputs still pass. For a refactor, compare the same checks before and after. For documentation changes, verify links, consistency with the canonical rules and the scope of the diff. These checks complement the required CI gates.
+
 ## Local quality checks
 
 Use Git, Node 24 and pnpm 11.29.0 (see package.json, .node-version and .nvmrc). On Windows verify the environment with PowerShell after installing pnpm:
