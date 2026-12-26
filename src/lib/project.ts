@@ -6,7 +6,8 @@ export const project = Object.freeze({
 
 // Update the version whenever the public icon bytes change, so browsers refresh it.
 export const projectIcon = {
-  url: "/icon.png?v=7cae2551",
+  favicon: "/favicon.ico?v=094bda0e",
+  url: "/icon.png?v=094bda0e",
   size: 192,
 } as const;
 

@@ -140,7 +140,7 @@ export async function accessibility(browser: Browser, site: string) {
   assert.ok(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches &&
     matchMedia("(prefers-reduced-motion: reduce)").matches && !document.getAnimations().length &&
     getComputedStyle(document.activeElement ?? document.body).outlineStyle === "solid"));
-  assert.ok(requests.every(value=>value==="GET "+site+"/icon.png?v=7cae2551"),"Unexpected network activity");
+  assert.ok(requests.every(value=>value==="GET "+site+"/icon.png?v=094bda0e"),"Unexpected network activity");
   assert.ok(await page.evaluate(async()=>!localStorage.length && !sessionStorage.length &&
     !document.cookie && !(await indexedDB.databases()).length && !(await caches.keys()).length));
   console.log("ACCESSIBILITY_UI_OK", JSON.stringify({normal,hovered}));

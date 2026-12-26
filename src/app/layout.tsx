@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: {
     icon: [
-      { url: "/favicon.ico", type: "image/x-icon", sizes: `${projectIcon.size}x${projectIcon.size}` },
+      { url: projectIcon.favicon, type: "image/x-icon", sizes: `${projectIcon.size}x${projectIcon.size}` },
       { url: projectIcon.url, type: "image/png", sizes: `${projectIcon.size}x${projectIcon.size}` },
     ],
     apple: { url: projectIcon.url, sizes: `${projectIcon.size}x${projectIcon.size}` },

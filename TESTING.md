@@ -353,6 +353,10 @@ Check a 200,000 byte image and reject 200,001 bytes without replacing the previe
 
 Previously only the resume link identified the saved chapter on story details. Require CURRENT_CHAPTER_DOT_OK after guest reload and the same single marker in the two-device reader and administrator checks. On sample and published details, use the validated resume chapter for the dot next to its number. Verify an unread story has no dot. Check that switching chapters moves the dot without shifting rows on mobile or desktop. Guest progress comes from browser storage after hydration.
 
+## Brand assets
+
+Check that the README, catalog and preview share the 192 px transparent PNG and that the ICO embeds those exact bytes. Verify the versioned PNG, Apple and ICO links, the conventional favicon path and cached header reload. Compare the banner and reserved logo dimensions on desktop and mobile before and after an icon change.
+
 ## UI comparison before and after a change
 
 Use the [standing interface rules](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.

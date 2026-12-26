@@ -102,10 +102,10 @@ try {
   assert.doesNotMatch(html, /Đang thực hiện ·/);
   assert.match(html, /Đã nghiệm thu 11\/12 giai đoạn · 98% theo trọng số lộ trình/);
   assert.match(html, /href="https:\/\/github\.com\/Akai-Sin\/NovelKioku\/blob\/main\/PROJECT_STATUS\.md"/);
-  assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
-  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=7cae2551"/);
+  assert.match(html, /rel="icon"[^>]*href="\/icon\.png\?v=094bda0e"/);
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/icon\.png\?v=094bda0e"/);
   assert.match(html, /<img\b[^>]*src="\/_next\/static\/media\/logo\.[^"]+\.png"/);
-  const icon = await fetch(origin + "/icon.png?v=7cae2551", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  const icon = await fetch(origin + "/icon.png?v=094bda0e", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(icon.status, 200);
   assert.match(icon.headers.get("content-type") ?? "", /image\/png/);
   const iconBytes = Buffer.from(await icon.arrayBuffer());
@@ -114,8 +114,8 @@ try {
   assert.equal(iconBytes.readUInt32BE(20), 192);
   assert.deepEqual(iconBytes, readFileSync(new URL("../public/icon.png", import.meta.url)));
   assert.deepEqual(iconBytes, readFileSync(new URL("../src/app/art/logo.png", import.meta.url)));
-  assert.match(html, /rel="icon"[^>]*href="\/favicon\.ico"/);
-  const favicon = await fetch(origin + "/favicon.ico", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+  assert.match(html, /rel="icon"[^>]*href="\/favicon\.ico\?v=094bda0e"/);
+  const favicon = await fetch(origin + "/favicon.ico?v=094bda0e", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(favicon.status, 200);
   assert.match(favicon.headers.get("content-type") ?? "", /image\/(?:x-icon|vnd\.microsoft\.icon)/i);
   const icoBytes = Buffer.from(await favicon.arrayBuffer());
