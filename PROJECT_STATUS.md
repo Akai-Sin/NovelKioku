@@ -4,19 +4,19 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Header logo alignment verified locally and in CI for regression coverage. |
+| Last verified update | 2026-12-27 ICT · Header logo alignment verified on novelkioku.com. |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [6f7a00b](https://github.com/Akai-Sin/NovelKioku/commit/6f7a00bf25cad7e585d3ec410673796cc8c00240) on main. |
 | Latest CI results | [#212](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of b356cd0 to novelkioku.com in Singapore. Supersedes the previously recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8). |
+| Deployment status | Owner-approved manual deployment of 6f7a00b to novelkioku.com in Singapore, replacing b356cd0. Supersedes the previously recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8). |
 
 ## Header logo alignment
 
 [CI #212](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852) verified 6f7a00bf25cad7e585d3ec410673796cc8c00240. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852/job/160790728026) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852/job/160790728444) passed lint, type checks, 179 tests each, storage benchmarks, audit with no known vulnerabilities, build and smoke including cached logo reload. No failures. Windows skipped three Linux database steps. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and did not select isolated Supabase.
 
-Compared with the live b356cd0 baseline, the local Chrome build moved only the catalog header image up 3 CSS pixels at 360, 390 and 1280 px. Text, menu and banner geometry remained stable after reload. Physical Android and hosted alignment remain unverified. Deployment requires separate approval.
+Compared with the live b356cd0 baseline, the local Chrome build moved only the catalog header image up 3 CSS pixels at 360, 390 and 1280 px. Text, menu and banner geometry remained stable after reload. After owner approval, Vercel served 6f7a00b on novelkioku.com in sin1. Chrome confirmed the same 3 px offset and unchanged text, menu and banner geometry on the live domain at all three widths before and after reload. Physical Android remains unverified.
 
 ## Pixel Midnight Memory
 
