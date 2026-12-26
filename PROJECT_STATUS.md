@@ -4,13 +4,24 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Documentation workflow verified. |
+| Last verified update | 2026-12-27 ICT · Documentation and handoff review verified on the [review branch](https://github.com/Akai-Sin/NovelKioku/pull/1). |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [d54fbd3](https://github.com/Akai-Sin/NovelKioku/commit/d54fbd38670ec46047f9df8bdb388581b0eb4cdb) · engineering workflow. Verify branch HEAD separately. |
-| Latest CI results | [#207](https://github.com/Akai-Sin/NovelKioku/actions/runs/51982007084) · Windows and Ubuntu each passed 178 tests, lint, types, benchmark, audit, build and smoke. No known audit findings. Ubuntu passed PostgreSQL rollback and skipped Windows setup and conditional Supabase. Windows skipped three Linux database steps. |
+| Latest verified commit | [58724e2](https://github.com/Akai-Sin/NovelKioku/commit/58724e2e1e00a8be79967c9643ee276e4d43592f) on docs/standardize-agent-documentation, based on 30e4fdb. |
+| Latest CI results | [PR run #209](https://github.com/Akai-Sin/NovelKioku/actions/runs/51989806725) and [branch #208](https://github.com/Akai-Sin/NovelKioku/actions/runs/51988510397) passed. See the job details below. |
 | Deployment status | Last recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8) on novelkioku.com in Singapore. Chrome verified sample chapter markers on narrow and desktop layouts. No new production verification in this documentation review. |
+
+## Review evidence
+
+| Run | Windows | Ubuntu |
+| --- | --- | --- |
+| [#209 pull request](https://github.com/Akai-Sin/NovelKioku/actions/runs/51989806725) | [Passed](https://github.com/Akai-Sin/NovelKioku/actions/runs/51989806725/job/160745176413) | [Passed](https://github.com/Akai-Sin/NovelKioku/actions/runs/51989806725/job/160745176278), isolated Supabase not selected |
+| [#208 push](https://github.com/Akai-Sin/NovelKioku/actions/runs/51988510397) | [Passed](https://github.com/Akai-Sin/NovelKioku/actions/runs/51988510397/job/160741065336) | [Passed](https://github.com/Akai-Sin/NovelKioku/actions/runs/51988510397/job/160741065494), isolated Supabase history, replay and access passed |
+
+Both runs reported the same head above. Each OS passed the frozen install, lint, types, 179 tests including 51 documents and 777 local references, storage benchmarks, license inventory, audit with no known vulnerabilities, build and smoke. No failures. Ubuntu passed PostgreSQL baseline and rollback and skipped Windows setup. Windows skipped the three Linux database steps. Neither run used the main-only build cache.
+
+The repository-only handoff exercise located the current scope, rules, architecture, role policies, phase dependencies, evidence limits, approvals and next action. The archive retains all 207 earlier run IDs. No new product acceptance or deployment.
 
 ## Completed work
 
