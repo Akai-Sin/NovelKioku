@@ -103,6 +103,7 @@
   }
   .brand img {
     width: 42px;
+    transform: translateY(-3px);
   }
   nav form {
     margin: auto;
