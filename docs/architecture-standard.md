@@ -1,5 +1,7 @@
 # NovelKioku Architecture Standard
 
+Use the [system map](../ARCHITECTURE.md) for implemented composition paths. Phase-specific restrictions on archive adapters remain scoped to the archive. Hosted story reads and writes use the separate server-only [publication facade](../src/infrastructure/publication.ts). See the [decision register](DECISIONS.md) for scope and evidence.
+
 Adopted 2026-12-12. Applies to every phase of NovelKioku Development Plan and supersedes weaker language and cloud-cost preferences.
 
 ## Language and maintainability

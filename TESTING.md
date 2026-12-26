@@ -1,9 +1,21 @@
 # NovelKioku — Testing
 
-Current access policy supersedes earlier registration and member workflows. Readers can register for favorites, collections and synchronized reading. Require TWO_DEVICE_READER_ACCOUNT_OK for history navigation, cross-width text restoration, size refresh and scoped legacy import on reload. Require READER_PROGRESS_ISOLATION_OK in isolated Supabase for revision conflicts, account boundaries and session revocation. Only [one administrator](docs/account-access.md) may publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private. Ubuntu exercises the previous two-user setup first, replays the admin migration twice, verifies closed enrollment, rejects retired sessions and checks the sole administrator login and logout. Browser checks cover reader registration at /login, the order of /favorite, /collection and /history, reopening and removing saved items, and no publication link for readers. Verify reader isolation, conflicting updates, logout and admin separation in the isolated Supabase checks.
+For hosted roles use the [account policy](docs/policies/account-access.md). Exercise reader registration, private lists, history, sync and the absence of publishing controls. Test cross-user conflicts and revocation. The isolated migration test closes legacy enrollment and rejects retired sessions before verifying the sole administrator. This does not disable reader signup.
 
 
 This is the root testing guide. [AGENTS.md](AGENTS.md) defines mandatory rules; [.github/workflows/ci.yml](.github/workflows/ci.yml) is the executable CI definition. [PROJECT_STATUS.md](PROJECT_STATUS.md) records actual results. Never report an unrun or skipped gate as passing.
+
+## Verification matrix
+
+| Evidence | Procedure and limits |
+| --- | --- |
+| Environment and continuous checks | Compare runtime pins, frozen install, lint, type generation, unit and regression tests, storage benchmark, audit, licenses, build and HTTP/browser smoke with the workflow on Windows and Ubuntu. Record skipped jobs separately. |
+| Integration and security | On Ubuntu check PostgreSQL rollback and the workflow's conditional isolated Supabase history, replay, authorization and recovery gates. Use the phase sections below for tamper, integrity, session, encryption and disaster recovery cases. |
+| UI and performance | Use the Phase 05 accessibility and Phase 11 benchmark protocols, plus the UI checklist below. Record hardware, viewport, browser, keyboard and assistive technology. Keep mobile emulation separate from physical verification. |
+| Production | Require specific approval, a tested SHA, access and recovery checks. Record the deployed SHA, environment, domain, observed behavior and outstanding gates separately. Never treat a mock response as live authorization evidence. |
+| Documentation | Run `node --test tests/documentation.test.ts` from the repository root and check the diff. Inspect semantic accuracy, dates, scope, authority and approval evidence manually. Repeat the handoff exercise using only repository files and verified Git and Actions state. |
+
+The phase-specific procedures below describe the scope tested at each milestone. Use the current workflow for job selection and the release guide for outstanding gates.
 
 ## Task-specific verification
 
@@ -46,7 +58,7 @@ Use a clean, synthetic environment. Keep local port 3100 available for smoke che
 
 Linux CI always runs the pinned PostgreSQL baseline container without networking. The full disposable Supabase gate runs on manual workflow dispatch or relevant database/provider/test/dependency changes; see the actual workflow path filter. Windows skips Linux database steps by design. Ubuntu skips Windows environment verification.
 
-[scripts/check-supabase.sh](scripts/check-supabase.sh) is CI-only and creates an unlinked disposable stack with CLI 3.6.0; do not spoof GITHUB_ACTIONS to run it locally. Codex may prepare explicitly isolated local tests following [publication](docs/phase-03-publication.md), [provider integration](docs/phase-03-providers.md) and the current [Phase 03 checklist](docs/phase-03-database-storage.md). Read the actual script and CLI help before executing. Never target a hosted database, run destructive reset/rollback against existing data, or expose a private schema just to generate types. Keep both accepted migrations unchanged unless a new reviewed migration is required.
+[scripts/check-supabase.sh](scripts/check-supabase.sh) is CI-only and creates an unlinked disposable stack with CLI 3.6.0; do not spoof GITHUB_ACTIONS to run it locally. Codex may prepare explicitly isolated local tests following [publication](docs/phases/03-storage/phase-03-publication.md), [provider integration](docs/phases/03-storage/phase-03-providers.md) and the current [Phase 03 checklist](docs/phases/03-storage/phase-03-database-storage.md). Read the actual script and CLI help before executing. Never target a hosted database, run destructive reset/rollback against existing data, or expose a private schema just to generate types. Keep both accepted migrations unchanged unless a new reviewed migration is required.
 
 Distinguish synthetic doubles, disposable real PostgreSQL/Supabase, loopback R2 transport and separately authorized actual R2 tests. Live R2 work needs explicit isolated test/cleanup authorization, scoped private credentials and bounded operation budgets under the R2 telemetry policy in AGENTS.md. Do not use production buckets or real content. The prior live adapter test is not evidence for a newly changed end-to-end workflow.
 
@@ -58,19 +70,19 @@ The test process redirects signed SDK requests to its loopback listener. It simu
 
 ## Phase 03.7 measurement
 
-See [measurement procedure and quota policy](docs/phase-03-measurement.md) for the isolated batch probe, output columns and limitations.
+See [measurement procedure and quota policy](docs/phases/03-storage/phase-03-measurement.md) for the isolated batch probe, output columns and limitations.
 
 ## Phase 03.8 recovery compatibility
 
-The existing isolated gate checks PostgreSQL snapshot concurrency, preflight rejection without object reads and retained immutable content through signed loopback. Expect RECOVERY_POSTGRES_SNAPSHOT_OK, RECOVERY_PREFLIGHT_NO_IO_OK and RECOVERY_IMMUTABLE_CONTENT_OK. See the [recovery procedure](docs/phase-03-recovery.md) for scope and limitations.
+The existing isolated gate checks PostgreSQL snapshot concurrency, preflight rejection without object reads and retained immutable content through signed loopback. Expect RECOVERY_POSTGRES_SNAPSHOT_OK, RECOVERY_PREFLIGHT_NO_IO_OK and RECOVERY_IMMUTABLE_CONTENT_OK. See the [recovery procedure](docs/phases/03-storage/phase-03-recovery.md) for scope and limitations.
 
 ## Phase 04.2 private admission
 
-PostgreSQL and Supabase integration runs on Ubuntu only. Windows runs the synthetic provider doubles with no actual database or Auth connection. The [session probe](tests/support/auth-lifecycle.ts) waits out a real disposable token lifetime. Check AUTH_ADMISSION_NO_PRIVATE_IO_OK, AUTH_EXPIRY_ROTATION_OK and AUTH_LOGOUT_REVOKED_OK alongside all earlier checks. See [session policy](docs/phase-04-admission.md).
+PostgreSQL and Supabase integration runs on Ubuntu only. Windows runs the synthetic provider doubles with no actual database or Auth connection. The [session probe](tests/support/auth-lifecycle.ts) waits out a real disposable token lifetime. Check AUTH_ADMISSION_NO_PRIVATE_IO_OK, AUTH_EXPIRY_ROTATION_OK and AUTH_LOGOUT_REVOKED_OK alongside all earlier checks. See [session policy](docs/phases/04-security/phase-04-admission.md).
 
 ## Phase 04.3 authorization
 
-Check AUTHZ_ROLE_MATRIX_RLS_OK in both Ubuntu database gates and AUTHZ_LOGIN_DENIALS_OK, AUTHZ_POOL_REQUEST_SCOPE_OK and AUTHZ_SERVER_SCOPE_OK in the disposable Supabase step. See the [role matrix and operator plan](docs/phase-04-authorization.md). Windows runs application and configuration tests only.
+Check AUTHZ_ROLE_MATRIX_RLS_OK in both Ubuntu database gates and AUTHZ_LOGIN_DENIALS_OK, AUTHZ_POOL_REQUEST_SCOPE_OK and AUTHZ_SERVER_SCOPE_OK in the disposable Supabase step. See the [role matrix and operator plan](docs/phases/04-security/phase-04-authorization.md). Windows runs application and configuration tests only.
 
 ## Regression and acceptance checklist
 
@@ -90,19 +102,19 @@ See [architecture](ARCHITECTURE.md), [handoff](HANDOFF.md), and [GitHub Actions]
 
 ## Phase 04.4
 
-Run `pnpm smoke` after `pnpm build` with Google Chrome installed in its standard location. Both OS jobs must emit BROWSER_CSP_NEXT_OK with the browser version and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. See [isolated browser evidence](docs/phase-04-browser.md).
+Run `pnpm smoke` after `pnpm build` with Google Chrome installed in its standard location. Both OS jobs must emit BROWSER_CSP_NEXT_OK with the browser version and HTTP_BROWSER_SESSION_CSRF_INPUT_CACHE_XSS_OK. See [isolated browser evidence](docs/phases/04-security/phase-04-browser.md).
 
 ## Phase 04.6
 
-The existing benchmark includes envelope timings. Ubuntu runs the historical workflow at migration two, then verifies three-entry replay, rollback, generated types, restricted access and [encrypted publication](docs/phase-04-encrypted-publication.md). Legacy recovery evidence does not establish encrypted restore.
+The existing benchmark includes envelope timings. Ubuntu runs the historical workflow at migration two, then verifies three-entry replay, rollback, generated types, restricted access and [encrypted publication](docs/phases/04-security/phase-04-encrypted-publication.md). Legacy recovery evidence does not establish encrypted restore.
 
 ## Phase 04.7
 
-The existing Supabase gate stops the source stack after INDEPENDENT_CAPTURE_OK, creates a separate clean local project and requires INDEPENDENT_QUARANTINE_ROLLBACK_OK and INDEPENDENT_CLEAN_RESTORE_OK. See [procedure and limits](docs/phase-04-independent-recovery.md).
+The existing Supabase gate stops the source stack after INDEPENDENT_CAPTURE_OK, creates a separate clean local project and requires INDEPENDENT_QUARANTINE_ROLLBACK_OK and INDEPENDENT_CLEAN_RESTORE_OK. See [procedure and limits](docs/phases/04-security/phase-04-independent-recovery.md).
 
 ## Phase 04.8
 
-Use the [readiness matrix](docs/phase-04-readiness.md) with the normal gates. Require FINAL_CAPABILITY_DENIALS_OK in the isolated SQL checks and PUBLIC_ROUTE_AND_CHUNK_CHECK_OK in both smoke runs. Review pnpm licenses list --json and the redacted repository scan separately from dependency audit.
+Use the [readiness matrix](docs/phases/04-security/phase-04-readiness.md) with the normal gates. Require FINAL_CAPABILITY_DENIALS_OK in the isolated SQL checks and PUBLIC_ROUTE_AND_CHUNK_CHECK_OK in both smoke runs. Review pnpm licenses list --json and the redacted repository scan separately from dependency audit.
 
 ## Phase 05.1–05.2
 
@@ -126,7 +138,7 @@ Require TRANSLATION_STUDIO_PREVIEW_OK on both OSes: Vietnamese local-only draft 
 
 ## Phase 05.7
 
-Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](docs/phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.
+Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [accessibility matrix and manual steps](docs/phases/05-design/phase-05-accessibility.md) for actual browser zoom and screen-reader review. Media emulation and DOM assertions alone cannot establish assistive technology results or full WCAG conformance.
 
 ## Phase 05.8
 
@@ -138,7 +150,7 @@ Run tests/library-catalog.test.ts with existing test suite on both OSes. Verify 
 
 ## Catalog read acceptance
 
-Run the existing two disposable PostgreSQL cycles and isolated Supabase CI. Require CATALOG_ACL_SCOPE_RESET_OK, CATALOG_PLAN_BOUNDS_OK, CATALOG_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_GENERATED_TYPES_OK. The rollback-only plan fixture measures projected keyset queries under the definer with 4096 rows per table. Preserve historical checks before the fourth migration. Require live session denials with zero catalog attempts, both login denials, CATALOG_LOGIN_RESTORED_OK, CATALOG_PAGING_RESET_OK and CATALOG_RESTORED_ZERO_R2_OK after independent recovery. Post-restore fixtures stay on the disposable target and outside the archive. See [06.3 boundaries](docs/phase-06-novel-library.md).
+Run the existing two disposable PostgreSQL cycles and isolated Supabase CI. Require CATALOG_ACL_SCOPE_RESET_OK, CATALOG_PLAN_BOUNDS_OK, CATALOG_HISTORY_REPLAY_ROLLBACK_OK and CATALOG_GENERATED_TYPES_OK. The rollback-only plan fixture measures projected keyset queries under the definer with 4096 rows per table. Preserve historical checks before the fourth migration. Require live session denials with zero catalog attempts, both login denials, CATALOG_LOGIN_RESTORED_OK, CATALOG_PAGING_RESET_OK and CATALOG_RESTORED_ZERO_R2_OK after independent recovery. Post-restore fixtures stay on the disposable target and outside the archive. See [06.3 boundaries](docs/phases/06-library/phase-06-novel-library.md).
 
 ## Catalog write acceptance
 
@@ -232,7 +244,7 @@ The provider test includes SEARCH_HANDLES_OK. Chrome smoke exercises SHELF_SEARC
 
 Smoke covers the Chrome offline hint through Playwright, a paused Studio clock, explicit exact retry, a late completion after logout and read-only retention of an open chapter. Inspect OFFLINE_READER_OK and OFFLINE_STUDIO_OK, route allowlists, storage assertions and two-worker custody retirement tests. Playwright bindings do not model TCP loss. Separate provider fault, expiry, revocation, SQL deadline, object corruption and lost-response tests remain required.
 
-The existing isolated Ubuntu gate runs SYNC_RESTORED_OK and SYNC_FRESH_OK with two independent Auth grants. Compare fresh reads, reranked results, handle isolation, call counts and object deltas. Fresh reader, editor and publication races use the peer grant. Keep credentials, queries and private payloads out of diagnostics. See [policy and limitations](docs/phase-09-search-sync-offline.md).
+The existing isolated Ubuntu gate runs SYNC_RESTORED_OK and SYNC_FRESH_OK with two independent Auth grants. Compare fresh reads, reranked results, handle isolation, call counts and object deltas. Fresh reader, editor and publication races use the peer grant. Keep credentials, queries and private payloads out of diagnostics. See [policy and limitations](docs/phases/09-sync/phase-09-search-sync-offline.md).
 
 ## Phase 09.7 integration
 
@@ -242,13 +254,13 @@ The existing Ubuntu isolated gate must emit SEARCH_RESTORED_SELECTION_OK and SEA
 
 Run the existing provider suite on Windows and Ubuntu. The independent recovery test requires GENERATION_FILES_OK from tests/support/generation-cases.ts. Exercise formats 1–4, ticket and scope rejection, bad keys, malformed pairs, oversized and truncated inputs, exclusive staging, hard links and linked directories, injected flush failure, concurrent claims, substitution during verification, stale heads and in-flight revocation. POSIX also exercises file symlinks. Only temporary synthetic ciphertext is written. No power failure, hostile ACL or distributed custody guarantee.
 
-On the existing isolated Ubuntu gate require GENERATION_COMMITTED_OK, GENERATION_RECEIVED_OK, INDEPENDENT_CLEAN_RESTORE_OK and PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK. Never print private pipe contents. Keep normal history, access, rollback, search, reader and Studio checks. See [artifact custody](docs/phase-10-backup-disaster-recovery.md).
+On the existing isolated Ubuntu gate require GENERATION_COMMITTED_OK, GENERATION_RECEIVED_OK, INDEPENDENT_CLEAN_RESTORE_OK and PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK. Never print private pipe contents. Keep normal history, access, rollback, search, reader and Studio checks. See [artifact custody](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md).
 
 ## Phase 10.3
 
 The existing independent provider case also requires RECOVERY_CONTROL_OK on both OSes. It checks concurrent admission, drain after cancellation, blocked writes, inventory mutation, missing and damaged objects, 503 retries, lost PUT acknowledgement, collisions and local budget refusal. An interrupted pre-claim check must leave the prior generation readable.
 
-In the Ubuntu disposable suite require successful RECOVERY_RUN records for capture, verify and stage, plus separate quarantine records for contamination, lost response, denied upload and SQL rollback. The SQL administrator writer probes run under the held table locks. A successful rollback test alone is insufficient. Also require the verified independent clean restore, portable fresh identity and previous regressions. See [run limits](docs/phase-10-backup-disaster-recovery.md).
+In the Ubuntu disposable suite require successful RECOVERY_RUN records for capture, verify and stage, plus separate quarantine records for contamination, lost response, denied upload and SQL rollback. The SQL administrator writer probes run under the held table locks. A successful rollback test alone is insufficient. Also require the verified independent clean restore, portable fresh identity and previous regressions. See [run limits](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md).
 
 ## Phase 10.4 retention
 
@@ -258,44 +270,44 @@ The existing isolated Ubuntu restore passes NK_RETENTION_DRILL=synthetic-only, v
 
 ## Phase 10.5 integrated regression
 
-Run the standard suite and existing isolated Ubuntu Supabase job. Require RECEIVED_FAULTS_REJECTED_OK, quarantine and rollback, independent clean restore, exact history and resumed revision, RETENTION_DRILL_OK, ISOLATED_RECOVERY_SAMPLE_OK, PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK and PHASE_10_INTEGRATION_OK. Verify the CI exit status. A missing or unordered monotonic sample fails the run. Both OS suites test invalid timestamps and component accounting with deterministic inputs. Use the [measurement boundaries](docs/phase-10-backup-disaster-recovery.md) when reporting results. The synthetic edit runs only on the disposable source after the checkpoint has been verified.
+Run the standard suite and existing isolated Ubuntu Supabase job. Require RECEIVED_FAULTS_REJECTED_OK, quarantine and rollback, independent clean restore, exact history and resumed revision, RETENTION_DRILL_OK, ISOLATED_RECOVERY_SAMPLE_OK, PORTABLE_FRESH_IDENTITY_ROUNDTRIP_OK and PHASE_10_INTEGRATION_OK. Verify the CI exit status. A missing or unordered monotonic sample fails the run. Both OS suites test invalid timestamps and component accounting with deterministic inputs. Use the [measurement boundaries](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md) when reporting results. The synthetic edit runs only on the disposable source after the checkpoint has been verified.
 
 The historical Phase 10 source preview regression checked all ten rendered rows, 5/5 for Backup & Disaster Recovery and 90% weighted progress in HTTP and browser smoke checks. See PROJECT_STATUS.md for CI results.
 
 ## Phase 11.1
 
-Follow the [baseline protocol and review budgets](docs/phase-11-performance-testing-audit.md). Require four BASELINE_LOOPBACK_V1 records from pnpm benchmark:storage and one BASELINE_PREVIEW_V1 from pnpm smoke per OS. Require BASELINE_POSTGRES_V1 after the isolated restore on Ubuntu. Preserve the existing controls and complete failure, portable and recovery gates. Compare matching series only. Do not gate on runner latency.
+Follow the [baseline protocol and review budgets](docs/phases/11-audit/phase-11-performance-testing-audit.md). Require four BASELINE_LOOPBACK_V1 records from pnpm benchmark:storage and one BASELINE_PREVIEW_V1 from pnpm smoke per OS. Require BASELINE_POSTGRES_V1 after the isolated restore on Ubuntu. Preserve the existing controls and complete failure, portable and recovery gates. Compare matching series only. Do not gate on runner latency.
 
 ## Phase 11.2
 
-Require three PG_SCALE_V1 records and PG_SCALE_ROLLBACK_OK before fresh portable import on Ubuntu. Follow the [fixture and measurement protocol](docs/phase-11-performance-testing-audit.md). Both OS suites verify plan summary redaction, inclusive counters, warmup exclusion and malformed input rejection. Inspect actual latency and allocation trends without gating on absolute times. Keep all existing access, rollback and recovery checks.
+Require three PG_SCALE_V1 records and PG_SCALE_ROLLBACK_OK before fresh portable import on Ubuntu. Follow the [fixture and measurement protocol](docs/phases/11-audit/phase-11-performance-testing-audit.md). Both OS suites verify plan summary redaction, inclusive counters, warmup exclusion and malformed input rejection. Inspect actual latency and allocation trends without gating on absolute times. Keep all existing access, rollback and recovery checks.
 
 ## Phase 11.3
 
-Run pnpm benchmark:storage for four serial and four concurrent SDK series plus OBJECT_FAULTS_OK. Run pnpm test for admission, cancellation, deadlines, drain and capacity. Require all pre-existing integration markers, four OBJECT_SERVICE_OK records, OBJECT_SERVICE_DRAINED and PHASE_10_INTEGRATION_OK on Ubuntu. Follow the [measurement boundaries](docs/phase-11-performance-testing-audit.md). Never supply real credentials or a hosted endpoint.
+Run pnpm benchmark:storage for four serial and four concurrent SDK series plus OBJECT_FAULTS_OK. Run pnpm test for admission, cancellation, deadlines, drain and capacity. Require all pre-existing integration markers, four OBJECT_SERVICE_OK records, OBJECT_SERVICE_DRAINED and PHASE_10_INTEGRATION_OK on Ubuntu. Follow the [measurement boundaries](docs/phases/11-audit/phase-11-performance-testing-audit.md). Never supply real credentials or a hosted endpoint.
 
 ## Phase 11.4
 
-Require the compression tests plus CODECS_OK and all 36 COMPRESSION_V1 records per OS from pnpm benchmark:storage. Match the [experimental protocol](docs/phase-11-performance-testing-audit.md). Verify byte identity and bounded failure separately from noisy timing comparisons. Keep all earlier serial, concurrency, quota, PostgreSQL, Supabase and recovery gates. No production codec is enabled.
+Require the compression tests plus CODECS_OK and all 36 COMPRESSION_V1 records per OS from pnpm benchmark:storage. Match the [experimental protocol](docs/phases/11-audit/phase-11-performance-testing-audit.md). Verify byte identity and bounded failure separately from noisy timing comparisons. Keep all earlier serial, concurrency, quota, PostgreSQL, Supabase and recovery gates. No production codec is enabled.
 
 ## Phase 11.5
 
-Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP, accessibility, session and offline checks, four BROWSER_PROFILE_OK records and BROWSER_LONG_CONTENT_OK on each OS. Check desktop and touch profile results, exact draft payloads and active search match visibility after reflow. See the [method and device limitations](docs/phase-11-performance-testing-audit.md). Physical devices and manual assistive technology are separate evidence.
+Run pnpm smoke including scripts/benchmark-browser.ts. Require the existing HTTP, accessibility, session and offline checks, four BROWSER_PROFILE_OK records and BROWSER_LONG_CONTENT_OK on each OS. Check desktop and touch profile results, exact draft payloads and active search match visibility after reflow. See the [method and device limitations](docs/phases/11-audit/phase-11-performance-testing-audit.md). Physical devices and manual assistive technology are separate evidence.
 
 ## Phase 11.6
 
-Run the complete matrix above. Check mixed missing and blocked meters in both orders in tests/quota.test.ts, trusted cache scope in tests/security.test.ts and HTTP iterator cleanup and byte-wise input in the browser smoke suite. Review pnpm licenses list on both platforms and pnpm licenses list --prod --json locally. Avoid publishing absolute inventory paths. Compare with the [audit](docs/phase-11-security-audit.md) and record platform differences. Require the isolated Ubuntu database and recovery job.
+Run the complete matrix above. Check mixed missing and blocked meters in both orders in tests/quota.test.ts, trusted cache scope in tests/security.test.ts and HTTP iterator cleanup and byte-wise input in the browser smoke suite. Review pnpm licenses list on both platforms and pnpm licenses list --prod --json locally. Avoid publishing absolute inventory paths. Compare with the [audit](docs/phases/11-audit/phase-11-security-audit.md) and record platform differences. Require the isolated Ubuntu database and recovery job.
 
 
 ## Phase 11.7
 
-Require [matched evidence](docs/phase-11-acceptance.md) for every checkpoint and the existing full Ubuntu integration gate. The built preview must show exactly eleven ordered rows through Performance, Testing & Audit at 7/7 with 11/12 and 97% weighted. Verify visible text, accessible layout at narrow widths, source link, CSP and private route exclusions. Preserve all earlier assertions.
+Require [matched evidence](docs/phases/11-audit/phase-11-acceptance.md) for every checkpoint and the existing full Ubuntu integration gate. The built preview must show exactly eleven ordered rows through Performance, Testing & Audit at 7/7 with 11/12 and 97% weighted. Verify visible text, accessible layout at narrow widths, source link, CSP and private route exclusions. Preserve all earlier assertions.
 
 ## Phase 12.1 — Final UI/UX Polish
 
-Follow the [pre-release design checkpoint](docs/phase-12-production-release.md#121--final-uiux-polish). Require documented owner visual review of synthetic screenshots, responsive and interaction regressions, keyboard/focus/contrast/reduced motion, long Vietnamese content, exact draft retention, session/private-data boundaries and comparison with Phase 11.5 browser performance. Preserve the full existing suite and record actual platform/device/manual accessibility evidence or gaps. No acceptance from a concept alone. After pnpm build run node --conditions=react-server scripts/review-ui.ts locally with Chrome. Keep port 3197 free for the loopback preview. The script captures 61 PNGs at 1440×960, 768×1024 and 390×844 in ignored out/review-12-1. It checks horizontal overflow, active destinations and exact conflict draft retention. The 24 catalog- captures cover seven public sample pages including both account modes at each size. The earlier workspace at /preview produces preview- captures. Remaining views use intercepted synthetic bindings only. The regular smoke gate also checks mobile anchor clearance at 390, 320 px wrapping and keyboard navigation, chapter resume, and existing zoom, contrast and session regressions. Do not upload screenshots from private data or real accounts. Stop for owner review.
+Follow the [pre-release design checkpoint](docs/phases/12-release/phase-12-production-release.md#121--final-uiux-polish). Require documented owner visual review of synthetic screenshots, responsive and interaction regressions, keyboard/focus/contrast/reduced motion, long Vietnamese content, exact draft retention, session/private-data boundaries and comparison with Phase 11.5 browser performance. Preserve the full existing suite and record actual platform/device/manual accessibility evidence or gaps. No acceptance from a concept alone. After pnpm build run node --conditions=react-server scripts/review-ui.ts locally with Chrome. Keep port 3197 free for the loopback preview. The script captures 61 PNGs at 1440×960, 768×1024 and 390×844 in ignored out/review-12-1. It checks horizontal overflow, active destinations and exact conflict draft retention. The 24 catalog- captures cover seven public sample pages including both account modes at each size. The earlier workspace at /preview produces preview- captures. Remaining views use intercepted synthetic bindings only. The regular smoke gate also checks mobile anchor clearance at 390, 320 px wrapping and keyboard navigation, chapter resume, and existing zoom, contrast and session regressions. Do not upload screenshots from private data or real accounts. Stop for owner review.
 
-For the [approved Midnight Memory direction](docs/phase-12-design-direction.md), the existing 37 captures describe the earlier layout only. Extend isolated tests to cover direct URLs, reload and browser history, both title and cover links, keyboard menu focus and Escape, diacritic-insensitive search, signed-out and cross-owner privacy, verified resume and unsaved Studio drafts. Capture fresh synthetic views at 1440, 768 and 390 px and check wrapping at 320 px. Verify zoom and long titles. Keep existing functional and security coverage when replacing anchor-specific assertions.
+For the [approved Midnight Memory direction](docs/phases/12-release/phase-12-design-direction.md), the existing 37 captures describe the earlier layout only. Extend isolated tests to cover direct URLs, reload and browser history, both title and cover links, keyboard menu focus and Escape, diacritic-insensitive search, signed-out and cross-owner privacy, verified resume and unsaved Studio drafts. Capture fresh synthetic views at 1440, 768 and 390 px and check wrapping at 320 px. Verify zoom and long titles. Keep existing functional and security coverage when replacing anchor-specific assertions.
 
 ### Phase 12.1 catalog regression
 
@@ -343,7 +355,7 @@ Previously only the resume link identified the saved chapter on story details. R
 
 ## UI comparison before and after a change
 
-Use the [standing interface rules](docs/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.
+Use the [standing interface rules](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) on every UI change. Check the affected route and other routes sharing the changed component.
 
 1. Capture the current behavior on main and identify the expected difference. Compare the same state on desktop and a narrow Android viewport. Include touch, keyboard focus, long titles and overflow where relevant. Distinguish emulation from a physical device.
 2. Exercise a direct URL, click or tap, Back, Forward, ordinary F5 and a cold load. Observe the first frame through the final state, using a recording or DOM checks to catch brief flashes. Compare positions of the header, relevant rows and footer. A final screenshot alone cannot establish stability.

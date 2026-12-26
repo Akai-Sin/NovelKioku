@@ -38,7 +38,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 [Read published stories](https://novelkioku.com/catalog) without signing in. Create a reader account at [Đăng nhập](https://novelkioku.com/login) to save [favorites](https://novelkioku.com/favorite) and [collections](https://novelkioku.com/collection). [Reading history](https://novelkioku.com/history) includes finished stories. Sign in on each device to synchronize history, reading position and font size. Guest progress stays on that browser. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Administrator sign-in persists across browser restarts and renews on use. Use [Tài khoản](https://novelkioku.com/account) to set an avatar, edit the display name, change the password or enable Authenticator. Sign out on shared devices.
 
-[Access policy](docs/account-access.md) · [Limits and recovery](docs/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
+[Access policy](docs/policies/account-access.md) · [Limits and recovery](docs/policies/member-publication.md) · [Project status](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 ## Run from source
 
@@ -65,7 +65,7 @@ pnpm check
 
 ## Developer documentation
 
-[Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Codex handoff](HANDOFF.md) · [Engineering rules](AGENTS.md) · [Security overview](docs/security-overview.md)
+[Documentation map](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Codex handoff](HANDOFF.md) · [Engineering rules](AGENTS.md) · [Security overview](docs/policies/security-overview.md)
 
 These root guides link to the detailed architecture, test gates and current project status.
 
@@ -73,11 +73,11 @@ These root guides link to the detailed architecture, test gates and current proj
 
 The source code is public on GitHub. The library is designed for private access to chapters and reading data. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
 
-The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phase-01-foundation.md)
+The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phases/01-foundation/phase-01-foundation.md)
 
 ## Security
 
-Please report suspected vulnerabilities privately using the process in [SECURITY.md](SECURITY.md). For the current security architecture, verification scope and production-readiness boundaries, see the [security overview](docs/security-overview.md). Do not submit sensitive reports or private library contents through public issues.
+Please report suspected vulnerabilities privately using the process in [SECURITY.md](SECURITY.md). For the current security architecture, verification scope and production-readiness boundaries, see the [security overview](docs/policies/security-overview.md). Do not submit sensitive reports or private library contents through public issues.
 
 ## License
 

@@ -1,19 +1,21 @@
 # NovelKioku Development Plan
 
+Plan and weights only. For current progress and approvals use [project status](PROJECT_STATUS.md). Dated checkpoints below retain their historical scope.
+
 | Phase | Scope | Weight |
 | --- | --- | ---: |
-| 01 | Foundation | 5% |
-| 02 | System Architecture | 7% |
-| 03 | Database & Storage | 10% |
-| 04 | Security & Encryption | 12% |
-| 05 | UI/UX & Design System | 8% |
-| 06 | Novel Library | 12% |
-| 07 | Novel Reader | 12% |
-| 08 | Translation Studio | 12% |
-| 09 | Search, Sync & Offline | 7% |
-| 10 | Backup & Disaster Recovery | 5% |
-| 11 | Performance, Testing & Audit | 7% |
-| 12 | Production & Release | 3% |
+| [01](docs/phases/01-foundation/phase-01-foundation.md) | Foundation | 5% |
+| [02](docs/phases/02-architecture/phase-02-system-architecture.md) | System Architecture | 7% |
+| [03](docs/phases/03-storage/phase-03-database-storage.md) | Database & Storage | 10% |
+| [04](docs/phases/04-security/phase-04-security-encryption.md) | Security & Encryption | 12% |
+| [05](docs/phases/05-design/phase-05-ui-design-system.md) | UI/UX & Design System | 8% |
+| [06](docs/phases/06-library/phase-06-novel-library.md) | Novel Library | 12% |
+| [07](docs/phases/07-reader/phase-07-novel-reader.md) | Novel Reader | 12% |
+| [08](docs/phases/08-translation/phase-08-translation-studio.md) | Translation Studio | 12% |
+| [09](docs/phases/09-sync/phase-09-search-sync-offline.md) | Search, Sync & Offline | 7% |
+| [10](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md) | Backup & Disaster Recovery | 5% |
+| [11](docs/phases/11-audit/phase-11-performance-testing-audit.md) | Performance, Testing & Audit | 7% |
+| [12](docs/phases/12-release/phase-12-production-release.md) | Production & Release | 3% |
 
 Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
@@ -96,7 +98,7 @@ Research basis: NovelKioku Data & Security Research, latest recorded completed r
 
 ## Phase 02 acceptance and Phase 03 execution — 2026-12-12
 
-Phase 01 (5%) and Phase 02 (7%) are accepted; total accepted roadmap progress is 12%. Phase 02 acceptance is design/prototype evidence, not implementation of later provider, security or recovery gates. See [Phase 02 acceptance](docs/phase-02-acceptance.md) and the [Phase 03 implementation checklist](docs/phase-03-database-storage.md). Phase 03 opens at 0/8; no phase weights, release scope or real-data gates change.
+Phase 01 (5%) and Phase 02 (7%) are accepted; total accepted roadmap progress is 12%. Phase 02 acceptance is design/prototype evidence, not implementation of later provider, security or recovery gates. See [Phase 02 acceptance](docs/phases/02-architecture/phase-02-acceptance.md) and the [Phase 03 implementation checklist](docs/phases/03-storage/phase-03-database-storage.md). Phase 03 opens at 0/8; no phase weights, release scope or real-data gates change.
 
 ## Phase 03.7 acceptance and R2 telemetry policy — 2026-12-12
 
@@ -106,73 +108,69 @@ Phase weights remain unchanged. Phase 03 development checklist is 7/8 (87.5%), w
 
 ## Phase 03 closure and Phase 04 opening — 2026-12-12
 
-Phase 03 accepted at synthetic development scope, 8/8, based on [CI 48994296248](https://github.com/Akai-Sin/NovelKioku/actions/runs/48994296248). Accepted development phases 3/12, weighted progress 22%. Open Phase 04 with [security and encryption execution plan](docs/phase-04-security-encryption.md) and initial threat-model review. Proposed eight checkpoints retain the existing 12% weight. No Phase 04 checklist credit yet. Live authorization, hosted integration, authenticated encryption and independent clean restore remain open. The R2 telemetry exception remains binding; no manual billing verification prerequisite.
+Phase 03 accepted at synthetic development scope, 8/8, based on [CI 48994296248](https://github.com/Akai-Sin/NovelKioku/actions/runs/48994296248). Accepted development phases 3/12, weighted progress 22%. Open Phase 04 with [security and encryption execution plan](docs/phases/04-security/phase-04-security-encryption.md) and initial threat-model review. Proposed eight checkpoints retain the existing 12% weight. No Phase 04 checklist credit yet. Live authorization, hosted integration, authenticated encryption and independent clean restore remain open. The R2 telemetry exception remains binding; no manual billing verification prerequisite.
 
 ## Phase 04.4 acceptance and 04.5 opening — 2026-12-12
 
-Phase 04.1–04.4 accepted within design/isolated scope; 4/8, weighted development 28%, fully accepted phases 3/12 (22% weight). [CI 48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) passed. [Proposed 04.5 encryption ADR](docs/phase-04-encryption-design.md) recommends server-side application envelope encryption using reviewed built-in cryptography, not E2EE. No 04.5 credit until review and CI; no real content or hosted implementation yet. Phase weights unchanged.
+Phase 04.1–04.4 accepted within design/isolated scope; 4/8, weighted development 28%, fully accepted phases 3/12 (22% weight). [CI 48999891603](https://github.com/Akai-Sin/NovelKioku/actions/runs/48999891603) passed. [Proposed 04.5 encryption ADR](docs/phases/04-security/phase-04-encryption-design.md) recommends server-side application envelope encryption using reviewed built-in cryptography, not E2EE. No 04.5 credit until review and CI; no real content or hosted implementation yet. Phase weights unchanged.
 
 ## Phase 04.8 security review — 2026-12-13
 
-The [current readiness matrix](docs/phase-04-readiness.md) and [verified results](PROJECT_STATUS.md) supersede dated snapshots above. The server-side envelope ADR was accepted for isolated implementation. Encrypted publication and clean recovery are exercised with synthetic data. Hosted admission, private delivery, key custody and provider readiness remain separately gated.
+The [current readiness matrix](docs/phases/04-security/phase-04-readiness.md) and [verified results](PROJECT_STATUS.md) supersede dated snapshots above. The server-side envelope ADR was accepted for isolated implementation. Encrypted publication and clean recovery are exercised with synthetic data. Hosted admission, private delivery, key custody and provider readiness remain separately gated.
 
 ## Phase 04 closure and Phase 05 opening — 2026-12-13 ICT
 
-Phase 04 accepted at isolated development scope, 8/8, on [CI 49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185). Four of twelve phases accepted, weighted development 34%. Hosted security and real-data readiness remain blocked per [readiness matrix](docs/phase-04-readiness.md). Open Phase 05 with [UI/UX and Design System plan](docs/phase-05-ui-design-system.md), proposed eight equal checkpoints within the existing 8% weight. Midnight Memory token and preview update pending CI; no Phase 05 credit yet. Phase count, weights and release requirements unchanged.
+Phase 04 accepted at isolated development scope, 8/8, on [CI 49007081185](https://github.com/Akai-Sin/NovelKioku/actions/runs/49007081185). Four of twelve phases accepted, weighted development 34%. Hosted security and real-data readiness remain blocked per [readiness matrix](docs/phases/04-security/phase-04-readiness.md). Open Phase 05 with [UI/UX and Design System plan](docs/phases/05-design/phase-05-ui-design-system.md), proposed eight equal checkpoints within the existing 8% weight. Midnight Memory token and preview update pending CI; no Phase 05 credit yet. Phase count, weights and release requirements unchanged.
 
 ## Phase 05 closure and Phase 06 opening — 2026-12-13 ICT
 
-Phase 05 accepted 8/8 at synthetic presentation scope on [CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833). Five of twelve phases accepted, weighted development 42%. Open [Phase 06 Novel Library](docs/phase-06-novel-library.md) with eight proposed equal checkpoints in its existing 12% weight, starting with catalog capability and threat design. No 06.1 credit before review and CI. Preserve hosted security/recovery gates; UI continues evolving in functional phases. No real data or private production routes authorized.
+Phase 05 accepted 8/8 at synthetic presentation scope on [CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833). Five of twelve phases accepted, weighted development 42%. Open [Phase 06 Novel Library](docs/phases/06-library/phase-06-novel-library.md) with eight proposed equal checkpoints in its existing 12% weight, starting with catalog capability and threat design. No 06.1 credit before review and CI. Preserve hosted security/recovery gates; UI continues evolving in functional phases. No real data or private production routes authorized.
 
 ## Phase 06 closure — 2026-12-13 ICT
 
-[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](PROJECT_STATUS.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.
+[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](docs/history/CI_HISTORY.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.
 
 ## Phase 07 opening — 2026-12-13 ICT
 
-Phase 06 remains accepted (six phases, 54% weighted). Owner requested continuation. Open [Phase 07 Novel Reader](docs/phase-07-novel-reader.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 07.1 credit yet. Keep hosted, real-data and recovery gates separate. No change to phase weights or release scope.
+Phase 06 remains accepted (six phases, 54% weighted). Owner requested continuation. Open [Phase 07 Novel Reader](docs/phases/07-reader/phase-07-novel-reader.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 07.1 credit yet. Keep hosted, real-data and recovery gates separate. No change to phase weights or release scope.
 
 ## Phase 07 closure — 2026-12-13 ICT
 
-[Full CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) verified all eight [reader checkpoints](docs/phase-07-novel-reader.md) on 2283e90 for isolated development. Seven of twelve phases accepted, 66% by roadmap weight. Production, physical device measurements and manual assistive technology checks remain separate. Phase 08 has not started.
+[Full CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694) verified all eight [reader checkpoints](docs/phases/07-reader/phase-07-novel-reader.md) on 2283e90 for isolated development. Seven of twelve phases accepted, 66% by roadmap weight. Production, physical device measurements and manual assistive technology checks remain separate. Phase 08 has not started.
 
 ## Phase 08 opening — 2026-12-13 ICT
 
-Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continuation. Open [Phase 08 Translation Studio](docs/phase-08-translation-studio.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 08.1 credit yet. Vietnamese-only content, independently recovered draft/committed history, optimistic concurrency and immutable restore-as-new remain required. Hosted/real-data readiness is separate. Phase weights and release scope unchanged.
+Phase 07 remains accepted (seven phases, 66% weighted). Owner requested continuation. Open [Phase 08 Translation Studio](docs/phases/08-translation/phase-08-translation-studio.md) at 0/8 with eight proposed equal checkpoints in its existing 12% weight. Design review and normal CI pending; no 08.1 credit yet. Vietnamese-only content, independently recovered draft/committed history, optimistic concurrency and immutable restore-as-new remain required. Hosted/real-data readiness is separate. Phase weights and release scope unchanged.
 
 ## Phase 08 closure — 2026-12-14 ICT
 
-[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. The eight [Studio checkpoints](docs/phase-08-translation-studio.md) account for the planned 12 percentage points. Hosted activation and release remain separate.
+[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. The eight [Studio checkpoints](docs/phases/08-translation/phase-08-translation-studio.md) account for the planned 12 percentage points. Hosted activation and release remain separate.
 
 ## Phase 09 opening — 2026-12-14 ICT
 
-Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). Owner requested continuation. Open [Phase 09 Search, Sync & Offline](docs/phase-09-search-sync-offline.md) with seven proposed equal checkpoints within the existing 7% weight. Start with metadata search; evaluate bounded Vietnamese chapter search and sync/offline policy without introducing unsupported durable offline storage. No credit until evidence. Design review and CI pending, 0/7. Release scope and separate hosted readiness gates unchanged.
+Phase 08 remains accepted for isolated development (8/12 phases, 78% weighted). Owner requested continuation. Open [Phase 09 Search, Sync & Offline](docs/phases/09-sync/phase-09-search-sync-offline.md) with seven proposed equal checkpoints within the existing 7% weight. Start with metadata search; evaluate bounded Vietnamese chapter search and sync/offline policy without introducing unsupported durable offline storage. No credit until evidence. Design review and CI pending, 0/7. Release scope and separate hosted readiness gates unchanged.
 
 ## Phase 09 closure — 2026-12-14 ICT
 
-[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. [Accepted scope](docs/phase-09-search-sync-offline.md) covers scoped metadata search, bounded find within a verified chapter, manual online refresh and the offline policy evaluation. Durable offline storage and background sync remain deferred. Stop before Phase 10 pending owner direction.
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. [Accepted scope](docs/phases/09-sync/phase-09-search-sync-offline.md) covers scoped metadata search, bounded find within a verified chapter, manual online refresh and the offline policy evaluation. Durable offline storage and background sync remain deferred. Stop before Phase 10 pending owner direction.
 
 ## Phase 10 opening — 2026-12-14 ICT
 
-Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). Owner requested continuation. [Phase 10 Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) opened with five equal checkpoints within its existing 5% weight. Harden the already verified independent encrypted archive, generation custody, bounded orchestration, retention/lost-key and restore drills; measure RPO/RTO without inventing production guarantees. Design review passed CI #136. Track implementation evidence and verified weights in PROJECT_STATUS.md. No change to release scope, manual deployment policy or separate hosted readiness and key custody gates.
+Phase 09 remains accepted for isolated development (9/12 phases, 85% weighted). Owner requested continuation. [Phase 10 Backup & Disaster Recovery](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md) opened with five equal checkpoints within its existing 5% weight. Harden the already verified independent encrypted archive, generation custody, bounded orchestration, retention/lost-key and restore drills; measure RPO/RTO without inventing production guarantees. Design review passed CI #136. Track implementation evidence and verified weights in PROJECT_STATUS.md. No change to release scope, manual deployment policy or separate hosted readiness and key custody gates.
 
 ## Phase 10 acceptance — 2026-12-14 ICT
 
-[CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Backup & Disaster Recovery](docs/phase-10-backup-disaster-recovery.md) in isolated development. All five checkpoints passed. Ten of twelve phases are complete, 90% by roadmap weight. Independent hosted custody, recovery activation and operational rollback remain open. See Phase 11 below for subsequent work.
+[CI #140](https://github.com/Akai-Sin/NovelKioku/actions/runs/49237702520) verified [Backup & Disaster Recovery](docs/phases/10-recovery/phase-10-backup-disaster-recovery.md) in isolated development. All five checkpoints passed. Ten of twelve phases are complete, 90% by roadmap weight. Independent hosted custody, recovery activation and operational rollback remain open. See Phase 11 below for subsequent work.
 
 ## Phase 11 acceptance — 2026-12-14 ICT
 
-The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance, 11.4 compression experiments, 11.5 browser performance and 11.6 security, license and resource audit](docs/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. [11.7 final regression](docs/phase-11-acceptance.md) includes source preview verification. All seven checkpoints passed in isolation, bringing progress to 11/12 phases and 97% weighted. See PROJECT_STATUS.md for evidence. See Phase 12 below.
+The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object performance, 11.4 compression experiments, 11.5 browser performance and 11.6 security, license and resource audit](docs/phases/11-audit/phase-11-performance-testing-audit.md). Seven independently verified checkpoints each carry one overall percentage point within the existing 7% allocation. [11.7 final regression](docs/phases/11-audit/phase-11-acceptance.md) includes source preview verification. All seven checkpoints passed in isolation, bringing progress to 11/12 phases and 97% weighted. See PROJECT_STATUS.md for evidence. See Phase 12 below.
 
 
-## Phase 12 — Production and release (2026-12-15 ICT)
+## Phase 12 — Production and release
 
-**98% overall** · 11/12 phases complete · 1/3 Phase 12 checkpoints accepted. Each checkpoint carries one percentage point.
+Each checkpoint carries one percentage point. Follow the [release criteria](docs/phases/12-release/phase-12-production-release.md) for 12.1 interface polish, 12.2 operational readiness and 12.3 cutover and release. See [recorded milestones](docs/history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) for the original review and subsequent deployments.
 
-| Checkpoint | Progress |
-| --- | --- |
-| [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md#121--final-uiux-polish) | Accepted on 2026-12-14 after the owner reviewed the deployed [Midnight Memory interface](docs/phase-12-design-direction.md). |
-| 12.2 — Operational readiness | In progress. [Single administrator](docs/account-access.md) for [publication](docs/member-publication.md), public reading and separate reader registration. Hosted recovery, device and accessibility evidence remain open. |
-| 12.3 — Cutover and release | Pending readiness verification and explicit release authorization. |
+## Maintenance transition proposal
 
-[CI #154](https://github.com/Akai-Sin/NovelKioku/actions/runs/49338397682) verified account isolation. [CI #155](https://github.com/Akai-Sin/NovelKioku/actions/runs/49340543354) verified the deployed application at [3fe80f2](https://github.com/Akai-Sin/NovelKioku/commit/3fe80f23af5b8979752e922cb57775bbed1c19b0). See [project status](PROJECT_STATUS.md) for hosted checks and outstanding work.
+Only after all twelve phases, formal operation and explicit owner approval, consider organizing active documentation around functions and system boundaries. Aim for roughly 25–35 maintained documents and 4–6 onboarding essentials. These are planning targets. Merge duplicate guidance while preserving historical phase evidence, decision IDs, acceptance records and traceable links. Introduce CHANGELOG.md when formal release management starts. Until then retain the complete phase set.
