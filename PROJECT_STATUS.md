@@ -4,15 +4,23 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Owner approved and merged [PR #1](https://github.com/Akai-Sin/NovelKioku/pull/1). |
+| Last verified update | 2026-12-27 ICT · Pixel Midnight Memory logo and browser icons verified. |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [8ff3488](https://github.com/Akai-Sin/NovelKioku/commit/8ff3488981c354309ece14854bd14b5e2d7e60ee) on main. |
-| Latest CI results | [Main #210](https://github.com/Akai-Sin/NovelKioku/actions/runs/51993551857), [PR run #209](https://github.com/Akai-Sin/NovelKioku/actions/runs/51989806725) and [branch #208](https://github.com/Akai-Sin/NovelKioku/actions/runs/51988510397) passed. See the job details below. |
-| Deployment status | Last recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8) on novelkioku.com in Singapore. Chrome verified sample chapter markers on narrow and desktop layouts. No new production verification in this documentation review. |
+| Latest verified commit | [b356cd0](https://github.com/Akai-Sin/NovelKioku/commit/b356cd0b4badeb6fb34e22c81613c615aa1f83ef) on main. |
+| Latest CI results | [#211](https://github.com/Akai-Sin/NovelKioku/actions/runs/52001245139) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of b356cd0 to novelkioku.com in Singapore. Supersedes the previously recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8). |
+
+## Pixel Midnight Memory
+
+[Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52001245139/job/160781760095) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52001245139/job/160781760667) passed lint, types, 179 tests each, storage benchmarks, audit with no known vulnerabilities, license inventory, build and smoke including logo and art reload checks. No failures. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access. Windows skipped the three Linux database steps.
+
+Chrome at 360 and 1280 px verified the catalog and preview logo, unchanged header geometry on reload, versioned PNG, Apple and ICO links. Both domains served matching PNG and ICO bytes. The README uses the same PNG. Hosted banner captures differed at a few pixels, but all three delivered sky assets matched the original files byte for byte, with unchanged banner styles, text and dimensions. Physical devices and third-party icon caches remain unverified. No phase credit.
 
 ## Merge verification
+
+Owner approved [PR #1](https://github.com/Akai-Sin/NovelKioku/pull/1), merged as [8ff3488](https://github.com/Akai-Sin/NovelKioku/commit/8ff3488981c354309ece14854bd14b5e2d7e60ee).
 
 [CI #210](https://github.com/Akai-Sin/NovelKioku/actions/runs/51993551857) verified the approved merge on main. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/51993551857/job/160757132990) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/51993551857/job/160757133308) passed lint, types, 179 tests each including 51 documents and 777 internal references, storage benchmark, license inventory, audit with no known vulnerabilities, build and smoke. No failures. Windows skipped the three Linux database steps. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and did not select isolated Supabase. No deployment or phase credit.
 
