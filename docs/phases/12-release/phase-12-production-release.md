@@ -1,15 +1,17 @@
 # Phase 12 — Production & Release
 
-Current access policy supersedes earlier registration and member workflows. [One administrator](account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+> **In progress.** Owner acceptance of 12.1 only. Operational readiness and release remain open. [Prior phase](../11-audit/phase-11-performance-testing-audit.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
+See [account access](../../policies/account-access.md) for reader registration and the sole administrator, and [publication](../../policies/member-publication.md) for public visibility. Earlier member privileges are superseded. Preserve retired ownership and private records.
 
 
-**Status on 2026-12-15 ICT** — Phase 12.1 accepted, Phase 12.2 in progress, Phase 12.3 pending. Overall weighted progress is 98%. The [account policy](account-access.md) limits publication to one administrator and keeps published stories public. Release remains pending. See [current evidence](../PROJECT_STATUS.md).
+Use [current status](../../../PROJECT_STATUS.md) for progress. Earlier candidate checklists retain review evidence. The recorded 12.1 acceptance supersedes pending visual review for that candidate only.
 
 The [standing interface rules](phase-12-design-direction.md#standing-interface-rules) apply to all later additions and revisions, including work after release.
 
 ## 12.1 — Final UI/UX Polish
 
-Follow the [approved multi-page Midnight Memory direction](phase-12-design-direction.md) for public Vietnamese reading and a private administrator library. Preserve the existing official icon and approved semantic tokens from [Phase 05](phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
+Follow the [approved multi-page Midnight Memory direction](phase-12-design-direction.md) for public Vietnamese reading and a private administrator library. Preserve the existing official icon and approved semantic tokens from [Phase 05](../05-design/phase-05-ui-design-system.md). If cover art, bookmarking, layout options, profile/settings or other concepts lack an admitted implementation, use safe synthetic presentation only or defer them; do not enable unapproved features, stored covers, remote image fetches or production routes merely to match a concept. Any design asset used in the project must be owner-approved or appropriately licensed, local, optimized and free of private data.
 
 ### Scope
 
@@ -51,13 +53,13 @@ Historical baseline from CI #151. The approved multi-page direction supersedes t
 
 The public development page keeps synthetic data and scenario controls. The sidebar follows the current section. Compact navigation stays above content and releases sticky positioning on short or very narrow screens. Original local SVG illustrations belong to the two demo titles only. Reading resumes the displayed chapter within the same page lifetime. No tracking, remote font or persistent reading record.
 
-The isolated Library keeps initial-based jackets and uses compact rows for volumes and chapters. Reader retains theme, measure, search and location contracts. Studio shows comparison beside editing on wide screens and stacks it on narrow ones. Status distinguishes unsaved edits, successful operations and blocked changes. No private route is exposed. See [local capture procedure](../TESTING.md) and [current evidence](../PROJECT_STATUS.md).
+The isolated Library keeps initial-based jackets and uses compact rows for volumes and chapters. Reader retains theme, measure, search and location contracts. Studio shows comparison beside editing on wide screens and stacks it on narrow ones. Status distinguishes unsaved edits, successful operations and blocked changes. No private route is exposed. See [local capture procedure](../../../TESTING.md) and [current evidence](../../../PROJECT_STATUS.md).
 
 This earlier candidate remained at 97% pending owner review. The owner subsequently accepted the revised catalog after CI #153.
 
 ## Technical review evidence
 
-[CI #151](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533) on 070fb27 passed on both platforms. Compare [Phase 11.5 and #150](phase-11-acceptance.md) against like samples, 30 observations per profile after three warmups. Times below are p95 ms, Ubuntu / Windows. All runs used Node 24 and Chromium 158 in CI.
+[CI #151](https://github.com/Akai-Sin/NovelKioku/actions/runs/49279193533) on 070fb27 passed on both platforms. Compare [Phase 11.5 and #150](../11-audit/phase-11-acceptance.md) against like samples, 30 observations per profile after three warmups. Times below are p95 ms, Ubuntu / Windows. All runs used Node 24 and Chromium 158 in CI.
 
 | Check | #146 | #150 | #151 |
 | --- | --- | --- | --- |
@@ -68,19 +70,21 @@ This earlier candidate remained at 97% pending owner review. The owner subsequen
 
 Across 240 measured contexts, all returned FCP and zero long tasks were observed. Warm load rose 7.0% / 9.8% against #150, below the 200 ms review trigger. The change to a client workspace and shared chapter state added 3,270 raw JS bytes per OS. Raw CSS grew from 19,204 to 25,287 bytes for responsive navigation, typography, covers and status styles. File counts remained ten JS and one CSS. Local SVGs are separate assets. Decoded HTML fell from 31,562 to 28,569 B per navigation. These observations do not isolate latency causes or predict hosted transfer. Monitor CSS growth. No private provider or selector in the public bundle matched the smoke guard.
 
-Windows Chrome 159 rendered 37 synthetic PNGs using the [local review procedure](../TESTING.md). Nine public screenshots and 21 isolated screenshots span desktop, tablet and mobile sizes. Seven tablet cases show empty, loading, load failure, locked, expired, save failure and recovery-required states. Isolated conflict captures verify unchanged unsaved text, and historical comparison remains read-only. Review the heading and navigation clearance, Vietnamese text, chapter controls, history and conflict hierarchy. The owner receives the images separately from Git. Automated browser checks included 320 px, 390 px, tablet, desktop, landscape, 200% text, pinch, reduced motion, forced colors, keyboard and focus checks. No physical device or manual screen-reader acceptance. The later review covered the revised multi-page catalog.
+Windows Chrome 159 rendered 37 synthetic PNGs using the [local review procedure](../../../TESTING.md). Nine public screenshots and 21 isolated screenshots span desktop, tablet and mobile sizes. Seven tablet cases show empty, loading, load failure, locked, expired, save failure and recovery-required states. Isolated conflict captures verify unchanged unsaved text, and historical comparison remains read-only. Review the heading and navigation clearance, Vietnamese text, chapter controls, history and conflict hierarchy. The owner receives the images separately from Git. Automated browser checks included 320 px, 390 px, tablet, desktop, landscape, 200% text, pinch, reduced motion, forced colors, keyboard and focus checks. No physical device or manual screen-reader acceptance. The later review covered the revised multi-page catalog.
 
 ## Phase 12.1 accepted — 2026-12-14 ICT
 
 The owner explicitly accepted the deployed Midnight Memory interface at 51f6207 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). This supersedes earlier pending review instructions. Phase 12 is 1/3, overall progress is 98%, and 11/12 full phases are complete. Physical device, manual screen reader and operational readiness checks remain open. The later account rollout carries no additional release credit.
 
-### Multi-account update — 2026-12-14 ICT
+Earlier account rollouts below document historical behavior. Reader registration now uses separate sessions and grants no publication rights.
 
-The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. CI #154 verified isolated Supabase before deployment. CI #155 verified the deployed build. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+### Historical multi-account update — 2026-12-14 ICT
 
-### Hosted member publication — 2026-12-15 ICT
+The owner authorized [username accounts and private shelves](../../policies/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. CI #154 verified isolated Supabase before deployment. CI #155 verified the deployed build. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
 
-[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.
+### Historical member publication — 2026-12-15 ICT
+
+[CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](../../policies/member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.
 
 ### Single administrator live — 2026-12-15 ICT
 

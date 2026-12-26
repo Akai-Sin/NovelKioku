@@ -35,4 +35,4 @@ The maintainer will assess reports, prioritize remediation and coordinate approp
 - No secrets or private content in public source, CI logs, artifacts, caches or previews.
 - Frozen dependencies, reviewed pinned CI actions, strict TypeScript and security regression checks.
 
-See the [security overview](docs/security-overview.md), [engineering rules](AGENTS.md), [testing guide](TESTING.md) and [readiness matrix](docs/phase-04-readiness.md) for the actual boundaries and verification process. Report security issues through the private reporting route above, not through the ordinary development workflow.
+See the [security overview](docs/policies/security-overview.md), [engineering rules](AGENTS.md), [testing guide](TESTING.md) and [readiness matrix](docs/phases/04-security/phase-04-readiness.md) for the actual boundaries and verification process. Report security issues through the private reporting route above, not through the ordinary development workflow.

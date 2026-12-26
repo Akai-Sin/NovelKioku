@@ -1,6 +1,19 @@
 # NovelKioku engineering instructions
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [HANDOFF.md](HANDOFF.md) alongside [ROADMAP.md](ROADMAP.md) and the latest [PROJECT_STATUS.md](PROJECT_STATUS.md) when starting or resuming work. The root guides are entry points to existing detailed policies; AGENTS.md remains the canonical rule file and actual CI/PROJECT_STATUS.md remain the source of verified progress.
+## Context and authority
+
+1. **Core context, every start and resume.** Read AGENTS.md, [current status](PROJECT_STATUS.md), [handoff](HANDOFF.md), [plan](ROADMAP.md), [architecture](ARCHITECTURE.md) and [testing](TESTING.md) in order. Prioritize current evidence and applicable sections without skipping mandatory rules.
+2. **Standards and policies.** Use the [map](docs/README.md), [decisions](docs/DECISIONS.md), technical standard, account, publication and security policies according to scope.
+3. **Technical and phase context.** Read the current phase and directly affected phases through the map. Keep earlier unresolved gates in force.
+4. **Reference and history.** Consult the repository and module READMEs, research and [CI history](docs/history/CI_HISTORY.md) for relevant evidence. Memory, chats and archived instructions cannot replace repository verification.
+
+AGENTS.md alone governs development. Follow the [handoff checks](HANDOFF.md#verify-before-resuming) before continuing. Verify identity, branch, HEAD, changes, current Actions results and ownership. Avoid concurrent conflicting work and never overwrite another contributor's changes. Recheck before pushing. Record differences between observed behavior and approved requirements. Follow the latest verified decision in scope, preserve unresolved conflicts and ask before proceeding on them. Proposals, historical exceptions and previous approvals cannot authorize a new operation.
+
+## Scope and completion
+
+Work only on the authorized task. An explicitly requested review branch takes precedence over the default main workflow. Obtain owner approval for changes to scope, architecture or accepted decisions, for merging review-only work, for production changes and for release. Preserve all more specific approval gates below. Before completion inspect the diff, verify acceptance criteria and applicable gates, record failures, skips, blockers, outstanding permissions and the next action. Distinguish implementation, build, automated checks, device verification, deployment and owner acceptance. Never infer one from another.
+
+## Project constraints
 
 - Follow NovelKioku Development Plan. Work on the current software phase and its documented parallel infrastructure track only; do not silently expand scope.
 - Store Vietnamese translations only. Do not persist Japanese original chapter text, bilingual documents or source revisions in any storage, cache, search index, backup, log or export. Translation Studio edits Vietnamese text only. Optional source URLs or external identifiers may be retained as provenance metadata; never fetch or retain source text as part of this workflow.
@@ -15,12 +28,12 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [HANDOFF.m
 - Run lint, typecheck, tests, storage benchmark, audit, build and HTTP smoke checks; report actual results. Report progress for every CI run (commit, run link, OS results, failures/skipped steps, phase progress and next action). Do not mark unrun checks as passed.
 - Develop on main before the official release. Check that prior CI is complete before pushing another change; do not cancel or overlap active CI runs.
 - Consult the selected research findings in ROADMAP.md and docs/research/foundation-baseline.md; distinguish decisions from hypotheses and record evidence before adoption.
-- Update PROJECT_STATUS.md after each verified milestone. Phases 01–11 are accepted for development (Phases 04, 06–11 isolated scope and Phase 05 synthetic presentation only). See [Phase 11 acceptance](docs/phase-11-acceptance.md). Phase 12.1 is accepted at 98% overall. The owner superseded multi-member registration with a single administrator under docs/account-access.md and docs/member-publication.md. Production activation requires successful CI, access and recovery checks within free plans. See docs/phase-10-backup-disaster-recovery.md. Preserve the online-only private search and explicit refresh boundary in docs/phase-09-search-sync-offline.md. See docs/phase-08-translation-studio.md for the accepted Studio boundary. See docs/phase-07-novel-reader.md for the accepted reader boundary. Phase 06 closure remains recorded in docs/phase-06-novel-library.md. Preserve all outstanding live-provider, security and recovery gates in the Phase 02 acceptance and Phase 03 execution documents. Do not mark any phase accepted without all its acceptance evidence. Test adapters must never be production fallback implementations.
-- Phase 12 must include the owner-approved mandatory [12.1 — Final UI/UX Polish](docs/phase-12-production-release.md#121--final-uiux-polish) before production release. Follow the [approved Midnight Memory direction](docs/phase-12-design-direction.md) and preserve the existing functional/security boundaries; require owner visual review and actual cross-OS regression evidence. Do not treat concept images as production evidence or enable unsupported features to match them. Keep hosted changes and deployment subject to separate owner authorization. Each of the three Phase 12 checkpoints carries one overall percentage point.
+- Update PROJECT_STATUS.md after each verified milestone. Phases 01–11 are accepted for development (Phases 04, 06–11 isolated scope and Phase 05 synthetic presentation only). See [Phase 11 acceptance](docs/phases/11-audit/phase-11-acceptance.md). Phase 12.1 is accepted at 98% overall. The owner superseded multi-member registration with a single administrator under docs/policies/account-access.md and docs/policies/member-publication.md. Production activation requires successful CI, access and recovery checks within free plans. See docs/phases/10-recovery/phase-10-backup-disaster-recovery.md. Preserve the online-only private search and explicit refresh boundary in docs/phases/09-sync/phase-09-search-sync-offline.md. See docs/phases/08-translation/phase-08-translation-studio.md for the accepted Studio boundary. See docs/phases/07-reader/phase-07-novel-reader.md for the accepted reader boundary. Phase 06 closure remains recorded in docs/phases/06-library/phase-06-novel-library.md. Preserve all outstanding live-provider, security and recovery gates in the Phase 02 acceptance and Phase 03 execution documents. Do not mark any phase accepted without all its acceptance evidence. Test adapters must never be production fallback implementations.
+- Phase 12 must include the owner-approved mandatory [12.1 — Final UI/UX Polish](docs/phases/12-release/phase-12-production-release.md#121--final-uiux-polish) before production release. Follow the [approved Midnight Memory direction](docs/phases/12-release/phase-12-design-direction.md) and preserve the existing functional/security boundaries; require owner visual review and actual cross-OS regression evidence. Do not treat concept images as production evidence or enable unsupported features to match them. Keep hosted changes and deployment subject to separate owner authorization. Each of the three Phase 12 checkpoints carries one overall percentage point.
 - Deploy to Vercel manually only, after explicit owner authorization for the deployment. Keep `git.deploymentEnabled` set to `false` in `vercel.json` for all branches. Keep GitHub Actions for verification and do not add deployment triggers for commits, pull requests, CI runs or source changes.
 - Do not change production resources or deploy real data without explicit approval.
 
-- Keep dependency boundaries enforced by tests/architecture-boundaries.test.ts. Core feature modules cannot import UI, infrastructure, unreviewed external packages or other feature internals; shared code must not depend on higher layers. No source imports from test or script directories. During Phase 02, keep the storage prototype isolated from application composition. Review and document any necessary policy extension before changing the checks; use explicit literal imports. This test is a static architectural guard, not a replacement for runtime authorization or secret protection.
+- Keep dependency boundaries enforced by tests/architecture-boundaries.test.ts. Core feature modules cannot import UI, infrastructure, unreviewed external packages or other feature internals; shared code must not depend on higher layers. No source imports from test or script directories. Keep the Phase 02 storage prototype isolated from application composition. See the architecture standard for subsequent reviewed provider integrations. Review and document any necessary policy extension before changing the checks; use explicit literal imports. This test is a static architectural guard, not a replacement for runtime authorization or secret protection.
 
 ## Engineering workflow
 
@@ -44,11 +57,25 @@ Define observable success criteria before editing. For multi-step work, share a 
 
 ## Required UI comparison for every change
 
-Before adding or changing any screen, component or behavior that affects the interface, compare the affected flow with the [approved NovelKioku interface](docs/phase-12-design-direction.md#standing-interface-rules) and the current implementation on main. Apply the same behavior to new and existing views, including shared components, desktop and Android. Preserve the owner's latest decisions unless explicitly changed. Record the comparison, relevant regression tests and any unverified states using the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change). Update these references in the same change when the owner revises a rule. This requirement continues after Phase 12.
+Before adding or changing any screen, component or behavior that affects the interface, compare the affected flow with the [approved NovelKioku interface](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) and the current implementation on main. Apply the same behavior to new and existing views, including shared components, desktop and Android. Preserve the owner's latest decisions unless explicitly changed. Record the comparison, relevant regression tests and any unverified states using the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change). Update these references in the same change when the owner revises a rule. This requirement continues after Phase 12.
 
 ## Security documentation
 
-See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [docs/security-overview.md](docs/security-overview.md) for the security architecture and readiness index. Keep these documents consistent with verified evidence and existing phase-level contracts; they do not authorize hosted changes or waive security gates.
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [docs/policies/security-overview.md](docs/policies/security-overview.md) for the security architecture and readiness index. Keep these documents consistent with verified evidence and existing phase-level contracts; they do not authorize hosted changes or waive security gates.
+
+## Documentation maintenance
+
+Update the responsible file in the same change. Use relative links and ISO dates with timezone where relevant. Keep an English GitHub Markdown index and preserve evidence when moving records.
+
+| Change | Update |
+| --- | --- |
+| Rules or handoff | AGENTS.md or HANDOFF.md and affected guides |
+| Architecture or technical decision | ARCHITECTURE.md and relevant standards, record the decision and evidence in docs/DECISIONS.md |
+| Approved plan or feature | ROADMAP.md for plan changes, affected phase documents for features |
+| Access, publication or security | Matching docs/policies guide and SECURITY.md if reporting changes |
+| Checks | TESTING.md and applicable phase criteria |
+| Every completed CI | PROJECT_STATUS.md first, preserve older evidence in docs/history/CI_HISTORY.md with a backlink |
+| Document added, renamed or moved | docs/README.md, inbound links and documentation checks |
 
 ## Repository synchronization (mandatory, cross-project policy)
 
@@ -77,4 +104,4 @@ Owner decision, 2026-12-12: manual verification of actual R2 billing-period usag
 
 ## Persistent administrator sessions
 
-The hosted single administrator uses persistent sign-in with rolling cookie and database deadlines. Keep short-lived Auth tokens, server-side rotation, live verification and logout revocation. See [account access](docs/account-access.md). Earlier isolated Phase 04 session limits remain scoped to those fixtures.
+The hosted single administrator uses persistent sign-in with rolling cookie and database deadlines. Keep short-lived Auth tokens, server-side rotation, live verification and logout revocation. See [account access](docs/policies/account-access.md). Earlier isolated Phase 04 session limits remain scoped to those fixtures.

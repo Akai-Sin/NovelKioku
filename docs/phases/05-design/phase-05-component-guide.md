@@ -1,5 +1,7 @@
 # Midnight Memory — component usage and final integration review
 
+> **Accepted for development.** Synthetic presentation and accessibility. [Related scope](phase-05-ui-design-system.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-05-closure-and-phase-061-opening--2026-12-13-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Phase 05.8, development scope only. Canonical evidence: PROJECT_STATUS.md; [design tokens and phase plan](phase-05-ui-design-system.md); [accessibility observations and reproduction](phase-05-accessibility.md). This guide describes the existing implementation, not a private library or a full WCAG certification.
 
 ## Reuse contracts

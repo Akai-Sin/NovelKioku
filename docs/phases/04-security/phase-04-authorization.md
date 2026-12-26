@@ -1,5 +1,7 @@
 # Phase 04.3 — authorization and least privilege
 
+> **Accepted for development.** Isolated archive security and recovery. [Related scope](phase-04-security-encryption.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-048--final-regression-results) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 ## Scope and trust
 
 The sole private application boundary is the [admitted server](phase-04-admission.md). Resolve owner from live Auth on each operation. Bind that verified ID in a short transaction on the restricted connection. R2 receives only canonical immutable references following an authorized metadata operation. No private browser or catalog endpoint exists. Inspect the [Supabase security guidance](https://supabase.com/docs/guides/database/secure-data), [roles](https://supabase.com/docs/guides/database/postgres/roles) and [production checklist](https://supabase.com/docs/guides/platform/going-into-prod) again before deployment. Hosted grants, TLS connectivity, Auth settings and credentials remain unverified.

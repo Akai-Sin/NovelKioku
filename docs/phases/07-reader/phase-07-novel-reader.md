@@ -1,5 +1,7 @@
 # Phase 07 — Novel Reader
 
+> **Accepted for development.** Isolated reader and progress. [Prior phase](../06-library/phase-06-novel-library.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-07-final-ci-review-and-phase-08-opening--2026-12-13-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Opened 2026-12-13 ICT following owner request to continue from the accepted Phase 06. This plan retains the 12% roadmap weight, proposes eight equal checkpoints (1.5 percentage points each), and is not permission to activate hosted services. Verified 8/8 at isolated development scope on [CI 49073761694](https://github.com/Akai-Sin/NovelKioku/actions/runs/49073761694), overall 66%. The public demo remains synthetic. Follow AGENTS.md, Phase 04 readiness, Phase 06 acceptance, architecture and testing guides.
 
 ## Execution checkpoints

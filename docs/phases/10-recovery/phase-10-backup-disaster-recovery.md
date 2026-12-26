@@ -1,5 +1,7 @@
 # Phase 10 — Backup & Disaster Recovery
 
+> **Accepted for development.** Independent isolated recovery. [Prior phase](../09-sync/phase-09-search-sync-offline.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-10-acceptance--2026-12-14-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Opened 2026-12-14 ICT after the owner's continuation request. Propose five equal checkpoints within the existing 5% roadmap weight (one overall percentage point each). Initial verified status 0/5, 85% weighted, nine completed phases. The Phase 04 minimum independent recovery path is already verified in disposable environments; this phase hardens and automates that path, not a replacement format or proof of production readiness.
 
 ## Execution checkpoints
@@ -40,7 +42,7 @@ Measure the age of the newest independently recoverable snapshot at a simulated 
 
 ## 10.2 — Bounded artifacts and generation custody
 
-[10.1 design CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/49218081773) passed after Phase 09 closure. See [project status](../PROJECT_STATUS.md) for the current verified count. This isolated checkpoint covers file handling and freshness within an independently supervised run. No new migration, archive format, public endpoint, dependency, deployment or schedule.
+[10.1 design CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/49218081773) passed after Phase 09 closure. See [project status](../../../PROJECT_STATUS.md) for the current verified count. This isolated checkpoint covers file handling and freshness within an independently supervised run. No new migration, archive format, public endpoint, dependency, deployment or schedule.
 
 1. Validate an exact plain ticket with only owner, library, backup (canonical UUIDv4) and generation (positive uint32). Snapshot its own enumerable data properties before asynchronous work. Reject unexpected fields, accessors, symbolic keys and inherited input. Bind the owner and library to trusted configuration. Reject revoked backup IDs. Enforce the existing 16 KiB packet and 12 MiB manifest bounds before copying or decoding.
 2. Authenticate the pair through recover, including the packet's manifest binding, catalog and required object proofs. Use a dedicated pre-provisioned directory per library. Create a new directory named by the validated backup UUID, then exclusively create manifest.nkr and packet.nkr. Flush each ciphertext file and close it. There is no plaintext ticket, key or checkpoint file.
@@ -104,4 +106,4 @@ Ubuntu #140 sample (n=1, milliseconds). Snapshot age at loss 1718, latest edit a
 
 Inventory in the order above was 3 novels, 5 volumes, 8 chapters, 18 reservations, 14 commits, 3 progress rows, 3 bookmarks and 10 draft attempts. Metadata 22870 bytes, table storage 253952 bytes and indexes 376832 bytes. Verified 25 encrypted objects and 2 expected absences. Five staging attempts together used 54 PUT and 55 GET attempts, 5596 offered bytes and 5305 received bytes including one transport retry. The clean attempt accounted for 25 PUTs and 27 GETs with 2605 bytes each way. Retention reduced 92637 bytes to 61758 (61758 projected byte-days over one day), 31 reads, 13 verification attempts, 21 refusals, 268 ms, 394154 µs CPU, no provider calls. Portable interchange passed separately.
 
-All five steps accepted for isolated development. See PROJECT_STATUS.md for the final source preview regression. See the [Phase 11 regression](phase-11-acceptance.md) for subsequent recovery evidence.
+All five steps accepted for isolated development. See PROJECT_STATUS.md for the final source preview regression. See the [Phase 11 regression](../11-audit/phase-11-acceptance.md) for subsequent recovery evidence.

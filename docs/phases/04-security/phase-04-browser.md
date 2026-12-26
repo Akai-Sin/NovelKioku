@@ -1,5 +1,7 @@
 # Phase 04.4 — browser and HTTP isolation
 
+> **Accepted for development.** Isolated archive security and recovery. [Related scope](phase-04-security-encryption.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-048--final-regression-results) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Only the public preview and health response are served by Next. No login, callback, session store, chapter route, Server Action or provider credentials are deployed. The architecture test keeps application imports of both the HTTP guard and server composition blocked. Never authorize solely in Proxy or a layout. Every future private operation must still use the [online owner check](phase-04-admission.md) in the server data layer and preserve owner-scoped SQL checks.
 
 ## Rendering and transport
@@ -28,12 +30,12 @@ Mount the optional private search module only in the admitted shelf. No private 
 
 Bind each trusted view to the matching custody handle and a deadline no later than its authorized lifetime. Retiring a real record on logout, replacement, rotation, expiry or failed verification notifies the host under exclusive custody. Start invalidation synchronously without waiting for provider cleanup under the lock. The host rejects further dispatch and late results, resets server handles and requests browser unmount in parallel. Its cleanup wait is capped at five seconds. On failure discard the context. Never use a page-supplied identity or deadline. A generic transport error does not establish revocation. An uncertain credential rotation still retires custody.
 
-The isolated shelf pauses actions while offline and keeps the open page readable. On reconnection explicitly refresh or reopen. Studio leaves editing available in memory, disables remote controls and disarms automatic saves. Manual re-enable retains the original 5 s idle, 30 s interval and three-attempt session budget. Ordinary dirty close still warns. Host invalidation and pagehide discard the view without a final save. A suspended or unreachable browser cannot be guaranteed to clear immediately. See [09.6](phase-09-search-sync-offline.md) for the storage decision.
+The isolated shelf pauses actions while offline and keeps the open page readable. On reconnection explicitly refresh or reopen. Studio leaves editing available in memory, disables remote controls and disarms automatic saves. Manual re-enable retains the original 5 s idle, 30 s interval and three-attempt session budget. Ordinary dirty close still warns. Host invalidation and pagehide discard the view without a final save. A suspended or unreachable browser cannot be guaranteed to clear immediately. See [09.6](../09-sync/phase-09-search-sync-offline.md) for the storage decision.
 
 ## Phase 09.7 acceptance
 
-The [integrated shelf drill](phase-09-search-sync-offline.md) holds the previously verified view while disconnected, reopens after a peer publication, discards prior result and progress handles across restore and retires the view while offline. The harness controls Chrome network state separately from transport. Playwright bindings remain isolated. This does not demonstrate immediate cross-device revocation.
+The [integrated shelf drill](../09-sync/phase-09-search-sync-offline.md) holds the previously verified view while disconnected, reopens after a peer publication, discards prior result and progress handles across restore and retires the view while offline. The harness controls Chrome network state separately from transport. Playwright bindings remain isolated. This does not demonstrate immediate cross-device revocation.
 
 ### Multi-account update — 2026-12-14 ICT
 
-The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+The owner authorized [username accounts and private shelves](../../policies/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.

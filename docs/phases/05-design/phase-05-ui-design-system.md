@@ -1,6 +1,8 @@
 # Phase 05 — UI/UX & Design System
 
-Opened 2026-12-13 ICT following Phase 04 isolated development acceptance. This phase is presentation-only using synthetic Vietnamese content. It does not authorize hosted private delivery, real data, provider changes, session activation, library CRUD or encryption redesign. Preserve the [security readiness matrix](phase-04-readiness.md), AGENTS.md and all existing regression gates. Canonical progress is PROJECT_STATUS.md.
+> **Accepted for development.** Synthetic presentation and accessibility. [Prior phase](../04-security/phase-04-security-encryption.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-05-closure-and-phase-061-opening--2026-12-13-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
+Opened 2026-12-13 ICT following Phase 04 isolated development acceptance. This phase is presentation-only using synthetic Vietnamese content. It does not authorize hosted private delivery, real data, provider changes, session activation, library CRUD or encryption redesign. Preserve the [security readiness matrix](../04-security/phase-04-readiness.md), AGENTS.md and all existing regression gates. Canonical progress is PROJECT_STATUS.md.
 
 ## Proposed execution checkpoints
 
@@ -78,9 +80,9 @@ Require ACCESSIBILITY_UI_OK alongside existing Chrome markers. Follow the [acces
 
 ## Phase 05 acceptance
 
-[CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833) passed both OS quality gates and full isolated integration, including DESIGN_SYSTEM_INTEGRATION_OK. The component guide records the raw asset baseline and limitations. Accept 8/8 at synthetic presentation scope; 42% overall. Continue [Phase 06](phase-06-novel-library.md); visual design remains iterative and actual features/hosted readiness remain gated.
+[CI 49020206833](https://github.com/Akai-Sin/NovelKioku/actions/runs/49020206833) passed both OS quality gates and full isolated integration, including DESIGN_SYSTEM_INTEGRATION_OK. The component guide records the raw asset baseline and limitations. Accept 8/8 at synthetic presentation scope; 42% overall. Continue [Phase 06](../06-library/phase-06-novel-library.md); visual design remains iterative and actual features/hosted readiness remain gated.
 
 
 ## Final UI/UX Polish before release
 
-The owner approved a dedicated [Phase 12.1 checkpoint](phase-12-production-release.md#121--final-uiux-polish) for cohesive final visual refinement. Follow the [approved page layouts and navigation](phase-12-design-direction.md) for 12.1. Keep the original Midnight Memory tokens, official icon, privacy and functional boundaries. Require owner visual review and actual responsive, accessibility, performance and security regression evidence; do not reopen Phase 05 acceptance, change phase weights or authorize production. Phase 12.1 is now open for implementation and isolated review. See the [earlier review candidate](phase-12-production-release.md#121-review-candidate).
+The owner approved a dedicated [Phase 12.1 checkpoint](../12-release/phase-12-production-release.md#121--final-uiux-polish) for cohesive final visual refinement. Follow the [approved page layouts and navigation](../12-release/phase-12-design-direction.md) for 12.1. Keep the original Midnight Memory tokens, official icon, privacy and functional boundaries. Require owner visual review and actual responsive, accessibility, performance and security regression evidence; do not reopen Phase 05 acceptance, change phase weights or authorize production. Phase 12.1 is now open for implementation and isolated review. See the [earlier review candidate](../12-release/phase-12-production-release.md#121-review-candidate).

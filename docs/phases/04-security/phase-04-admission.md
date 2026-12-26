@@ -1,5 +1,7 @@
 # Phase 04.2 — private admission and sessions
 
+> **Accepted for development.** Isolated archive security and recovery. [Related scope](phase-04-security-encryption.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-048--final-regression-results) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 ## Decision
 
 The trusted server composition requires one canonical lowercase v4 owner UUID at startup. It copies the configured identity and Auth settings before constructing private adapters. Missing, malformed, wildcard and list values fail configuration. There is no first-login enrollment. For each read and publish the server calls the configured [Auth user endpoint](https://supabase.com/docs/reference/javascript/auth-getuser) with redirects and caching disabled and a five-second timeout. Require an authenticated non-anonymous provider profile. Only after provider verification of the same token, check the subject against that profile and require a session UUID, bounded issue time (30 seconds forward skew at most), positive lifetime of at most one hour and unexpired access. Match the verified subject against the single configured owner before opening a private database connection or touching content. User metadata is irrelevant. All request authentication failures return the same internal error. Provider outages deny access. No fallback or offline token acceptance.
@@ -21,4 +23,4 @@ Reviewed [CLI 3.6.0](https://github.com/supabase/cli/releases/tag/v3.6.0) and [A
 
 ### Multi-account update — 2026-12-14 ICT
 
-The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
+The owner authorized [username accounts and private shelves](../../policies/account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. Test against isolated Supabase before configuring real accounts. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.

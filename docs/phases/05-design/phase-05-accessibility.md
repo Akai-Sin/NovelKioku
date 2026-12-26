@@ -1,6 +1,8 @@
 # Phase 05.7 — Midnight Memory accessibility and UI evidence
 
-Scope is the synthetic Vietnamese development preview at / on 2026-12-13 ICT. Target [WCAG 2.2 A and AA](https://www.w3.org/TR/WCAG22/). This is a scoped review. It does not certify the full product, other assistive technologies or any hosted release. See [CI evidence](../PROJECT_STATUS.md#phase-057--accessibility-results).
+> **Accepted for development.** Synthetic presentation and accessibility. [Related scope](phase-05-ui-design-system.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-05-closure-and-phase-061-opening--2026-12-13-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
+Scope is the synthetic Vietnamese development preview at / on 2026-12-13 ICT. Target [WCAG 2.2 A and AA](https://www.w3.org/TR/WCAG22/). This is a scoped review. It does not certify the full product, other assistive technologies or any hosted release. See [CI evidence](../../history/CI_HISTORY.md#phase-057--accessibility-results).
 
 ## Criterion and observation matrix
 
@@ -20,7 +22,7 @@ Scope is the synthetic Vietnamese development preview at / on 2026-12-13 ICT. Ta
 Windows 10 Pro 22H2 build 19045, Chrome 159.0.8154.59, NVDA 2026.3.2 portable from [NV Access](https://www.nvaccess.org/download/), valid NV Access Limited Authenticode signature. Isolated Chrome against the local production build. No browser extension or new project dependency. The machine had no active audio output. The manual review used actual NVDA [Speech Viewer](https://download.nvaccess.org/releases/stable/documentation/en/userGuide.html#SpeechViewer) with the silent synthesizer. It verified generated speech text and navigation. Audio, Vietnamese pronunciation and voice switching remain untested.
 
 1. Run pnpm build and pnpm start. Open / in a clean profile. With NVDA in browse mode use Ctrl+Home, D, 2, 3, 4, E, C and B for landmarks, headings, edits, combos and buttons. Compare reading order with the screen. Tab through controls and verify skip destination, chapter switch, unavailable boundaries, search counts and reset.
-2. In Studio choose the last scenario with End. Listen or inspect Speech Viewer for the recovery instruction, read-only edit and resume button. Resume, select all in the editor, erase text, then type one synthetic character. Tab and Enter to save and complete. Verify the same draft and status once per action. Test all blocked states using the [existing smoke](../tests/support/browser-security.ts).
+2. In Studio choose the last scenario with End. Listen or inspect Speech Viewer for the recovery instruction, read-only edit and resume button. Resume, select all in the editor, erase text, then type one synthetic character. Tab and Enter to save and complete. Verify the same draft and status once per action. Test all blocked states using the [existing smoke](../../../tests/support/browser-security.ts).
 3. From the title input Tab to the modal opener. Enter, Shift+Tab from the first button, Tab from the last and Escape. Check names, description and return. Repeat in the narrow layout.
 4. Actual Chrome page zoom was set in disposable profiles using the native partition.default_zoom_level preference with x equal to log(factor)/log(1.2). Playwright viewport was null and the outer window stayed 1296 by 960. No device scale override, pinch emulation or CSS zoom. Confirmed effective viewport, DPR, visual viewport scale and document width below. Reproduce interactively via Chrome zoom menu from a 1280 px content width. Toggle Reader controls, edit combining Vietnamese text, apply [text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) and open the dialog. [Reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
 
@@ -30,8 +32,8 @@ Windows 10 Pro 22H2 build 19045, Chrome 159.0.8154.59, NVDA 2026.3.2 portable fr
 | 200% | 640 × 432 | 2 | 1 | 640 |
 | 400% | 320 × 216 | 4 | 1 | 320 |
 
-At 400% the 270 px dialog content scrolled vertically within 182 px and the second action stayed reachable. Spacing overrides were 1.5 line height, 2em paragraph spacing, 0.12em letter spacing and 0.16em word spacing. [Automated regression](../tests/support/accessibility.ts) checks responsive widths and media emulation separately from manual AT and native zoom. Repeat manual checks after relevant changes. No real translations, live provider interaction or automatic translation integration.
+At 400% the 270 px dialog content scrolled vertically within 182 px and the second action stayed reachable. Spacing overrides were 1.5 line height, 2em paragraph spacing, 0.12em letter spacing and 0.16em word spacing. [Automated regression](../../../tests/support/accessibility.ts) checks responsive widths and media emulation separately from manual AT and native zoom. Repeat manual checks after relevant changes. No real translations, live provider interaction or automatic translation integration.
 
 ## Phase 12.1 review
 
-See the [current browser checks](../TESTING.md) and [evidence](../PROJECT_STATUS.md). Recheck Vietnamese diacritics, chapter focus, mobile anchor clearance, text enlargement, exact conflict retention and read-only comparison. Historical manual results do not certify the refined interface.
+See the [current browser checks](../../../TESTING.md) and [evidence](../../../PROJECT_STATUS.md). Recheck Vietnamese diacritics, chapter focus, mobile anchor clearance, text enlargement, exact conflict retention and read-only comparison. Historical manual results do not certify the refined interface.

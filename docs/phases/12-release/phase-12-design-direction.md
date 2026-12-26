@@ -1,16 +1,20 @@
 # Midnight Memory — approved design direction
 
+> **Approved interface.** Owner acceptance of 12.1 only. Operational readiness and release remain open. [Related scope](phase-12-production-release.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
 The owner approved this direction on 2026-12-14 ICT for [Phase 12.1](phase-12-production-release.md). It supersedes the single-page sidebar design reviewed in CI #151. The owner accepted Phase 12.1 after [CI #153](https://github.com/Akai-Sin/NovelKioku/actions/runs/49328609799). The decisions below include subsequent refinements.
 
-[Desktop concept at 1440 px](design/home-1440.png) · [Mobile concept at 390 px](design/home-390.png)
+[Desktop concept at 1440 px](../../design/home-1440.png) · [Mobile concept at 390 px](../../design/home-390.png)
 
 These synthetic mockups establish hierarchy and visual character. Sample titles, artwork and account states are illustrative.
 
 ## Standing interface rules
 
+On story details, mark the validated resume chapter with a small dot beside its number. Reserve space across reloads and show no dot for an unread story.
+
 Show Đang đọc below the banner only for available books with unfinished positions. Use one compact card per book, latest read first, linking directly to its saved chapter. Keep legacy undated positions after dated ones. Reopening updates recency even without scrolling. Preserve existing anchors when only the screen geometry changes. Reserve the guest row before hydration and render the signed-in row from the private snapshot. Keep the strip horizontally navigable with touch, keyboard and arrow controls.
 
-For both reader and administrator sessions, use the private account snapshot for chapter size and one anchor per public or sample book, with no copying to or from guest storage. Apply it in the initial document and on foreground refresh. Preserve the mounted reader, scroll and controls on unchanged responses. See [account sync](account-access.md#reader-sync).
+For both reader and administrator sessions, use the private account snapshot for chapter size and one anchor per public or sample book, with no copying to or from guest storage. Apply it in the initial document and on foreground refresh. Preserve the mounted reader, scroll and controls on unchanged responses. See [account sync](../../policies/account-access.md#reader-sync).
 
 For guests, keep one reading position per public or sample book in this browser. Show Đọc tiếp with the saved chapter beside Đọc từ đầu. The latter restarts at the top of chapter one. Save only numeric location and layout metadata plus a chapter fingerprint in local storage. Retain the visible text anchor across reflow, restore before showing a saved chapter and never reset on a tab switch. Match unchanged chapters after reordering and omit ambiguous or obsolete resume links. This device-local feature is separate from private account progress.
 
@@ -22,13 +26,13 @@ Show the actual chapter count without a fixed ceiling. Split large transfers tra
 
 Use the saved story cover in a fixed 3:4 frame on shelves, detail and editor views. Include artwork with the initial data, keep previews mounted across tab changes and use generated art only for stories without a custom cover.
 
-For each new or changed view, identify the closest existing NovelKioku flow. Compare its initial frame, transitions and settled state before and after the change. Follow the latest explicit owner decision where an older mockup or historical note differs. Use the [regression checklist](../TESTING.md#ui-comparison-before-and-after-a-change).
+For each new or changed view, identify the closest existing NovelKioku flow. Compare its initial frame, transitions and settled state before and after the change. Follow the latest explicit owner decision where an older mockup or historical note differs. Use the [regression checklist](../../../TESTING.md#ui-comparison-before-and-after-a-change).
 
 | Area | Behavior to preserve |
 | --- | --- |
 | Shared layout | Reuse the Midnight Memory palette, typography, spacing, controls and mobile reflow. Keep the header, content and footer stable during reloads. |
 | Navigation | Show locally available content immediately. Preserve real URLs, Back, Forward and unsaved draft protection. Never flash a login form, a loading line, guest content or a false empty state during a transition. Keep genuine errors and save feedback visible. |
-| Account | Use **Đăng nhập** for the guest action and the login heading. Keep the two labelled fields, password toggle, submit and home link. Offer **Tạo tài khoản** for readers. Omit the three removed notes about session persistence, username format and password length. Preserve validation and persistent sign-in under the [account policy](account-access.md). |
+| Account | Use **Đăng nhập** for the guest action and the login heading. Keep the two labelled fields, password toggle, submit and home link. Offer **Tạo tài khoản** for readers. Omit the three removed notes about session persistence, username format and password length. Preserve validation and persistent sign-in under the [account policy](../../policies/account-access.md). |
 | Menu | Order links as **Thư viện**, **Đăng truyện** (administrator only), **Yêu thích** (/favorite), **Bộ sưu tập** (/collection), **Lịch sử đọc** (/history). Use **Đang tiến hành** in place of the legacy ongoing label. Show the saved circular avatar on return and update it on save. Keep the profile form and drafts mounted on tab return while rechecking access. Show keyboard focus on the round portrait without a rectangular outline after tapping. Show the saved display name to the left of the avatar, truncate long names on narrow screens and retain the full accessible name. Use the display initial without an image. Its menu opens **Tài khoản** followed by **Cài đặt**. Only a verified administrator sees **Đăng truyện**, including on Android. A display hint alone cannot enable private controls. |
 | Library | Render the verified saved count, matching books or genuine empty state, and **Truyện của tôi** together on direct reload. Avoid a heading-only intermediate frame for a valid session. Never display private content before verification or after denial. |
 | Images | Reserve dimensions, use versioned local assets for public artwork and prioritize the visible logo. On ordinary warm reloads the logo, banner and visible covers must stay in place without blinking. Keep private data out of public caches. |

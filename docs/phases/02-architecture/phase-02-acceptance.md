@@ -1,6 +1,8 @@
 # Phase 02 — System Architecture acceptance
 
-Accepted on 2026-12-12 at **design and synthetic prototype scope**. Evidence: [CI 48952527000](https://github.com/Akai-Sin/NovelKioku/actions/runs/48952527000) for `3bc8e06`: Windows and Linux each passed 66/66 tests, frozen install, lint, strict typecheck, synthetic benchmark, audit at low severity (no known vulnerabilities reported), production build and HTTP smoke. Windows environment verification passed on Windows and was skipped on Linux by design. No tests failed or were skipped. Review [ADRs 001–012](phase-02-system-architecture.md), [architecture standard](architecture-standard.md) and [roadmap](../ROADMAP.md). This review is not a production integration or a security audit.
+> **Accepted for development.** Design and synthetic storage prototypes. [Related scope](phase-02-system-architecture.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-02-acceptance-and-phase-03-handoff--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
+Accepted on 2026-12-12 at **design and synthetic prototype scope**. Evidence: [CI 48952527000](https://github.com/Akai-Sin/NovelKioku/actions/runs/48952527000) for `3bc8e06`: Windows and Linux each passed 66/66 tests, frozen install, lint, strict typecheck, synthetic benchmark, audit at low severity (no known vulnerabilities reported), production build and HTTP smoke. Windows environment verification passed on Windows and was skipped on Linux by design. No tests failed or were skipped. Review [ADRs 001–012](phase-02-system-architecture.md), [architecture standard](../../architecture-standard.md) and [roadmap](../../../ROADMAP.md). This review is not a production integration or a security audit.
 
 ## Acceptance matrix
 
@@ -36,4 +38,4 @@ The production portable archive must have an explicitly versioned, authenticated
 
 ## Decision
 
-All six Phase 02 architecture criteria are satisfied by reviewed designs and verified synthetic evidence. Phase 02 is accepted at 6/6; the completed roadmap weights are Phase 01 (5%) + Phase 02 (7%) = **12%**. Proceed to [Phase 03 — Database & Storage](phase-03-database-storage.md). No production database tables, R2 data, real routes, real encryption or restore implementation are introduced or marked passed. The acceptance/website update itself requires a new green CI; previous CI verifies the underlying architecture evidence.
+All six Phase 02 architecture criteria are satisfied by reviewed designs and verified synthetic evidence. Phase 02 is accepted at 6/6; the completed roadmap weights are Phase 01 (5%) + Phase 02 (7%) = **12%**. Proceed to [Phase 03 — Database & Storage](../03-storage/phase-03-database-storage.md). No production database tables, R2 data, real routes, real encryption or restore implementation are introduced or marked passed. The acceptance/website update itself requires a new green CI; previous CI verifies the underlying architecture evidence.

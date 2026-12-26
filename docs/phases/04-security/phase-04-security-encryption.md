@@ -1,8 +1,10 @@
 # Phase 04 — Security & Encryption
 
-Current evidence is in the [04.8 readiness matrix](phase-04-readiness.md) and [verified status](../PROJECT_STATUS.md). Remaining sections preserve the original planning context.
+> **Accepted for development.** Isolated archive security and recovery. [Prior phase](../03-storage/phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-048--final-regression-results) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
 
-Historical status: opened 2026-12-12 after Phase 03 synthetic development acceptance. This is a proposed execution breakdown and initial threat-model review, not a claim that security gates have passed. See [roadmap](../ROADMAP.md), [rules](../AGENTS.md), [architecture](architecture-standard.md), [provider integration](phase-03-providers.md), [recovery](phase-03-recovery.md), and [verified status](../PROJECT_STATUS.md). No real content before security and independent encrypted recovery readiness. The owner-approved R2 telemetry exception remains in force.
+Current evidence is in the [04.8 readiness matrix](phase-04-readiness.md) and [verified status](../../../PROJECT_STATUS.md). Remaining sections preserve the original planning context.
+
+Historical status: opened 2026-12-12 after Phase 03 synthetic development acceptance. This is a proposed execution breakdown and initial threat-model review, not a claim that security gates have passed. See [roadmap](../../../ROADMAP.md), [rules](../../../AGENTS.md), [architecture](../../architecture-standard.md), [provider integration](../03-storage/phase-03-providers.md), [recovery](../03-storage/phase-03-recovery.md), and [verified status](../../../PROJECT_STATUS.md). No real content before security and independent encrypted recovery readiness. The owner-approved R2 telemetry exception remains in force.
 
 ## Execution checklist (proposed equal checkpoints within the existing 12% phase weight)
 
@@ -43,7 +45,7 @@ Review versioned envelope fields (algorithm, key version/wrapped DEK, nonce, tag
 
 ## Phase 04.2 implementation
 
-04.1 was accepted at design scope. The [admission decision](phase-04-admission.md) supersedes the initial session gap above. See [status](../PROJECT_STATUS.md) for actual CI evidence. Browser controls, encryption and real-data readiness remain separate.
+04.1 was accepted at design scope. The [admission decision](phase-04-admission.md) supersedes the initial session gap above. See [status](../../../PROJECT_STATUS.md) for actual CI evidence. Browser controls, encryption and real-data readiness remain separate.
 
 ## Phase 04.3 implementation
 

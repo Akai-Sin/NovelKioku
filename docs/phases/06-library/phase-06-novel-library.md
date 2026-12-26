@@ -1,6 +1,8 @@
 # Phase 06 — Novel Library
 
-Opened 2026-12-13 ICT after scoped Phase 05 closure. The public demo remains synthetic; do not expose private routes, real content or production credentials. Preserve AGENTS.md, the [security readiness matrix](phase-04-readiness.md), [metadata model](phase-03-metadata-model.md), [authorization contract](phase-04-authorization.md), [encrypted publication](phase-04-encrypted-publication.md) and [independent recovery](phase-04-independent-recovery.md). This is a proposed execution plan, not permission to modify hosted resources.
+> **Accepted for development.** Isolated private library. [Prior phase](../05-design/phase-05-ui-design-system.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
+Opened 2026-12-13 ICT after scoped Phase 05 closure. The public demo remains synthetic; do not expose private routes, real content or production credentials. Preserve AGENTS.md, the [security readiness matrix](../04-security/phase-04-readiness.md), [metadata model](../03-storage/phase-03-metadata-model.md), [authorization contract](../04-security/phase-04-authorization.md), [encrypted publication](../04-security/phase-04-encrypted-publication.md) and [independent recovery](../04-security/phase-04-independent-recovery.md). This is a proposed execution plan, not permission to modify hosted resources.
 
 ## Checkpoints
 
@@ -104,8 +106,8 @@ Decorative title initials use local CSS and are hidden from assistive technology
 | 06.6 | Reuse that volume during interrupted import, verify duplicates and conflicts, exact canonical Vietnamese bytes including BOM, CRLF, combining text, empty and absent content. Check authenticated pending resume separately from a fresh import. |
 | 06.7–06.8 | Traverse the restored synthetic records through the admitted reader. Check page-local filtering, privacy, no object calls, accessible states, public isolation, quarantine and exact clean recovery. |
 
-The [test guide](../TESTING.md) identifies the integrated probes. Keep writers quiescent during export and capture. Matching current values cannot identify intervening changes (ABA). No cross-provider transaction or durable receipt is assumed. Hosted authentication, authorization, key custody, private storage, capacity and independent operator recovery remain separate gates. No stored covers, live translations or public catalog endpoints.
+The [test guide](../../../TESTING.md) identifies the integrated probes. Keep writers quiescent during export and capture. Matching current values cannot identify intervening changes (ABA). No cross-provider transaction or durable receipt is assumed. Hosted authentication, authorization, key custody, private storage, capacity and independent operator recovery remain separate gates. No stored covers, live translations or public catalog endpoints.
 
 ## Phase 06 closure — 2026-12-13 ICT
 
-[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](../PROJECT_STATUS.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.
+[Full CI 49057710144](https://github.com/Akai-Sin/NovelKioku/actions/runs/49057710144) on e21d12b verified all eight checkpoints at isolated development scope. Six of twelve phases accepted, 54% weighted development. See [acceptance evidence](../../history/CI_HISTORY.md#phase-068-integration-and-phase-06-acceptance--2026-12-13-ict). Stored covers remain disabled. Hosted readiness, real translations and manual accessibility validation remain open. The synthetic public snapshot reflects 7/8 at implementation time. Phase 07 has not started.

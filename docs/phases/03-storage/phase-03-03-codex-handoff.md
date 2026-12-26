@@ -1,10 +1,12 @@
 # Phase 03.3 — Codex handoff: durable publication transactions
 
+> **Historical handoff.** Development storage gates with separate provider evidence. [Related scope](phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-038-acceptance-and-phase-03-development-closure--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier execution authority has expired.
+
 Status: completed at isolated metadata scope. [CI 48965776210](https://github.com/Akai-Sin/NovelKioku/actions/runs/48965776210) verified ba29331. See [publication protocol](phase-03-publication.md) and [acceptance evidence](phase-03-database-storage.md). Phase 03 is 3/8 (37.5%), the weighted checklist is 15.75% and formal acceptance is 2/12 (12%). The original handoff follows for traceability. No hosted deployment or 03.4 work.
 
 ## Resume point
 
-- Read AGENTS.md, PROJECT_STATUS.md, docs/phase-03-database-storage.md, docs/phase-03-metadata-model.md and the initial migration.
+- Read AGENTS.md, PROJECT_STATUS.md, docs/phases/03-storage/phase-03-database-storage.md, docs/phases/03-storage/phase-03-metadata-model.md and the initial migration.
 - Reconcile the latest HEAD, CI and any local uncommitted work; do not overwrite concurrent changes. Wait for the existing CI to finish before another push. Work on main before official release.
 - Preserve initial migration 20261212100105_initial_metadata.sql and its SHA-256 b684e4b288be1c7119bcdc2646596073eed19b79e61ffaf535b06032fef363ef. Use the CLI to generate a new migration if needed. Never invent a migration timestamp.
 - Use PostgreSQL 17.12 for development and isolated Supabase compatibility tests, matching .postgres-version. Check actual local versions and CLI help. Only disposable, unlinked test databases and synthetic Vietnamese data; do not connect to hosted production or change billing.

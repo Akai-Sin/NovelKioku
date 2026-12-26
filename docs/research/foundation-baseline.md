@@ -2,6 +2,8 @@
 
 Status: planning and decision record, not a security audit or implemented architecture. Source: selected findings already integrated in ROADMAP.md. No new research results or provider entitlement checks are asserted.
 
+Consult the [decision register](../DECISIONS.md) and [current architecture](../../ARCHITECTURE.md) before applying any research proposal.
+
 ## Architecture and scope
 
 - Public source repository, private application/data. CI and fixtures contain no secrets or real translations; untrusted PRs receive no privileged tokens.

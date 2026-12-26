@@ -1,13 +1,15 @@
 # Security overview
 
-Current access policy supersedes earlier registration and member workflows. [One administrator](account-access.md) may sign in and publish. Visitors read public stories without accounts. Preserve retired records, revoke old application sessions and keep both stores private.
+See [account access](account-access.md) for reader registration and the sole administrator, and [publication](member-publication.md) for public visibility. Earlier member privileges are superseded. Preserve retired ownership and private records.
 
 
-This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../AGENTS.md), [project status](../PROJECT_STATUS.md), detailed phase documents or actual test results.
+This document summarizes NovelKioku's security architecture and operational expectations. It is an index and orientation guide, not a substitute for the canonical [engineering rules](../../AGENTS.md), [project status](../../PROJECT_STATUS.md), detailed phase documents or actual test results.
 
-**Scope on 2026-12-15** — [Account registration and member shelves](account-access.md) are live on novelkioku.com. The catalog contains six public sample titles. The original archive controls below retain their [isolated verification scope](phase-11-acceptance.md). [Operational checks](phase-11-security-audit.md) for real story content remain open.
+Hosted public reads, reader sessions and administrator publishing are separate from the [isolated archive](../phases/11-audit/phase-11-acceptance.md). See [current readiness](../../PROJECT_STATUS.md) and [security audit](../phases/11-audit/phase-11-security-audit.md).
 
 ## Trust boundaries
+
+The matrix and isolated capability sections describe archive and preview verification only. Hosted sessions and public projections use the separate policies above. Earlier rollout instructions in dated records are historical.
 
 | Boundary | Design and verified isolated controls | Limitations and outstanding checks |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ The reviewed NKCE1 envelope uses server-side AES-GCM authenticated encryption, w
 
 The isolated reader binds decrypted text to the same verified committed revision, enforces the existing 2 MiB plaintext bound and does not prefetch or persist private plaintext. A concurrent publication can leave an in-flight read on an earlier verified revision; this is not a latest-at-response guarantee. Reading locators are revision-bound UTF-8 scalar offsets, not cross-revision positions.
 
-Detailed contracts: [admission](phase-04-admission.md), [authorization](phase-04-authorization.md), [encryption design](phase-04-encryption-design.md), [encrypted publication](phase-04-encrypted-publication.md), [Novel Library](phase-06-novel-library.md), [Novel Reader](phase-07-novel-reader.md).
+Detailed contracts: [admission](../phases/04-security/phase-04-admission.md), [authorization](../phases/04-security/phase-04-authorization.md), [encryption design](../phases/04-security/phase-04-encryption-design.md), [encrypted publication](../phases/04-security/phase-04-encrypted-publication.md), [Novel Library](../phases/06-library/phase-06-novel-library.md), [Novel Reader](../phases/07-reader/phase-07-novel-reader.md).
 
 ## Secrets and repository safety
 
@@ -48,7 +50,7 @@ The [Phase 07.3 CI](https://github.com/Akai-Sin/NovelKioku/actions/runs/49062765
 
 ## Production and real-data readiness
 
-Before authorizing real content, verify the applicable gates in the [readiness matrix](phase-04-readiness.md), including:
+Before authorizing real content, verify the applicable gates in the [readiness matrix](../phases/04-security/phase-04-readiness.md), including:
 
 - Hosted Auth onboarding, authorization, revocation and session custody.
 - Exact deployed schema, restricted runtime grants, trusted TLS and private object delivery.
@@ -57,18 +59,18 @@ Before authorizing real content, verify the applicable gates in the [readiness m
 - Browser/session privacy, cache isolation, public source compliance and sanitized observability.
 - Resource and cost limits, bounded retries and operational monitoring.
 
-Stored covers and legacy locator tables remain disabled. Isolated progress and bookmarks use the separate encrypted-history capabilities below. Hosted writes remain gated. Delayed R2 billing telemetry alone is not a development blocker under AGENTS.md; known exhaustion or material cost risk still requires stopping or deferring. Budget alerts are not hard spending caps.
+In the isolated archive, stored covers and legacy locator tables remain disabled. Hosted story covers follow the separate [publication limits](member-publication.md). Isolated progress and bookmarks use the separate encrypted-history capabilities below. Hosted writes remain gated. Delayed R2 billing telemetry alone is not a development blocker under AGENTS.md; known exhaustion or material cost risk still requires stopping or deferring. Budget alerts are not hard spending caps.
 
 Do not interpret this documentation or a successful CI as permission to modify production resources, expose private routes or import real translations.
 
 ## Further reading
 
-- [Security policy and private vulnerability reporting](../SECURITY.md)
-- [Threat model and security phase](phase-04-security-encryption.md)
-- [Browser security](phase-04-browser.md)
-- [Independent recovery](phase-04-independent-recovery.md)
-- [Architecture](../ARCHITECTURE.md) and [testing](../TESTING.md)
-- [Verified development status](../PROJECT_STATUS.md)
+- [Security policy and private vulnerability reporting](../../SECURITY.md)
+- [Threat model and security phase](../phases/04-security/phase-04-security-encryption.md)
+- [Browser security](../phases/04-security/phase-04-browser.md)
+- [Independent recovery](../phases/04-security/phase-04-independent-recovery.md)
+- [Architecture](../../ARCHITECTURE.md) and [testing](../../TESTING.md)
+- [Verified development status](../../PROJECT_STATUS.md)
 
 ### Reading progress (07.6, isolated)
 
@@ -86,19 +88,19 @@ Provision nk_history_login separately as NOINHERIT with only SET membership in n
 
 ### Draft access
 
-The admitted server validates the exact request before Auth and binds owner to chapter ancestry. Provision nk_draft_login as NOINHERIT with SET-only membership in nk_draft_call. Grant only schema use and manage execution to that call role. The NOLOGIN definer has forced owner RLS, fixed search path, limited chapter and cipher SELECT, draft SELECT and INSERT and updates to state and digest only. No legacy draft writes, history calls or recovery privileges. Chapter publication also checks the combined capacity under an owner lock before reservation. The draft adapter uses a separate pool with transaction-local role and owner, two outstanding operations, bounded SQL and object attempts and no public routes. Keep credentials private. See the [protocol](phase-08-translation-studio.md) and [recovery requirements](phase-04-independent-recovery.md).
+The admitted server validates the exact request before Auth and binds owner to chapter ancestry. Provision nk_draft_login as NOINHERIT with SET-only membership in nk_draft_call. Grant only schema use and manage execution to that call role. The NOLOGIN definer has forced owner RLS, fixed search path, limited chapter and cipher SELECT, draft SELECT and INSERT and updates to state and digest only. No legacy draft writes, history calls or recovery privileges. Chapter publication also checks the combined capacity under an owner lock before reservation. The draft adapter uses a separate pool with transaction-local role and owner, two outstanding operations, bounded SQL and object attempts and no public routes. Keep credentials private. See the [protocol](../phases/08-translation/phase-08-translation-studio.md) and [recovery requirements](../phases/04-security/phase-04-independent-recovery.md).
 
 ### Isolated Studio presentation
 
-The private editor uses the existing admitted catalog, immutable history and draft capabilities behind session-local handles. The trusted host supplies exact references and must call close before switching identities or releasing providers. It may retain the current draft and request reference on the trusted side. No public endpoint or new database authority is enabled. A revoked action cannot start another request. Late responses cannot repopulate the disposed view. Submitted writes can settle after logout. The test surface uses a blocked service worker, private no-store responses, same-origin test assets under CSP and memory-only text. See [08.5 lifecycle and residual risks](phase-08-translation-studio.md).
+The private editor uses the existing admitted catalog, immutable history and draft capabilities behind session-local handles. The trusted host supplies exact references and must call close before switching identities or releasing providers. It may retain the current draft and request reference on the trusted side. No public endpoint or new database authority is enabled. A revoked action cannot start another request. Late responses cannot repopulate the disposed view. Submitted writes can settle after logout. The test surface uses a blocked service worker, private no-store responses, same-origin test assets under CSP and memory-only text. See [08.5 lifecycle and residual risks](../phases/08-translation/phase-08-translation-studio.md).
 
 ### Studio publication
 
-The trusted host opts in by supplying the separate publisher to a private editor session. The browser receives no publisher, object key, provider credentials, source UUIDs or owner selection. Confirmation accepts only an opaque challenge and no text. Publication binds the admitted owner, exact source and expected head. A separate history read verifies the committed result. Publisher transactions use finite pool, queue, cancellation and statement deadlines. Existing grants, forced RLS, chapter then owner-capacity lock order and provider separation remain in force. No public route or schema change. See [08.6 replay and custody](phase-08-translation-studio.md).
+The trusted host opts in by supplying the separate publisher to a private editor session. The browser receives no publisher, object key, provider credentials, source UUIDs or owner selection. Confirmation accepts only an opaque challenge and no text. Publication binds the admitted owner, exact source and expected head. A separate history read verifies the committed result. Publisher transactions use finite pool, queue, cancellation and statement deadlines. Existing grants, forced RLS, chapter then owner-capacity lock order and provider separation remain in force. No public route or schema change. See [08.6 replay and custody](../phases/08-translation/phase-08-translation-studio.md).
 
 ### Local Vietnamese formatting
 
-The isolated editor processes terms and previews in bounded session memory. No glossary data goes to storage, URLs, logs, public chunks, analytics, outside services or the archive. Only confirmed edits enter the normal working buffer and existing encrypted save protocol. Render samples and options as text. Recheck the exact text and selection on apply. Revoke local controls and clear the term map on disposal. These controls enforce neither linguistic classification nor physical memory erasure. See [08.7 limits](phase-08-translation-studio.md).
+The isolated editor processes terms and previews in bounded session memory. No glossary data goes to storage, URLs, logs, public chunks, analytics, outside services or the archive. Only confirmed edits enter the normal working buffer and existing encrypted save protocol. Render samples and options as text. Recheck the exact text and selection on apply. Revoke local controls and clear the term map on disposal. These controls enforce neither linguistic classification nor physical memory erasure. See [08.7 limits](../phases/08-translation/phase-08-translation-studio.md).
 
 ## Studio acceptance boundary
 
@@ -114,21 +116,21 @@ The term stays in the current process. No term, excerpt, token digest or normali
 
 ## Private search presentation
 
-The optional title capability uses its own restricted search pool. The server derives scope and holds one page of targets and a single continuation. No owner, raw cursor, provenance, chapter ID or storage reference is an input to the UI action. A fresh open rechecks admission and ancestry. Local find checks the active session display token and returns only bounded offsets bound to it. It adds no new Auth check. Explicit host teardown must accompany logout and revocation. See the [browser boundary](phase-04-browser.md) and [search scope](phase-09-search-sync-offline.md).
+The optional title capability uses its own restricted search pool. The server derives scope and holds one page of targets and a single continuation. No owner, raw cursor, provenance, chapter ID or storage reference is an input to the UI action. A fresh open rechecks admission and ancestry. Local find checks the active session display token and returns only bounded offsets bound to it. It adds no new Auth check. Explicit host teardown must accompany logout and revocation. See the [browser boundary](../phases/04-security/phase-04-browser.md) and [search scope](../phases/09-sync/phase-09-search-sync-offline.md).
 
 ## Phase 09.6 — Session loss
 
-Private responses remain no-store with strict CSP, cookie and CSRF controls. Public fingerprinted static assets retain their separate caching policy. No private service worker, persisted query, body, key or offline mutation queue. [Session retirement](phase-04-browser.md) is a trusted host event. It cannot promise live detection of revocation, remote wipe or erasure of already displayed text. Never treat browser connectivity as proof of identity. The isolated host and browser bindings are test infrastructure only. Distributed production custody, notification and device security remain open. See [offline policy](phase-09-search-sync-offline.md).
+Private responses remain no-store with strict CSP, cookie and CSRF controls. Public fingerprinted static assets retain their separate caching policy. No private service worker, persisted query, body, key or offline mutation queue. [Session retirement](../phases/04-security/phase-04-browser.md) is a trusted host event. It cannot promise live detection of revocation, remote wipe or erasure of already displayed text. Never treat browser connectivity as proof of identity. The isolated host and browser bindings are test infrastructure only. Distributed production custody, notification and device security remain open. See [offline policy](../phases/09-sync/phase-09-search-sync-offline.md).
 
 ## Phase 09 acceptance boundary
 
-[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. A wrong configured owner stopped before SQL. Title searches and open-page find issued no object requests. New chapter selections used restricted live reads. Keep the [offline and access limits](phase-09-search-sync-offline.md), no-store responses and independent recovery fence. Production, real content, device custody and physical accessibility validation remain separate.
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. A wrong configured owner stopped before SQL. Title searches and open-page find issued no object requests. New chapter selections used restricted live reads. Keep the [offline and access limits](../phases/09-sync/phase-09-search-sync-offline.md), no-store responses and independent recovery fence. Production, real content, device custody and physical accessibility validation remain separate.
 
 ## Phase 10 acceptance boundary
 
-[Isolated recovery evidence](phase-10-backup-disaster-recovery.md) covers exact encrypted inventory, independent checkpoint validation, failure quarantine, lost-key refusal and authorized historical reads. The supervisor and disposable targets share one runner. Independent provider custody, durable key recovery, Windows ACL verification, crash reconciliation, real activation and rollback remain open. No new production endpoint or permission is granted.
+[Isolated recovery evidence](../phases/10-recovery/phase-10-backup-disaster-recovery.md) covers exact encrypted inventory, independent checkpoint validation, failure quarantine, lost-key refusal and authorized historical reads. The supervisor and disposable targets share one runner. Independent provider custody, durable key recovery, Windows ACL verification, crash reconciliation, real activation and rollback remain open. No new production endpoint or permission is granted.
 
-### Multi-account update — 2026-12-14 ICT
+### Historical multi-account update — 2026-12-14 ICT
 
 The owner authorized [username accounts and private shelves](account-access.md) and public reading of published works. Only the separate account surface supersedes prior invite-only planning. Existing archive admission stays unchanged. The new /login has sign-in and registration modes and fails closed without server configuration. CI #154 verified isolated Supabase before the hosted rollout. Keep uploads disabled until publication and recovery are verified. No 12.2 acceptance or release.
 
@@ -136,7 +138,7 @@ The owner authorized [username accounts and private shelves](account-access.md) 
 
 See [member publication](member-publication.md) for the separate account-scoped public projection, author checks, storage restrictions and recovery limits. The historical archive stays private.
 
-### Hosted member publication — 2026-12-15 ICT
+### Historical member publication — 2026-12-15 ICT
 
 [CI #157](https://github.com/Akai-Sin/NovelKioku/actions/runs/49347772672) verified [fef185b](https://github.com/Akai-Sin/NovelKioku/commit/fef185bed322b2f1c34e08ded18750436de43cce), previously deployed on [novelkioku.com](https://novelkioku.com). The prior publication hold is lifted for [member stories](member-publication.md) only. Hosted testing confirmed guest reading, author-only edits and withdrawal. The legacy archive remains private. Full hosted disaster recovery and release are outstanding.
 

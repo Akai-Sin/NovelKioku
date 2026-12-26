@@ -2,6 +2,8 @@
 
 Visitors can read public stories. Choose **Tạo tài khoản** on /login to register with a username and password. Reader identities never open administrator sessions or create Supabase Auth identities. Only the designated administrator can publish, manage stories and use the private admin shelf. Historical accounts and their data remain isolated.
 
+See [publication](member-publication.md) for administrator operations and [security](security-overview.md) for archive boundaries. The [decision register](../DECISIONS.md) records the change from member publishing to reader-only enrollment.
+
 ## Reader lists
 
 On story details, toggle **Yêu thích** or open **Bộ sưu tập** to create or select named lists. The three menu routes are /favorite, /collection and /history. Open /collection to see names and counts. Successful creation opens /collection/<name> with the name encoded as one path segment. Creating from a story includes that story. Rename replaces the current URL and deletion returns to /collection. Names are visible in browser history. A URL selects only the signed-in account’s own list and never grants access. Removing a list leaves stories and favorites intact. History includes the latest position per available story, including completed stories. Guests keep browser-only history. Reader accounts and the administrator synchronize history, position and font size independently. Clearing site storage does not erase cloud progress.

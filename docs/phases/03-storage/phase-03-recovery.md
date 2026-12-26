@@ -1,8 +1,10 @@
 # Phase 03.8 — recovery compatibility
 
+> **Accepted for development.** Development storage gates with separate provider evidence. [Related scope](phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-038-acceptance-and-phase-03-development-closure--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
 ## What the integration gate proves
 
-The existing disposable Supabase 17.12 job runs the [PostgreSQL probe](../tests/support/postgres-recovery.ts) after the measurement batches. Its fixture administrator selects only bounded metadata within the temporary CLI container. No application login gains export privileges. Administrative observation demonstrates data consistency only. Production authorization for backup, export and restore remains unimplemented.
+The existing disposable Supabase 17.12 job runs the [PostgreSQL probe](../../../tests/support/postgres-recovery.ts) after the measurement batches. Its fixture administrator selects only bounded metadata within the temporary CLI container. No application login gains export privileges. Administrative observation demonstrates data consistency only. Production authorization for backup, export and restore remains unimplemented.
 
 One owner has a populated chapter and an empty chapter. Another has unrelated history. The reader selects chapters and left joins committed history and objects by owner and chapter. It orders by chapter UUID and revision sequence. A 65th row rejects the whole fixture instead of silently truncating it. One read-only REPEATABLE READ transaction reads the rows twice. After the first complete result, the server commits a new publication on a separate restricted connection. The second read must match the old result. A new session must see the new head and both revisions. A separate query checks head, ordered IDs and request states. Pending and conflicting uploads do not become committed revisions.
 

@@ -1,6 +1,8 @@
 # Phase 03.3 publication transactions
 
-[Migration 20261212105132](../supabase/migrations/20261212105132_durable_publication.sql) implements the three ChapterMetadataPort operations in one private function. The test binding in [check-publication.ts](../scripts/check-publication.ts) exercises ChapterService using synthetic bytes and a fixed authenticated test principal. No application route or hosted credential is wired to it.
+> **Accepted for development.** Development storage gates with separate provider evidence. [Related scope](phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-038-acceptance-and-phase-03-development-closure--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
+[Migration 20261212105132](../../../supabase/migrations/20261212105132_durable_publication.sql) implements the three ChapterMetadataPort operations in one private function. The test binding in [check-publication.ts](../../../scripts/check-publication.ts) exercises ChapterService using synthetic bytes and a fixed authenticated test principal. No application route or hosted credential is wired to it.
 
 ## Trust and privileges
 

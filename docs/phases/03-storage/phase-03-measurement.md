@@ -1,5 +1,7 @@
 # Phase 03.7 — synthetic storage measurement and admission
 
+> **Accepted for development.** Development storage gates with separate provider evidence. [Related scope](phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-038-acceptance-and-phase-03-development-closure--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
 ## Reproduction and interpretation
 
 Keep pnpm benchmark:storage as the separate in-memory CPU baseline. The existing Ubuntu Supabase check runs tests/support/measure-storage.ts in a fresh disposable CLI stack immediately after the composed workflow. No hosted credentials or writes. The CLI trap removes DB fixtures, and the signed loopback fixture releases the in-memory objects with its process. No R2 DELETE is issued.

@@ -1,5 +1,7 @@
 # Phase 04.6 — authenticated chapter publication
 
+> **Accepted for development.** Isolated archive security and recovery. [Related scope](phase-04-security-encryption.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-048--final-regression-results) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 This implements the [accepted design](phase-04-encryption-design.md) at isolated scope. Only synthetic fixtures run. No hosted migration, real key custody, E2EE, rollback detection or independent encrypted restore is claimed.
 
 ## Wire format
@@ -8,7 +10,7 @@ Offsets are zero-based. NKCE occupies 0–3, version and suite are each 01 at 4 
 
 AAD concatenates ASCII NKCE/v1/chapter-utf8, one zero byte, the raw 16-byte UUIDv4 values for owner, chapter, revision and object in order, and the entire header. HMAC-SHA-256 input begins with ASCII NKFP/v1 and one zero byte. Prefix each following field separately with its four-byte unsigned big-endian length. Fields in order are raw owner UUID, raw chapter UUID, ASCII request, raw parent UUID (zero length for null), ASCII NKCE1-UTF8 and exact text bytes. The separate MAC key and wrapping key sets are mandatory. Stage retained versions before switching active IDs. Never reuse a version for different material.
 
-[Fixed vectors](../tests/support/envelope-cases.ts) include RFC 3394 §4.6, RFC 4231 case 1 and the zero-key, zero-IV empty AES-256-GCM tag. The independent Node createCipheriv/createHmac fixture uses repeated-byte synthetic KEK 01, DEK 02, nonce 03, fingerprint key 04, sequential UUID suffixes 1–4, request x and no parent. Invalid UTF-8 fixture uses DEK 06 and nonce 07. No such fixed keys are used in server composition.
+[Fixed vectors](../../../tests/support/envelope-cases.ts) include RFC 3394 §4.6, RFC 4231 case 1 and the zero-key, zero-IV empty AES-256-GCM tag. The independent Node createCipheriv/createHmac fixture uses repeated-byte synthetic KEK 01, DEK 02, nonce 03, fingerprint key 04, sequential UUID suffixes 1–4, request x and no parent. Invalid UTF-8 fixture uses DEK 06 and nonce 07. No such fixed keys are used in server composition.
 
 ## Capability and retry
 

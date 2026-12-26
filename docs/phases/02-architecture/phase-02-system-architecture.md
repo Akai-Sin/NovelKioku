@@ -1,5 +1,7 @@
 # Phase 02 — System Architecture
 
+> **Accepted for development.** Design and synthetic storage prototypes. [Prior phase](../01-foundation/phase-01-foundation.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-02-acceptance-and-phase-03-handoff--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
 Status: accepted 6/6 at design and synthetic prototype scope on 2026-12-12. Foundation was accepted at 10/10 on 2026-12-12. See [acceptance and downstream gates](phase-02-acceptance.md). No live provider adapter, deployed API, authentication or real content is introduced.
 
 ## ADR-001: split metadata and immutable content
@@ -134,4 +136,4 @@ The test-only durable metadata adapter now captures heads and committed revision
 
 ## Architecture closure
 
-CI 48952527000 verified ADR-012, all 66 tests on Windows and Linux, and the full quality gate including zero known dependency vulnerabilities. The final recovery and portable format design review is recorded in [phase-02-acceptance.md](phase-02-acceptance.md). Phase 02 accepted at 6/6, subject to all explicitly preserved downstream implementation/security/recovery gates. [Phase 03](phase-03-database-storage.md) is opened at 0/8. Earlier ADR statements about pending CI describe their historical state.
+CI 48952527000 verified ADR-012, all 66 tests on Windows and Linux, and the full quality gate including zero known dependency vulnerabilities. The final recovery and portable format design review is recorded in [phase-02-acceptance.md](phase-02-acceptance.md). Phase 02 accepted at 6/6, subject to all explicitly preserved downstream implementation/security/recovery gates. [Phase 03](../03-storage/phase-03-database-storage.md) is opened at 0/8. Earlier ADR statements about pending CI describe their historical state.

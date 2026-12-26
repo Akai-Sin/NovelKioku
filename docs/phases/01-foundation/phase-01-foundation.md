@@ -1,5 +1,7 @@
 # Phase 01 — Foundation
 
+> **Accepted for development.** Foundation and public build checks. [Foundation](../../architecture-standard.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-01-acceptance--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md)
+
 ## Scope
 
 Prepare tooling, source repository, demo shell, documentation and automated quality checks. No database schema, production auth, encryption implementation or real data yet. Future chapter content is Vietnamese translation only; Japanese original chapter content and bilingual editing/storage are out of scope.

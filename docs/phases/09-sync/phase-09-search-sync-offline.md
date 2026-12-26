@@ -1,5 +1,7 @@
 # Phase 09 — Search, Sync & Offline
 
+> **Accepted for development.** Online private search and explicit refresh. [Prior phase](../08-translation/phase-08-translation-studio.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-097-accepted--2026-12-14-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Opened 2026-12-14 ICT on owner continuation after Phase 08 acceptance. Accepted seven equal checkpoints within the existing 7% roadmap weight (one overall percentage point each). Initial verified status 0/7, 78% weighted, eight completed phases. No change to release scope, privacy boundary or free-tier target. The public preview stays synthetic.
 
 ## Execution checkpoints
@@ -123,4 +125,4 @@ Defer persistent offline reading, offline writes, SQLite, downloadable private i
 
 The v4 authenticated archive and legacy v1–v3 compatibility retain the same inventory. Twelve accepted migrations include the restricted search capability. Preserve the search login fence, exact catalog projection, encrypted NKCE1/NKDE1 separation, 64 combined object reservations, 8 MiB declared ciphertext and 64 draft receipts. Portable import remains current-only under a fresh identity. The 4,096-row plan and 2 MiB stress cases are outside the archive. Browser transport emulation, disposable Auth/PostgreSQL and signed object loopback measure separate layers. They establish no hosted SLA, physical device support or production key custody.
 
-[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. Stop before Phase 10. See [project status](../PROJECT_STATUS.md) for measurements and closing regression.
+[CI 49204760399](https://github.com/Akai-Sin/NovelKioku/actions/runs/49204760399) on [ccf43c8](https://github.com/Akai-Sin/NovelKioku/commit/ccf43c8705dddfd0d04adae4559fa337eeeef4ce) verified Phase 09 for isolated development on 2026-12-14 ICT. Search, Sync & Offline reached 7/7, nine of twelve phases complete and 85% weighted progress. Stop before Phase 10. See [project status](../../../PROJECT_STATUS.md) for measurements and closing regression.

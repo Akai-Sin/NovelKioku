@@ -1,5 +1,7 @@
 # Phase 08 — Translation Studio
 
+> **Accepted for development.** Isolated Vietnamese editing. [Prior phase](../07-reader/phase-07-novel-reader.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-088-and-translation-studio-accepted--2026-12-14-ict) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier runtime descriptions apply only to this isolated scope.
+
 Opened 2026-12-13 ICT on owner instruction after Phase 07 closure. This proposed execution plan divides the existing 12% roadmap weight into eight equal checkpoints (1.5 percentage points each). Verified entry status 0/8, overall 66%. The published demo remains synthetic. This plan neither activates hosted data nor changes phase weights, free-tier requirements, or release scope.
 
 ## Execution checkpoints
@@ -130,4 +132,4 @@ Historical comparison can read an object. Local editing and clean idle time need
 
 ## Acceptance — 2026-12-14 ICT
 
-[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. See [project status](../PROJECT_STATUS.md) for measured admissions, traffic, time, peak memory and OS exclusions. Physical mobile devices, manual assistive technology and production readiness require separate evidence.
+[CI 49161005860](https://github.com/Akai-Sin/NovelKioku/actions/runs/49161005860) on [b60014f](https://github.com/Akai-Sin/NovelKioku/commit/b60014fff8bb2400563fac731ddbc73104012fca) verified Phase 08 for isolated development on 2026-12-14 ICT. Translation Studio reached 8/8, eight of twelve phases complete and 78% weighted progress. Stop before Phase 09 pending separate owner direction. See [project status](../../../PROJECT_STATUS.md) for measured admissions, traffic, time, peak memory and OS exclusions. Physical mobile devices, manual assistive technology and production readiness require separate evidence.

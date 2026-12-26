@@ -1,10 +1,12 @@
 # Phase 03.4 — Codex handoff: private R2 storage adapter
 
+> **Historical handoff.** Development storage gates with separate provider evidence. [Related scope](phase-03-database-storage.md) · [Milestone evidence](../../history/CI_HISTORY.md#phase-038-acceptance-and-phase-03-development-closure--2026-12-12) · [Current gates](../../../PROJECT_STATUS.md) · [Map](../../README.md) Earlier execution authority has expired.
+
 Status: accepted at synthetic adapter scope on 2026-12-12. See [isolated CI and live R2 results](phase-03-r2.md). Phase 03 is 4/8 (50%), weighted checklist 17%, formally accepted phases 2/12 (12%). Work stops before 03.5. The original handoff below records the starting assumptions and requirements.
 
 ## Resume and environment
 
-Read AGENTS.md, PROJECT_STATUS.md, docs/phase-03-database-storage.md, docs/phase-03-publication.md, docs/phase-02-acceptance.md, src/modules/storage/contracts.ts, chapter-service.ts, revision-validation.ts and bounded-stream.ts. Check current HEAD, pending local changes and CI before any push. Main remains the development branch; no overlapping CI. Keep PostgreSQL 17.12 (.postgres-version) aligned with hosted release. Preserve both accepted migrations and the existing privilege and replay checks.
+Read AGENTS.md, PROJECT_STATUS.md, docs/phases/03-storage/phase-03-database-storage.md, docs/phases/03-storage/phase-03-publication.md, docs/phases/02-architecture/phase-02-acceptance.md, src/modules/storage/contracts.ts, chapter-service.ts, revision-validation.ts and bounded-stream.ts. Check current HEAD, pending local changes and CI before any push. Main remains the development branch; no overlapping CI. Keep PostgreSQL 17.12 (.postgres-version) aligned with hosted release. Preserve both accepted migrations and the existing privilege and replay checks.
 
 Use TypeScript on the Node 24 server boundary. Existing ChapterContentPort remains the contract: putImmutable(key, bytes) and get(key, maxBytes). Existing v1 revision keys are revisions/<canonical lowercase UUIDv4>, with maximum 2 MiB synthetic plaintext. No restore-as-new mapping changes or real translation content at this step. Existing R2 endpoint/bucket credentials stay server-side and must never be printed, exposed to browser code or placed in Git/CI. Keep provider SDKs in infrastructure and review module import boundary rules before changing them. Verify current dependency versions, license, security audit and lockfile; prefer the supported AWS SDK for JavaScript v3 S3 client over hand-rolled signing if the reviewed dependency footprint is acceptable. This is a design candidate, not a selected or installed dependency.
 
