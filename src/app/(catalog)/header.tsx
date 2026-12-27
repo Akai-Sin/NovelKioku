@@ -148,7 +148,7 @@ export function Header({
             alt=""
             unoptimized
           />
-          NovelKioku
+          <span>NovelKioku</span>
         </Destination>
         <form
           role="search"

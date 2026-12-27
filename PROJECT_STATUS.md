@@ -12,6 +12,10 @@
 | Latest CI results | [#212](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 6f7a00b to novelkioku.com in Singapore, replacing b356cd0. Supersedes the previously recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8). |
 
+## Header logo sizing
+
+[CI #213](https://github.com/Akai-Sin/NovelKioku/actions/runs/52039551204) verified [79d1d55](https://github.com/Akai-Sin/NovelKioku/commit/79d1d55982b2f3b3e9fca94ce62b239fcab248b1). [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52039551204/job/160904811627) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52039551204/job/160904811433) passed 179 tests each, lint, types, storage benchmarks, audit with no known vulnerabilities, build and smoke. No failures. Ubuntu passed PostgreSQL rollback and skipped Windows setup and conditional Supabase. Windows skipped the three Linux database steps. Local Chrome verified 10% enlargement and equal spacing across five widths. Deployment deferred to include the requested tighter wordmark spacing. Phase 12.2 remains open.
+
 ## Header logo alignment
 
 [CI #212](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852) verified 6f7a00bf25cad7e585d3ec410673796cc8c00240. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852/job/160790728026) and [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852/job/160790728444) passed lint, type checks, 179 tests each, storage benchmarks, audit with no known vulnerabilities, build and smoke including cached logo reload. No failures. Windows skipped three Linux database steps. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and did not select isolated Supabase.

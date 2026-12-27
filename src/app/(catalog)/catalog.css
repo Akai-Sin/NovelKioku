@@ -103,6 +103,9 @@
     --brand-gap: 10px;
     gap: var(--brand-gap);
   }
+  .brand > span {
+    transform: translateX(calc(4px - (var(--nav-gap) + var(--brand-gap)) / 2));
+  }
   .brand img {
     width: 42px;
     transform: translate(calc((var(--brand-gap) - var(--nav-gap)) / 2), -3px)
