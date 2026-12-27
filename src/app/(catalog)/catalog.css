@@ -442,12 +442,21 @@
       order: 4;
       width: 100%;
     }
+    nav > details:first-child > summary {
+      margin-inline-start: -12px;
+      padding-inline-start: 12px;
+    }
     .brand {
+      margin-inline-start: calc(2px - var(--nav-gap));
       font-size: 20px;
-      --brand-gap: 5px;
+      --brand-gap: 8px;
+    }
+    .brand > span {
+      transform: none;
     }
     .brand img {
       width: 31px;
+      transform: translateY(-3px) scale(1.1);
     }
     nav > .btn {
       margin-left: auto;
