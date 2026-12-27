@@ -83,4 +83,4 @@ Place Truyện cùng thể loại after the chapter list on story details only. 
 
 ## Story detail actions and volumes
 
-At phone widths the action area spans the cover and text columns below the synopsis. Pair controls in reading order with touch targets of at least 44 px. Keep desktop placement. Render populated volume sections expanded on initial load, preserve toggles on tab return and retain continuous numbering, the current chapter dot and quick navigation. Ungrouped works retain the flat list.
+On phones, center the cover above the full-width title, genre chips, available author and status. Pair controls in reading order with touch targets of at least 44 px. Keep the desktop cover beside the metadata and actions. For both layouts, place a full-width Tóm tắt section after actions and before chapters. Omit blank summaries and offer Xem thêm and Thu gọn only for long summaries. Render the same preview before and after hydration. Render populated volume sections expanded on initial load, preserve toggles on tab return and retain continuous numbering, the current chapter dot and quick navigation. Ungrouped works retain the flat list.

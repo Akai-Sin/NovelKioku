@@ -1,4 +1,5 @@
 import { PersonalActions } from "./personal";
+import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { notFound, redirect } from "next/navigation";
 import { publication } from "@/infrastructure/publication";
@@ -82,7 +83,6 @@ export async function Published({
             <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
             <h1>{book.title}</h1>
             <StoryInfo value={book.discovery} />
-            <p className="story-text">{book.summary}</p>
           </div>
           <div className="tools">
             <ReadingLinks root={root} keys={keys} />
@@ -92,6 +92,7 @@ export async function Published({
           </div>
         </div>
       </div>
+      <Synopsis key={book.id} text={book.summary} />
       <div className="line">
         <h2>Danh sách chương</h2>
       </div>

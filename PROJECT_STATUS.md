@@ -25,13 +25,17 @@
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
+## Story detail layout
+
+The owner requested a layout for longer summaries. Previously the synopsis shared a narrow column with the title and pushed reading actions down. Sample and published stories now place actions above a full-width synopsis. Phones center the cover above metadata. Desktops keep the cover beside metadata. Long previews use up to four source lines and 280 code points with an explicit toggle. No new metadata fields or provider changes. B1 still awaits acceptance.
+
 ## Story volumes and mobile actions
 
 [CI #223](https://github.com/Akai-Sin/NovelKioku/actions/runs/52133345541) verified ff2e39de47cb5debc617a1918af4500d75dd9236. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52133345541/job/161205125576) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52133345541/job/161205125795) passed lint, typecheck, 188 tests each, storage benchmark, audit with no known vulnerabilities, build and smoke including draft import and current chapter marker. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback and isolated Supabase migration history, replay and access.
 
 Isolated Chrome checks with synthetic stories at 320, 390 and 1280 px verified reload, independent collapse, tab stability, quick picker labels, resume after a move and return to details for a missing key. A 320 px mock administrator saved and reopened a draft after renaming and reordering volumes and chapters. Removing a volume retained all four chapter IDs. Only sample details with simulated account responses were checked live at 320, 384, 390, 740 and 1280 px. Phone actions paired across three rows and held their coordinates on tab return after reload. No production story writes. Physical Android and live volume editing remain unverified.
 
-Previously the chapter list was flat and six actions wrapped to five rows beside the cover at 384 px. B1 adds optional volumes and a two-column action grid below the synopsis on phones. Existing editions remain untouched. See [B1 checks](TESTING.md) and [storage compatibility](docs/policies/member-publication.md).
+Previously the chapter list was flat and six actions wrapped to five rows beside the cover at 384 px. B1 introduced optional volumes and a two-column action grid on phones. Existing editions remain untouched. See [B1 checks](TESTING.md) and [storage compatibility](docs/policies/member-publication.md).
 
 ## Related stories
 

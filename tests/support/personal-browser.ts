@@ -135,6 +135,13 @@ export async function personalBrowser(browser: Browser, origin: string) {
     console.log("COLLECTION_DETAIL_OK");
     await p.goto(origin + "/favorite");
     await p.locator('.personal a[href="/novel/1001"]').click();
+    const cover = await p.locator(".detail .cover").boundingBox();
+    const actions = await p.locator(".detail .tools").boundingBox();
+    const summary = await p.locator(".synopsis").boundingBox();
+    assert.ok(cover && Math.abs(cover.x + cover.width / 2 - 180) < 1);
+    assert.ok(actions && summary && summary.y >= actions.y + actions.height);
+    assert.equal(summary.width, actions.width);
+    assert.equal(await p.locator(".synopsis button").count(), 0);
     await p.locator('a[href="/novel/1001/chapter/1"]').first().click();
     await p.locator(".story-text").first().waitFor();
     await p.waitForResponse(

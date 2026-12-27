@@ -1,5 +1,6 @@
 "use client";
 import { PersonalActions, PersonalPage } from "./personal";
+import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { usePathname, notFound } from "next/navigation";
 import { localRoute } from "./local-route";
@@ -104,7 +105,6 @@ function SampleNovel({ book }: { book: Book }) {
             <small>TRUYỆN MẪU · {book.chapters.length} CHƯƠNG</small>
             <h1>{book.title}</h1>
             <StoryInfo value={book.discovery} />
-            <p>{book.summary}</p>
           </div>
           <div className="tools">
             <ReadingLinks root={root} />
@@ -116,6 +116,7 @@ function SampleNovel({ book }: { book: Book }) {
           </div>
         </div>
       </div>
+      <Synopsis key={book.id} text={book.summary} />
       <div className="line">
         <h2>Danh sách chương</h2>
       </div>

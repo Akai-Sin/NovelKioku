@@ -80,11 +80,17 @@ export function StoryInfo({
 }) {
   return (
     <div className="story-info">
-      {value?.writer && <span>Tác giả · {value.writer}</span>}
-      <strong>{value?.status || "Chưa cập nhật"}</strong>
       {value?.genres.map((g) => (
         <span key={g}>{g}</span>
       ))}
+      {value?.writer && (
+        <div>
+          <b>Tác giả:</b> {value.writer}
+        </div>
+      )}
+      <div>
+        <b>Tình trạng:</b> {value?.status || "Chưa cập nhật"}
+      </div>
     </div>
   );
 }

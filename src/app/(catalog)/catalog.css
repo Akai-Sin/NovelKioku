@@ -379,11 +379,10 @@
   }
   .detail {
     display: grid;
-    grid-template-columns: 190px 1fr;
+    grid-template-columns: 190px minmax(0, 1fr);
     gap: 32px;
     margin: 25px 0;
   }
-  .detail p,
   article p,
   .sheet p {
     margin: 18px 0;
@@ -495,8 +494,12 @@
       font-size: 14px;
     }
     .detail {
-      grid-template-columns: 105px 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 15px;
+    }
+    .detail .cover {
+      justify-self: center;
+      max-width: min(42vw, 180px);
     }
     .detail h1 {
       font-size: 27px;
@@ -866,12 +869,6 @@
     }
     .hero h1 {
       font-size: 36px;
-    }
-    .detail {
-      grid-template-columns: 1fr;
-    }
-    .detail .cover {
-      max-width: 145px;
     }
   }
   @media (forced-colors: active) {
@@ -1624,8 +1621,7 @@
     gap: 8px;
   }
   .genre-options button,
-  .story-info span,
-  .story-info strong {
+  .story-info span {
     background: #19253c;
     color: #d9defb;
     border: 1px solid #536280;
@@ -1646,7 +1642,11 @@
   .story-info {
     margin: 12px 0;
   }
-  .story-info strong {
+  .story-info > div {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .story-info b {
     color: #c4b5fd;
   }
   nav .filter-trigger {
@@ -1873,18 +1873,28 @@
   min-width: 0;
   max-width: 100%;
 }
+.nk-catalog .detail-copy h1 {
+  overflow-wrap: anywhere;
+}
+.nk-catalog .synopsis {
+  border-block: 1px solid var(--nk-border);
+  padding-block: 20px;
+  margin-bottom: 26px;
+}
+.nk-catalog .synopsis p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  margin: 10px 0 0;
+}
+.nk-catalog .synopsis button {
+  color: #c4b5fd;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
 @media (max-width: 740px) {
-  .nk-catalog .detail > div {
-    display: contents;
-  }
-  .nk-catalog .detail-copy {
-    min-width: 0;
-  }
-  .nk-catalog .detail-copy p {
-    margin-bottom: 0;
-  }
   .nk-catalog .detail .tools {
-    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
