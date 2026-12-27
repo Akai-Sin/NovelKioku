@@ -4,12 +4,12 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted B1. B2 under verification. |
-| Current phase | 12.1B.2 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted B1. B2 verified on main. |
+| Current phase | 12.1B.2 implemented under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [5a04eaf](https://github.com/Akai-Sin/NovelKioku/commit/5a04eafb707e63420c9d45152bf0896a2883896f) on main. |
-| Latest CI results | [#224](https://github.com/Akai-Sin/NovelKioku/actions/runs/52135878515) passed on both platforms. |
+| Latest verified commit | [9fdd389](https://github.com/Akai-Sin/NovelKioku/commit/9fdd38929bc430369f239bf750ff03c2301756d6) on main. |
+| Latest CI results | [#225](https://github.com/Akai-Sin/NovelKioku/actions/runs/52148602147) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 5a04eaf to novelkioku.com in Singapore, replacing ff2e39d. No database changes. |
 
 ## Feature extension tracker
@@ -19,13 +19,17 @@
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
-| B · Volumes and search | 1/2 | 20% | B1 accepted, B2 under verification |
+| B · Volumes and search | 1/2 | 20% | B1 accepted, B2 verified on main, awaiting deployment approval |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## Chapter search
+
+[CI #225](https://github.com/Akai-Sin/NovelKioku/actions/runs/52148602147) verified 9fdd38929bc430369f239bf750ff03c2301756d6. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52148602147/job/161254012622) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52148602147/job/161254013005) each passed lint, typecheck, 188 tests, storage benchmark, low audit with no known vulnerabilities, build and browser smoke including chapter search, current dot and draft editing. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows environment setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access.
+
+Local Chrome with a synthetic 121-chapter work at 320, 390 and 1280 px verified combined volume and accent-insensitive search, current chapter 88, unassigned chapter 121, reload, stable filter and marker coordinates on tab return, and restoration of collapsed groups after clearing. Both reader triggers kept the original numbering. Mock editor checks verified explicit selection and no accidental save on Enter. Physical Android and live verification remain open.
 
 B2 replaces the reader-only search for works over eight chapters with a shared number, title and volume filter in both reader pickers, story details and management. Use only chapter metadata already available to that view. Filtering neither fetches additional text nor saves a query. Preserve continuous numbering and the current chapter marker. B1 acceptance brings Stage B to one of two features. Its weight remains pending.
 
@@ -145,11 +149,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. B2 acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. B2 requires separate deployment approval and owner acceptance. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Verify B2 and await owner review before Stage C. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+After deployment approval, verify B2 on the live site and await owner review before Stage C. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
