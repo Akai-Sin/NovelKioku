@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Owner accepted 12.1A.1. A2 deployed and verified on novelkioku.com. |
-| Current phase | 12.1A.2 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-27 ICT · Owner accepted A2. A3 related stories are in verification. |
+| Current phase | 12.1A.3 in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [3e2200a](https://github.com/Akai-Sin/NovelKioku/commit/3e2200aa1e4d5267a10794d3fcc82e8205471fee) on main. |
@@ -14,16 +14,20 @@
 
 ## Feature extension tracker
 
-**1 of 14 features accepted · 0% of extension weight.** Stage A earns its weight after A1, A2 and A3 are accepted. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**2 of 14 features accepted · 0% of extension weight.** Stage A earns its weight after A1, A2 and A3 are accepted. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 1/3 | 10% | A1 accepted, A2 deployed pending review, A3 planned |
+| A · History and discovery | 2/3 | 10% | A1 and A2 accepted, A3 in verification |
 | B · Volumes and search | 0/2 | 20% | Planned |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Related stories
+
+On 2026-12-27 ICT the owner accepted 12.1A.2. A3 extends story details below the last chapter link. Previously details ended with the chapter list. Reuse the same public catalog snapshot, cover cards and first-publication tie ordering as the home page. No additional API call, migration or access grant. An isolated local build with a synthetic publication provider showed the same six ordered links after reload, tab return and Back at 320, 390 and 1280 px. The shelf stayed mounted at the same coordinates on tab return and was absent for an unmatched title and chapter view. Stage A credit remains pending owner review of A3.
 
 ## First publication ordering
 
@@ -117,11 +121,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** A2 deployment approval was used. A2 feature acceptance remains pending. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** The owner authorized a manual A3 deployment after checks and CI pass. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review of A2. Check the live populated shelf when public stories are available. Retain earlier device checks. A3 remains outside this delivery.
+Verify A3 on both CI platforms and the website. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

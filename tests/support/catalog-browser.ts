@@ -901,6 +901,7 @@ export async function catalog(browser: Browser, origin: string) {
       await dot.evaluate((el) => getComputedStyle(el, "::after").width),
       "7px",
     );
+    assert.equal(await mobile.locator("#related-stories").count(), 0);
     console.log("CURRENT_CHAPTER_DOT_OK");
     await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
     await mobile.waitForURL(origin + "/novel/1001/chapter/2");

@@ -6,7 +6,7 @@ import { localRoute } from "./local-route";
 import type { Book } from "./books";
 import { ShelfControl } from "./account";
 import { ReadingNow } from "./reading-now";
-import { MemberBooks } from "./member-books";
+import { MemberBooks, RelatedStories } from "./member-books";
 import { Cover, Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
 import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
@@ -128,6 +128,7 @@ function SampleNovel({ book }: { book: Book }) {
           <span aria-hidden="true">→</span>
         </Destination>
       ))}
+      <RelatedStories id={Number(book.id)} genres={book.discovery.genres} />
     </ReadingProgress>
   );
 }

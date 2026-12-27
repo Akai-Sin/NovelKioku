@@ -76,3 +76,7 @@ Keep the /history title and existing chapter links stable. Quản lý reveals se
 ## Newly published stories
 
 Use Truyện mới đăng between Đang đọc and Truyện mẫu on the home page. Show up to six public works and keep Xem tất cả linked to /catalog. Render from the same server catalog as the other shelves. Keep the list mounted on focus and tab return. Distinguish an empty catalog from a failed request and never show an intermediate loading message.
+
+## Related stories
+
+Place Truyện cùng thể loại after the chapter list on story details only. Reuse the home shelf grid, public thumbnails and story links. Rank up to six other public works by count of distinct shared genres, then by first publication and descending story ID. Use existing genre normalization and preserve Vietnamese diacritics. Render directly from the catalog snapshot. Omit the heading and grid when no matches exist, including unclassified samples. No loading placeholder or focus-triggered refetch.

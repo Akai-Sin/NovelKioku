@@ -119,13 +119,35 @@ export function story(value: unknown): Story | undefined {
   };
   return result;
 }
+function publicationOrder(a: Listing, b: Listing) {
+  return (b.firstPublished ?? 0) - (a.firstPublished ?? 0) || b.id - a.id;
+}
+
+export function relatedStories(
+  rows: readonly Listing[],
+  current: number,
+  genres: readonly string[],
+) {
+  const keys = new Set(genres.map(genreKey).filter(Boolean));
+  if (!keys.size) return [];
+  return rows
+    .flatMap((row) => {
+      if (!row.visible || row.erasing || row.id === current || !row.discovery)
+        return [];
+      const common = new Set(
+        row.discovery.genres.map(genreKey).filter((key) => keys.has(key)),
+      );
+      return common.size ? [{ row, score: common.size }] : [];
+    })
+    .sort((a, b) => b.score - a.score || publicationOrder(a.row, b.row))
+    .slice(0, 6)
+    .map(({ row }) => row);
+}
+
 export function newestPublications(rows: readonly Listing[]) {
   return rows
     .filter((row) => row.visible && !row.erasing)
-    .sort(
-      (a, b) =>
-        (b.firstPublished ?? 0) - (a.firstPublished ?? 0) || b.id - a.id,
-    )
+    .sort(publicationOrder)
     .slice(0, 6);
 }
 export function listings(value: unknown): Listing[] {

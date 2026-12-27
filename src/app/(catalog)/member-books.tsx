@@ -8,7 +8,12 @@ import {
   useOwnedUpdate,
   usePublicBooks,
 } from "./account";
-import { listings, newestPublications } from "@/lib/story";
+import {
+  listings,
+  newestPublications,
+  relatedStories,
+  type Listing,
+} from "@/lib/story";
 import { EraseStory } from "./erase-story";
 import { Destination } from "./destination";
 import { Cover } from "./shelves";
@@ -49,19 +54,45 @@ export function MemberBooks({
       {!entries.length && home ? (
         <p className="hint">Chưa có truyện mới đăng.</p>
       ) : (
-        <div className="shelves">
-          {entries.map((item) => (
-            <Destination key={item.id} href={"/novel/" + item.id}>
-              <Cover book={{ art: item.id % 6, cover: item.cover }} />
-              <strong>{item.title}</strong>
-              <small>{item.count} chương</small>
-            </Destination>
-          ))}
-        </div>
+        <PublicShelf entries={entries} />
       )}
     </>
   );
 }
+
+function PublicShelf({ entries }: { entries: Listing[] }) {
+  return (
+    <div className="shelves">
+      {entries.map((item) => (
+        <Destination key={item.id} href={"/novel/" + item.id}>
+          <Cover book={{ art: item.id % 6, cover: item.cover }} />
+          <strong>{item.title}</strong>
+          <small>{item.count} chương</small>
+        </Destination>
+      ))}
+    </div>
+  );
+}
+
+export function RelatedStories({
+  id,
+  genres,
+}: {
+  id: number;
+  genres: readonly string[];
+}) {
+  const entries = relatedStories(usePublicBooks(), id, genres);
+  if (!entries.length) return null;
+  return (
+    <section aria-labelledby="related-stories">
+      <div className="line">
+        <h2 id="related-stories">Truyện cùng thể loại</h2>
+      </div>
+      <PublicShelf entries={entries} />
+    </section>
+  );
+}
+
 export function Mine({
   book,
   drafts = false,

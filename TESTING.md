@@ -386,3 +386,7 @@ On Ubuntu replay the [account migration](supabase/accounts/supabase/migrations/2
 ## Newly published stories
 
 Run tests/new-publications.test.ts for the six-story limit across pages, invalid timestamps, unknown dates, ties and private or erasing rows. In Chrome check the home shelf on narrow and desktop screens with both synthetic and empty catalogs, reload, tab return, catalog navigation and stable covers. Verify NEW_PUBLICATIONS_HOME_OK in smoke. On Ubuntu replay the account extension twice and verify FIRST_PUBLICATION_STABLE_OK after withdrawal, republication and another edit. Confirm all 121 synthetic published stories have timestamps.
+
+## Related story checks
+
+Run tests/related-stories.test.ts and the catalog smoke checks. Verify exact free-text genre matching across whitespace, case and Unicode composition, duplicate suppression, score priority, stable tie ordering and the six-card limit. Exclude the current story, private works, removals and unrelated entries. Check empty and populated story details on narrow and wide screens, reload, tab return, recommendation navigation and Back. Verify no shelf is rendered in chapter content. Use synthetic works for populated checks when no matching public stories exist.

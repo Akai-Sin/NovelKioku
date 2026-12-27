@@ -6,7 +6,7 @@ import { storyId } from "@/lib/story";
 import { Cover } from "./shelves";
 import { Destination } from "./destination";
 import { ShelfControl } from "./account";
-import { Mine } from "./member-books";
+import { Mine, RelatedStories } from "./member-books";
 import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
 import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
@@ -84,6 +84,7 @@ export async function Published({
           <span>→</span>
         </Destination>
       ))}
+      <RelatedStories id={id} genres={book.discovery?.genres ?? []} />
     </ReadingProgress>
   );
 }
