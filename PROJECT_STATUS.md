@@ -8,8 +8,8 @@
 | Current phase | 12.1A is next in the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [35945c6](https://github.com/Akai-Sin/NovelKioku/commit/35945c616629145559d3fb1c2b98c21a51278856) on main (documentation only). |
-| Latest CI results | [#217](https://github.com/Akai-Sin/NovelKioku/actions/runs/52064673244) passed on both platforms. |
+| Latest verified commit | [06ed0cc](https://github.com/Akai-Sin/NovelKioku/commit/06ed0ccd4250ce69740cb484ff83591f792bcc69) on main (rules, documentation and private package metadata). |
+| Latest CI results | [#218](https://github.com/Akai-Sin/NovelKioku/actions/runs/52065345198) passed after a Windows retry. |
 | Deployment status | Owner-approved manual deployment of 58f69c1 to novelkioku.com in Singapore, replacing 650b34b. |
 
 ## Feature extension tracker
@@ -24,6 +24,10 @@
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Product naming verification
+
+[CI #218](https://github.com/Akai-Sin/NovelKioku/actions/runs/52065345198) verified 06ed0ccd4250ce69740cb484ff83591f792bcc69. Both platforms passed lint, typecheck, 179 tests including 52 documents and 806 references, benchmark, audit with no known vulnerabilities and build. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52065345198/job/160987557366) passed PostgreSQL rollback, isolated Supabase history, replay, access and smoke, skipping Windows setup. [Windows first attempt](https://github.com/Akai-Sin/NovelKioku/actions/runs/52065345198/job/160987557153) failed smoke when the contrast helper rejected an opaque rgba color. The Linux database steps and post-build cache and setup cleanup were skipped. [Windows retry](https://github.com/Akai-Sin/NovelKioku/actions/runs/52065345198/job/160991590131) passed unchanged with Linux database steps excluded. Watch for recurrence. No deployment or progress change. A1 remains next when authorized.
 
 ## Roadmap verification
 
