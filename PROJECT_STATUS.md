@@ -4,12 +4,12 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Owner accepted 12.1A.1. First-publication ordering is in verification. |
-| Current phase | 12.1A.2 is in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-27 ICT · Owner accepted 12.1A.1. A2 passed CI and awaits production approval. |
+| Current phase | 12.1A.2 passed development checks under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [656bdc1](https://github.com/Akai-Sin/NovelKioku/commit/656bdc1e417ca071fea527afddfc415916ad9e02) on main. |
-| Latest CI results | [#220](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068968364) passed on both platforms. |
+| Latest verified commit | [3e2200a](https://github.com/Akai-Sin/NovelKioku/commit/3e2200aa1e4d5267a10794d3fcc82e8205471fee) on main. |
+| Latest CI results | [#221](https://github.com/Akai-Sin/NovelKioku/actions/runs/52073635190) passed on both platforms. |
 | Deployment status | Owner-approved account history function and manual deployment of 656bdc1 to novelkioku.com in Singapore, replacing 58f69c1. |
 
 ## Feature extension tracker
@@ -18,7 +18,7 @@
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 1/3 | 10% | A1 accepted, A2 in verification, A3 planned |
+| A · History and discovery | 1/3 | 10% | A1 accepted, A2 passed CI, A3 planned |
 | B · Volumes and search | 0/2 | 20% | Planned |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
@@ -26,6 +26,8 @@
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## First publication ordering
+
+[CI #221](https://github.com/Akai-Sin/NovelKioku/actions/runs/52073635190) verified 3e2200aa1e4d5267a10794d3fcc82e8205471fee. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52073635190/job/161013896213) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52073635190/job/161013896015) passed lint, typecheck, 183 tests, storage benchmark, audit with no known vulnerabilities, build and smoke including NEW_PUBLICATIONS_HOME_OK. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access including FIRST_PUBLICATION_STABLE_OK. No production change or A2 acceptance.
 
 The owner accepted A1 on 2026-12-27 ICT based on the deployed history controls. Earlier physical-device and live-session evidence gaps remain tracked for operational readiness.
 
@@ -117,7 +119,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify the A2 migration, first publication order and browser behavior. Retain earlier device checks. A3 remains outside this delivery.
+Await separate A2 production approval, then apply the account extension, deploy the verified application and check the home shelf. Retain earlier device checks. A3 remains outside this delivery.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
