@@ -17,7 +17,7 @@ Plan and weights only. For current progress and approvals use [project status](P
 | [11](docs/phases/11-audit/phase-11-performance-testing-audit.md) | Performance, Testing & Audit | 7% |
 | [12](docs/phases/12-release/phase-12-production-release.md) | Production & Release | 3% |
 
-Target: v1.0 Stable. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
+Target: stable release. Proposed stack: Next.js, TypeScript, Tailwind, Vercel, Supabase, Cloudflare R2. Confirm quota, architecture and threat model before creating persistent resources. No real content until security and recovery gates pass.
 
 ## Long-term architecture standard — 2026-12-12
 
@@ -171,7 +171,7 @@ The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object perform
 
 Each checkpoint carries one percentage point. Follow the [release criteria](docs/phases/12-release/phase-12-production-release.md) for 12.1 interface polish, 12.2 operational readiness and 12.3 cutover and release. See [recorded milestones](docs/history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) for the original review and subsequent deployments.
 
-### Approved v1.0 scope before 12.2 acceptance — 2026-12-27 ICT
+### Approved feature scope before 12.2 acceptance — 2026-12-27 ICT
 
 Complete the [14-feature plan](docs/phases/12-release/phase-12-feature-plan.md) in order. A covers history and discovery (10%), B volumes and search (20%), C editing (25%), D notifications (10%), E export (15%) and F account protection (20%). These weights total 100% of the extension only. Keep 12.1 accepted at 98% overall. Require all six stages and the existing operational evidence for 12.2 (99%), followed by separately approved 12.3 (100%).
 

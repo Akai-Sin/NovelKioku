@@ -146,6 +146,6 @@ See [member publication](member-publication.md) for the separate account-scoped 
 
 [CI #158](https://github.com/Akai-Sin/NovelKioku/actions/runs/49354205646) verified [c4d8802](https://github.com/Akai-Sin/NovelKioku/commit/c4d8802294f37ad166735fdfbae654e4b6283225), now live on [novelkioku.com](https://novelkioku.com). Production checks verified guest reading, denied registration, administrator sign-in, private history isolation and logout. Previous application sessions were revoked. No prior data was reassigned or deleted.
 
-## Planned v1.0 checks
+## Planned feature checks
 
 Before 12.2 acceptance, verify history isolation, owner-only preview and export, account recovery, device revocation, single-use codes and free email capacity. Retain earlier hosted security and disaster recovery gates. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.

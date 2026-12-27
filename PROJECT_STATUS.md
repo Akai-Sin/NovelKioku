@@ -4,7 +4,7 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Owner approved the v1.0 feature plan. No new deployment. |
+| Last verified update | 2026-12-27 ICT · Adopted the [product naming rule](AGENTS.md#product-naming). No new deployment. |
 | Current phase | 12.1A is next in the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -12,7 +12,7 @@
 | Latest CI results | [#217](https://github.com/Akai-Sin/NovelKioku/actions/runs/52064673244) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 58f69c1 to novelkioku.com in Singapore, replacing 650b34b. |
 
-## v1.0 extension tracker
+## Feature extension tracker
 
 **0 of 14 features accepted · 0% of extension weight.** The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 

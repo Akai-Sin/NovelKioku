@@ -81,6 +81,6 @@ Each row has a separate revision. A stale write returns the current server value
 
 The v2 reader gateway timestamps accepted position saves on the server, under the same administrator lock as the revision check. Size changes and stale writes do not advance recency. The additive columns leave existing rows undated until the next read and preserve v1 compatibility for rollback. Guests use the browser clock. Scrolling to the bottom of the final chapter hides the home card without deleting the resume position. A new chapter or reading earlier in the story makes it eligible again.
 
-## Planned v1.0 checks
+## Planned feature checks
 
 A and D require isolated history deletion and synchronized notification state. F adds optional verified email recovery, session revocation and one-time recovery codes for supported factors. Preserve username signup, second-factor enforcement and role separation. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.

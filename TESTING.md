@@ -21,7 +21,7 @@ The phase-specific procedures below describe the scope tested at each milestone.
 
 Apply the [engineering workflow](AGENTS.md#engineering-workflow) before editing. For a bug, demonstrate the failure with a regression test and rerun it after the fix. For validation, test rejected inputs first and confirm valid inputs still pass. For a refactor, compare the same checks before and after. For documentation changes, verify links, consistency with the canonical rules and the scope of the diff. These checks complement the required CI gates.
 
-## v1.0 extension verification
+## Feature extension verification
 
 Use the [stage criteria](docs/phases/12-release/phase-12-feature-plan.md) for A1–F3. Capture baseline and post-change results for affected guest, reader and administrator flows, including reload, tab return and cross-device conflicts. Include legacy data, large synthetic books, denied access and interrupted operations. Record untested states in [project status](PROJECT_STATUS.md). Repeat the combined regression on physical devices and with assistive technology before 12.2 acceptance.
 

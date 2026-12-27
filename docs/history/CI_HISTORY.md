@@ -52,7 +52,7 @@ Phase 12.2 remains open. Check [member publication](../policies/member-publicati
 
 ## Archived status — 2026-12-17 ICT
 
-**98% weighted development progress** · 11/12 phases complete · Phase 12 at 1/3 · v0.1.0 unreleased
+**98% weighted development progress** · 11/12 phases complete · Phase 12 at 1/3 · official release pending
 
 | Area | Verified status |
 | --- | --- |

@@ -1,4 +1,4 @@
-# NovelKioku v1.0 feature plan before Phase 12.2 acceptance
+# NovelKioku feature plan before Phase 12.2 acceptance
 
 The owner approved these 14 features on 2026-12-27 ICT. Work proceeds from A through F. The [roadmap](../../../ROADMAP.md) retains its original weights. [Project status](../../../PROJECT_STATUS.md) records delivery and outstanding checks. Approval covers planning only. Implementation, production operations, manual deployments and release have separate authorization boundaries.
 
@@ -11,7 +11,7 @@ The owner approved these 14 features on 2026-12-27 ICT. Work proceeds from A thr
 | 12.1E | TXT and EPUB export | 15% |
 | 12.1F | Verified recovery email, device sessions, 2FA recovery codes | 20% |
 
-Record evidence for each numbered feature. Count each stage once after its checks and owner acceptance. Existing partial behavior is a baseline for regression tests. Finish all six stages before accepting [12.2](phase-12-production-release.md). Freeze v1.0 feature scope here unless the owner explicitly revises it.
+Record evidence for each numbered feature. Count each stage once after its checks and owner acceptance. Existing partial behavior is a baseline for regression tests. Finish all six stages before accepting [12.2](phase-12-production-release.md). Freeze the release scope here unless the owner explicitly revises it.
 
 ## 12.1A — History and discovery
 

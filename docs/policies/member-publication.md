@@ -66,6 +66,6 @@ Suspend publication by disabling the server-side administrator setting and redep
 
 See [testing](../../TESTING.md) and [status](../../PROJECT_STATUS.md) for actual gate results and deployment state.
 
-## Planned v1.0 checks
+## Planned feature checks
 
 A through E cover first-publication ordering, volumes, batch editing, private preview, public chapter updates and owner-only exports. Keep unpublished work private and preserve original ownership and verified recovery. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
