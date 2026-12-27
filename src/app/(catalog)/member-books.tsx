@@ -4,10 +4,11 @@ import {
   ShelfControl,
   account,
   useMember,
+  useCatalogUnavailable,
   useOwnedUpdate,
   usePublicBooks,
 } from "./account";
-import { listings } from "@/lib/story";
+import { listings, newestPublications } from "@/lib/story";
 import { EraseStory } from "./erase-story";
 import { Destination } from "./destination";
 import { Cover } from "./shelves";
@@ -19,14 +20,17 @@ export function MemberBooks({
   ids?: number[];
   home?: boolean;
 }) {
-  const entries = usePublicBooks().filter(
-    (row) => !ids || ids.includes(row.id),
-  );
+  const catalog = usePublicBooks();
+  const failed = useCatalogUnavailable();
+  if (home && failed) return null;
+  const entries = home
+    ? newestPublications(catalog)
+    : catalog.filter((row) => !ids || ids.includes(row.id));
   const unavailable = ids?.filter(
     (id) => id >= 10001 && !entries.some((row) => row.id === id),
   );
-  if (!entries.length && !unavailable?.length)
-    return home || ids ? null : <p>Chưa có truyện đã đăng công khai.</p>;
+  if (!home && !entries.length && !unavailable?.length)
+    return ids ? null : <p>Chưa có truyện đã đăng công khai.</p>;
   return (
     <>
       {unavailable?.map((id) => (
@@ -36,21 +40,25 @@ export function MemberBooks({
       ))}
       {home && (
         <div className="line">
-          <h2>Truyện đã đăng</h2>
+          <h2>Truyện mới đăng</h2>
           <Destination className="back" href="/catalog">
             Xem tất cả →
           </Destination>
         </div>
       )}
-      <div className="shelves">
-        {entries.slice(0, home ? 6 : entries.length).map((item) => (
-          <Destination key={item.id} href={"/novel/" + item.id}>
-            <Cover book={{ art: item.id % 6, cover: item.cover }} />
-            <strong>{item.title}</strong>
-            <small>{item.count} chương</small>
-          </Destination>
-        ))}
-      </div>
+      {!entries.length && home ? (
+        <p className="hint">Chưa có truyện mới đăng.</p>
+      ) : (
+        <div className="shelves">
+          {entries.map((item) => (
+            <Destination key={item.id} href={"/novel/" + item.id}>
+              <Cover book={{ art: item.id % 6, cover: item.cover }} />
+              <strong>{item.title}</strong>
+              <small>{item.count} chương</small>
+            </Destination>
+          ))}
+        </div>
+      )}
     </>
   );
 }

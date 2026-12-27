@@ -382,3 +382,7 @@ For reload regressions, compare the login fields, author controls, main heading 
 Run tests/clear-history.test.ts and the reader sync scenarios in pnpm smoke. Verify narrow and wide /history, tab return during selection, cancellation, confirmed single, multiple and full removal, server failure and retry, reload, the home shelf and saved chapter dot. Preserve font size, favorites, collections and unrelated scopes. Check a second device after foreground refresh and a stale save after deletion. Reopening deliberately must allow fresh progress. Use only synthetic records for destructive checks.
 
 On Ubuntu replay the [account migration](supabase/accounts/supabase/migrations/20261227061422_clear_reading_history.sql) twice via scripts/check-supabase.sh. Check the HISTORY_REMOVAL_ISOLATION_OK marker in scripts/check-admin.ts, including wrong identity, revoked session and stale revisions.
+
+## Newly published stories
+
+Run tests/new-publications.test.ts for the six-story limit across pages, invalid timestamps, unknown dates, ties and private or erasing rows. In Chrome check the home shelf on narrow and desktop screens with both synthetic and empty catalogs, reload, tab return, catalog navigation and stable covers. Verify NEW_PUBLICATIONS_HOME_OK in smoke. On Ubuntu replay the account extension twice and verify FIRST_PUBLICATION_STABLE_OK after withdrawal, republication and another edit. Confirm all 121 synthetic published stories have timestamps.

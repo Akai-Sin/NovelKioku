@@ -75,8 +75,10 @@ function withOwned(previous: State | "returning", next: Member): Member {
     ...(previous.profile ? { profile: previous.profile } : {}),
   };
 }
-const PublicBooks = createContext<Listing[]>([]);
-export const usePublicBooks = () => useContext(PublicBooks);
+const emptyCatalog: Listing[] = [];
+const PublicBooks = createContext<Listing[] | null>(emptyCatalog);
+export const usePublicBooks = () => useContext(PublicBooks) ?? emptyCatalog;
+export const useCatalogUnavailable = () => useContext(PublicBooks) === null;
 const ProfileUpdate = createContext<(name: string, value: Profile) => void>(
   () => {},
 );
@@ -122,7 +124,7 @@ export function AccountProvider({
   initial: Member | "visitor" | undefined;
   returning: boolean;
   children: ReactNode;
-  stories: Listing[];
+  stories: Listing[] | null;
 }) {
   const [view, setView] = useState(personal);
   function merge(next: PersonalView, refresh = false) {

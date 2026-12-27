@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · 12.1A.1 history controls deployed and checked on novelkioku.com. |
-| Current phase | 12.1A.1 is in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-27 ICT · Owner accepted 12.1A.1. First-publication ordering is in verification. |
+| Current phase | 12.1A.2 is in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [656bdc1](https://github.com/Akai-Sin/NovelKioku/commit/656bdc1e417ca071fea527afddfc415916ad9e02) on main. |
@@ -14,16 +14,22 @@
 
 ## Feature extension tracker
 
-**0 of 14 features accepted · 0% of extension weight.** The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**1 of 14 features accepted · 0% of extension weight.** Stage A earns its weight after A1, A2 and A3 are accepted. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 0/3 | 10% | A1 deployed, owner acceptance pending |
+| A · History and discovery | 1/3 | 10% | A1 accepted, A2 in verification, A3 planned |
 | B · Volumes and search | 0/2 | 20% | Planned |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## First publication ordering
+
+The owner accepted A1 on 2026-12-27 ICT based on the deployed history controls. Earlier physical-device and live-session evidence gaps remain tracked for operational readiness.
+
+A2 replaces the home page's last-edited shelf with Truyện mới đăng. The full catalog keeps its previous order. At 320, 390 and 1280 px local Chrome showed a single stable content state on reload for both empty and synthetic populated shelves. Switching tabs retained the same heading element and position. The catalog link and return navigation worked. Synthetic tests do not establish real-device behavior.
 
 ## A1 verification
 
@@ -100,18 +106,18 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Active work
 
-[12.1A.1](docs/phases/12-release/phase-12-feature-plan.md) adds confirmed single, selected and full history removal. Before this change /history linked to chapters without management. Chrome with synthetic guest and simulated account data exercised cancellation, retry, deletion, reload and two-device refresh. At 320, 390 and 1280 px, guest tab returns kept the selected row mounted at the same coordinates. No published story or real account was modified. Physical Android, live signed-in device pairs and owner review remain open.
+[12.1A.1](docs/phases/12-release/phase-12-feature-plan.md) adds confirmed single, selected and full history removal. Before this change /history linked to chapters without management. Chrome with synthetic guest and simulated account data exercised cancellation, retry, deletion, reload and two-device refresh. At 320, 390 and 1280 px, guest tab returns kept the selected row mounted at the same coordinates. No published story or real account was modified. Physical Android and live signed-in device pairs remain open. The owner accepted A1 on 2026-12-27 ICT.
 
 ## Pending work
 
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** A1 deployment approval was used after successful checks. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** A2 production changes require separate approval and successful verification. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Review A1 on physical Android and an authorized signed-in device pair with synthetic data. Await owner acceptance before awarding credit. Preserve earlier device checks.
+Verify the A2 migration, first publication order and browser behavior. Retain earlier device checks. A3 remains outside this delivery.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

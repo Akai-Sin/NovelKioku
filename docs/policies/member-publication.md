@@ -69,3 +69,9 @@ See [testing](../../TESTING.md) and [status](../../PROJECT_STATUS.md) for actual
 ## Planned feature checks
 
 A through E cover first-publication ordering, volumes, batch editing, private preview, public chapter updates and owner-only exports. Keep unpublished work private and preserve original ownership and verified recovery. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
+
+## First publication order
+
+Apply the [account extension](../../supabase/accounts/supabase/migrations/20261227071101_first_publication.sql) after story discovery. The database stamps the first visible committed head within the publishing transaction. Draft creation, editing, reordering, hiding and republishing cannot advance this timestamp. Historical rows without reliable evidence retain an unknown marker, returned as null. Empty reservations and unambiguously private first revisions can still receive their first timestamp. Never infer it from the latest edit. No content is read from R2 for ranking.
+
+The public catalog wrapper reuses the proof-checked, paginated projection, excludes hidden and erasing works and adds only the first publication time in milliseconds. Full catalog order remains unchanged. Home ranks verified times first, descending, then descending ID for ties or unknown dates. Roll back the application to the prior catalog gateway before revoking access to the wrapper. Preserve the column and trigger to avoid losing chronology during rollback.

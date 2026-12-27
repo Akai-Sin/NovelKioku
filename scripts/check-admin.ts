@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { newestPublications } from "../src/lib/story.ts";
 import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../src/infrastructure/postgres/envelope.ts";
@@ -126,9 +127,11 @@ if (process.argv[2] === "alias") {
   assert.equal((await stories.read(first.id))?.title, record.content.title);
   const art = (await stories.read(first.id))?.cover;
   assert.ok(art?.startsWith("data:image/webp;base64,"));
-  const thumb = (await stories.catalog()).find(
+  const published = (await stories.catalog()).find(
     (row) => row.id === first.id,
-  )?.cover;
+  );
+  assert.ok(published?.firstPublished);
+  const thumb = published.cover;
   assert.ok(thumb && thumb.length <= 9600);
   assert.deepEqual(await stories.write(handle, creation), first);
   const changed = await stories.write(handle, {
@@ -196,6 +199,20 @@ if (process.argv[2] === "alias") {
     request: randomUUID(),
   });
   assert.ok(last && typeof last === "object");
+  const republished = await stories.catalog();
+  assert.equal(
+    republished.find((item) => item.id === first.id)?.firstPublished,
+    published.firstPublished,
+  );
+  assert.deepEqual(
+    newestPublications(
+      republished.filter(
+        (item) => item.id === first.id || item.id === other.id,
+      ),
+    ).map((item) => item.id),
+    [other.id, first.id],
+  );
+  console.log("FIRST_PUBLICATION_STABLE_OK");
   await service.shelf(handle, "add", first.id);
   const erase = {
     action: "eraseStory",
@@ -377,6 +394,11 @@ if (process.argv[2] === "alias") {
   }
   assert.equal(created.size, 121);
   const publicRows = await stories.catalog();
+  assert.ok(
+    publicRows
+      .filter((item) => created.has(item.id))
+      .every((item) => item.firstPublished),
+  );
   const ownRows = await stories.mine(final);
   assert.equal(publicRows.filter((item) => created.has(item.id)).length, 121);
   assert.equal(ownRows?.filter((item) => created.has(item.id)).length, 121);

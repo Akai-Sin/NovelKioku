@@ -11,7 +11,21 @@ export async function catalog(browser: Browser, origin: string) {
   const home = await browser.newPage();
   try {
     await home.goto(origin);
+    const latest = home.getByRole("heading", { name: "Truyện mới đăng" });
+    await latest.waitFor();
     await home.reload();
+    await latest.waitFor();
+    assert.ok(await home.getByText("Chưa có truyện mới đăng.").isVisible());
+    const stable = await latest.evaluate(async (heading) => {
+      const top = heading.getBoundingClientRect().top;
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      return heading.isConnected && top === heading.getBoundingClientRect().top;
+    });
+    assert.ok(stable);
+    console.log("NEW_PUBLICATIONS_HOME_OK");
     const art = await home.evaluate(() =>
       performance
         .getEntriesByType("resource")

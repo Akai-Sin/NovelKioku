@@ -56,6 +56,7 @@ export function coverSource(value: unknown, max = 64000): value is string {
   );
 }
 export type Listing = {
+  firstPublished?: number;
   discovery?: Discovery;
   erasing?: string;
   cover?: string;
@@ -118,6 +119,15 @@ export function story(value: unknown): Story | undefined {
   };
   return result;
 }
+export function newestPublications(rows: readonly Listing[]) {
+  return rows
+    .filter((row) => row.visible && !row.erasing)
+    .sort(
+      (a, b) =>
+        (b.firstPublished ?? 0) - (a.firstPublished ?? 0) || b.id - a.id,
+    )
+    .slice(0, 6);
+}
 export function listings(value: unknown): Listing[] {
   if (!Array.isArray(value)) throw new Error("CATALOG");
   return value.map((row) => {
@@ -131,11 +141,20 @@ export function listings(value: unknown): Listing[] {
       typeof row.visible !== "boolean"
     )
       throw new Error("CATALOG");
+    const { firstPublished } = row;
+    if (
+      firstPublished != null &&
+      (typeof firstPublished !== "number" ||
+        !Number.isSafeInteger(firstPublished) ||
+        firstPublished <= 0)
+    )
+      throw new Error("CATALOG");
     const meta = discovery(row.discovery);
     return {
       ...(meta ? { discovery: meta } : {}),
       ...(coverSource(row.cover, 9600) ? { cover: row.cover } : {}),
       ...(isRevisionId(row.erasing) ? { erasing: row.erasing } : {}),
+      ...(firstPublished != null ? { firstPublished } : {}),
       id: row.id,
       title: row.title,
       count: row.count,

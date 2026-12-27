@@ -146,7 +146,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         Đến nội dung
       </a>
       <AccountProvider
-        stories={stories ?? []}
+        stories={stories === undefined ? [] : stories}
         returning={returning}
         initial={state?.initial}
         personal={

@@ -72,3 +72,7 @@ Preserve the accepted cover-to-detail-to-reader journey and verify affected seco
 ## History controls
 
 Keep the /history title and existing chapter links stable. Quản lý reveals selection controls. Confirm destructive actions in a modal with Hủy first. Retain the list and selection while waiting for a response, on error and across tab switches. Apply [history checks](../../../TESTING.md#history-management).
+
+## Newly published stories
+
+Use Truyện mới đăng between Đang đọc and Truyện mẫu on the home page. Show up to six public works and keep Xem tất cả linked to /catalog. Render from the same server catalog as the other shelves. Keep the list mounted on focus and tab return. Distinguish an empty catalog from a failed request and never show an intermediate loading message.

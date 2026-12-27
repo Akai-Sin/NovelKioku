@@ -16,7 +16,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 ## 12.1A — History and discovery
 
 1. **A1 · Manage reading history.** Add management inside the existing Lịch sử đọc menu destination at /history. Confirm removal of one, selected or all stories. Clear their saved positions and Đang đọc entries while preserving favorites, collections and font size. Keep guest changes local and synchronize account changes across devices.
-2. **A2 · Newly published stories.** Show Truyện mới đăng on the home page by first public publication time. Editing, reordering or republishing an existing work must not promote it as new. Establish how to handle missing historical timestamps before migration.
+2. **A2 · Newly published stories.** Show Truyện mới đăng on the home page by first public publication time. Editing, reordering or republishing an existing work must not promote it as new. Place unverified historical entries after dated stories in descending story ID order. See the [publication policy](../../policies/member-publication.md#first-publication-order).
 3. **A3 · Related stories.** At the end of story details, rank other public stories by shared administrator-entered genres. Preserve free-text genres. Hide the section if no matches exist.
 
 **Acceptance.** Verify deletion after reload, stale-tab writes, reconnect and a second device. Preserve unrelated account and guest data. Test empty, hidden, withdrawn, edited and newly published works. No private title or cover may appear.
