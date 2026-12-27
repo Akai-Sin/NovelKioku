@@ -28,6 +28,8 @@ export async function reflow(page: Page) {
 export async function contrast(page: Page) {
   const minima = await page.evaluate(() => {
     function luminance(color: string) {
+      // Chrome may serialize an opaque transition endpoint as rgba.
+      color = color.replace(/^rgba\((\d+, \d+, \d+), 1\)$/, "rgb($1)");
       if (!color.startsWith("rgb(")) throw new Error("Check composited color " + color);
       return (color.match(/\d+/g) ?? []).reduce((sum,value,i) => {
         const s = Number(value)/255;

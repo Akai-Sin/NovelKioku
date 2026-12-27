@@ -555,7 +555,7 @@ if (process.argv[2] === "alias") {
   assert.equal(stale[0]?.value, "29");
   const removedHistory = await service.clearHistory(final, one);
   assert.equal(removedHistory[1001]?.value, "removed");
-  assert.deepEqual(removed[1002], newer[1002]);
+  assert.deepEqual(removedHistory[1002], newer[1002]);
   assert.deepEqual(
     (
       await peer.reading(peerSession, { book: 1001, revision: 1, value: mark })
