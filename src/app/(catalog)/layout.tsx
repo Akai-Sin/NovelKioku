@@ -130,7 +130,8 @@ export default async function Catalog({ children }: { children: ReactNode }) {
         }
         data-anchor={
           returning ||
-          (personal?.reader && reading?.[path?.split("/")[2] ?? ""])
+          (personal?.reader &&
+            (path === "/" || reading?.[path?.split("/")[2] ?? ""]))
             ? JSON.stringify(
                 reading?.[path?.split("/")[2] ?? ""]?.value ?? null,
               )

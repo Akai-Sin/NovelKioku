@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Adopted the [product naming rule](AGENTS.md#product-naming). No new deployment. |
-| Current phase | 12.1A is next in the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-27 ICT · 12.1A.1 history controls implemented for verification. |
+| Current phase | 12.1A.1 is in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [06ed0cc](https://github.com/Akai-Sin/NovelKioku/commit/06ed0ccd4250ce69740cb484ff83591f792bcc69) on main (rules, documentation and private package metadata). |
@@ -18,7 +18,7 @@
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 0/3 | 10% | Next, awaiting implementation direction |
+| A · History and discovery | 0/3 | 10% | A1 implemented, verification and acceptance pending |
 | B · Volumes and search | 0/2 | 20% | Planned |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
@@ -92,18 +92,18 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Active work
 
-The [extension plan](docs/phases/12-release/phase-12-feature-plan.md) is approved for documentation. Implementation has not started under this plan.
+[12.1A.1](docs/phases/12-release/phase-12-feature-plan.md) adds confirmed single, selected and full history removal. Before this change /history linked to chapters without management. Chrome with synthetic guest and simulated account data exercised cancellation, retry, deletion, reload and two-device refresh. At 320, 390 and 1280 px, guest tab returns kept the selected row mounted at the same coordinates. No published story or real account was modified. Physical Android, live signed-in device pairs and owner review remain open.
 
 ## Pending work
 
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** No new production operation, release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** The owner authorized the A1 account migration and manual website deployment only after successful checks, using synthetic deletion tests. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-When implementation is requested, start with A1 history deletion and stale-device regression tests. Preserve earlier device checks.
+Verify A1 CI and deployment, then request owner review before recording acceptance. Preserve earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

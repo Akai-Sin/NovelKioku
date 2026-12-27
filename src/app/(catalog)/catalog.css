@@ -1720,6 +1720,38 @@
     margin: auto;
     overflow-wrap: anywhere;
   }
+  .history-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 12px;
+  }
+  .history-choice {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    width: 44px;
+    min-height: 64px;
+    flex-shrink: 0;
+  }
+  .history-choice input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+    accent-color: #a5b4fc;
+  }
+  .reading-log .personal-row:has(input:checked) .recent-item {
+    border-color: #a5b4fc;
+    background: #273354;
+  }
+  .history-actions button:disabled {opacity: .55; cursor: default;}
+  .history-heading {
+    min-height: 46px;
+  }
+  .history-heading h1 {
+    font-size: clamp(1.65rem, 6vw, 2.5rem);
+  }
   .reading-log {
     display: grid;
     gap: 12px;

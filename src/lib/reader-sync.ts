@@ -43,6 +43,29 @@ export function validMark(m: unknown): m is Mark {
 export type Entry = { revision: number; value: Mark | string };
 export type Reading = Record<string, Entry>;
 export type Change = Entry & { book: number };
+function isBook(book: unknown): book is number {
+  return (
+    storyId(book) ||
+    (typeof book === "number" &&
+      Number.isInteger(book) &&
+      book >= 1001 &&
+      book <= 1006)
+  );
+}
+
+export type Removal = { books: number[]; all: boolean };
+export function validRemoval(data: unknown): data is Removal {
+  return (
+    record(data) &&
+    Object.keys(data).sort().join() === "all,books" &&
+    typeof data.all === "boolean" &&
+    Array.isArray(data.books) &&
+    (data.all || data.books.length > 0) &&
+    data.books.every(isBook) &&
+    new Set(data.books).size === data.books.length
+  );
+}
+
 export function validChange(data: unknown): data is Change {
   if (
     !record(data) ||
@@ -59,13 +82,7 @@ export function validChange(data: unknown): data is Change {
   if (book === 0)
     return typeof value === "string" && /^(1[4-9]|[23][0-9]|40)$/.test(value);
   return (
-    (storyId(book) ||
-      (typeof book === "number" &&
-        Number.isInteger(book) &&
-        book >= 1001 &&
-        book <= 1006)) &&
-    validMark(value) &&
-    (book >= 10001 || value.chapter <= 2)
+    isBook(book) && validMark(value) && (book >= 10001 || value.chapter <= 2)
   );
 }
 export function isReading(data: unknown): data is Reading {
@@ -76,7 +93,12 @@ export function isReading(data: unknown): data is Reading {
         String(Number(id)) === id &&
         record(entry) &&
         Object.keys(entry).length === 2 &&
-        validChange({ ...entry, book: Number(id) }) &&
+        (validChange({ ...entry, book: Number(id) }) ||
+          (entry.value === "removed" &&
+            isBook(Number(id)) &&
+            typeof entry.revision === "number" &&
+            Number.isSafeInteger(entry.revision) &&
+            entry.revision > 0)) &&
         entry.revision !== 0,
     )
   );

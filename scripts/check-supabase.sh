@@ -412,6 +412,7 @@ for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261216151829_reading_recency.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261216210116_reader_collections.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261216212628_reader_progress.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261227061422_clear_reading_history.sql"
   [[ "$(sql -Atc "select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select') and not has_table_privilege('authenticated',oid,'insert')) from pg_class where oid in ('nk_accounts.readers'::regclass,'nk_accounts.reader_sessions'::regclass,'nk_accounts.personal'::regclass,'nk_accounts.reader_progress'::regclass)")" == t ]]
   [[ "$(sql -Atc "select relrowsecurity and not has_table_privilege('anon','nk_accounts.reader_sync','select') and not has_table_privilege('authenticated','nk_accounts.reader_sync','insert') from pg_class where oid='nk_accounts.reader_sync'::regclass")" == t ]]
 done

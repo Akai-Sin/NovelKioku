@@ -1,6 +1,12 @@
 import "server-only";
 import { validPersonal, validView, type Personal } from "../../lib/personal.ts";
-import { isReading, validChange, type Change } from "../../lib/reader-sync.ts";
+import {
+  isReading,
+  validChange,
+  validRemoval,
+  type Removal,
+  type Change,
+} from "../../lib/reader-sync.ts";
 import {
   createHmac,
   scrypt,
@@ -534,6 +540,19 @@ export function accounts(config: AccountConfig) {
     storyRpc,
     logout,
     profile,
+    async clearHistory(handle: string, removal: Removal, reader?: string) {
+      const scoped = /^r_[a-f0-9]{64}$/.test(handle);
+      if (!validRemoval(removal) || scoped !== (reader !== undefined))
+        throw new Error("INVALID_REMOVAL");
+      const admin = scoped ? undefined : await details(handle);
+      const result = await post("/rest/v1/rpc/nk_clear_history", {
+        proof: mac("rpc", "v1"),
+        handle: admin?.digest ?? mac("reader-token", handle),
+        payload: admin ? { ...removal, id: admin.id } : { ...removal, reader },
+      });
+      if (!isReading(result)) throw new Error("READING_UNAVAILABLE");
+      return result;
+    },
     async reading(
       handle: string,
       update?: Change,

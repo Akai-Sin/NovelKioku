@@ -130,7 +130,10 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
     const saved = cloud
       ? restart
         ? null
-        : (cloud.mark(book) ?? (cloud.reader ? loadMark(personalRoot) : null))
+        : (cloud.mark(book) ??
+          (cloud.reader && !cloud.removed(book)
+            ? loadMark(personalRoot)
+            : null))
       : loadMark(personalRoot);
     const mark = saved?.key === key ? saved : null;
     const path = location.pathname;
@@ -138,11 +141,15 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
     let frame = 0;
     let dirty = false;
     let restoredY = -1;
+    // A tab showing an old chapter must not undo a deletion on visibility or scroll.
+    let guestSaved = !!saved;
+    const removed = !entering && !restart && cloud?.removed(book);
     function flush() {
       cancelAnimationFrame(frame);
       frame = 0;
       if (!dirty || !body?.isConnected || location.pathname !== path) return;
       dirty = false;
+      if (removed || (!cloud && guestSaved && !loadMark(personalRoot))) return;
       const value = capture(body, chapter, key);
       value.readAt = Date.now();
       value.end =
@@ -152,7 +159,10 @@ export function useReadingPosition(root: string, chapter: number, key: number) {
           ? 1
           : 0;
       if (cloud) cloud.write(book, value);
-      else storeMark(personalRoot, value);
+      else {
+        storeMark(personalRoot, value);
+        guestSaved = true;
+      }
     }
     function scroll() {
       if (

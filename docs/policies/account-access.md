@@ -83,4 +83,10 @@ The v2 reader gateway timestamps accepted position saves on the server, under th
 
 ## Planned feature checks
 
-A and D require isolated history deletion and synchronized notification state. F adds optional verified email recovery, session revocation and one-time recovery codes for supported factors. Preserve username signup, second-factor enforcement and role separation. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
+D requires synchronized notification state. F adds optional verified email recovery, session revocation and one-time recovery codes for supported factors. Preserve username signup, second-factor enforcement and role separation. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
+
+## History management
+
+On /history choose Quản lý, select one or more stories and choose Xóa đã chọn, or choose Xóa tất cả. Confirmation removes matching reading positions, timestamps, home entries and chapter indicators. Font size, favorites and collections remain. Guest removal stays in the current browser. Account removal follows live administrator or reader session checks and syncs on foreground refresh. Reading a story again can start new progress.
+
+Apply the [history function](../../supabase/accounts/supabase/migrations/20261227061422_clear_reading_history.sql) after reader progress in the separate account installation. It makes no data changes on installation. An explicit removal keeps a private book ID and revision with a removed marker to reject stale writes and legacy imports. A full clear covers withdrawn stories too. Book zero is excluded. Roll back the operation by disabling the control and revoking execution of public.nk_clear_history(text,text,jsonb) from anon. Keep marker-aware reads in place. Older clients cannot parse removed markers. Never restore deleted positions as part of rollback.

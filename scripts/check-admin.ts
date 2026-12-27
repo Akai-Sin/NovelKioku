@@ -470,7 +470,43 @@ if (process.argv[2] === "alias") {
   await assert.rejects(
     peer.reading(final, { book: 0, revision: 0, value: "30" }, "reader_alpha"),
   );
+  const one = { books: [1001], all: false };
+  await assert.rejects(peer.clearHistory(b, one, "reader_alpha"));
+  await assert.rejects(peer.clearHistory(a, one));
+  await assert.rejects(
+    peer.clearHistory(a, { books: [0], all: true }, "reader_alpha"),
+  );
+  const cleared = await peer.clearHistory(second, one, "reader_alpha");
+  assert.deepEqual(cleared[1001], { revision: 3, value: "removed" });
+  assert.equal(cleared[0]?.value, "32");
+  assert.deepEqual(await peer.personal(second), nextLists);
+  assert.deepEqual(await peer.reading(b), {});
+  for (const revision of [0, 2]) {
+    const old = await peer.reading(
+      a,
+      { book: 1001, revision, value: mark },
+      "reader_alpha",
+      revision === 0,
+    );
+    assert.deepEqual(old[1001], cleared[1001]);
+  }
+  await peer.reading(
+    a,
+    { book: 1001, revision: 3, value: mark },
+    "reader_alpha",
+  );
+  await peer.reading(
+    a,
+    { book: 1002, revision: 0, value: mark },
+    "reader_alpha",
+  );
+  await peer.clearHistory(second, { books: [], all: true }, "reader_alpha");
+  const after = await peer.reading(a);
+  assert.equal(after[1001]?.value, "removed");
+  assert.equal(after[1002]?.value, "removed");
+  assert.equal(after[0]?.value, "32");
   await peer.readerLogout(a);
+  await assert.rejects(peer.clearHistory(a, one, "reader_alpha"));
   await assert.rejects(peer.reading(a));
   console.log("READER_PROGRESS_ISOLATION_OK");
   await assert.rejects(peer.personal(a));
@@ -517,6 +553,22 @@ if (process.argv[2] === "alias") {
     value: "18",
   });
   assert.equal(stale[0]?.value, "29");
+  const removedHistory = await service.clearHistory(final, one);
+  assert.equal(removedHistory[1001]?.value, "removed");
+  assert.deepEqual(removed[1002], newer[1002]);
+  assert.deepEqual(
+    (
+      await peer.reading(peerSession, { book: 1001, revision: 1, value: mark })
+    )[1001],
+    removedHistory[1001],
+  );
+  const empty = await peer.clearHistory(peerSession, {
+    books: [1001, 1002],
+    all: true,
+  });
+  assert.equal(empty[1002]?.value, "removed");
+  assert.equal(empty[0]?.value, "29");
+  console.log("HISTORY_REMOVAL_ISOLATION_OK");
   await assert.rejects(
     service.reading(final, { book: 0, revision: 1, value: "90" }),
   );

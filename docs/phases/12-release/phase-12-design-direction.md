@@ -68,3 +68,7 @@ Use local synthetic fixtures in isolated review. Keep the demo separate. A URL n
 This decision grants no new backend, authentication, cover storage, remote fetch, production route or deployment authority. Defer unsupported operations and show their actual availability. Preserve the existing architecture and recovery guarantees.
 
 Preserve the accepted cover-to-detail-to-reader journey and verify affected secondary destinations on every revision.
+
+## History controls
+
+Keep the /history title and existing chapter links stable. Quản lý reveals selection controls. Confirm destructive actions in a modal with Hủy first. Retain the list and selection while waiting for a response, on error and across tab switches. Apply [history checks](../../../TESTING.md#history-management).

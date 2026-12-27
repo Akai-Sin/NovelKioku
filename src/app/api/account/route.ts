@@ -1,6 +1,6 @@
 import { validPersonal } from "@/lib/personal";
 import { username } from "@/lib/credentials";
-import { validChange } from "@/lib/reader-sync";
+import { validChange, validRemoval } from "@/lib/reader-sync";
 import { NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
 import { storyId, record } from "@/lib/story";
@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
     if (
       reader &&
       action !== "reading" &&
+      action !== "clearHistory" &&
       action !== "personal" &&
       action !== "logout" &&
       action !== "list" &&
@@ -115,6 +116,7 @@ export async function POST(request: NextRequest) {
       return reply(401);
     if (
       action !== "publish" &&
+      action !== "clearHistory" &&
       (action === "personal"
         ? size > 54000
         : action === "saveProfile"
@@ -166,6 +168,24 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (action === "clearHistory") {
+      if (!handle) return reply(401);
+      if (
+        !validRemoval(data.removal) ||
+        (reader
+          ? fields !== "action,reader,removal" ||
+            typeof data.reader !== "string"
+          : fields !== "action,removal")
+      )
+        return reply(400);
+      return privateDocument(
+        await service.clearHistory(
+          handle,
+          data.removal,
+          typeof data.reader === "string" ? data.reader : undefined,
+        ),
+      );
+    }
     if (reader && action === "list" && fields === "action") {
       const [personal, reading] = await Promise.all([
         service.personal(handle),

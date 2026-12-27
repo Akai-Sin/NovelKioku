@@ -1,11 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useLists, usePublicBooks } from "./account";
 import { books } from "./books";
 import { Destination } from "./destination";
 import { useReaderPreference } from "./reader-preference";
 import { chapterKey, loadMark, positionPrefix } from "./reading-position";
+import { HistoryControls } from "./history-controls";
 import { Cover } from "./shelves";
 
 const samples = books.map((book) => ({
@@ -36,6 +37,7 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
   const scope = useLists().view?.scope ?? "";
   const catalog = usePublicBooks();
   const track = useRef<HTMLDivElement>(null);
+  const [selected, select] = useState<number[] | null>(null);
   const items = [
     ...samples,
     ...catalog
@@ -82,9 +84,21 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
   if (history)
     return (
       <section className="personal">
-        <div className="line">
-          <h1>Lịch sử đọc</h1>
-        </div>
+        <HistoryControls
+          ids={
+            order && order !== "pending"
+              ? order
+                  .split(",")
+                  .flatMap(
+                    (pair) => items[Number(pair.split("/")[0])]?.id ?? [],
+                  )
+              : []
+          }
+          selected={selected}
+          select={select}
+          scope={scope}
+          cloud={cloud}
+        />
         {order === "pending" ? null : order ? (
           <div className="reading-log">
             {order.split(",").map((pair) => {
@@ -95,34 +109,51 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
                 ? cloud.mark(item.id)
                 : loadMark(scope + "/novel/" + item.id);
               return (
-                <Destination
-                  key={item.id}
-                  className="recent-item"
-                  href={"/novel/" + item.id + "/chapter/" + chapter}
-                >
-                  <Cover book={item} />
-                  <span className="recent-text">
-                    <strong>{item.title}</strong>
-                    <small>
-                      Chương {chapter} / {item.count}
-                      {mark?.end && Number(chapter) === item.count
-                        ? " · Đã đọc xong"
-                        : ""}
-                    </small>
-                    {mark?.readAt ? (
+                <div className="personal-row" key={item.id}>
+                  {selected && (
+                    <label className="history-choice">
+                      <input
+                        type="checkbox"
+                        aria-label={"Chọn " + item.title}
+                        checked={selected.includes(item.id)}
+                        onChange={(e) =>
+                          select(
+                            e.target.checked
+                              ? [...selected, item.id]
+                              : selected.filter((id) => id !== item.id),
+                          )
+                        }
+                      />
+                    </label>
+                  )}
+                  <Destination
+                    className="recent-item"
+                    href={"/novel/" + item.id + "/chapter/" + chapter}
+                  >
+                    <Cover book={item} />
+                    <span className="recent-text">
+                      <strong>{item.title}</strong>
                       <small>
-                        {new Date(mark.readAt).toLocaleString("vi-VN", {
-                          timeZone: "Asia/Ho_Chi_Minh",
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
+                        Chương {chapter} / {item.count}
+                        {mark?.end && Number(chapter) === item.count
+                          ? " · Đã đọc xong"
+                          : ""}
                       </small>
-                    ) : null}
-                  </span>
-                  <span className="recent-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </Destination>
+                      {mark?.readAt ? (
+                        <small>
+                          {new Date(mark.readAt).toLocaleString("vi-VN", {
+                            timeZone: "Asia/Ho_Chi_Minh",
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
+                        </small>
+                      ) : null}
+                    </span>
+                    <span className="recent-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </Destination>
+                </div>
               );
             })}
           </div>

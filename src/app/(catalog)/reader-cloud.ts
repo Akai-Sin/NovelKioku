@@ -39,10 +39,11 @@ export class ReaderCloud {
     for (const [id, row] of Object.entries(rows)) {
       if (
         row.revision <= (this.rows[id]?.revision ?? 0) ||
-        this.sending.has(Number(id))
+        (row.value !== "removed" && this.sending.has(Number(id)))
       )
         continue;
       this.pending.delete(Number(id));
+      this.legacy.delete(Number(id));
       this.rows[id] = row;
       changed = true;
     }
@@ -91,6 +92,24 @@ export class ReaderCloud {
       this.pending.get(book) ?? this.rows[book]?.value ?? this.legacy.get(book);
     return typeof value === "object" ? value : null;
   }
+  removed(book: number) {
+    return !this.pending.has(book) && this.rows[book]?.value === "removed";
+  }
+  async forget(books: number[], all: boolean) {
+    const response = await account({
+      action: "clearHistory",
+      ...(this.reader ? { reader: this.reader } : {}),
+      removal: { books, all },
+    });
+    if (!response.ok) throw new Error("DELETE_FAILED");
+    const result: unknown = await response.json();
+    if (
+      !isReading(result) ||
+      books.some((book) => result[book]?.value !== "removed")
+    )
+      throw new Error("DELETE_FAILED");
+    this.merge(result);
+  }
   restart(book: number) {
     this.resetBook = book;
   }
@@ -136,7 +155,8 @@ export class ReaderCloud {
       const result: unknown = await response.json();
       if (!isReading(result)) return;
       const row = result[book];
-      if (!row) return;
+      if (!row || row.revision < (this.rows[book]?.revision ?? 0)) return;
+      if (row.value === "removed") this.legacy.delete(book);
       this.rows[book] = row;
       const match =
         typeof value === "string"

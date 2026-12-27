@@ -376,3 +376,9 @@ Use the [standing interface rules](docs/phases/12-release/phase-12-design-direct
 Exercise home, catalog, account, library, sample detail, sample reader, sample studio, new story and story editing under a delayed synthetic session. Reload each document and inspect the initial response and rendered view. Check the returning header, absence of transient login and loading text, private controls only after validation, and no route-data requests during local navigation.
 
 For reload regressions, compare the login fields, author controls, main heading and footer position on the first and subsequent frames. Check guest forms before account verification completes, returning sessions with delayed responses and the verified editor for the requested story only. Exercise reader size and spacing changes before F5, chapter navigation and browser history. Keep the explicit scenario messages in the isolated preview.
+
+## History management
+
+Run tests/clear-history.test.ts and the reader sync scenarios in pnpm smoke. Verify narrow and wide /history, tab return during selection, cancellation, confirmed single, multiple and full removal, server failure and retry, reload, the home shelf and saved chapter dot. Preserve font size, favorites, collections and unrelated scopes. Check a second device after foreground refresh and a stale save after deletion. Reopening deliberately must allow fresh progress. Use only synthetic records for destructive checks.
+
+On Ubuntu replay the [account migration](supabase/accounts/supabase/migrations/20261227061422_clear_reading_history.sql) twice via scripts/check-supabase.sh. Check the HISTORY_REMOVAL_ISOLATION_OK marker in scripts/check-admin.ts, including wrong identity, revoked session and stale revisions.
