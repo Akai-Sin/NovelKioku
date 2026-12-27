@@ -41,6 +41,8 @@ After Final UI/UX Polish, enforce all existing security, recoverability, private
 
 ### 12.2 — Production readiness
 
+Before acceptance, complete [12.1A–F](phase-12-feature-plan.md) and verify all 14 features together against the [test matrix](../../../TESTING.md). Keep the accepted 12.1 interface baseline. Extension credit is tracked separately. Include email delivery in free capacity and account recovery checks.
+
 Require separate direction and evidence for operational security, custody, rollback and recovery, resource headroom, supported devices and assistive technology, third-party notices and corresponding source.
 
 ### 12.3 — Cutover and release

@@ -14,6 +14,8 @@ Follow the [engineering workflow](AGENTS.md#engineering-workflow) when resuming.
 5. Implement small, verifiable changes, follow the TypeScript-first rule, review necessary dependency/boundary exceptions and update corresponding documentation. Run the applicable checks, record evidence and stop at the agreed acceptance boundary.
 6. For every interface change, follow the [standing comparison rules](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) and [before/after checks](TESTING.md#ui-comparison-before-and-after-a-change). Report any remaining device or signed-in checks.
 
+For v1.0, use the [approved extension](docs/phases/12-release/phase-12-feature-plan.md) and [acceptance tracker](PROJECT_STATUS.md#v10-extension-tracker) to identify the next authorized stage. Preserve unresolved device and recovery gates. Plan approval alone does not start implementation.
+
 ## Verify before resuming
 
 Run these read-only inspections after fetching the configured remote. Check the project identity before using results.

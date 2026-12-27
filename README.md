@@ -34,7 +34,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 ## Development status
 
-**98% of weighted development milestones verified** as of 2026-12-15. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Version 0.1.0 remains unreleased.
+**98% of weighted development milestones verified** as of 2026-12-27. The [14-feature v1.0 plan](docs/phases/12-release/phase-12-feature-plan.md) is approved and tracked separately before operational acceptance. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Version 0.1.0 remains unreleased.
 
 [Read published stories](https://novelkioku.com/catalog) without signing in. Create a reader account at [Đăng nhập](https://novelkioku.com/login) to save [favorites](https://novelkioku.com/favorite) and [collections](https://novelkioku.com/collection). [Reading history](https://novelkioku.com/history) includes finished stories. Sign in on each device to synchronize history, reading position and font size. Guest progress stays on that browser. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Administrator sign-in persists across browser restarts and renews on use. Use [Tài khoản](https://novelkioku.com/account) to set an avatar, edit the display name, change the password or enable Authenticator. Sign out on shared devices.
 

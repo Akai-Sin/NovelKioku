@@ -4,13 +4,26 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Desktop wordmark spacing verified on novelkioku.com. |
-| Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
+| Last verified update | 2026-12-27 ICT · Owner approved the v1.0 feature plan. No new deployment. |
+| Current phase | 12.1A is next in the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [58f69c1](https://github.com/Akai-Sin/NovelKioku/commit/58f69c1794c606e4b2952e9d254b17d8222d5b75) on main. |
 | Latest CI results | [#216](https://github.com/Akai-Sin/NovelKioku/actions/runs/52043915759) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 58f69c1 to novelkioku.com in Singapore, replacing 650b34b. |
+
+## v1.0 extension tracker
+
+**0 of 14 features accepted · 0% of extension weight.** The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+
+| Stage | Features accepted | Weight | State |
+| --- | ---: | ---: | --- |
+| A · History and discovery | 0/3 | 10% | Next, awaiting implementation direction |
+| B · Volumes and search | 0/2 | 20% | Planned |
+| C · Editing and publication | 0/4 | 25% | Planned |
+| D · Notifications | 0/1 | 10% | Planned |
+| E · Export | 0/1 | 15% | Planned |
+| F · Account protection | 0/3 | 20% | Planned |
 
 ## Desktop wordmark spacing
 
@@ -71,7 +84,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Active work
 
-Phase 12.2 remains open. Documentation standardization is complete on main.
+The [extension plan](docs/phases/12-release/phase-12-feature-plan.md) is approved for documentation. Implementation has not started under this plan.
 
 ## Pending work
 
@@ -81,6 +94,8 @@ Phase 12.2 remains open. Documentation standardization is complete on main.
 - **Pending approvals.** No new production operation, release or Phase 12.2 acceptance authorized.
 
 ## Next action
+
+When implementation is requested, start with A1 history deletion and stale-device regression tests. Preserve earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

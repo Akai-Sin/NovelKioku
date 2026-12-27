@@ -65,3 +65,7 @@ The v4 publishing path has no fixed chapter count, chapter body size, total text
 Suspend publication by disabling the server-side administrator setting and redeploying. Keep single-admin enforcement in place. Keep the schema, both stores and all keys. With intact metadata and keys, an authorized operator with the owner's live session can use storyService.read(id, handle, true) in a controlled server environment for a missing primary. It authenticates the independent copy, creates only if absent and checks the result. There is no public restore endpoint. Quarantine corruption for investigation. A second object copy alone cannot recover a lost database or lost keys. Full hosted disaster recovery remains open.
 
 See [testing](../../TESTING.md) and [status](../../PROJECT_STATUS.md) for actual gate results and deployment state.
+
+## Planned v1.0 checks
+
+A through E cover first-publication ordering, volumes, batch editing, private preview, public chapter updates and owner-only exports. Keep unpublished work private and preserve original ownership and verified recovery. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.

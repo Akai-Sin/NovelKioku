@@ -423,3 +423,19 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 | Evidence | [Source](../LICENSE) · [Rules](../AGENTS.md) |
 | Supersedes | None recorded |
 | Superseded by | None recorded |
+
+### NK-027 — v1.0 scope before operational acceptance
+
+| Field | Record |
+| --- | --- |
+| Date | 2026-12-27 ICT |
+| Status | Accepted |
+| Context | The owner selected 14 features before 12.2 acceptance. |
+| Decision | Deliver A through F in order and measure the extension separately. |
+| Alternatives considered | Reweight previously accepted phases. |
+| Rationale | Preserve historical acceptance while making new prerequisites visible. |
+| Consequences | Hold 12.2 acceptance until all six stages and operational checks pass. No implementation or provider changes are authorized by this record. |
+| Scope | v1.0 planning |
+| Evidence | [Roadmap](../ROADMAP.md) · [Feature plan](phases/12-release/phase-12-feature-plan.md) |
+| Supersedes | None |
+| Superseded by | None |

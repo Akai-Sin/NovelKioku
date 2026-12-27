@@ -107,6 +107,7 @@ Read the current phase and the affected contracts. The phase guides own their sc
 ### Phase 12
 
 - [phase-12-design-direction.md](phases/12-release/phase-12-design-direction.md) — Standing Midnight Memory rules and interaction design.
+- [phase-12-feature-plan.md](phases/12-release/phase-12-feature-plan.md) — Approved v1.0 scope, dependencies, weights and acceptance checks for 12.1A–F.
 - [phase-12-production-release.md](phases/12-release/phase-12-production-release.md) — Visual acceptance, readiness and release gates.
 
 ## 4. Reference and historical context

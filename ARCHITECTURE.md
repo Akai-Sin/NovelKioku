@@ -102,3 +102,7 @@ The catalog server pages and the account route use the server-only publication f
 ## Persistent administrator sessions
 
 The hosted single administrator uses persistent sign-in with rolling cookie and database deadlines. Keep short-lived Auth tokens, server-side rotation, live verification and logout revocation. See [account access](docs/policies/account-access.md). Earlier isolated Phase 04 session limits remain scoped to those fixtures.
+
+## Planned v1.0 boundaries
+
+The [extension](docs/phases/12-release/phase-12-feature-plan.md) requires stable chapter identity across edits, imports, notifications and exports. Review compatibility with existing numbered links, reading positions and recovery copies before selecting a storage design. Keep discovery public-only, previews and exports owner-only, and reader recovery separate from administrator authentication. No schema, provider or runtime change follows from the plan.

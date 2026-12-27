@@ -171,6 +171,10 @@ The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object perform
 
 Each checkpoint carries one percentage point. Follow the [release criteria](docs/phases/12-release/phase-12-production-release.md) for 12.1 interface polish, 12.2 operational readiness and 12.3 cutover and release. See [recorded milestones](docs/history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) for the original review and subsequent deployments.
 
+### Approved v1.0 scope before 12.2 acceptance — 2026-12-27 ICT
+
+Complete the [14-feature plan](docs/phases/12-release/phase-12-feature-plan.md) in order. A covers history and discovery (10%), B volumes and search (20%), C editing (25%), D notifications (10%), E export (15%) and F account protection (20%). These weights total 100% of the extension only. Keep 12.1 accepted at 98% overall. Require all six stages and the existing operational evidence for 12.2 (99%), followed by separately approved 12.3 (100%).
+
 ## Maintenance transition proposal
 
 Only after all twelve phases, formal operation and explicit owner approval, consider organizing active documentation around functions and system boundaries. Aim for roughly 25–35 maintained documents and 4–6 onboarding essentials. These are planning targets. Merge duplicate guidance while preserving historical phase evidence, decision IDs, acceptance records and traceable links. Introduce CHANGELOG.md when formal release management starts. Until then retain the complete phase set.
