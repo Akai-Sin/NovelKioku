@@ -4,13 +4,19 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Mobile brand spacing verified on novelkioku.com. |
+| Last verified update | 2026-12-27 ICT · Desktop wordmark spacing verified on novelkioku.com. |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [650b34b](https://github.com/Akai-Sin/NovelKioku/commit/650b34b39f4f294b204cfe384712aa7a141fe0db) on main. |
-| Latest CI results | [#215](https://github.com/Akai-Sin/NovelKioku/actions/runs/52041585677) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 650b34b to novelkioku.com in Singapore, replacing f1b9f44. |
+| Latest verified commit | [58f69c1](https://github.com/Akai-Sin/NovelKioku/commit/58f69c1794c606e4b2952e9d254b17d8222d5b75) on main. |
+| Latest CI results | [#216](https://github.com/Akai-Sin/NovelKioku/actions/runs/52043915759) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of 58f69c1 to novelkioku.com in Singapore, replacing 650b34b. |
+
+## Desktop wordmark spacing
+
+[CI #216](https://github.com/Akai-Sin/NovelKioku/actions/runs/52043915759) verified 58f69c1794c606e4b2952e9d254b17d8222d5b75. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52043915759/job/160918872061) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52043915759/job/160918872189) passed 179 tests each, lint, types, storage benchmarks, audit with no known vulnerabilities, build and smoke. No failures. Windows skipped the three Linux database steps. Ubuntu passed PostgreSQL rollback and skipped Windows setup and conditional Supabase.
+
+Local and production Chrome checks at nine widths from 320 to 1280 px confirmed a 4 px increase above 740 px (1.9 to 5.9 px), unchanged mobile geometry, stable reloads and working Menu controls for guests and a simulated administrator. Physical Android and real signed-in sessions remain unverified. Next is owner visual review. Phase 12.2 remains open.
 
 ## Mobile brand spacing
 
