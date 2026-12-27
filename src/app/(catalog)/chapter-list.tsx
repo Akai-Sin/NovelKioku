@@ -1,6 +1,8 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import { searchKey } from "./books";
+import { useChapterSearch } from "./chapter-search";
+import { ChapterNumber } from "./resume";
+import type { Group } from "@/lib/volumes";
 import { Destination } from "./destination";
 
 export function ChapterList({
@@ -12,7 +14,7 @@ export function ChapterList({
   dismiss,
 }: {
   titles: string[];
-  sections?: import("@/lib/volumes").Group[];
+  sections?: Group[];
   position: number;
   root: string;
   suffix: string;
@@ -20,19 +22,10 @@ export function ChapterList({
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const [query, setQuery] = useState("");
-  const term = searchKey(query);
-  const labels = new Map(sections.map((g) => [g.start + 1, g.title]));
-  const matches = titles
-    .map((title, index) => ({ title, number: index + 1 }))
-    .filter(
-      ({ number, title }) =>
-        !term ||
-        (/^\d+$/.test(term)
-          ? number === Number(term)
-          : searchKey(title).includes(term)),
-    );
-
+  const { controls, matches, labels, term, volume } = useChapterSearch(
+    titles,
+    sections,
+  );
   useLayoutEffect(() => {
     const dialog = modal.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -48,7 +41,7 @@ export function ChapterList({
         ? current.offsetTop -
           (container.clientHeight - current.offsetHeight) / 2
         : 0;
-  }, [term]);
+  }, [term, volume]);
 
   function close() {
     modal.current?.close();
@@ -56,6 +49,7 @@ export function ChapterList({
   return (
     <dialog
       className="chapter-list"
+      data-compact={titles.length <= 3 && sections.length === 0}
       ref={modal}
       aria-labelledby="chapter-list-title"
       onClose={dismiss}
@@ -82,15 +76,7 @@ export function ChapterList({
           ×
         </button>
       </div>
-      {titles.length > 8 && (
-        <input
-          type="search"
-          aria-label="Tìm theo số hoặc tên chương"
-          placeholder="Tìm theo số hoặc tên chương"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-        />
-      )}
+      {controls}
       <ol ref={list}>
         {matches.map(({ title, number }) => {
           const label = (
@@ -101,7 +87,7 @@ export function ChapterList({
           );
           return (
             <li key={number}>
-              {!term && labels.has(number) && <h3>{labels.get(number)}</h3>}
+              {labels.has(number) && <h3>{labels.get(number)}</h3>}
               {number === position ? (
                 <button type="button" aria-current="page" onClick={close}>
                   {label}
@@ -114,19 +100,72 @@ export function ChapterList({
           );
         })}
       </ol>
-      {matches.length === 0 && <div role="status">Không tìm thấy chương.</div>}
     </dialog>
   );
 }
 
-export function VolumeSection({
+export function ChapterIndex({
+  titles,
+  root,
+  sections = [],
+}: {
+  titles: string[];
+  root: string;
+  sections?: Group[];
+}) {
+  const { controls, matches, term, volume } = useChapterSearch(
+    titles,
+    sections,
+  );
+  const rows = new Map<Group | undefined, React.ReactNode[]>();
+  for (const { number, title, group } of matches) {
+    const list = rows.get(group) ?? [];
+    list.push(
+      <Destination
+        className="row"
+        key={number}
+        href={root + "/chapter/" + number}
+      >
+        <ChapterNumber number={number} />
+        <b>{title}</b>
+        <span aria-hidden="true">→</span>
+      </Destination>,
+    );
+    rows.set(group, list);
+  }
+  return (
+    <>
+      <div className="line">
+        <h2>Danh sách chương</h2>
+      </div>
+      {controls}
+      {sections.length
+        ? sections.map((group) => (
+            <VolumeSection
+              key={group.id ?? "loose"}
+              group={group}
+              filtering={!!(term || volume)}
+            >
+              {rows.get(group)}
+            </VolumeSection>
+          ))
+        : rows.get(undefined)}
+    </>
+  );
+}
+
+function VolumeSection({
+  filtering,
   group,
   children,
 }: {
-  group: import("@/lib/volumes").Group;
-  children: React.ReactNode;
+  filtering: boolean;
+  group: Group;
+  children: React.ReactNode[] | undefined;
 }) {
-  const [open, setOpen] = useState(true);
+  const [expanded, setExpanded] = useState(true);
+  if (!children) return null;
+  const open = filtering || expanded;
   return (
     <section>
       <h3>
@@ -134,11 +173,12 @@ export function VolumeSection({
           className="volume-toggle"
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          disabled={filtering}
+          onClick={() => setExpanded(!expanded)}
         >
           <span>{group.title}</span>
-          <small>{group.count} chương</small>
-          <span aria-hidden="true">{open ? "−" : "+"}</span>
+          <small>{children.length} chương</small>
+          {!filtering && <span aria-hidden="true">{open ? "−" : "+"}</span>}
         </button>
       </h3>
       <div hidden={!open}>{children}</div>

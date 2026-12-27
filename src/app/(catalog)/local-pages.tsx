@@ -1,5 +1,6 @@
 "use client";
 import { PersonalActions, PersonalPage } from "./personal";
+import { ChapterIndex } from "./chapter-list";
 import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { usePathname, notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { ReadingNow } from "./reading-now";
 import { MemberBooks, RelatedStories } from "./member-books";
 import { Cover, Shelves, lookup } from "./shelves";
 import { Destination } from "./destination";
-import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
+import { ReadingLinks, ReadingProgress } from "./resume";
 import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 import AccountPages from "./account-pages";
@@ -117,20 +118,11 @@ function SampleNovel({ book }: { book: Book }) {
         </div>
       </div>
       <Synopsis key={book.id} text={book.summary} />
-      <div className="line">
-        <h2>Danh sách chương</h2>
-      </div>
-      {book.chapters.map(([title], i) => (
-        <Destination
-          key={title}
-          className="row"
-          href={root + "/chapter/" + (i + 1)}
-        >
-          <ChapterNumber number={i + 1} />
-          <b>{title}</b>
-          <span aria-hidden="true">→</span>
-        </Destination>
-      ))}
+      <ChapterIndex
+        key={root}
+        root={root}
+        titles={book.chapters.map(([title]) => title)}
+      />
       <RelatedStories id={Number(book.id)} genres={book.discovery.genres} />
     </ReadingProgress>
   );

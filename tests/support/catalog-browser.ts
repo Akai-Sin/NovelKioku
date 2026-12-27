@@ -774,6 +774,14 @@ export async function catalog(browser: Browser, origin: string) {
   const contents = page.getByRole("dialog", { name: "Danh sách chương" });
   await contents.waitFor();
   assert.equal(await contents.locator("li").count(), 2);
+  const findChapter = contents.getByLabel("Tìm theo số hoặc tên chương");
+  await findChapter.fill("HIEN nha");
+  assert.equal(await contents.locator("li").count(), 1);
+  await findChapter.fill("99");
+  await contents.getByText("Không tìm thấy chương.").waitFor();
+  await findChapter.fill("Chương 01");
+  assert.equal(await contents.locator("li").count(), 1);
+  await findChapter.fill("");
   assert.match(
     await contents.locator('[aria-current="page"]').innerText(),
     /Hiên nhà/,
@@ -816,6 +824,8 @@ export async function catalog(browser: Browser, origin: string) {
   assert.equal(await page.evaluate(() => window.scrollY), atBottom);
   assert.ok(await bottom.evaluate((el) => document.activeElement === el));
   await bottom.click();
+  await findChapter.fill("1");
+  assert.equal(await contents.locator("li").count(), 1);
   await contents.getByRole("link", { name: /Hiên nhà/ }).click();
   await contents.waitFor({ state: "detached" });
   await check("/novel/1001/chapter/1?size=23");
@@ -826,6 +836,7 @@ export async function catalog(browser: Browser, origin: string) {
   assert.equal(await heading.locator(".next").count(), 0);
   await heading.getByText("Chương trước").click();
   console.log("BOTTOM_CHAPTER_PICKER_OK");
+  console.log("CHAPTER_SEARCH_OK");
   await check("/novel/1001/chapter/1?size=23");
   await page
     .locator("article .chapter-heading")
@@ -902,6 +913,14 @@ export async function catalog(browser: Browser, origin: string) {
       "7px",
     );
     assert.equal(await mobile.locator("#related-stories").count(), 0);
+    const chapterQuery = mobile.locator("main .chapter-search input");
+    await chapterQuery.fill("mot tach tra");
+    assert.equal(await mobile.locator(".row").count(), 1);
+    assert.equal(await dot.innerText(), "Chương 2");
+    await chapterQuery.fill("1");
+    assert.equal(await dot.count(), 0);
+    await chapterQuery.fill("");
+    assert.equal(await dot.innerText(), "Chương 2");
     console.log("CURRENT_CHAPTER_DOT_OK");
     await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
     await mobile.waitForURL(origin + "/novel/1001/chapter/2");
@@ -954,7 +973,7 @@ export async function catalog(browser: Browser, origin: string) {
     await mobile.close();
   }
   console.log("PER_STORY_RESUME_OK");
-  const input = page.getByRole("searchbox");
+  const input = page.locator("header").getByRole("searchbox");
   await page.getByRole("button", { name: "Tìm kiếm nâng cao" }).click();
   await input.fill("mua ha");
   await page.getByLabel("Lọc trạng thái").selectOption("Hoàn thành");

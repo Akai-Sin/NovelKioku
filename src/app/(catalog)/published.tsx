@@ -1,4 +1,5 @@
 import { PersonalActions } from "./personal";
+import { ChapterIndex } from "./chapter-list";
 import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { notFound, redirect } from "next/navigation";
@@ -8,9 +9,8 @@ import { Cover } from "./shelves";
 import { Destination } from "./destination";
 import { ShelfControl } from "./account";
 import { Mine, RelatedStories } from "./member-books";
-import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
+import { ReadingLinks, ReadingProgress } from "./resume";
 import { groups, keyOf, resolveChapter } from "@/lib/volumes";
-import { VolumeSection } from "./chapter-list";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 
 export function memberId(input: string) {
@@ -64,13 +64,6 @@ export async function Published({
     );
   }
   const keys = book.chapters.map(keyOf);
-  const rows = book.chapters.map((chapter, i) => (
-    <Destination className="row" key={i} href={root + "/chapter/" + (i + 1)}>
-      <ChapterNumber number={i + 1} />
-      <b>{chapter.title}</b>
-      <span>→</span>
-    </Destination>
-  ));
   return (
     <ReadingProgress root={root} keys={keys}>
       <Destination className="back" href="/catalog">
@@ -93,16 +86,12 @@ export async function Published({
         </div>
       </div>
       <Synopsis key={book.id} text={book.summary} />
-      <div className="line">
-        <h2>Danh sách chương</h2>
-      </div>
-      {sections.length
-        ? sections.map((g) => (
-            <VolumeSection key={g.id ?? "loose"} group={g}>
-              {rows.slice(g.start, g.start + g.count)}
-            </VolumeSection>
-          ))
-        : rows}
+      <ChapterIndex
+        key={root}
+        root={root}
+        titles={book.chapters.map((c) => c.title)}
+        sections={sections}
+      />
       <RelatedStories id={id} genres={book.discovery?.genres ?? []} />
     </ReadingProgress>
   );

@@ -394,3 +394,7 @@ Run tests/related-stories.test.ts and the catalog smoke checks. Verify exact fre
 ## Volume and mobile action regression
 
 Compare the flat legacy list with grouped, mixed and empty volumes. Exercise rename, reorder, insertion, removal without chapter loss, draft reopen, moved and missing history targets and ordinary numbered URLs. Check the current dot and chapter picker. Verify independent collapse and expansion, reload and tab return. At 320, 384, 390 and 740 px verify a centered cover and paired actions above the synopsis, including resume, favorite and collection, without overflow. Recheck desktop at 1280 px. Verify empty, short and long summaries, preserved line breaks and expand/collapse without moving the actions. Check reload, tab return and navigation between books. Use synthetic stories and accounts only.
+
+## Chapter search regression
+
+Check both chapter picker triggers, sample and published details, and management. Search short and long lists by exact number, leading zeros, Vietnamese title with and without accents, and volume including unassigned chapters. Combine filters, verify no results and clear. Keep the original chapter numbers, current marker, volume collapse state, font size and focus restoration. Filtering in management must neither select another chapter nor submit the form on Enter. Check mobile widths, reload, tab return and desktop with synthetic content.

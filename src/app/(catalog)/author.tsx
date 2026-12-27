@@ -3,8 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
 import { Classification } from "./classification";
 import { ImportBook } from "./import-book";
-import { arrange, identify, type Volume, type Chapter } from "@/lib/volumes";
+import {
+  arrange,
+  groups,
+  identify,
+  type Volume,
+  type Chapter,
+} from "@/lib/volumes";
 import { VolumeEditor } from "./volume-editor";
+import { useChapterSearch } from "./chapter-search";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
@@ -61,6 +68,11 @@ export function Author({ id }: { id?: number }) {
   const [version, base] = useState<string | null>(initial?.version ?? null);
   const [selected, select] = useState(0);
   const chapterDialog = useRef<HTMLDialogElement>(null);
+  const search = useChapterSearch(
+    data.chapters.map((c) => c.title),
+    data.volumes?.length ? groups(data.chapters, data.volumes) : [],
+  );
+  const inResults = search.matches.some((m) => m.number === selected + 1);
   const [removed, remember] = useState<
     { index: number; chapter: Story["chapters"][number] }[]
   >([]);
@@ -476,15 +488,21 @@ export function Author({ id }: { id?: number }) {
               </label>
             )}
           </div>
+          {search.controls}
           <div className="tools chapter-tools">
             <select
               aria-label="Chọn chương"
-              value={selected}
+              value={inResults ? selected : ""}
               onChange={(e) => select(Number(e.target.value))}
             >
-              {data.chapters.map((c, i) => (
-                <option key={i} value={i}>
-                  Chương {i + 1} · {c.title || "Chưa đặt tên"}
+              {!inResults && (
+                <option value="" disabled>
+                  Đang sửa chương {selected + 1} · Chọn kết quả
+                </option>
+              )}
+              {search.matches.map(({ number, title }) => (
+                <option key={number} value={number - 1}>
+                  Chương {number} · {title || "Chưa đặt tên"}
                 </option>
               ))}
             </select>

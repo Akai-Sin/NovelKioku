@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · B1 deployed with the revised story detail layout. Owner review remains open. |
-| Current phase | 12.1B.1 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted B1. B2 under verification. |
+| Current phase | 12.1B.2 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [5a04eaf](https://github.com/Akai-Sin/NovelKioku/commit/5a04eafb707e63420c9d45152bf0896a2883896f) on main. |
@@ -14,22 +14,26 @@
 
 ## Feature extension tracker
 
-**3 of 14 features accepted · 10% of extension weight.** Stage A is complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**4 of 14 features accepted · 10% of extension weight.** Stage A is complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
-| B · Volumes and search | 0/2 | 20% | B1 deployed pending review |
+| B · Volumes and search | 1/2 | 20% | B1 accepted, B2 under verification |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
+## Chapter search
+
+B2 replaces the reader-only search for works over eight chapters with a shared number, title and volume filter in both reader pickers, story details and management. Use only chapter metadata already available to that view. Filtering neither fetches additional text nor saves a query. Preserve continuous numbering and the current chapter marker. B1 acceptance brings Stage B to one of two features. Its weight remains pending.
+
 ## Story detail layout
 
 [CI #224](https://github.com/Akai-Sin/NovelKioku/actions/runs/52135878515) verified 5a04eafb707e63420c9d45152bf0896a2883896f. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52135878515/job/161213238490) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52135878515/job/161213238180) each passed lint, typecheck, 188 tests, storage benchmark, low audit with no known vulnerabilities, build and browser smoke including mobile detail placement and current chapter dot. No failed checks. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback and isolated Supabase history, replay and access.
 
-The owner requested a layout for longer summaries. Previously the synopsis shared a narrow column with the title and pushed reading actions down. Sample and published stories now place actions above a full-width synopsis. Phones center the cover above metadata. Desktops keep the cover beside metadata. Long previews use up to four source lines and 280 code points with an explicit toggle. No new metadata fields or provider changes. B1 still awaits acceptance.
+The owner requested a layout for longer summaries. Previously the synopsis shared a narrow column with the title and pushed reading actions down. Sample and published stories now place actions above a full-width synopsis. Phones center the cover above metadata. Desktops keep the cover beside metadata. Long previews use up to four source lines and 280 code points with an explicit toggle. No new metadata fields or provider changes. The owner accepted B1 on 2026-12-28 ICT.
 
 Local synthetic stories at 320, 384, 740 and 1280 px verified omission of blank text and expansion, tab return and collapse for long text with stable action coordinates. Live sample details with simulated account responses at 320, 384, 390, 740 and 1280 px verified the short summary below controls on reload, with stable action coordinates on tab return and paired buttons on phones. Physical Android and live long-form stories remain unverified.
 
@@ -141,11 +145,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. B1 acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. B2 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review of B1 and mobile actions before B2. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify B2 and await owner review before Stage C. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
