@@ -56,7 +56,8 @@
     align-items: center;
   }
   nav {
-    gap: 24px;
+    --nav-gap: 24px;
+    gap: var(--nav-gap);
     min-height: 80px;
   }
   summary {
@@ -99,11 +100,13 @@
       bold 25px Georgia,
       serif;
     letter-spacing: -0.6px;
-    gap: 10px;
+    --brand-gap: 10px;
+    gap: var(--brand-gap);
   }
   .brand img {
     width: 42px;
-    transform: translateY(-3px);
+    transform: translate(calc((var(--brand-gap) - var(--nav-gap)) / 2), -3px)
+      scale(1.1);
   }
   nav form {
     margin: auto;
@@ -415,7 +418,7 @@
       gap: 18px;
     }
     nav {
-      gap: 14px;
+      --nav-gap: 14px;
     }
     .hero {
       min-height: 230px;
@@ -429,7 +432,7 @@
     }
     nav {
       flex-wrap: wrap;
-      gap: 10px;
+      --nav-gap: 10px;
       padding-block: 12px;
     }
     nav form {
@@ -438,7 +441,7 @@
     }
     .brand {
       font-size: 20px;
-      gap: 5px;
+      --brand-gap: 5px;
     }
     .brand img {
       width: 31px;
@@ -847,7 +850,7 @@
       width: 25px;
     }
     nav {
-      gap: 5px;
+      --nav-gap: 5px;
     }
     .hero h1 {
       font-size: 36px;
