@@ -4,13 +4,19 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Enlarged logo and tighter wordmark verified on novelkioku.com. |
+| Last verified update | 2026-12-27 ICT · Mobile brand spacing verified on novelkioku.com. |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [f1b9f44](https://github.com/Akai-Sin/NovelKioku/commit/f1b9f44a099783fff6afec3b0b6f5c3ef4013791) on main. |
-| Latest CI results | [#214](https://github.com/Akai-Sin/NovelKioku/actions/runs/52040120579) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of f1b9f44 to novelkioku.com in Singapore, replacing 6f7a00b. |
+| Latest verified commit | [650b34b](https://github.com/Akai-Sin/NovelKioku/commit/650b34b39f4f294b204cfe384712aa7a141fe0db) on main. |
+| Latest CI results | [#215](https://github.com/Akai-Sin/NovelKioku/actions/runs/52041585677) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of 650b34b to novelkioku.com in Singapore, replacing f1b9f44. |
+
+## Mobile brand spacing
+
+[CI #215](https://github.com/Akai-Sin/NovelKioku/actions/runs/52041585677) verified 650b34b39f4f294b204cfe384712aa7a141fe0db. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52041585677/job/160911305153) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52041585677/job/160911304989) passed 179 tests each, lint, types, storage benchmarks, audit with no known vulnerabilities, build and smoke. No failures. Windows skipped the three Linux database steps. Ubuntu passed PostgreSQL rollback and skipped Windows setup and conditional Supabase.
+
+Local and hosted Chrome verified guest and simulated administrator views before and after reload at 320, 360, 384, 390, 740, 741 and 1280 px. At 384 px the logo moved left 17.5 px and the wordmark 13.5 px, increasing the gap by 4 px. The menu retained a 44 px touch target and opened on tap. The menu glyph, search, account area, banner and desktop layout stayed in place. Physical Android and real signed-in sessions remain unverified.
 
 ## Header wordmark spacing
 
