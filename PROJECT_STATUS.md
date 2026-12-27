@@ -4,13 +4,13 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · 12.1A.1 history controls implemented for verification. |
+| Last verified update | 2026-12-27 ICT · 12.1A.1 history controls deployed and checked on novelkioku.com. |
 | Current phase | 12.1A.1 is in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [06ed0cc](https://github.com/Akai-Sin/NovelKioku/commit/06ed0ccd4250ce69740cb484ff83591f792bcc69) on main (rules, documentation and private package metadata). |
-| Latest CI results | [#219](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068116248) failed in two verification helpers. |
-| Deployment status | Owner-approved manual deployment of 58f69c1 to novelkioku.com in Singapore, replacing 650b34b. |
+| Latest verified commit | [656bdc1](https://github.com/Akai-Sin/NovelKioku/commit/656bdc1e417ca071fea527afddfc415916ad9e02) on main. |
+| Latest CI results | [#220](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068968364) passed on both platforms. |
+| Deployment status | Owner-approved account history function and manual deployment of 656bdc1 to novelkioku.com in Singapore, replacing 58f69c1. |
 
 ## Feature extension tracker
 
@@ -18,7 +18,7 @@
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 0/3 | 10% | A1 implemented, verification and acceptance pending |
+| A · History and discovery | 0/3 | 10% | A1 deployed, owner acceptance pending |
 | B · Volumes and search | 0/2 | 20% | Planned |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
@@ -26,6 +26,10 @@
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## A1 verification
+
+[CI #220](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068968364) verified 656bdc1e417ca071fea527afddfc415916ad9e02. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068968364/job/160999142093) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068968364/job/160999142554) passed lint, typecheck, 181 tests, storage benchmark, audit with no known vulnerabilities, build and smoke. No failures. Windows skipped three Linux database steps. Ubuntu skipped Windows setup and passed PostgreSQL rollback, isolated Supabase history, replay and access including HISTORY_REMOVAL_ISOLATION_OK.
+
+Verified the deployed account function body and role grants without calling it on real user data. Verified the production alias and SHA. Fresh Chrome sessions on the live site exercised guest sample history and mocked two-device administrator and reader responses, cancellation, retry, deletion, reload and selected-row stability at 320, 390 and 1280 px. No real account history was deleted. See [account rollback guidance](docs/policies/account-access.md#history-management).
 
 [CI #219](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068116248) failed on b26af9eaee13ce3c1a2f353ef5524e2487097e5f. Both jobs passed lint, typecheck, 181 tests, storage benchmark and audit with no known vulnerabilities. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068116248/job/160996387602) passed PostgreSQL and reached the isolated administrator check, which indexed an unrelated variable when comparing the untouched story. Windows setup, cache, build, smoke and setup cleanup skipped. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52068116248/job/160996387924) built and passed the new history browser checks but smoke rejected an opaque rgba color. Database steps and post-cache and setup cleanup skipped. Local Windows quality checks passed. Hold deployment for corrected assertion and opaque-color parsing with unchanged contrast thresholds. No progress credit.
 
@@ -103,11 +107,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** The owner authorized the A1 account migration and manual website deployment only after successful checks, using synthetic deletion tests. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** A1 deployment approval was used after successful checks. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Verify A1 CI and deployment, then request owner review before recording acceptance. Preserve earlier device checks.
+Review A1 on physical Android and an authorized signed-in device pair with synthetic data. Await owner acceptance before awarding credit. Preserve earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
