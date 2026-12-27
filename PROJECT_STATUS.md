@@ -4,13 +4,19 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Header logo alignment verified on novelkioku.com. |
+| Last verified update | 2026-12-27 ICT · Enlarged logo and tighter wordmark verified on novelkioku.com. |
 | Current phase | 12.2 operational readiness. Phase 12.3 cutover and release remains pending. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [6f7a00b](https://github.com/Akai-Sin/NovelKioku/commit/6f7a00bf25cad7e585d3ec410673796cc8c00240) on main. |
-| Latest CI results | [#212](https://github.com/Akai-Sin/NovelKioku/actions/runs/52004032852) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 6f7a00b to novelkioku.com in Singapore, replacing b356cd0. Supersedes the previously recorded [#206](https://github.com/Akai-Sin/NovelKioku/actions/runs/49965718313) build [ba8dc34](https://github.com/Akai-Sin/NovelKioku/commit/ba8dc340d8c6f1e5d5b93e5f10afec63f6edbec8). |
+| Latest verified commit | [f1b9f44](https://github.com/Akai-Sin/NovelKioku/commit/f1b9f44a099783fff6afec3b0b6f5c3ef4013791) on main. |
+| Latest CI results | [#214](https://github.com/Akai-Sin/NovelKioku/actions/runs/52040120579) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of f1b9f44 to novelkioku.com in Singapore, replacing 6f7a00b. |
+
+## Header wordmark spacing
+
+[CI #214](https://github.com/Akai-Sin/NovelKioku/actions/runs/52040120579) verified f1b9f44a099783fff6afec3b0b6f5c3ef4013791. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52040120579/job/160906634840) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52040120579/job/160906635017) passed 179 tests each, lint, types, storage benchmarks, audit with no known vulnerabilities, build and smoke. No failures. Windows skipped the three Linux database steps. Ubuntu passed PostgreSQL rollback and skipped Windows setup and conditional Supabase.
+
+The final request moved the wordmark closer after centering the enlarged image. Local and hosted Chrome measured 1.9–2.75 CSS px between image and text at widths 320, 360, 390, 768 and 1280 px. The logo retains its vertical offset and 10% enlargement. Menu, search, guest button and banner geometry matched the previous deployment before and after reload. Physical Android remains unverified.
 
 ## Header logo sizing
 
