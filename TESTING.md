@@ -390,3 +390,7 @@ Run tests/new-publications.test.ts for the six-story limit across pages, invalid
 ## Related story checks
 
 Run tests/related-stories.test.ts and the catalog smoke checks. Verify exact free-text genre matching across whitespace, case and Unicode composition, duplicate suppression, score priority, stable tie ordering and the six-card limit. Exclude the current story, private works, removals and unrelated entries. Check empty and populated story details on narrow and wide screens, reload, tab return, recommendation navigation and Back. Verify no shelf is rendered in chapter content. Use synthetic works for populated checks when no matching public stories exist.
+
+## Volume and mobile action regression
+
+Compare the flat legacy list with grouped, mixed and empty volumes. Exercise rename, reorder, insertion, removal without chapter loss, draft reopen, moved and missing history targets and ordinary numbered URLs. Check the current dot and chapter picker. Verify independent collapse and expansion, reload and tab return. At 320, 384, 390 and 740 px verify paired actions use both columns below the synopsis, including resume, favorite and collection, without overflow. Recheck desktop at 1280 px. Use synthetic stories and accounts only.

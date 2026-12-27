@@ -26,7 +26,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 1. **B1 · Volumes.** Support optional named groups such as Tập, Quyển, Volume, Arc or Phần. Create, rename, reorder and remove groups, move chapters across them and collapse or expand each group. Preserve chapters when removing a grouping. Keep existing ungrouped works readable.
 2. **B2 · Find chapters.** Support chapter number, title, Vietnamese search without diacritics and volume filters in management and both reader chapter pickers. Keep the current chapter dot visible on its matching entry.
 
-**Acceptance.** Establish stable chapter and volume identity before batch edits. The current chapterKey change detector uses title and content. Verify compatibility with saved positions and numbered URLs when renaming, inserting or moving chapters. Test missing chapters without jumping to unrelated text. Review migration, rollback and legacy fixtures before changing storage.
+**Acceptance.** Establish stable chapter and volume identity before batch edits. Legacy chapterKey uses title and content. B1 retains the numeric key as a stable ID on save. Verify compatibility with saved positions and numbered URLs when renaming, inserting or moving chapters. Test missing chapters without jumping to unrelated text. Review migration, rollback and legacy fixtures before changing storage.
 
 ## 12.1C — Editing and publication
 

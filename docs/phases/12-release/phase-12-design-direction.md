@@ -80,3 +80,7 @@ Use Truyện mới đăng between Đang đọc and Truyện mẫu on the home pa
 ## Related stories
 
 Place Truyện cùng thể loại after the chapter list on story details only. Reuse the home shelf grid, public thumbnails and story links. Rank up to six other public works by count of distinct shared genres, then by first publication and descending story ID. Use existing genre normalization and preserve Vietnamese diacritics. Render directly from the catalog snapshot. Omit the heading and grid when no matches exist, including unclassified samples. No loading placeholder or focus-triggered refetch.
+
+## Story detail actions and volumes
+
+At phone widths the action area spans the cover and text columns below the synopsis. Pair controls in reading order with touch targets of at least 44 px. Keep desktop placement. Render populated volume sections expanded on initial load, preserve toggles on tab return and retain continuous numbering, the current chapter dot and quick navigation. Ungrouped works retain the flat list.

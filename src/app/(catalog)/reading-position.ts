@@ -2,17 +2,7 @@ import { validMark, type Mark } from "@/lib/reader-sync";
 // Public reader only. Persist numeric anchors, never story text or account data.
 export const positionPrefix = "nk:reading:1:";
 
-export function chapterKey(title: string, text: string) {
-  // A compact change detector for edits and reordering, not an integrity check.
-  let hash = 2166136261;
-  for (const value of [title, text]) {
-    for (let i = 0; i < value.length; i++) {
-      hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
-    }
-    hash = Math.imul(hash ^ value.length, 16777619);
-  }
-  return hash >>> 0;
-}
+export { chapterKey } from "@/lib/volumes";
 
 export function loadMark(root: string): Mark | null {
   try {

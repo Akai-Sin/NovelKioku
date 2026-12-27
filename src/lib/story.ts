@@ -1,3 +1,4 @@
+import type { Chapter, Volume } from "./volumes.ts";
 import { isRevisionId } from "../shared/revision-values.ts";
 export function genreKey(name: string) {
   return name.trim().normalize("NFC").replace(/\s+/gu, " ").toLowerCase();
@@ -44,7 +45,8 @@ export type Story = {
   discovery?: Discovery;
   title: string;
   summary: string;
-  chapters: { title: string; text: string }[];
+  chapters: Chapter[];
+  volumes?: Volume[];
   visible: boolean;
 };
 export const maxCoverBytes = 200_000;
@@ -86,10 +88,17 @@ function field(x: unknown, max: number | null, required = true): x is string {
 export function story(value: unknown): Story | undefined {
   if (
     !record(value) ||
-    Object.keys(value).sort().join() !==
-      (Object.hasOwn(value, "discovery")
-        ? "chapters,discovery,summary,title,visible"
-        : "chapters,summary,title,visible") ||
+    Object.keys(value).some(
+      (k) =>
+        ![
+          "title",
+          "summary",
+          "visible",
+          "discovery",
+          "chapters",
+          "volumes",
+        ].includes(k),
+    ) ||
     !field(value.title, 120) ||
     !field(value.summary, 1200, false) ||
     typeof value.visible !== "boolean" ||
@@ -97,21 +106,67 @@ export function story(value: unknown): Story | undefined {
     !value.chapters.length
   )
     return;
+  const volumes: Volume[] = [];
+  const ranks = new Map<string, number>();
+  if (Object.hasOwn(value, "volumes")) {
+    if (!Array.isArray(value.volumes)) return;
+    for (const v of value.volumes) {
+      if (
+        !record(v) ||
+        Object.keys(v).sort().join() !== "id,title" ||
+        !isRevisionId(v.id) ||
+        ranks.has(v.id) ||
+        !field(v.title, 120)
+      )
+        return;
+      ranks.set(v.id, volumes.length);
+      volumes.push({ id: v.id, title: v.title.trim() });
+    }
+  }
+  const seen = new Set<number>();
+  let previous = -1;
   const chapters: Story["chapters"] = [];
   for (const c of value.chapters) {
     if (
       !record(c) ||
-      Object.keys(c).sort().join() !== "text,title" ||
+      Object.keys(c).some(
+        (k) => !["title", "text", "id", "volume"].includes(k),
+      ) ||
       !field(c.title, 120) ||
       !field(c.text, null)
     )
       return;
-    chapters.push({ title: c.title, text: c.text });
+    const chapter: Chapter = { title: c.title, text: c.text };
+    if (Object.hasOwn(c, "id")) {
+      if (
+        typeof c.id !== "number" ||
+        !Number.isInteger(c.id) ||
+        c.id < 0 ||
+        c.id > 4294967295 ||
+        seen.has(c.id)
+      )
+        return;
+      seen.add(c.id);
+      chapter.id = c.id;
+    }
+    let rank = volumes.length;
+    if (Object.hasOwn(c, "volume")) {
+      if (typeof c.volume !== "string") return;
+      const position = ranks.get(c.volume);
+      if (position === undefined) return;
+      rank = position;
+      chapter.volume = c.volume;
+    }
+    if (rank < previous) return;
+    previous = rank;
+    chapters.push(chapter);
   }
+  if ((volumes.length || seen.size) && seen.size !== chapters.length) return;
   const meta = discovery(value.discovery);
   if (Object.hasOwn(value, "discovery") && !meta) return;
   const result = {
     ...(meta ? { discovery: meta } : {}),
+    ...(value.volumes !== undefined ? { volumes } : {}),
     title: value.title,
     summary: value.summary,
     visible: value.visible,

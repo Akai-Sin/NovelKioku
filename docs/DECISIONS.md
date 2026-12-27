@@ -439,3 +439,19 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 | Evidence | [Roadmap](../ROADMAP.md) · [Feature plan](phases/12-release/phase-12-feature-plan.md) |
 | Supersedes | None |
 | Superseded by | None |
+
+### NK-028 — Optional story volumes
+
+| Field | Record |
+| --- | --- |
+| Date | 2026-12-27 ICT |
+| Status | Implemented for B1 review |
+| Context | Reordering or renaming chapters can invalidate reading anchors. |
+| Decision | Keep IDs within each encrypted edition. Seed legacy chapter IDs from the existing numeric mark, resolving duplicates within the edition. Keep volume UUIDs separate from chapter numbers. |
+| Alternatives considered | Renumber bookmarks in a database migration. |
+| Rationale | Preserve guest and account anchors without rewriting stored stories. |
+| Consequences | Plain numbered URLs follow current order. History links carry a chapter key and return to details on missing identity. Historical ordinals can remain stale until reopened. Identical legacy anchors cannot always be distinguished. Keep a compatible decoder during rollback. |
+| Scope | Public reader and administrator editor |
+| Evidence | [Volume tests](../tests/volumes.test.ts) · [Publication](policies/member-publication.md) |
+| Supersedes | None |
+| Superseded by | None |

@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-27 ICT · Owner accepted A2. A3 deployed to novelkioku.com. |
-| Current phase | 12.1A.3 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-27 ICT · Owner accepted A3. B1 under verification. |
+| Current phase | 12.1B.1 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [693fe74](https://github.com/Akai-Sin/NovelKioku/commit/693fe74eb161c0886abf9dfdbef417503ff194e8) on main. |
@@ -14,16 +14,20 @@
 
 ## Feature extension tracker
 
-**2 of 14 features accepted · 0% of extension weight.** Stage A earns its weight after A1, A2 and A3 are accepted. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**3 of 14 features accepted · 10% of extension weight.** Stage A is complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
-| A · History and discovery | 2/3 | 10% | A1 and A2 accepted, A3 deployed pending review |
-| B · Volumes and search | 0/2 | 20% | Planned |
+| A · History and discovery | 3/3 | 10% | Accepted |
+| B · Volumes and search | 0/2 | 20% | B1 under verification |
 | C · Editing and publication | 0/4 | 25% | Planned |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Story volumes and mobile actions
+
+Previously the chapter list was flat and six actions wrapped to five rows beside the cover at 384 px. B1 adds optional volumes and a two-column action grid below the synopsis on phones. Existing editions remain untouched. See [B1 checks](TESTING.md) and [storage compatibility](docs/policies/member-publication.md).
 
 ## Related stories
 
@@ -31,7 +35,7 @@
 
 The production alias serves the tested commit. Live Chrome verified the unclassified sample at 320, 390 and 1280 px on reload, tab return and chapter round trip. No transient related heading appeared. There were no public works for populated live checks. Physical Android remains unverified.
 
-On 2026-12-27 ICT the owner accepted 12.1A.2. A3 extends story details below the last chapter link. Previously details ended with the chapter list. Reuse the same public catalog snapshot, cover cards and first-publication tie ordering as the home page. No additional API call, migration or access grant. An isolated local build with a synthetic publication provider showed the same six ordered links after reload, tab return and Back at 320, 390 and 1280 px. The shelf stayed mounted at the same coordinates on tab return and was absent for an unmatched title and chapter view. Stage A credit remains pending owner review of A3.
+On 2026-12-27 ICT the owner accepted 12.1A.2. A3 extends story details below the last chapter link. Previously details ended with the chapter list. Reuse the same public catalog snapshot, cover cards and first-publication tie ordering as the home page. No additional API call, migration or access grant. An isolated local build with a synthetic publication provider showed the same six ordered links after reload, tab return and Back at 320, 390 and 1280 px. The shelf stayed mounted at the same coordinates on tab return and was absent for an unmatched title and chapter view. The owner accepted A3 on 2026-12-27 ICT.
 
 ## First publication ordering
 
@@ -125,11 +129,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** A3 deployment approval was used. Owner acceptance of A3 remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** The owner authorized manual B1 deployment after checks. B1 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await A3 review before crediting Stage A. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify B1 and mobile actions before requesting owner review. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

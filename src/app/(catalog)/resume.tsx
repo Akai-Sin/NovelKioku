@@ -77,7 +77,13 @@ export function ChapterNumber({ number }: { number: number }) {
   );
 }
 
-export function ReadingLinks({ root }: { root: string }) {
+export function ReadingLinks({
+  root,
+  keys,
+}: {
+  root: string;
+  keys?: number[];
+}) {
   const chapter = useContext(CurrentChapter);
   const { cloud, waiting } = useReaderPreference();
   const personalRoot = (useLists().view?.scope ?? "") + root;
@@ -96,7 +102,15 @@ export function ReadingLinks({ root }: { root: string }) {
         Đọc từ đầu
       </Destination>
       {chapter > 0 ? (
-        <Destination className="btn" href={root + "/chapter/" + chapter}>
+        <Destination
+          className="btn"
+          href={
+            root +
+            "/chapter/" +
+            chapter +
+            (keys ? "?cid=" + keys[chapter - 1] : "")
+          }
+        >
           Đọc tiếp · Chương {chapter}
         </Destination>
       ) : (

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
 import { Classification } from "./classification";
 import { ImportBook } from "./import-book";
+import { arrange, identify, type Volume, type Chapter } from "@/lib/volumes";
+import { VolumeEditor } from "./volume-editor";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
@@ -43,7 +45,8 @@ export function Author({ id }: { id?: number }) {
           discovery: initial.discovery ?? unclassified,
           summary: initial.summary,
           visible: initial.visible,
-          chapters: initial.chapters,
+          chapters: identify(initial.chapters),
+          ...(initial.volumes ? { volumes: initial.volumes } : {}),
         }
       : empty,
   );
@@ -87,7 +90,8 @@ export function Author({ id }: { id?: number }) {
             title: item.title,
             discovery: item.discovery ?? unclassified,
             summary: item.summary,
-            chapters: item.chapters,
+            chapters: identify(item.chapters),
+            ...(item.volumes ? { volumes: item.volumes } : {}),
             visible: item.visible,
           });
           setSavedTitle(item.title);
@@ -180,6 +184,22 @@ export function Author({ id }: { id?: number }) {
     message("");
     set({ ...data, ...change });
   }
+  const volumes = data.volumes ?? [];
+  const group = data.chapters.filter((c) => c.volume === chapter.volume);
+  const selectedInGroup = group.indexOf(chapter);
+  function regroup(next: Volume[], chapters: Chapter[], focus: Chapter) {
+    const ordered = arrange(chapters, next);
+    const index = ordered.indexOf(focus);
+    // Removing a volume detaches its chapters, so the original object may no longer exist.
+    if (index >= 0) select(index);
+    else {
+      const loose = chapters.filter(
+        (c) => !next.some((v) => v.id === c.volume),
+      );
+      select(ordered.length - loose.length + loose.indexOf(focus));
+    }
+    update({ volumes: next, chapters: ordered });
+  }
   function changeChapter(change: { title?: string; text?: string }) {
     update({
       chapters: data.chapters.map((c, i) =>
@@ -232,7 +252,8 @@ export function Author({ id }: { id?: number }) {
           },
         }
       : data;
-    if (!story(normalized) || !rights) {
+    const ready = { ...normalized, chapters: identify(normalized.chapters) };
+    if (!story(ready) || !rights) {
       message(
         "Nhập tên truyện, tiêu đề và nội dung từng chương, xác nhận quyền đăng.",
       );
@@ -250,7 +271,7 @@ export function Author({ id }: { id?: number }) {
     const request = pending.current?.request ?? crypto.randomUUID();
     pending.current = { request, content: data, draft };
     const copy = draft && published;
-    const payload = draft ? { ...normalized, visible: false } : normalized;
+    const payload = draft ? { ...ready, visible: false } : ready;
     const artwork = copy ? cover : replacement;
     lock.current = true;
     saving(true);
@@ -423,6 +444,38 @@ export function Author({ id }: { id?: number }) {
             <h2>Chương truyện</h2>
             <small>{data.chapters.length} chương</small>
           </div>
+          <div className="tools volume-tools">
+            <VolumeEditor
+              volumes={volumes}
+              chapters={data.chapters}
+              apply={(next) => regroup(next, data.chapters, chapter)}
+            />
+            {volumes.length > 0 && (
+              <label>
+                Tập của chương {selected + 1}
+                <select
+                  value={chapter.volume ?? ""}
+                  onChange={(e) => {
+                    const changed = { ...chapter };
+                    if (e.target.value) changed.volume = e.target.value;
+                    else delete changed.volume;
+                    regroup(
+                      volumes,
+                      data.chapters.map((c) => (c === chapter ? changed : c)),
+                      changed,
+                    );
+                  }}
+                >
+                  <option value="">Chưa phân tập</option>
+                  {volumes.map((v, i) => (
+                    <option key={v.id} value={v.id}>
+                      {i + 1} · {v.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
           <div className="tools chapter-tools">
             <select
               aria-label="Chọn chương"
@@ -439,18 +492,26 @@ export function Author({ id }: { id?: number }) {
               type="button"
               className="control"
               onClick={() => {
-                select(data.chapters.length);
-                update({ chapters: [...data.chapters, blank()] });
+                const added = chapter.volume
+                  ? { ...blank(), volume: chapter.volume }
+                  : blank();
+                regroup(volumes, [...data.chapters, added], added);
               }}
             >
               + Thêm chương
             </button>
             <ChapterOrder
-              chapters={data.chapters}
-              selected={selected}
+              chapters={group}
+              offset={selected - selectedInGroup}
+              selected={selectedInGroup}
               apply={(chapters, index) => {
-                select(index);
-                update({ chapters });
+                const start = selected - selectedInGroup;
+                const ordered = data.chapters.slice();
+                chapters.forEach((c, i) => {
+                  ordered[start + i] = c;
+                });
+                select(start + index);
+                update({ chapters: ordered });
               }}
             />
             <button
@@ -481,8 +542,7 @@ export function Author({ id }: { id?: number }) {
                 const chapters = data.chapters.slice();
                 chapters.splice(lastRemoved.index, 0, lastRemoved.chapter);
                 remember(removed.slice(0, -1));
-                select(lastRemoved.index);
-                update({ chapters });
+                regroup(volumes, chapters, lastRemoved.chapter);
               }}
             >
               Hoàn tác

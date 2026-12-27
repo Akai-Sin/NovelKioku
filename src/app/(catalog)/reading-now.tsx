@@ -60,15 +60,28 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
         const mark = cloud ? cloud.mark(id) : loadMark(scope + "/novel/" + id);
         if (
           !mark ||
-          mark.chapter > count ||
+          (keys && mark.chapter > count) ||
           (!history && mark.end && mark.chapter === count)
         )
           return [];
         if (keys && keys[mark.chapter - 1] !== mark.key) return [];
-        return [{ index, chapter: mark.chapter, time: mark.readAt ?? 0 }];
+        return [
+          {
+            index,
+            cid: keys ? undefined : mark.key,
+            chapter: mark.chapter,
+            time: mark.readAt ?? 0,
+          },
+        ];
       })
       .sort((a, b) => b.time - a.time || a.index - b.index)
-      .map((row) => row.index + "/" + row.chapter)
+      .map(
+        (row) =>
+          row.index +
+          "/" +
+          row.chapter +
+          (row.cid === undefined ? "" : "/" + row.cid),
+      )
       .join(",");
   }
   const order = useSyncExternalStore(
@@ -102,7 +115,7 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
         {order === "pending" ? null : order ? (
           <div className="reading-log">
             {order.split(",").map((pair) => {
-              const [index, chapter] = pair.split("/");
+              const [index, chapter, cid] = pair.split("/");
               const item = items[Number(index)];
               if (!item) return null;
               const mark = cloud
@@ -128,13 +141,21 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
                   )}
                   <Destination
                     className="recent-item"
-                    href={"/novel/" + item.id + "/chapter/" + chapter}
+                    href={
+                      "/novel/" +
+                      item.id +
+                      "/chapter/" +
+                      chapter +
+                      (cid ? "?cid=" + cid : "")
+                    }
                   >
                     <Cover book={item} />
                     <span className="recent-text">
                       <strong>{item.title}</strong>
                       <small>
-                        Chương {chapter} / {item.count}
+                        {Number(chapter) > item.count
+                          ? "Đọc tiếp"
+                          : `Chương ${chapter} / ${item.count}`}
                         {mark?.end && Number(chapter) === item.count
                           ? " · Đã đọc xong"
                           : ""}
@@ -194,20 +215,28 @@ export function ReadingNow({ history = false }: { history?: boolean }) {
       </div>
       <div className="recent-track" ref={track}>
         {order.split(",").map((pair) => {
-          const [index, chapter] = pair.split("/");
+          const [index, chapter, cid] = pair.split("/");
           const item = items[Number(index)];
           if (!item) return null;
           return (
             <Destination
               key={item.id}
               className="recent-item"
-              href={"/novel/" + item.id + "/chapter/" + chapter}
+              href={
+                "/novel/" +
+                item.id +
+                "/chapter/" +
+                chapter +
+                (cid ? "?cid=" + cid : "")
+              }
             >
               <Cover book={item} />
               <span className="recent-text">
                 <strong>{item.title}</strong>
                 <small>
-                  Chương {chapter} / {item.count}
+                  {Number(chapter) > item.count
+                    ? "Đọc tiếp"
+                    : `Chương ${chapter} / ${item.count}`}
                 </small>
               </span>
               <span className="recent-arrow" aria-hidden="true">

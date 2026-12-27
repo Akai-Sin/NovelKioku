@@ -21,12 +21,12 @@ const prepareReader = `try {
     const catalog = JSON.parse(script.dataset.catalog || "[]");
     if (catalog.some(([id,count]) => {
       const mark = JSON.parse(localStorage.getItem("${positionPrefix}" + scope + "/novel/" + id) || "null");
-      return mark && mark.chapter > 0 && mark.chapter <= count && !(mark.end && mark.chapter === count);
+      return mark && mark.chapter > 0 && (id >= 10001 || mark.chapter <= count) && !(mark.end && mark.chapter === count);
     })) script.dataset.recent = "";
   }
   if (parts[1] === "novel") {
     const saved = JSON.parse(script.dataset.anchor ?? (localStorage.getItem("${positionPrefix}" + scope + "/novel/" + parts[2]) || "null"));
-    if (saved && parts[3] === "chapter" && saved.y > 0 && saved.chapter === Number(parts[4])) {
+    if (saved && parts[3] === "chapter" && saved.y > 0 && (saved.chapter === Number(parts[4]) || new URLSearchParams(location.search).get("cid") === String(saved.key))) {
       history.scrollRestoration = "manual";
       script.dataset.restore = "";
       const reveal = () => script.removeAttribute("data-restore");

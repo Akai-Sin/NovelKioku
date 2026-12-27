@@ -105,4 +105,4 @@ The hosted single administrator uses persistent sign-in with rolling cookie and 
 
 ## Planned feature boundaries
 
-The [extension](docs/phases/12-release/phase-12-feature-plan.md) requires stable chapter identity across edits, imports, notifications and exports. Review compatibility with existing numbered links, reading positions and recovery copies before selecting a storage design. Keep discovery public-only, previews and exports owner-only, and reader recovery separate from administrator authentication. No schema, provider or runtime change follows from the plan.
+The [extension](docs/phases/12-release/phase-12-feature-plan.md) requires stable chapter identity across edits, imports, notifications and exports. B1 stores ordered volumes and stable chapter IDs in the existing encrypted story payload. See [NK-028](docs/DECISIONS.md) for numbered links and recovery compatibility. Keep discovery public-only, previews and exports owner-only, and reader recovery separate from administrator authentication. No schema, provider or runtime change follows from the plan.

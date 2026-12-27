@@ -157,9 +157,18 @@ export async function importBrowser(browser: Browser, origin: string) {
       "Đang tiến hành",
     );
     assert.equal(await page.locator(".genre-options button").count(), 2);
+    const key = saved?.chapters[0]?.id;
+    await page.getByRole("button", { name: "Phân tập truyện" }).click();
+    const panel = page.locator(".volume-editor");
+    await panel.getByLabel("Tên tập mới").fill("Quyển đầu");
+    await panel.getByRole("button", { name: "Áp dụng" }).click();
+    await page.getByLabel(/^Tập của chương/).selectOption({ index: 1 });
     await page.locator(".body-copy").fill("Nắng sớm.");
     await save();
     assert.equal(saved?.chapters[0]?.text, "Nắng sớm.");
+    assert.equal(saved?.volumes?.[0]?.title, "Quyển đầu");
+    assert.equal(saved?.chapters[0]?.volume, saved?.volumes?.[0]?.id);
+    assert.equal(saved?.chapters[0]?.id, key);
     await page.goto(origin + "/novel/10002/studio");
     await save();
     assert.equal(writes, 3);

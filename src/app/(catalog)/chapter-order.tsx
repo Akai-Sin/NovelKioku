@@ -7,10 +7,12 @@ type Row = { original: number; chapter: Chapters[number] };
 
 export function ChapterOrder({
   chapters,
+  offset,
   selected,
   apply,
 }: {
   chapters: Chapters;
+  offset: number;
   selected: number;
   apply: (chapters: Chapters, index: number) => void;
 }) {
@@ -46,7 +48,9 @@ export function ChapterOrder({
     next.splice(to, 0, row);
     follow.current = row.original;
     setRows(next);
-    announce(`Đã chuyển chương ${row.original + 1} đến vị trí ${to + 1}.`);
+    announce(
+      `Đã chuyển chương ${row.original + offset + 1} đến vị trí ${to + offset + 1}.`,
+    );
   }
 
   return (
@@ -79,7 +83,7 @@ export function ChapterOrder({
         <ol>
           {rows.map(({ chapter, original }, index) => {
             const title = chapter.title.trim() || "Chưa đặt tên";
-            const label = `Chương ${original + 1} · ${title}`;
+            const label = `Chương ${original + offset + 1} · ${title}`;
             return (
               <li
                 key={original}
@@ -92,10 +96,10 @@ export function ChapterOrder({
                     type="number"
                     inputMode="numeric"
                     aria-label={"Vị trí của " + label}
-                    min={1}
-                    max={rows.length}
+                    min={offset + 1}
+                    max={rows.length + offset}
                     key={index}
-                    defaultValue={index + 1}
+                    defaultValue={index + offset + 1}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         event.preventDefault();
@@ -108,8 +112,9 @@ export function ChapterOrder({
                         event.currentTarget.checkValidity() &&
                         Number.isInteger(target)
                       )
-                        move(index, target - 1);
-                      else event.currentTarget.value = String(index + 1);
+                        move(index, target - offset - 1);
+                      else
+                        event.currentTarget.value = String(index + offset + 1);
                     }}
                   />
                 ) : (
@@ -120,7 +125,7 @@ export function ChapterOrder({
                   >
                     {rows.map((_, i) => (
                       <option key={i} value={i}>
-                        {i + 1}
+                        {i + offset + 1}
                       </option>
                     ))}
                   </select>
@@ -129,7 +134,7 @@ export function ChapterOrder({
                   <strong>{title}</strong>
                   <small>
                     {original === selected ? "Đang sửa · " : ""}Chương{" "}
-                    {original + 1}
+                    {original + offset + 1}
                   </small>
                 </div>
                 <button

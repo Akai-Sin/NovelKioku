@@ -1,6 +1,6 @@
 import { PersonalActions } from "./personal";
 import { StoryInfo } from "./classification";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { publication } from "@/infrastructure/publication";
 import { storyId } from "@/lib/story";
 import { Cover } from "./shelves";
@@ -8,7 +8,8 @@ import { Destination } from "./destination";
 import { ShelfControl } from "./account";
 import { Mine, RelatedStories } from "./member-books";
 import { ReadingLinks, ReadingProgress, ChapterNumber } from "./resume";
-import { chapterKey } from "./reading-position";
+import { groups, keyOf, resolveChapter } from "@/lib/volumes";
+import { VolumeSection } from "./chapter-list";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 
 export function memberId(input: string) {
@@ -18,15 +19,30 @@ export function memberId(input: string) {
 export async function Published({
   id,
   number,
+  cid,
 }: {
   id: number;
   number?: string;
+  cid?: string | string[] | undefined;
 }) {
   const book = await publication()?.read(id);
   if (!book) notFound();
   const root = "/novel/" + id;
+  const sections = book.volumes?.length
+    ? groups(book.chapters, book.volumes).filter((g) => g.count)
+    : [];
   if (number !== undefined) {
-    const n = Number(number);
+    if (!/^[1-9]\d*$/.test(number)) notFound();
+    const n = resolveChapter(
+      book.chapters,
+      Number(number),
+      cid === undefined ? undefined : Number(cid),
+    );
+    if (cid !== undefined) {
+      if (!n || String(Number(cid)) !== cid) redirect(root);
+      if (String(n) !== number)
+        redirect(root + "/chapter/" + n + "?cid=" + cid);
+    }
     const chapter = book.chapters[n - 1];
     if (!chapter || !Number.isInteger(n) || String(n) !== number) notFound();
     return (
@@ -36,8 +52,9 @@ export async function Published({
         </Destination>
         <Reader
           key={n}
+          sections={sections}
           titles={book.chapters.map((chapter) => chapter.title)}
-          fingerprint={chapterKey(chapter.title, chapter.text)}
+          fingerprint={keyOf(chapter)}
           paragraphs={[chapter.text]}
           root={root + "/chapter/"}
           position={n}
@@ -45,25 +62,30 @@ export async function Published({
       </article>
     );
   }
+  const keys = book.chapters.map(keyOf);
+  const rows = book.chapters.map((chapter, i) => (
+    <Destination className="row" key={i} href={root + "/chapter/" + (i + 1)}>
+      <ChapterNumber number={i + 1} />
+      <b>{chapter.title}</b>
+      <span>→</span>
+    </Destination>
+  ));
   return (
-    <ReadingProgress
-      root={root}
-      keys={book.chapters.map((chapter) =>
-        chapterKey(chapter.title, chapter.text),
-      )}
-    >
+    <ReadingProgress root={root} keys={keys}>
       <Destination className="back" href="/catalog">
         ← Truyện đã đăng
       </Destination>
       <div className="detail">
         <Cover book={{ art: id % 6, cover: book.cover }} />
         <div>
-          <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
-          <h1>{book.title}</h1>
-          <StoryInfo value={book.discovery} />
-          <p className="story-text">{book.summary}</p>
+          <div className="detail-copy">
+            <small>TRUYỆN ĐÃ ĐĂNG · {book.chapters.length} CHƯƠNG</small>
+            <h1>{book.title}</h1>
+            <StoryInfo value={book.discovery} />
+            <p className="story-text">{book.summary}</p>
+          </div>
           <div className="tools">
-            <ReadingLinks root={root} />
+            <ReadingLinks root={root} keys={keys} />
             <ShelfControl book={id} />
             <PersonalActions book={id} />
             <Mine book={id} />
@@ -73,17 +95,13 @@ export async function Published({
       <div className="line">
         <h2>Danh sách chương</h2>
       </div>
-      {book.chapters.map((chapter, i) => (
-        <Destination
-          className="row"
-          key={i}
-          href={root + "/chapter/" + (i + 1)}
-        >
-          <ChapterNumber number={i + 1} />
-          <b>{chapter.title}</b>
-          <span>→</span>
-        </Destination>
-      ))}
+      {sections.length
+        ? sections.map((g) => (
+            <VolumeSection key={g.id ?? "loose"} group={g}>
+              {rows.slice(g.start, g.start + g.count)}
+            </VolumeSection>
+          ))
+        : rows}
       <RelatedStories id={id} genres={book.discovery?.genres ?? []} />
     </ReadingProgress>
   );

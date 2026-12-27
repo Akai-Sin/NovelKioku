@@ -5,12 +5,14 @@ import { Destination } from "./destination";
 
 export function ChapterList({
   titles,
+  sections = [],
   position,
   root,
   suffix,
   dismiss,
 }: {
   titles: string[];
+  sections?: import("@/lib/volumes").Group[];
   position: number;
   root: string;
   suffix: string;
@@ -20,6 +22,7 @@ export function ChapterList({
   const list = useRef<HTMLOListElement>(null);
   const [query, setQuery] = useState("");
   const term = searchKey(query);
+  const labels = new Map(sections.map((g) => [g.start + 1, g.title]));
   const matches = titles
     .map((title, index) => ({ title, number: index + 1 }))
     .filter(
@@ -98,6 +101,7 @@ export function ChapterList({
           );
           return (
             <li key={number}>
+              {!term && labels.has(number) && <h3>{labels.get(number)}</h3>}
               {number === position ? (
                 <button type="button" aria-current="page" onClick={close}>
                   {label}
@@ -112,5 +116,32 @@ export function ChapterList({
       </ol>
       {matches.length === 0 && <div role="status">Không tìm thấy chương.</div>}
     </dialog>
+  );
+}
+
+export function VolumeSection({
+  group,
+  children,
+}: {
+  group: import("@/lib/volumes").Group;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section>
+      <h3>
+        <button
+          className="volume-toggle"
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <span>{group.title}</span>
+          <small>{group.count} chương</small>
+          <span aria-hidden="true">{open ? "−" : "+"}</span>
+        </button>
+      </h3>
+      <div hidden={!open}>{children}</div>
+    </section>
   );
 }

@@ -100,10 +100,12 @@ function SampleNovel({ book }: { book: Book }) {
       <div className="detail">
         <Cover book={book} />
         <div>
-          <small>TRUYỆN MẪU · {book.chapters.length} CHƯƠNG</small>
-          <h1>{book.title}</h1>
-          <StoryInfo value={book.discovery} />
-          <p>{book.summary}</p>
+          <div className="detail-copy">
+            <small>TRUYỆN MẪU · {book.chapters.length} CHƯƠNG</small>
+            <h1>{book.title}</h1>
+            <StoryInfo value={book.discovery} />
+            <p>{book.summary}</p>
+          </div>
           <div className="tools">
             <ReadingLinks root={root} />
             <ShelfControl book={Number(book.id)} />

@@ -14,12 +14,14 @@ export function Reader({
   root,
   position,
   titles,
+  sections = [],
 }: {
   fingerprint: number;
   paragraphs: string[];
   root: string;
   position: number;
   titles: string[];
+  sections?: import("@/lib/volumes").Group[];
 }) {
   const [open, setOpen] = useState(false);
   const body = useReadingPosition(
@@ -79,6 +81,7 @@ export function Reader({
       </div>
       {open && (
         <ChapterList
+          sections={sections}
           titles={titles}
           position={position}
           root={root}
