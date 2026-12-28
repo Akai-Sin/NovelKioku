@@ -4,13 +4,13 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C1. C2 verified on main. |
-| Current phase | 12.1C.2 implemented under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted C1. C2 deployed and checked on novelkioku.com. |
+| Current phase | 12.1C.2 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [cb54207](https://github.com/Akai-Sin/NovelKioku/commit/cb54207d79f00c0c15f090c48ed879599216c7a4) on main. |
 | Latest CI results | [#227](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 7ec6a9b to novelkioku.com in Singapore, replacing 9fdd389. No database changes. |
+| Deployment status | Owner-approved manual deployment of cb54207 to novelkioku.com in Singapore, replacing 7ec6a9b. No database changes. |
 
 ## Feature extension tracker
 
@@ -20,7 +20,7 @@
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
-| C · Editing and publication | 1/4 | 25% | C1 accepted, C2 verified on main, awaiting deployment approval |
+| C · Editing and publication | 1/4 | 25% | C1 accepted, C2 deployed pending owner review |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
@@ -29,7 +29,7 @@
 
 [CI #227](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739) verified cb54207d79f00c0c15f090c48ed879599216c7a4. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739/job/161459152958) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739/job/161459153285) each passed lint, typecheck, 194 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke including duplicate review and private draft retry. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access.
 
-Local Chrome with simulated administrator responses exercised 1,000 conflicting chapters at 320 and 1280 px and 10,000 at 390 px. After a page reload, a fresh review retained its comparison selection and field coordinates on tab return. Cancellation caused no writes. Separate tests checked skip, explicit replacement, blocked ambiguity, unchanged target ID and volume and draft retry. Hosted checks and physical Android remain open.
+Local Chrome with simulated administrator responses exercised 1,000 conflicting chapters at 320 and 1280 px and 10,000 at 390 px. After a page reload, a fresh review retained its comparison selection and field coordinates on tab return. Cancellation caused no writes. Separate tests checked skip, explicit replacement, blocked ambiguity, unchanged target ID and volume and draft retry. On 2026-12-28 ICT the production alias was verified against the tested commit in Singapore. Guest checks after reload and tab return confirmed that the import controls stayed private. Chrome on the deployed site with simulated administrator responses repeated the 1,000 and 10,000 chapter checks at the same widths. The comparison field and selection stayed stable on tab return. Skip, cancel and explicit replacement passed. No publication requests were made. Physical Android and authenticated production saves remain unverified.
 
 The owner accepted C1 on 2026-12-28 ICT. C2 replaces the first blocking warning with a list of all affected selections and a comparison against matching file items or editor chapters. Replacement requires confirmation for each unique target. The editor retains the original ID and volume. Changes remain local until manual save. Stage C has one of four features accepted.
 
@@ -165,11 +165,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 requires its own deployment approval and owner acceptance. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C2 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-After separate deployment approval, verify C2 on the site and await owner review before C3. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Await owner review of C2 before C3. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
