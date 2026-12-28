@@ -4,12 +4,12 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted D. E implemented for verification. |
-| Current phase | 12.1E in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted D. E verified on GitHub, awaiting deployment approval. |
+| Current phase | 12.1E verified in CI under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [c00fe43](https://github.com/Akai-Sin/NovelKioku/commit/c00fe431aad13f8f2ee1999bcf28fd991d86c7e1) on main. |
-| Latest CI results | [#233](https://github.com/Akai-Sin/NovelKioku/actions/runs/52231545295) passed on both platforms. |
+| Latest verified commit | [4d86206](https://github.com/Akai-Sin/NovelKioku/commit/4d86206d7b321fddbac9c10318b1f44c0cc8033c) on main. |
+| Latest CI results | [#235](https://github.com/Akai-Sin/NovelKioku/actions/runs/52237235749) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of c00fe43 to novelkioku.com in Singapore, replacing 23cccd7. Account SQL applied separately. |
 
 ## Feature extension tracker
@@ -22,7 +22,7 @@
 | B · Volumes and search | 2/2 | 20% | Accepted |
 | C · Editing and publication | 4/4 | 25% | Accepted |
 | D · Notifications | 1/1 | 10% | Accepted |
-| E · Export | 0/1 | 15% | In verification |
+| E · Export | 0/1 | 15% | CI passed, deployment and owner review pending |
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## Owner TXT and EPUB export
@@ -32,6 +32,8 @@ The owner accepted D on 2026-12-28 ICT. Previously the editor only imported file
 Local Windows lint, typecheck, 205 tests, storage benchmark, audit, build and HTTP smoke passed after correcting TypeScript errors in the file writer and tests. Chrome used simulated account responses and synthetic chapters. After reload, the download control retained its coordinates on tab return at 320, 390 and 1280 px. Volume EPUB and full TXT downloads passed with 1,000, 10,000 and 1,000 chapters respectively. Denied checks yielded no download. A simulated writable file aborted on a denied final check and closed once on retry. Actual Android, native save pickers, third-party reading applications and authenticated hosted downloads remain unverified.
 
 [CI #234](https://github.com/Akai-Sin/NovelKioku/actions/runs/52235834080) tested df97c9cac74f8978dbaccbd0a20ec4f0b8c52522. Windows and Ubuntu passed lint, typecheck, 205 tests, storage benchmark, low audit with no known vulnerabilities and build. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback, Supabase history, replay, access, recovery and both owner export checks. Windows skipped the three database steps. Both browser runs stopped during re-import when the chapter selector also matched five checkboxes in a closing dialog. Later smoke checks and cache uploads were skipped. Wait for dialog unmount and match the exact editor label before comparing each imported chapter. No deployment or acceptance.
+
+[CI #235](https://github.com/Akai-Sin/NovelKioku/actions/runs/52237235749) verified 4d86206d7b321fddbac9c10318b1f44c0cc8033c. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52237235749/job/161538259216) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52237235749/job/161538259497) passed lint, typecheck, 205 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke including EPUB and TXT export and re-import. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback, isolated Supabase history, replay, access and recovery including owner checks for current published and draft editions. The corrected browser test also passed twice locally. No database changes required. Deployment approval remains pending.
 
 ## Favorite chapter notifications
 
@@ -215,7 +217,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify E, obtain deployment approval and await owner review before F. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Obtain approval for manual Vercel deployment of 4d86206, check hosted export with synthetic content and await owner review of E before F. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
