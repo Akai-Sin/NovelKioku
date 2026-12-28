@@ -4,7 +4,7 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · E accepted. Google linking deployed, F1 verification open. |
+| Last verified update | 2026-12-29 ICT · E accepted. Owner confirmed Google sign-in. F1 verification remains open. |
 | Current phase | 12.1F.1 email recovery and Google linking under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -27,7 +27,7 @@
 
 ## Google linking and optional recovery email
 
-On 2026-12-29 ICT both account migrations were applied on Supabase after CI #237. Verified RLS and sampled grants on the three private tables, RPC access and factor lookup privileges. Manual production deployment dpl_UYprBv3Ymw2yeLdZE5k8oTwnnAL6 serves 49aa4b5 in Singapore. Chrome guest checks at 320, 390 and 1280 px verified login control positions after reload and tab return, no horizontal overflow and the disabled email notice. A canceled callback returned an error safely. Google initiation returned 200 with a Secure HttpOnly Strict cookie, S256 PKCE and only openid, reaching Google sign-in. OAuth remains External / Testing. The owner completed Google linking on 2026-12-29 ICT. The live account panel reported Đã liên kết on return and after reload and reopening. The expanded control retained its position and linked state across a tab switch. No logout or unlink was performed. Fresh Google sign-in, live reader checks and email delivery remain open. No Resend or DNS changes.
+On 2026-12-29 ICT both account migrations were applied on Supabase after CI #237. Verified RLS and sampled grants on the three private tables, RPC access and factor lookup privileges. Manual production deployment dpl_UYprBv3Ymw2yeLdZE5k8oTwnnAL6 serves 49aa4b5 in Singapore. Chrome guest checks at 320, 390 and 1280 px verified login control positions after reload and tab return, no horizontal overflow and the disabled email notice. A canceled callback returned an error safely. Google initiation returned 200 with a Secure HttpOnly Strict cookie, S256 PKCE and only openid, reaching Google sign-in. OAuth remains External / Testing. The owner completed Google linking on 2026-12-29 ICT. The live account panel reported Đã liên kết on return and after reload and reopening. The expanded control retained its position and linked state across a tab switch. No logout or unlink was performed. The owner subsequently confirmed successful Google sign-in on the live site. Separate reader and live TOTP checks remain unverified. Email delivery remains open. No Resend or DNS changes.
 
 The owner retained email settings and approved explicit Google linking for both roles with existing TOTP. No Resend account is available. Keep delivery disabled without a verified sender. [CI #236](https://github.com/Akai-Sin/NovelKioku/actions/runs/52251486830) verified email recovery on 1eb9a565351c7ecea3e133ac505eee94762b1a2a. Windows and Ubuntu passed lint, typecheck, 207 tests each, storage benchmark, low audit with no known vulnerabilities, build and smoke. Ubuntu passed PostgreSQL baseline and rollback, Supabase migration history, replay, permissions, independent recovery and the administrator and reader reset drills. Windows skipped the three Linux database steps and Ubuntu skipped Windows setup. No failures. Delivery was simulated.
 
@@ -229,7 +229,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify fresh Google sign-in in a separate session while preserving the existing factor policy. F1 remains open. Keep mail off until Resend, DNS and free capacity are verified. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Set up the free sender and verify delivery, then complete outstanding reader and factor checks. F1 remains open. Keep mail off until Resend, DNS and free capacity are verified. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
