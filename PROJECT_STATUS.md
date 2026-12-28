@@ -4,13 +4,21 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner accepted F2 for development. F3 deployed for owner review. |
-| Current phase | 12.1F.3 Authenticator recovery codes under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-29 ICT · Owner accepted F3 and completed the feature extension. Operational review started. |
+| Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [8dce290](https://github.com/Akai-Sin/NovelKioku/commit/8dce290ed723f5b683d83ec41c43eed448f7b988) on main. |
 | Latest CI results | [#242](https://github.com/Akai-Sin/NovelKioku/actions/runs/52383635156) passed on both platforms. |
 | Deployment status | Manual deployment of 8dce290 to novelkioku.com and www in Singapore. Both F3 account migrations applied. |
+
+## Operational readiness
+
+The completed [feature plan](docs/phases/12-release/phase-12-feature-plan.md) earns no additional release point. The owner authorized the 12.2 review. See the [gate matrix](docs/phases/12-release/phase-12-production-release.md#122--production-readiness).
+
+Public checks on 2026-12-29 ICT found the running F3 deployment reported foundation and linked to the repository root on /login, /account and /preview. The corresponding GitHub commit and license were accessible. The www host redirected each path to the apex. Two regression assertions failed before correcting the stale health metadata. The revision link now uses a validated deployment SHA on the server. No client-side label or layout change.
+
+Windows Chrome 159 on Ryzen 7 3700X passed the account composition check at 320, 390, 768 and 1440 CSS px with synthetic data. Before the change the count could arrive after the button rendered. No button size or position change was observed on resolution. Guest, reader and administrator views retained selected controls during simulated visibility changes. No Android device detected. The Windows production dependency scan reported 88 entries in eight license categories. The zip.js notice matches the installed text. Review the [notices](docs/third-party-notices.md) and unresolved native distribution checks before release.
 
 ## Authenticator recovery codes
 
@@ -18,7 +26,7 @@ F2 accepted for development on 2026-12-29 ICT. F3 first checkpoint covers isolat
 
 The owner approved password plus one recovery code to remove the lost Authenticator, then fresh login and manual re-enrollment. Supabase and Vercel updates are authorized after verification. Previously the password login required the six-digit code and the profile only supported normal enable and disable. The new alternative appears only at the second step. Windows Chrome with mocked account responses at 320, 390 and 1280 px passed reload, tab switches with retained input and code list, dismissal, password clearing after success and overflow checks. No live factor mutation. [CI #242](https://github.com/Akai-Sin/NovelKioku/actions/runs/52383635156) tested [8dce290](https://github.com/Akai-Sin/NovelKioku/commit/8dce290ed723f5b683d83ec41c43eed448f7b988). Windows and Ubuntu passed lint, typecheck, 212 tests each, storage benchmark, audit with no known vulnerabilities, licenses, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, single-use race, rejection of old codes and invalid password, lost-factor removal, revocation of both sessions, fresh enrollment, zero inherited codes and normal disable. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures.
 
-Production SQL bodies and grants matched. RLS enabled and direct client table access denied. Manual deployment dpl_6VwMkUHuAVMsi3R8W6M5F4KbcvaR matched CI on both aliases. Recovery availability returned 200 and guest count returned 401 with private no-store responses. All six Chrome scenarios passed again with hosted assets and intercepted account responses. No real codes issued, sessions revoked or factors removed. Next owner review. Physical Android, assistive technology and live signed-in recovery remain unverified.
+Production SQL bodies and grants matched. RLS enabled and direct client table access denied. Manual deployment dpl_6VwMkUHuAVMsi3R8W6M5F4KbcvaR matched CI on both aliases. Recovery availability returned 200 and guest count returned 401 with private no-store responses. All six Chrome scenarios passed again with hosted assets and intercepted account responses. No real codes issued, sessions revoked or factors removed. The owner accepted F3 for development on 2026-12-29 ICT. Physical Android, assistive technology and live signed-in recovery remain unverified.
 
 [CI #241](https://github.com/Akai-Sin/NovelKioku/actions/runs/52368947132) tested [6c58b5e](https://github.com/Akai-Sin/NovelKioku/commit/6c58b5eb087eccdb99fe54ed605508d79f048c0b). Windows and Ubuntu passed lint, typecheck, 212 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures. The isolated factor test rejected the previous batch and consumed a new verifier exactly once across two simultaneous requests. Seven codes remained. Separate local-only Windows Chrome prototype with simulated responses passed at 320, 390 and 1280 px including reload, retaining typed password and visible codes on tab return, dismissal and overflow checks. This prototype is outside the tested commit. No physical device or live recovery test.
 
@@ -46,7 +54,7 @@ The owner subsequently requested compact rows with separate change and removal d
 
 ## Feature extension tracker
 
-**13 of 14 features accepted · 80% of extension weight.** Stages A through E are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**14 of 14 features accepted · 100% of extension weight.** Stages A through F are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
@@ -55,7 +63,7 @@ The owner subsequently requested compact rows with separate change and removal d
 | C · Editing and publication | 4/4 | 25% | Accepted |
 | D · Notifications | 1/1 | 10% | Accepted |
 | E · Export | 1/1 | 15% | Accepted |
-| F · Account protection | 2/3 | 20% | F1 and F2 accepted by owner, F3 awaiting review |
+| F · Account protection | 3/3 | 20% | Owner accepted F3 on 2026-12-29 ICT |
 
 ## Google linking and optional recovery email
 
@@ -250,20 +258,20 @@ The repository-only handoff exercise located the current scope, rules, architect
 
 The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-direction.md) after CI #153. Public reading, administrator publishing, reader accounts, private lists and synchronized reading are implemented. Automated tests and scoped hosted checks do not establish full operational acceptance.
 
-## Active work
+## Historical A1 review
 
 [12.1A.1](docs/phases/12-release/phase-12-feature-plan.md) adds confirmed single, selected and full history removal. Before this change /history linked to chapters without management. Chrome with synthetic guest and simulated account data exercised cancellation, retry, deletion, reload and two-device refresh. At 320, 390 and 1280 px, guest tab returns kept the selected row mounted at the same coordinates. No published story or real account was modified. Physical Android and live signed-in device pairs remain open. The owner accepted A1 on 2026-12-27 ICT.
 
 ## Pending work
 
-- **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
+- **Known issues.** Treat [health](src/lib/project.ts) as process liveness only. Verify the hosted stage and pinned source on the next authorized deployment. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
 - **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment approval was used. E accepted. F1 Google, account SQL and Vercel approvals used. Email delivery enabled and F2 and F3 deployment approvals used. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Obtain F3 owner review. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

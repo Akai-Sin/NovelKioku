@@ -83,4 +83,6 @@ Please report suspected vulnerabilities privately using the process in [SECURITY
 
 NovelKioku's project-owned software is licensed under the **GNU Affero General Public License, version 3 only (AGPL-3.0-only)**. See [LICENSE](LICENSE) for the complete terms. You may use, study, modify, and redistribute the software subject to the license, including its corresponding-source obligations for modified versions made available over a network.
 
+See the [third-party notices](docs/third-party-notices.md) for component attribution and license texts.
+
 This license applies to the software, not to private library data, novel translations, personal information, credentials, or third-party materials governed by their own licenses. The public [source repository](https://github.com/Akai-Sin/NovelKioku) does not make private library content public.

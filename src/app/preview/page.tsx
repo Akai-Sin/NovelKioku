@@ -3,7 +3,7 @@ import logo from "../art/logo.png";
 import { Panel, UiLink } from "../_ui/primitives";
 import { ComponentPreview } from "../_ui/component-preview";
 import { WorkspacePreview } from "../_ui/workspace-preview";
-import { developmentProgress, project, projectIcon } from "@/lib/project";
+import { developmentProgress, project, projectIcon, sourceUrl } from "@/lib/project";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +61,7 @@ export default function Home() {
         <UiLink href="#component-preview">Components</UiLink>
       </nav>
       <footer className="nk-footer nk-small">
-        <UiLink href="https://github.com/Akai-Sin/NovelKioku">Mã nguồn</UiLink>
+        <UiLink href={sourceUrl(process.env.VERCEL_GIT_COMMIT_SHA)}>Mã nguồn</UiLink>
         <UiLink href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE">AGPL-3.0</UiLink>
       </footer>
       </div>

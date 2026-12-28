@@ -1,6 +1,6 @@
 # NovelKioku feature plan before Phase 12.2 acceptance
 
-The owner approved these 14 features on 2026-12-27 ICT. Work proceeds from A through F. The [roadmap](../../../ROADMAP.md) retains its original weights. [Project status](../../../PROJECT_STATUS.md) records delivery and outstanding checks. Approval covers planning only. Implementation, production operations, manual deployments and release have separate authorization boundaries.
+The owner approved these 14 features on 2026-12-27 ICT. The owner accepted all six stages through F3 on 2026-12-29 ICT. The [roadmap](../../../ROADMAP.md) retains its original weights. [Project status](../../../PROJECT_STATUS.md) records delivery and outstanding checks. Feature acceptance leaves the operational, deployment and release gates in force.
 
 | Stage | Deliverables | Extension weight |
 | --- | --- | ---: |

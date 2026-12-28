@@ -1,14 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { project, healthStatus } from "../src/lib/project.ts";
+import { project, healthStatus, sourceUrl } from "../src/lib/project.ts";
 
-test("foundation is demo-only", () => {
+test("development catalog is distinct from the synthetic preview", () => {
   assert.equal(project.name, "NovelKioku");
-  assert.equal(project.demoOnly, true);
+  assert.equal("demoOnly" in project, false);
 });
 test("health response exposes no infrastructure information", () => {
-  assert.deepEqual(healthStatus(), { status: "ok", stage: "foundation" });
+  assert.deepEqual(healthStatus(), { status: "ok", stage: "development" });
+});
+test("source links select only full commit IDs at the fixed public origin", () => {
+  const repo = "https://github.com/Akai-Sin/NovelKioku";
+  const sha = "a".repeat(40);
+  assert.equal(sourceUrl(sha), repo + "/tree/" + sha);
+  for (const ref of [undefined, "", "main", sha.slice(1), sha + "/../", "https://example.org"]) {
+    assert.equal(sourceUrl(ref), repo);
+  }
 });
 test("package is private and strict TypeScript is enabled", () => {
   const pkg: unknown = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));

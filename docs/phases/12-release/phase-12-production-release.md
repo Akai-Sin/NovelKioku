@@ -41,9 +41,20 @@ After Final UI/UX Polish, enforce all existing security, recoverability, private
 
 ### 12.2 — Production readiness
 
-Before acceptance, complete [12.1A–F](phase-12-feature-plan.md) and verify all 14 features together against the [test matrix](../../../TESTING.md). Keep the accepted 12.1 interface baseline. Extension credit is tracked separately. Include email delivery in free capacity and account recovery checks.
+The owner accepted all 14 features of [12.1A–F](phase-12-feature-plan.md) through F3 on 2026-12-29 ICT. Review them together against the [test matrix](../../../TESTING.md) before accepting 12.2. Keep the accepted 12.1 interface baseline. Extension credit is tracked separately. Include email delivery in free capacity and account recovery checks.
 
 Require separate direction and evidence for operational security, custody, rollback and recovery, resource headroom, supported devices and assistive technology, third-party notices and corresponding source.
+
+| Gate | Evidence to review | Remaining condition |
+| --- | --- | --- |
+| A–C discovery, volumes and editing | History isolation, publication ordering, related stories, grouped search, batch import, duplicates, preview and bulk edits in the unit and browser suites | Review populated authorized examples and retained drafts on supported devices |
+| D–F reader and account data | Notice isolation, export round trips, authentication and device revocation, recovery races and enrollment in isolated CI. Exercise the shared account screen with simulated data | Verify real device pairs, mail capacity and recovery on a dedicated authorized test account |
+| Interface and performance | [Comparison procedure](../../../TESTING.md#ui-comparison-before-and-after-a-change), reload, tab return, touch, keyboard and browser benchmarks | Physical Android, manual assistive technology, orientation, zoom and reading anchor continuity |
+| Security and recovery | [Security review](../../policies/security-overview.md), [isolated recovery](../10-recovery/phase-10-backup-disaster-recovery.md), migration replay and rollback | Verify independent key and checkpoint access, recover metadata and private objects into isolated staging, record age and restore duration, verify permissions and rehearse rollback before live cutover |
+| Free capacity | Review current provider limits, measured usage and reservations for Supabase, Vercel, R2 and email | Record evidence without secrets. Preserve the R2 telemetry exception. Defer nonessential operations on exhaustion |
+| Source and notices | [Component notices](../../third-party-notices.md), [security audit](../11-audit/phase-11-security-audit.md) and manual deployed-source check | Match the deployed revision to public build inputs, verify target-specific native notices and permitted artwork |
+
+Keep this checkpoint open until the owner reviews the evidence. A passing health response alone cannot establish any of these gates.
 
 ### 12.3 — Cutover and release
 

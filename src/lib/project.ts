@@ -1,8 +1,13 @@
 export const project = Object.freeze({
   name: "NovelKioku",
-  stage: "foundation",
-  demoOnly: true,
+  stage: "development",
 });
+
+// Only a full Git commit can select a tree within the public repository.
+export function sourceUrl(commit: string | undefined) {
+  const repository = "https://github.com/Akai-Sin/NovelKioku";
+  return commit && /^[a-f0-9]{40}$/.test(commit) ? repository + "/tree/" + commit : repository;
+}
 
 // Update the version whenever the public icon bytes change, so browsers refresh it.
 export const projectIcon = {

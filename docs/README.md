@@ -17,6 +17,7 @@ Read in order on each start or resume. Each guide owns the subject in the second
 
 | Guide | Authority and use |
 | --- | --- |
+| [Third-party notices](third-party-notices.md) | Component attribution and redistribution review |
 | [This map](README.md) | Navigation, dependencies and document ownership |
 | [Decision register](DECISIONS.md) | Technical decisions with evidence and replacement links |
 | [Architecture standard](architecture-standard.md) | Technical constraints for architecture and code review |

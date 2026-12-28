@@ -440,3 +440,9 @@ For session management test both /account and the reader profile at /login with 
 Use a synthetic administrator with TOTP on isolated Ubuntu. Replay the migration, reject missing proof and direct access, deny revoked and unenrolled sessions, replace a batch and reject the previous code. Race the same verifier twice and expect one success and seven remaining. Do not print credentials or generated codes. Keep live authentication, recovery and physical-device checks separate.
 
 Exercise lost Authenticator with the isolated Auth provider. Reject a replaced code, used code and wrong password. Confirm two sessions revoked, no automatic login, new enrollment with no inherited codes and normal disable. Check the password challenge and issuance dialog on desktop and narrow touch screens with delayed responses, tab return, reload and dismissal. Never run destructive recovery tests against hosted accounts.
+
+### Operational readiness checks
+
+Run the regular smoke suite on both systems. [Account checks](tests/support/account-readiness.ts) use synthetic responses at 320, 390, 768 and 1440 CSS px. Verify the address rows, current device, delayed code count, dialog dismissal, typed credentials and recovery mode switch. Keep provider tests separate. Check tab return and F5 on physical devices before acceptance.
+
+After a separately authorized manual deployment, run `node scripts/check-hosted-readiness.ts FULL_SHA` with the tested commit. This manual check makes public GET requests only. Confirm private no-store account pages, security headers, matching source and license links, canonical www redirects and anonymous GitHub access. Local or unrecognized builds link to the fixed repository root. Treat a missing or incorrect hosted SHA as unresolved. The health route reports process liveness and the development stage only.

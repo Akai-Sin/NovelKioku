@@ -36,12 +36,13 @@ console.log("DESIGN_SYSTEM_ASSET_BASELINE", JSON.stringify(totals));
 const require = createRequire(import.meta.url);
 const port = 3100;
 const origin = `http://127.0.0.1:${port}`;
+const sourceCommit = "a".repeat(40);
 const server = spawn(process.execPath, [
   require.resolve("next/dist/bin/next"),
   "start", "--hostname", "127.0.0.1", "--port", String(port),
 ], {
   stdio: ["ignore", "inherit", "inherit"],
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", VERCEL_GIT_COMMIT_SHA: sourceCommit },
 });
 
 let spawnError: Error | undefined;
@@ -80,6 +81,10 @@ try {
   const preview = await fetch(origin + "/preview", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(preview.status, 200);
   const html = await preview.text();
+  for (const document of [landing, html]) {
+    assert.ok(document.includes('href="https://github.com/Akai-Sin/NovelKioku/tree/' + sourceCommit + '"'));
+    assert.ok(document.includes('href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE"'));
+  }
   assert.match(html, /NovelKioku/);
   assert.match(html, /DEVELOPMENT PREVIEW/);
   assert.match(html, /Foundation/);
@@ -128,7 +133,7 @@ try {
   const health = await fetch(origin + "/api/health", { signal: AbortSignal.timeout(5000), redirect: "manual" });
   assert.equal(health.status, 200);
   assert.match(health.headers.get("content-type") ?? "", /application\/json/);
-  assert.deepEqual(await health.json(), { status: "ok", stage: "foundation" });
+  assert.deepEqual(await health.json(), { status: "ok", stage: "development" });
   assert.match(health.headers.get("cache-control") ?? "", /no-store/i);
 
   for (const response of [home, preview, health]) {

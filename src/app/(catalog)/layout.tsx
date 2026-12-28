@@ -1,3 +1,4 @@
+import { sourceUrl } from "@/lib/project";
 import { initialView } from "./initial-view";
 import { publication } from "@/infrastructure/publication";
 import type { ReactNode } from "react";
@@ -170,7 +171,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
       </AccountProvider>
       <footer>
         <small>NovelKioku · Thư viện tiếng Việt</small>
-        <a href="https://github.com/Akai-Sin/NovelKioku">Mã nguồn</a>
+        <a href={sourceUrl(process.env.VERCEL_GIT_COMMIT_SHA)}>Mã nguồn</a>
         <a href="https://github.com/Akai-Sin/NovelKioku/blob/main/LICENSE">
           AGPL-3.0
         </a>
