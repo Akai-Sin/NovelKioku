@@ -4,13 +4,13 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C4. D implemented for verification. |
-| Current phase | 12.1D in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted C4. D deployed and checked on novelkioku.com. |
+| Current phase | 12.1D deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [23cccd7](https://github.com/Akai-Sin/NovelKioku/commit/23cccd7ce12e781f8890e77bd9d45d5ace8a88a0) on main. |
-| Latest CI results | [#231](https://github.com/Akai-Sin/NovelKioku/actions/runs/52227095796) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 23cccd7 to novelkioku.com in Singapore, replacing f251c85. No database changes. |
+| Latest verified commit | [c00fe43](https://github.com/Akai-Sin/NovelKioku/commit/c00fe431aad13f8f2ee1999bcf28fd991d86c7e1) on main. |
+| Latest CI results | [#233](https://github.com/Akai-Sin/NovelKioku/actions/runs/52231545295) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of c00fe43 to novelkioku.com in Singapore, replacing 23cccd7. Account SQL applied separately. |
 
 ## Feature extension tracker
 
@@ -21,7 +21,7 @@
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
 | C · Editing and publication | 4/4 | 25% | Accepted |
-| D · Notifications | 0/1 | 10% | In verification |
+| D · Notifications | 0/1 | 10% | Deployed pending owner review |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
@@ -32,6 +32,10 @@ The owner accepted C4 on 2026-12-28 ICT. Previously Yêu thích listed stories w
 Windows passed lint, typecheck, 200 tests, storage benchmark, audit, build and HTTP smoke. Preflight found zero public stories on the account project. Chrome at 320, 390 and 1280 px with simulated responses retained the same controls and coordinates across tab return after reload. Acknowledgment cleared the badge and survived another reload. Real multi-device operation, a populated public edition on the site, physical Android and assistive devices remain unverified.
 
 [CI #232](https://github.com/Akai-Sin/NovelKioku/actions/runs/52230844761) tested 04285acd0478682b4bdf8a3ca1f9da6d45bcc6f0. Both platforms passed lint, typecheck, 200 tests, storage benchmark and low audit with no known vulnerabilities. Windows passed build and smoke including favorite notices, skipping three database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline, rollback, isolated history, replay and access. Its legacy account isolation drill attempted story finalization before the new gateway was installed. Ubuntu stopped before later administrator and recovery checks, build cache, build and smoke. Install the list and notice functions ahead of that drill and retain the post-administrator replay. No hosted changes or acceptance.
+
+[CI #233](https://github.com/Akai-Sin/NovelKioku/actions/runs/52231545295) verified c00fe431aad13f8f2ee1999bcf28fd991d86c7e1. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52231545295/job/161520300521) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52231545295/job/161520300965) passed lint, typecheck, 200 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke including favorite notifications. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed baseline, rollback, isolated Supabase history, replay, access, notification isolation and recovery. Two reader sessions observed the same acknowledgment. A stale edition, unrelated reader, edits, retries, draft saves, withdrawals and restored chapters were checked separately from reading progress.
+
+Applied the approved account extension on 2026-12-28 ICT. Verified two empty RLS tables, restricted direct privileges, callable gateways, unchanged story and personal row counts and unchanged archive history head. Production alias verified at dpl_Ce9f6DTJig1PLsPWM6kefxyE4Doj in Singapore. On the deployed site, guest checks and mocked reader responses at 320, 390 and 1280 px passed reload, stable tab return and badge removal. No hosted test stories or personal writes.
 
 ## Batch editing
 
@@ -199,11 +203,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. Owner approved D account SQL and deployment after checks. D acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. D acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Verify D and await owner review before E. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Await owner review of D before E. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
