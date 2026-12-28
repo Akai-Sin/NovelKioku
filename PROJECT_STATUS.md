@@ -8,11 +8,17 @@
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [8dce290](https://github.com/Akai-Sin/NovelKioku/commit/8dce290ed723f5b683d83ec41c43eed448f7b988) on main. |
-| Latest CI results | [#242](https://github.com/Akai-Sin/NovelKioku/actions/runs/52383635156) passed on both platforms. |
-| Deployment status | Manual deployment of 8dce290 to novelkioku.com and www in Singapore. Both F3 account migrations applied. |
+| Latest verified commit | [133640e](https://github.com/Akai-Sin/NovelKioku/commit/133640e250c3a65d720b80cdb73fe6f9067dc481) on main. |
+| Latest CI results | [#244](https://github.com/Akai-Sin/NovelKioku/actions/runs/52400511631) passed on both platforms after the #243 regression. |
+| Deployment status | Manual deployment of 133640e to novelkioku.com and www in Singapore. No database changes. |
 
 ## Operational readiness
+
+[CI #244](https://github.com/Akai-Sin/NovelKioku/actions/runs/52400511631) tested [133640e](https://github.com/Akai-Sin/NovelKioku/commit/133640e250c3a65d720b80cdb73fe6f9067dc481). Both systems passed lint, typecheck, 213 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP checks, account geometry at all four widths, navigation, long content and browser measurements. No failures. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and conditionally skipped isolated Supabase for the UI-only fix. Windows skipped the three database steps. The database and account integration checks passed in #243. Local Windows used Node 24.22.3 and pnpm 11.25.0, CI uses the pinned pnpm. The pre-fix Windows synthetic shelf and studio run reported no long tasks in 120 samples. Shelf load p95 was 28.6 ms desktop and 33.6 ms emulated mobile, compared with 27.6 and 30.2 ms in the earlier F3 run. These are local samples only.
+
+The owner authorized a manual Vercel update and read-only provider review. Deployment dpl_8EV9Et3qyAtw4SiaCqZw9dvX2HqT matched the tested commit on both aliases. Public checks passed development liveness, canonical redirects, no-store and security headers, pinned source links and anonymous GitHub commit and license access. Chrome repeated the account checks on deployed assets with simulated API responses at 320, 390, 768 and 1440 px. The reserved recovery label fixed the #243 geometry failure without changing the assertion.
+
+The read-only provider review found headroom in the observed hosting and mail counters and no current billable object usage. These are point-in-time readings only. No independent hosted restore was demonstrated. Keep provider details private. Next verify custody and restore an authorized encrypted generation in isolated staging, rehearse rollback, review remaining resource limits and complete physical-device, assistive technology, live access and redistribution checks. Phase 12.2 remains open at 98%.
 
 [CI #243](https://github.com/Akai-Sin/NovelKioku/actions/runs/52398329183) tested [1cddb72](https://github.com/Akai-Sin/NovelKioku/commit/1cddb725465e4607152b4dfa27d2f8d1247248f8). Both systems passed lint, types, 213 tests, benchmark, audit with no known vulnerabilities, license inventory and build. Windows passed smoke and skipped the three Ubuntu database steps. Ubuntu passed PostgreSQL and isolated Supabase replay, access and recovery. Its 320 px smoke failed when the recovery count wrapped, changing button height from 44.8 to 69.6 px. Later smoke and browser measurements did not finish. Windows setup and Ubuntu cache and Node post steps were skipped on Ubuntu. No deployment. Reserve the full label with the same font metrics and rerun the unchanged geometry assertion on both systems.
 
@@ -266,7 +272,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Pending work
 
-- **Known issues.** Treat [health](src/lib/project.ts) as process liveness only. Verify the hosted stage and pinned source on the next authorized deployment. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
+- **Known issues.** Treat [health](src/lib/project.ts) as process liveness only. Repeat the hosted stage and pinned source checks after each authorized deployment. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
 - **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment approval was used. E accepted. F1 Google, account SQL and Vercel approvals used. Email delivery enabled and F2 and F3 deployment approvals used. No release or Phase 12.2 acceptance authorized.
