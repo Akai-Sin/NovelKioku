@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
+import { RecoveryForm, RecoveryEmail } from "./recovery";
 import { AccountView } from "./profile";
 import Library from "./library-view";
 import {
@@ -28,6 +29,7 @@ function Login() {
   const [visible, show] = useState(false);
   const [otp, requireCode] = useState(false);
   const reader = useLists().view?.reader;
+  const [forgot, setForgot] = useState(false);
   const [join, register] = useState(false);
   const title = join ? "Tạo tài khoản" : "Đăng nhập";
   const disabled = busy || member !== "guest";
@@ -78,6 +80,7 @@ function Login() {
       <section className="sheet account">
         <h1>Tài khoản độc giả</h1>
         <p>{reader}</p>
+        <RecoveryEmail key={reader} name={reader} />
         <div className="tools">
           <Destination href="/favorite">Yêu thích</Destination>
           <Destination href="/collection">Bộ sưu tập</Destination>
@@ -123,6 +126,20 @@ function Login() {
           </button>
         </div>
         <p role="alert">{error}</p>
+      </section>
+    );
+  if (forgot)
+    return (
+      <section className="sheet account">
+        <h1>Quên mật khẩu</h1>
+        <RecoveryForm />
+        <button
+          className="reveal"
+          type="button"
+          onClick={() => setForgot(false)}
+        >
+          ← Quay lại đăng nhập
+        </button>
       </section>
     );
   return (
@@ -217,6 +234,21 @@ function Login() {
           </p>
         )}
       </form>
+      {!join && (
+        <button
+          className="reveal"
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            setForgot(true);
+            requireCode(false);
+            message("");
+            show(false);
+          }}
+        >
+          Quên mật khẩu?
+        </button>
+      )}
       <button
         className="reveal"
         type="button"

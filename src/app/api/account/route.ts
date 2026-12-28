@@ -1,7 +1,7 @@
 import { validPersonal, validSeen } from "@/lib/personal";
 import { username } from "@/lib/credentials";
 import { validChange, validRemoval } from "@/lib/reader-sync";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { publication } from "@/infrastructure/publication";
 import { storyId, record } from "@/lib/story";
 import {
@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
     const reader = /^r_[a-f0-9]{64}$/.test(handle);
     if (
       reader &&
+      action !== "recovery" &&
       action !== "reading" &&
       action !== "clearHistory" &&
       action !== "personal" &&
@@ -180,6 +181,45 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (action === "recovery") {
+      const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
+      if (
+        !source ||
+        typeof data.op !== "string" ||
+        !["status", "bind", "confirm", "remove", "forgot", "redeem"].includes(
+          data.op,
+        )
+      )
+        return reply(400);
+      if (
+        !local &&
+        (!process.env.NK_RESEND_KEY || !process.env.NK_RECOVERY_ADMIN)
+      )
+        return reply(503);
+      if (data.op === "forgot") {
+        after(async () => {
+          await service.recovery("", data, source).catch(() => undefined);
+        });
+        return reply(202);
+      }
+      try {
+        const result = await service.recovery(handle, data, source);
+        if (result === true) return reply(200);
+        if (
+          data.op === "status" &&
+          record(result) &&
+          typeof result.verified === "boolean" &&
+          typeof result.pending === "boolean"
+        )
+          return reply(200, {
+            verified: result.verified,
+            pending: result.pending,
+          });
+      } catch {
+        return reply(400);
+      }
+      return reply(400);
+    }
     if (action === "clearHistory") {
       if (!handle) return reply(401);
       if (

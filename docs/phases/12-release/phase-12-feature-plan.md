@@ -51,7 +51,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 
 ## 12.1F — Account protection
 
-1. **F1 · Email recovery.** Keep username/password signup. Add optional email and verification status under Tài khoản, verify by code or link and reauthenticate before changes. Add Quên mật khẩu? at /login. Allow only a verified address for recovery, expire single-use links, revoke old sessions after reset and preserve any active second factor. Review delivery, abuse limits, privacy and sustainable free quotas before selecting a sender.
+1. **F1 · Email recovery.** Keep username/password signup. Add optional email and verification status under Tài khoản, verify by code or link and reauthenticate before changes. Add Quên mật khẩu? at /login. Allow only a verified address for recovery, expire single-use links, revoke old sessions after reset and preserve any active second factor. Use the [approved recovery design](../../policies/account-access.md#email-recovery). Verify delivery, privacy and free capacity before activation.
 2. **F2 · Session management.** List device/browser, approximate last activity and current session. Revoke one session or all others. Preserve persistent sign-in for unaffected sessions.
 3. **F3 · 2FA recovery codes.** Start with accounts supporting Authenticator. Display or download codes at creation, show remaining count, protect stored verifiers without plaintext, consume each code once and invalidate the old set on regeneration.
 

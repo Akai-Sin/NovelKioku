@@ -455,3 +455,15 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 | Evidence | [Volume tests](../tests/volumes.test.ts) · [Publication](policies/member-publication.md) |
 | Supersedes | None |
 | Superseded by | None |
+
+### NK-029 — Optional recovery without changing sign-in identities
+
+| Field | Record |
+| --- | --- |
+| Date | 2026-12-28 ICT |
+| Status | Owner approved design, activation subject to verification |
+| Context | Readers use independent scrypt verifiers. The single administrator uses a synthetic Auth alias with optional TOTP. |
+| Decision | Verify a recovery mailbox separately. Use Resend Free on a dedicated subdomain with tracking off and rolling reservations. Change only the bound administrator password through the server-only Auth Admin endpoint. |
+| Alternatives considered | Replacing login aliases would change identity semantics. Hosted Auth delivery alone would exclude independent reader accounts. |
+| Consequences | The mail processor handles addresses and short-lived secrets. A Supabase secret key has broad privileges. Restrict it to production server execution, rotate on exposure and keep the application closed on ambiguous reset results. |
+| Evidence | [Account policy](policies/account-access.md#email-recovery), [Resend plans](https://resend.com/pricing), [Auth Admin](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid), [OWASP reset guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) |

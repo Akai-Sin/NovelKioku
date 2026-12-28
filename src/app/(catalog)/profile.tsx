@@ -1,4 +1,5 @@
 "use client";
+import { RecoveryEmail } from "./recovery";
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { account, useMember, useProfileUpdate } from "./account";
@@ -266,6 +267,7 @@ function ProfileForm({
           </button>
         </fieldset>
       </form>
+      <RecoveryEmail name={name} />
       {(["password", "factor"] as const).map((key) => (
         <div className="profile-option" key={key}>
           <button

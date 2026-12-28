@@ -422,3 +422,9 @@ Use synthetic data. Verify menu total, per-story count, Mới markers on both si
 ## Owner export regression
 
 Check denied and stale access for saved drafts and published stories in the isolated account drill. Exercise whole work, volume and partial exports after a tab switch. Re-import downloaded synthetic TXT and EPUB and compare title, chapter names, order and exact Vietnamese text. Inspect the first stored mimetype, spine, navigation, metadata, embedded cover and absence of private IDs. Test cancellation, denial before final commit and cleanup of temporary downloads. Verify mobile widths and focus restoration without publishing anything.
+
+## Recovery email
+
+Run tests/recovery.test.ts with the unit suite. On Ubuntu only, scripts/check-supabase.sh replays the account migration, checks RLS, expiry and quota using tests/sql/recovery-email.sql and runs scripts/check-admin.ts with a disposable Auth credential and in-memory delivery. Verify both identities, old email denial, one winner on concurrent redemption, revoked sessions, new password and preserved TOTP. Never send mail from CI.
+
+Compare /login, the reader panel, /account and /reset at narrow and desktop widths. Reload, switch tabs with text entered and verify the same control remains mounted without a loading message or unexpected login. Verify the link disappears from the address bar and no token reaches a URL request. Check invalid, unavailable and delayed responses. Live delivery requires a separately approved test mailbox.

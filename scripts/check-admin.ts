@@ -324,7 +324,7 @@ if (process.argv[2] === "alias") {
     "Người kiểm thử",
   );
   assert.ok(await initialView(stories, firstLogin, "/account"));
-  const replacement = randomUUID();
+  let replacement: string = randomUUID();
   await service.manage(firstLogin, {
     action: "password",
     password,
@@ -334,6 +334,42 @@ if (process.argv[2] === "alias") {
   const next = await service.enter("login", name, replacement, "isolated");
   assert.ok(next);
   console.log("ADMIN_PROFILE_PASSWORD_OK");
+  const mail: string[] = [];
+  async function capture(_email: string, code: string) {
+    mail.push(code);
+  }
+  const recovery = (
+    session: string,
+    op: string,
+    user: string,
+    values: Record<string, string> = {},
+  ) =>
+    service.recovery(
+      session,
+      { op, name: user, ...values },
+      "synthetic",
+      capture,
+    );
+  async function bind(
+    session: string,
+    user: string,
+    password: string,
+    email: string,
+  ) {
+    assert.ok(await recovery(session, "bind", user, { email, password }));
+    const code = mail.pop();
+    assert.ok(code);
+    await recovery("", "forgot", user, { email });
+    assert.equal(mail.length, 0);
+    assert.ok(await recovery(session, "confirm", user, { code }));
+    assert.ok(!(await recovery(session, "confirm", user, { code })));
+    assert.deepEqual(await recovery(session, "status", user), {
+      verified: true,
+      pending: false,
+    });
+  }
+  const ownerMail = "owner@example.org";
+  await bind(next, name, replacement, ownerMail);
   const setup = await service.manage(next, {
     action: "enroll",
     password: replacement,
@@ -369,6 +405,20 @@ if (process.argv[2] === "alias") {
     code: await nextCode(),
   });
   await assert.rejects(service.profile(next));
+  await recovery("", "forgot", name, { email: ownerMail });
+  const ticket = mail.pop();
+  assert.ok(ticket);
+  replacement = randomUUID();
+  assert.ok(
+    await recovery("", "redeem", name, { code: ticket, password: replacement }),
+  );
+  assert.ok(
+    !(await recovery("", "redeem", name, {
+      code: ticket,
+      password: replacement,
+    })),
+  );
+  console.log("ADMIN_RECOVERY_OK");
   await assert.rejects(
     service.enter("login", name, replacement, "isolated"),
     FactorRequired,
@@ -682,6 +732,58 @@ if (process.argv[2] === "alias") {
   await assert.rejects(service.reading(final));
   assert.equal((await peer.reading(peerSession))[0]?.value, "29");
   await peer.logout(peerSession);
+  const readerName = "reader_recovery";
+  const oldReader = await peer.readerEnter(
+    true,
+    readerName,
+    password,
+    "recovery",
+  );
+  assert.ok(oldReader);
+  const firstAddress = "reader@example.org";
+  const otherAddress = "second@example.org";
+  await bind(oldReader, readerName, password, firstAddress);
+  await recovery("", "forgot", readerName, { email: firstAddress });
+  const outdated = mail.pop();
+  assert.ok(outdated);
+  await bind(oldReader, readerName, password, otherAddress);
+  await recovery("", "forgot", readerName, { email: firstAddress });
+  assert.equal(mail.length, 0);
+  const freshPassword = randomUUID();
+  assert.ok(
+    !(await recovery("", "redeem", readerName, {
+      code: outdated,
+      password: freshPassword,
+    })),
+  );
+  await recovery("", "forgot", readerName, { email: otherAddress });
+  const valid = mail.pop();
+  assert.ok(valid);
+  const results = await Promise.all(
+    [1, 2].map(() =>
+      recovery("", "redeem", readerName, {
+        code: valid,
+        password: freshPassword,
+      }),
+    ),
+  );
+  assert.equal(results.filter(Boolean).length, 1);
+  await assert.rejects(peer.personal(oldReader));
+  assert.ok(!(await peer.readerEnter(false, readerName, password, "recovery")));
+  const freshReader = await peer.readerEnter(
+    false,
+    readerName,
+    freshPassword,
+    "recovery",
+  );
+  assert.ok(freshReader);
+  assert.ok(!(await recovery(freshReader, "remove", readerName, { password })));
+  assert.ok(
+    await recovery(freshReader, "remove", readerName, {
+      password: freshPassword,
+    }),
+  );
+  console.log("READER_RECOVERY_OK");
   console.log("PRIVATE_READER_SYNC_OK");
   console.log("ADMIN_AUTHENTICATOR_OK");
 }

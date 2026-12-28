@@ -1,4 +1,5 @@
 import "server-only";
+import { recover, deliver } from "./recovery.ts";
 import {
   validPersonal,
   validView,
@@ -476,7 +477,56 @@ export function accounts(config: AccountConfig) {
       },
     );
   }
+  function readerVerifier(name: string, password: string) {
+    return new Promise<string>((resolve, reject) =>
+      scrypt(
+        mac("reader-password", password),
+        mac("reader-salt", name),
+        32,
+        { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 },
+        (error, key) => (error ? reject(error) : resolve(key.toString("hex"))),
+      ),
+    );
+  }
+  function recoveryRpc(
+    op: string,
+    handle: string,
+    payload: Record<string, unknown>,
+  ) {
+    return post("/rest/v1/rpc/nk_recovery", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle,
+      payload,
+    });
+  }
   return {
+    async recovery(
+      handle: string,
+      data: Record<string, unknown>,
+      source: string,
+      fixture?: typeof deliver,
+    ) {
+      if (fixture && !local) throw Error("ACCOUNT_CONFIG");
+      return recover(
+        {
+          mac,
+          request: recoveryRpc,
+          limit: async (key) => (await rpc("limit", key)) === true,
+          verifier: readerVerifier,
+          admin: async (session, password, reauth) => {
+            const user = await details(session);
+            if (reauth) await confirmPassword(user, password);
+            return user;
+          },
+          send: fixture ?? deliver,
+          origin: config.origin,
+        },
+        handle,
+        data,
+        source,
+      );
+    },
     async readerEnter(
       join: boolean,
       input: string,
@@ -498,19 +548,10 @@ export function accounts(config: AccountConfig) {
         (await rpc("limit", mac("reader-name", name))) !== true
       )
         return;
-      const verifier = await new Promise<string>((resolve, reject) =>
-        scrypt(
-          mac("reader-password", password),
-          mac("reader-salt", name),
-          32,
-          { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 },
-          (error, key) =>
-            error ? reject(error) : resolve(key.toString("hex")),
-        ),
-      );
+      const verifier = await readerVerifier(name, password);
       const handle = "r_" + randomBytes(32).toString("hex");
       if (
-        (await personalRpc(
+        (await (join ? personalRpc : recoveryRpc)(
           join ? "join" : "login",
           mac("reader-token", handle),
           { name, verifier },
@@ -623,6 +664,9 @@ export function accounts(config: AccountConfig) {
         (await rpc("limit", mac("attempt", name))) !== true
       )
         return;
+      const principal = mac("recovery-name", name);
+      const stamp = await recoveryRpc("stamp", principal, { principal });
+      if (typeof stamp !== "string") return;
       // Domain-separated, fixed length credentials avoid provider truncation and do not contain the username.
       const email = mac("alias", name).slice(0, 48) + "@accounts.invalid";
       if (
@@ -671,7 +715,9 @@ export function accounts(config: AccountConfig) {
       const handle = randomBytes(32).toString("hex");
       const digest = mac("handle", handle);
       if (
-        (await rpc("create", digest, {
+        (await recoveryRpc("create", digest, {
+          principal,
+          stamp,
           id,
           box: seal(digest, name, token, refresh, id),
         })) !== true

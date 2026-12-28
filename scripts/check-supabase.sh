@@ -400,6 +400,7 @@ fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:cr
 sql -c "insert into nk_accounts.settings values (true,'$fingerprint')"
 for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261214193046_persistent_admin_session.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261228074703_recovery_email.sql"
 done
 old_password="$(openssl rand -hex 24)"
 export NK_TEST_OLD="$old_password" NK_ACCOUNT_TEST="$account_test" NK_TEST_KEY="$key"
@@ -422,10 +423,11 @@ for pass in 1 2; do
   [[ "$(sql -Atc "select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select') and not has_table_privilege('authenticated',oid,'insert')) from pg_class where oid in ('nk_accounts.readers'::regclass,'nk_accounts.reader_sessions'::regclass,'nk_accounts.personal'::regclass,'nk_accounts.reader_progress'::regclass)")" == t ]]
   [[ "$(sql -Atc "select relrowsecurity and not has_table_privilege('anon','nk_accounts.reader_sync','select') and not has_table_privilege('authenticated','nk_accounts.reader_sync','insert') from pg_class where oid='nk_accounts.reader_sync'::regclass")" == t ]]
 done
+sql < "$root/tests/sql/recovery-email.sql"
 alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"
 [[ "$alias_hash" =~ ^[0-9a-f]{64}$ ]]
 sql -c "insert into nk_accounts.administrator(alias_hash) values('$alias_hash')"
-node --conditions=react-server "$root/scripts/check-admin.ts" verify
+NK_RECOVERY_ADMIN="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/status")" node --conditions=react-server "$root/scripts/check-admin.ts" verify
 unset old_password NK_TEST_OLD NK_ACCOUNT_TEST NK_TEST_KEY alias_hash
 unset account_test fingerprint
 

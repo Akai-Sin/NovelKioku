@@ -11,14 +11,14 @@ assert.ok(routes && typeof routes === "object");
 assert.deepEqual(Object.keys(routes).sort(), [
   "/(catalog)/account/page", "/(catalog)/catalog/page", "/(catalog)/collection/[name]/page", "/(catalog)/collection/page", "/(catalog)/favorite/page", "/(catalog)/history/page", "/(catalog)/import-novel/draft/page", "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
   "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
-  "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/(catalog)/setting/page", "/_global-error/page",
+  "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/(catalog)/reset/page", "/(catalog)/setting/page", "/_global-error/page",
   "/_not-found/page", "/api/account/route", "/api/health/route", "/preview/page",
 ]);
 const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => /\.(js|map|css|json)$/.test(path));
 assert.ok(assets.length);
 for (const asset of assets) {
   const js = readFileSync(".next/static/" + asset, "utf8");
-  assert.ok(!/SEARCH_LIFECYCLE_OK|ĐÊM%_|Sau Đêm%_|VIEW_CLOSE_TIMEOUT|studio-format|previewTransform|confirmPublication|studio-publish|private-studio|mountEditor|editorAction|nk_draft|NKDE|DRAFT_UNAVAILABLE|nk_history|inspect_revision|STUDIO_UNAVAILABLE|nk_book|Dấu trang|nk_progress|save-location|reader-options|Tùy chỉnh đọc|private-reading|Đang tải chương|nk_chapter_reader|nk_read_call|chapter_head|READER_UNAVAILABLE|nk_reader|mountShelfSearch|Tìm trong chương|searchCurrentChapter|findInVerifiedChapter|INVALID_CHAPTER_FIND|nk_search|SEARCH_UNAVAILABLE|find_titles|nk_catalog_call|nk_organizer|LIST_UNAVAILABLE|private-shelf|INDEPENDENT_CAPTURE_OK|NK_TARGET_ADMIN|SENSITIVE_MARKER|Đêm trên biển|NKCE\/v1|KEY_CONFIG|__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
+  assert.ok(!/NK_RECOVERY_ADMIN|NK_RESEND_KEY|SEARCH_LIFECYCLE_OK|ĐÊM%_|Sau Đêm%_|VIEW_CLOSE_TIMEOUT|studio-format|previewTransform|confirmPublication|studio-publish|private-studio|mountEditor|editorAction|nk_draft|NKDE|DRAFT_UNAVAILABLE|nk_history|inspect_revision|STUDIO_UNAVAILABLE|nk_book|Dấu trang|nk_progress|save-location|reader-options|Tùy chỉnh đọc|private-reading|Đang tải chương|nk_chapter_reader|nk_read_call|chapter_head|READER_UNAVAILABLE|nk_reader|mountShelfSearch|Tìm trong chương|searchCurrentChapter|findInVerifiedChapter|INVALID_CHAPTER_FIND|nk_search|SEARCH_UNAVAILABLE|find_titles|nk_catalog_call|nk_organizer|LIST_UNAVAILABLE|private-shelf|INDEPENDENT_CAPTURE_OK|NK_TARGET_ADMIN|SENSITIVE_MARKER|Đêm trên biển|NKCE\/v1|KEY_CONFIG|__Host-nk|synthetic-provider-secret|nk_cipher|NKFP\/v1|novelkioku_private|novelkioku\.verified_owner|nk_publisher|nk_server|nk_publication_executor|sb_secret_|ADMISSION_CONFIG|DATABASE_CONFIG|r2\.cloudflarestorage\.com|secretAccessKey/.test(js),
     "Server provider found in a browser chunk");
 }
 

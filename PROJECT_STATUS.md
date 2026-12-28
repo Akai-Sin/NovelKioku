@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted D. E deployed and checked on novelkioku.com. |
-| Current phase | 12.1E deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted E. F1 in verification. |
+| Current phase | 12.1F.1 email recovery under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [4d86206](https://github.com/Akai-Sin/NovelKioku/commit/4d86206d7b321fddbac9c10318b1f44c0cc8033c) on main. |
@@ -14,7 +14,7 @@
 
 ## Feature extension tracker
 
-**10 of 14 features accepted · 65% of extension weight.** Stages A through D are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**11 of 14 features accepted · 80% of extension weight.** Stages A through E are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
@@ -22,8 +22,12 @@
 | B · Volumes and search | 2/2 | 20% | Accepted |
 | C · Editing and publication | 4/4 | 25% | Accepted |
 | D · Notifications | 1/1 | 10% | Accepted |
-| E · Export | 0/1 | 15% | Deployed pending owner review |
-| F · Account protection | 0/3 | 20% | Planned |
+| E · Export | 1/1 | 15% | Accepted |
+| F · Account protection | 0/3 | 20% | F1 in verification |
+
+## Optional recovery email
+
+Owner accepted E on 2026-12-28 ICT. F1 adds optional recovery in both existing account panels, a guest request on /login and a dedicated reset form. Previously, neither account type had email recovery. Windows lint, typecheck, 207 tests, audit and build passed. Local Chrome with synthetic responses at 320, 390 and 1280 px exercised reload, tab return, reader verification, administrator settings and password reset. Input positions stayed stable on tab return. Physical Android, real delivery, production roles and end-to-end recovery remain open. No change to live data. See [access and rollback](docs/policies/account-access.md#email-recovery).
 
 ## Owner TXT and EPUB export
 
@@ -215,11 +219,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment approval was used. E acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment approval was used. E accepted. The owner approved F1 production setup after successful verification within free limits. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review of E before F. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify F1 in CI and check sender access, DNS and free capacity before activation. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
