@@ -573,6 +573,7 @@ export function accounts(config: AccountConfig) {
     password?: unknown,
     identity?: string,
     box?: string | null,
+    binding?: string,
   ) {
     if (!handle || username(name) !== name) return;
     const confirm = op === "authorize" || op === "unlink";
@@ -593,12 +594,18 @@ export function accounts(config: AccountConfig) {
         verifier,
         identity,
         box,
+        binding,
       });
     }
     const owner = await details(handle);
     if (owner.name !== name) return;
     if (confirm) await confirmPassword(owner, password);
-    return googleRpc(op, owner.digest, { id: owner.id, identity, box });
+    return googleRpc(op, owner.digest, {
+      id: owner.id,
+      identity,
+      box,
+      binding,
+    });
   }
   async function googleLogin(
     identity: string,
@@ -684,13 +691,23 @@ export function accounts(config: AccountConfig) {
         secret = process.env.NK_GOOGLE_SECRET;
       if (!client || !secret) return;
       if (op === "start") {
-        if (
-          data.name !== undefined &&
-          (!name ||
-            (await googleAccount(handle, name, "authorize", password)) !== true)
-        )
-          return;
-        return googleStart(client, mac, handle, name ?? "");
+        if (data.name === undefined)
+          return googleStart(client, mac, handle, "");
+        if (!name) return;
+        const binding = await googleAccount(
+          handle,
+          name,
+          "authorize",
+          password,
+        );
+        if (binding !== true && !isRevisionId(binding)) return;
+        return googleStart(
+          client,
+          mac,
+          handle,
+          name,
+          binding === true ? "" : binding,
+        );
       }
       if (
         op === "factor" &&
@@ -718,6 +735,7 @@ export function accounts(config: AccountConfig) {
           undefined,
           google.identity,
           google.box,
+          google.binding,
         )) === true
           ? { linked: true, reader: handle.startsWith("r_") }
           : undefined;

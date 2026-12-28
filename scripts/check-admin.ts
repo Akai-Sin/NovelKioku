@@ -895,9 +895,22 @@ if (process.argv[2] === "alias") {
   assert.ok(
     !(await peer.google(freshReader, { op: "status", name }, "synthetic", "")),
   );
+  assert.ok(
+    !(await oauth("admin_google", freshReader, readerName, freshPassword)),
+  );
   const signed = await oauth("reader_google");
   assert.ok(signed && "session" in signed && signed.session && signed.reader);
   assert.equal((await peer.personal(signed.session)).reader, readerName);
+  const changedLink = await oauth(
+    "changed_google",
+    freshReader,
+    readerName,
+    freshPassword,
+  );
+  assert.ok(changedLink && "linked" in changedLink && changedLink.linked);
+  assert.ok(!(await oauth("reader_google")));
+  const changedLogin = await oauth("changed_google");
+  assert.ok(changedLogin && "session" in changedLogin && changedLogin.reader);
   assert.ok(
     !(await peer.google(
       freshReader,
@@ -915,6 +928,7 @@ if (process.argv[2] === "alias") {
     ),
   );
   assert.ok(!(await oauth("reader_google")));
+  assert.ok(!(await oauth("changed_google")));
   const unlinked = await peer.google(
     freshReader,
     { op: "status", name: readerName },

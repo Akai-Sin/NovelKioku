@@ -12,9 +12,10 @@ export function googleStart(
   mac: Mac,
   handle: string,
   name: string,
+  binding = "",
 ) {
   const verifier = randomBytes(32).toString("base64url");
-  const flow = [verifier, Date.now() + 300000, name].join(".");
+  const flow = [verifier, Date.now() + 300000, name, binding].join(".");
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
     client_id: client,
@@ -38,12 +39,13 @@ export async function googleFinish(
   state: unknown,
   code: unknown,
 ) {
-  const [verifier, expiry, name, ...rest] = flow.split(".");
+  const [verifier, expiry, name, binding, ...rest] = flow.split(".");
   if (
     !verifier ||
     !expiry ||
     name === undefined ||
     rest.length ||
+    (binding && !/^[0-9a-f-]{36}$/.test(binding)) ||
     !/^\d{13}$/.test(expiry) ||
     Number(expiry) <= Date.now() ||
     (name && username(name) !== name) ||
@@ -95,6 +97,7 @@ export async function googleFinish(
   return {
     identity,
     name,
+    binding: binding || undefined,
     box: email ? sealAddress(mac, "google:" + identity, email) : null,
   };
 }

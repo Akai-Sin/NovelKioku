@@ -10,6 +10,8 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
+In both account views show only the full address (or a dash when unavailable) next to Thay đổi in each expanded email or Google row. Keep the small removal action below when applicable. Put changes, verification and password confirmation inside dialogs. Preserve typed input during tab switches and clear fields on dismissal.
+
 On story details, mark the validated resume chapter with a small dot beside its number. Reserve space across reloads and show no dot for an unread story.
 
 Show Đang đọc below the banner only for available books with unfinished positions. Use one compact card per book, latest read first, linking directly to its saved chapter. Keep legacy undated positions after dated ones. Reopening updates recency even without scrolling. Preserve existing anchors when only the screen geometry changes. Reserve the guest row before hydration and render the signed-in row from the private snapshot. Keep the strip horizontally navigable with touch, keyboard and arrow controls.

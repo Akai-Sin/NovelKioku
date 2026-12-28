@@ -8,11 +8,15 @@
 | Current phase | 12.1F.1 email recovery and Google linking under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [49aa4b5](https://github.com/Akai-Sin/NovelKioku/commit/49aa4b55fe3529bc39b6d8fca4b268921872bf65) on main. |
-| Latest CI results | [#237](https://github.com/Akai-Sin/NovelKioku/actions/runs/52253327644) passed on both platforms. |
+| Latest verified commit | [b0a1c85](https://github.com/Akai-Sin/NovelKioku/commit/b0a1c85881b1a6767876fb23586752a951cf1f65) on main. |
+| Latest CI results | [#238](https://github.com/Akai-Sin/NovelKioku/actions/runs/52351805352) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 49aa4b5 to novelkioku.com in Singapore, replacing 4d86206. Both F1 account migrations applied. |
 
 ## Private address display
+
+[CI #238](https://github.com/Akai-Sin/NovelKioku/actions/runs/52351805352) tested b0a1c85. Windows and Ubuntu passed lint, typecheck, 208 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures.
+
+The owner subsequently requested compact rows with separate change and removal dialogs. Windows Chrome at 320, 390 and 1280 px with simulated responses verified both roles, long addresses, legacy fallback, tab return, password clearing on close, pending email replacement and removal. Fixed a duplicate test variable before rerunning typecheck and build. Next verify the Google change migration in CI before deployment.
 
 2026-12-29 ICT · Previously both panels showed status only. The owner requested full addresses in expanded settings and the Tài khoản Google heading. The proposed migration adds nullable encrypted fields for both roles. Existing fingerprints and Google links still work. Run isolated replay, grants and account tests before production. Narrow Chrome, physical Android, live consent and owner review are separate checks.
 

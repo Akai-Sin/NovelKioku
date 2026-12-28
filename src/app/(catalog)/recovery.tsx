@@ -1,4 +1,5 @@
 "use client";
+import { AddressDialog } from "./address-dialog";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { account } from "./account";
 import { recoveryEmail, resetToken } from "@/lib/recovery";
@@ -109,11 +110,6 @@ export function RecoveryForm({
       return fail("Mật khẩu phải có 14–128 ký tự và trùng khớp.");
     if (reset && !resetToken(token.current))
       return fail("Hãy mở lại liên kết trong email.");
-    if (
-      op === "remove" &&
-      !window.confirm("Gỡ email khôi phục và hủy các liên kết cũ?")
-    )
-      return;
     setBusy(true);
     try {
       const result = await account({
@@ -185,23 +181,9 @@ export function RecoveryForm({
         hoặc tài khoản Google đã liên kết.
       </p>
     );
-  return (
-    <div className="recovery">
-      {name && (
-        <p className="verification">
-          {state
-            ? (state.verified ? "Đã xác minh" : "Chưa xác minh") +
-              (state.pending ? " · Đang chờ mã" : "")
-            : ""}
-          {state?.verified && (
-            <>
-              <br />
-              {state.email ?? "Xác minh lại email để hiển thị địa chỉ."}
-            </>
-          )}
-        </p>
-      )}
-      {state?.pending && (
+  const fields = (remove = false) => (
+    <>
+      {!remove && state?.pending && (
         <form method="post" onSubmit={(e) => void submit(e, "confirm")}>
           <label>
             Mã xác minh
@@ -225,15 +207,7 @@ export function RecoveryForm({
           onSubmit={(e) =>
             void submit(
               e,
-              reset
-                ? "redeem"
-                : !name
-                  ? "forgot"
-                  : e.nativeEvent instanceof SubmitEvent &&
-                      e.nativeEvent.submitter?.getAttribute("value") ===
-                        "remove"
-                    ? "remove"
-                    : "bind",
+              reset ? "redeem" : !name ? "forgot" : remove ? "remove" : "bind",
             )
           }
         >
@@ -250,7 +224,7 @@ export function RecoveryForm({
                 />
               </label>
             )}
-            {!reset && (
+            {!reset && !remove && (
               <label>
                 {name ? "Email khôi phục mới" : "Email đã xác minh"}
                 <input
@@ -258,7 +232,7 @@ export function RecoveryForm({
                   name="email"
                   autoComplete="email"
                   maxLength={254}
-                  required={!name}
+                  required
                 />
               </label>
             )}
@@ -285,22 +259,47 @@ export function RecoveryForm({
               </label>
             )}
             <button type="submit" className="control">
-              {reset
-                ? "Đặt lại mật khẩu"
-                : name
-                  ? "Gửi mã xác minh"
-                  : "Gửi liên kết khôi phục"}
+              {remove
+                ? "Gỡ email khôi phục"
+                : reset
+                  ? "Đặt lại mật khẩu"
+                  : name
+                    ? "Gửi mã xác minh"
+                    : "Gửi liên kết khôi phục"}
             </button>
-            {(state?.verified || state?.pending) && (
-              <button type="submit" value="remove" className="reveal">
-                Gỡ email khôi phục
-              </button>
-            )}
           </fieldset>
         </form>
       )}
       {message && <p role="status">{message}</p>}
-      {error && <p role="alert">{error}</p>}
+      {!name && error && <p role="alert">{error}</p>}
+    </>
+  );
+  return (
+    <div className="recovery">
+      {name ? (
+        <AddressDialog
+          title="Email khôi phục"
+          error={error}
+          removeLabel={
+            state?.verified || state?.pending ? "Gỡ email khôi phục" : undefined
+          }
+          email={state?.email}
+          busy={busy}
+          onClose={() => {
+            fail("");
+            tell("");
+          }}
+          hint={
+            state?.verified && !state.email && !state.pending
+              ? "Xác minh lại email để hiển thị địa chỉ."
+              : undefined
+          }
+        >
+          {fields}
+        </AddressDialog>
+      ) : (
+        fields()
+      )}
     </div>
   );
 }

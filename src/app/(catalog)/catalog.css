@@ -2168,7 +2168,35 @@
 .nk-catalog .recovery {
   overflow-wrap: anywhere;
   fieldset { min-width: 0; }
-  .verification { min-width: 0; white-space: normal; min-height: 1.6em; color: #c4b5fd; }
+  .address-row, .address-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .address-row { padding-bottom: 12px; }
+  .address-row > span { min-width: 0; }
+  .address-change, .address-title button {
+    flex: none;
+    min-height: 44px;
+    color: #c4b5fd;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .address-title button { width: 44px; font-size: 24px; }
+  .address-dialog {
+    margin: auto;
+    width: min(440px, calc(100% - 32px));
+    max-height: 85dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--nk-surface);
+    color: var(--nk-text);
+    border: 1px solid #536280;
+    border-radius: 18px;
+    padding: 16px 20px;
+  }
+  .address-dialog::backdrop { background: #060c1bc9; }
   .control { margin-block: 12px; }
   .reveal { min-height: 44px; color: var(--nk-danger); }
 }

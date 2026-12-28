@@ -1,4 +1,5 @@
 "use client";
+import { AddressDialog } from "./address-dialog";
 import { useState } from "react";
 import { recoveryEmail } from "@/lib/recovery";
 import { account } from "./account";
@@ -79,50 +80,50 @@ export function GoogleAccount({
       {open && (
         <div className="recovery">
           {linked !== undefined ? (
-            <form
-              method="post"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (linked === undefined || busy) return;
-                if (
-                  linked &&
-                  !window.confirm(
-                    "Gỡ liên kết Google? Bạn vẫn có thể đăng nhập bằng mật khẩu.",
-                  )
-                )
-                  return;
-                const form = e.currentTarget;
-                const password = String(new FormData(form).get("password"));
-                form.reset();
-                void run(linked ? "unlink" : "start", password);
-              }}
+            <AddressDialog
+              title="Tài khoản Google"
+              removeLabel={linked ? "Gỡ liên kết Google" : undefined}
+              error={error}
+              email={email}
+              busy={busy}
+              onClose={() => setError("")}
+              hint={
+                linked && !email
+                  ? "Đăng nhập lại bằng Google để hiển thị địa chỉ email."
+                  : undefined
+              }
             >
-              <p className="verification">
-                {linked ? "Đã liên kết" : "Chưa liên kết"}
-                {linked && (
-                  <>
-                    <br />
-                    {email ??
-                      "Đăng nhập lại bằng Google để hiển thị địa chỉ email."}
-                  </>
-                )}
-              </p>
-              <label>
-                Mật khẩu hiện tại
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  disabled={busy}
-                />
-              </label>
-              <button type="submit" className="control" disabled={busy}>
-                {linked ? "Gỡ liên kết Google" : "Chọn tài khoản Google"}
-              </button>
-            </form>
-          ) : null}
-          {alert}
+              {(remove) => (
+                <form
+                  method="post"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (linked === undefined || busy) return;
+                    const form = e.currentTarget;
+                    const password = String(new FormData(form).get("password"));
+                    form.reset();
+                    void run(remove ? "unlink" : "start", password);
+                  }}
+                >
+                  <label>
+                    Mật khẩu hiện tại
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      disabled={busy}
+                    />
+                  </label>
+                  <button type="submit" className="control" disabled={busy}>
+                    {remove ? "Gỡ liên kết Google" : "Chọn tài khoản Google"}
+                  </button>
+                </form>
+              )}
+            </AddressDialog>
+          ) : (
+            alert
+          )}
         </div>
       )}
     </div>

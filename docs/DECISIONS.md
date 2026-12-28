@@ -483,3 +483,7 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 ### NK-031 — Private account address display
 
 On 2026-12-29 ICT the owner approved showing both full addresses inside their own account controls. Extend NK-030 with the Google email scope for display only. Existing fingerprints cannot supply the labels. Use [encrypted display fields](policies/account-access.md#address-display) instead of plaintext or browser storage. The server can decrypt these fields, so keep the account secret separate from the database. No change to subject mapping, role separation or TOTP.
+
+### NK-032 — Account change dialogs
+
+On 2026-12-29 ICT the owner requested Thay đổi beside each address with separate small removal controls. Preserve password confirmation inside the dialogs. For Google changes keep the previous identity until the provider returns, then compare and replace the binding in one transaction. This avoids disconnecting an account on cancellation or conflict. See [Google linking](policies/account-access.md#google-linking).
