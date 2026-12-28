@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { insertionRange, insertChapters } from "../src/lib/batch-import.ts";
+import {
+  reviewBatch,
+  insertionRange,
+  insertChapters,
+} from "../src/lib/batch-import.ts";
 import { conflicts, splitChapters } from "../src/lib/split-chapters.ts";
 import { identify, resolveChapter } from "../src/lib/volumes.ts";
 
@@ -47,9 +51,9 @@ for (const count of [1000, 10000])
         "Chương 1",
       );
       assert.equal(incoming.length, count);
-      assert.ok(conflicts([...incoming, ...current], current));
+      assert.ok(conflicts([...incoming, ...current], current).size);
       const chosen = incoming.filter((_, i) => i % 3 !== 0);
-      assert.equal(conflicts(chosen, current), "");
+      assert.equal(conflicts(chosen, current).size, 0);
       const result = insertChapters(current, volumes, "b", 1, chosen);
       assert.deepEqual(
         result.slice(1, -2),
@@ -64,3 +68,45 @@ for (const count of [1000, 10000])
       assert.equal(current.length, 3);
     },
   );
+
+test("only explicitly confirmed replacements preserve the target anchor and volume", () => {
+  const items = [
+    { title: "Mở", text: "Bản mới." },
+    { title: "Thêm mới", text: "Gió về." },
+  ];
+  for (const approvals of [new Map<number, number>(), new Map([[0, 1]])]) {
+    assert.throws(() =>
+      reviewBatch(items, current, [true, true], approvals).prepare(
+        volumes,
+        "b",
+        1,
+      ),
+    );
+  }
+  const approved = reviewBatch(items, current, [true, true], new Map([[0, 0]]));
+  const result = approved.prepare(volumes, "b", 1);
+  assert.deepEqual(result.chapters[0], { ...current[0], text: "Bản mới." });
+  assert.equal(current[0]?.text, "Trời sáng.");
+  assert.equal(result.chapters[1]?.volume, "b");
+  assert.equal(result.at, 1);
+  assert.equal(
+    reviewBatch(items, current, [true, false], new Map([[0, 0]])).prepare(
+      volumes,
+      "c",
+      2,
+    ).at,
+    0,
+  );
+  const split = [...items, { title: "Khác", text: "Trời sáng." }];
+  assert.throws(() =>
+    reviewBatch(
+      split,
+      current,
+      [true, true, true],
+      new Map([
+        [0, 0],
+        [2, 0],
+      ]),
+    ).prepare(volumes, "b", 1),
+  );
+});

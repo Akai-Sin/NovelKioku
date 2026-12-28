@@ -93,7 +93,16 @@ export async function importBrowser(browser: Browser, origin: string) {
     await file.setInputFiles(txt);
     await page.locator(".book-import [role=alert]").waitFor();
     assert.ok(await apply.isDisabled());
+    const compare = page.locator(".duplicate-review");
+    const conflicts = page.getByLabel(/^Chương cần kiểm tra/);
+    assert.equal(await conflicts.locator("option:enabled").count(), 2);
+    await conflicts.selectOption("1");
+    assert.equal(await compare.locator(".excerpt").innerText(), "Nắng lên.");
+    await compare.getByRole("checkbox").check();
+    assert.ok(await apply.isDisabled());
     await page.keyboard.press("Escape");
+    await page.locator(".book-import dialog").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".body-copy").inputValue(), "Mưa về.");
     const archive = new ZipWriter(new Uint8ArrayWriter(), {
       useWebWorkers: false,
     });
@@ -206,7 +215,31 @@ export async function importBrowser(browser: Browser, origin: string) {
     await page.getByText("Không tìm thấy chương.").waitFor();
     await query.fill("1");
     await choice.selectOption("0");
-    await page.locator(".body-copy").fill("Nắng sớm.");
+    const revised = {
+      ...txt,
+      buffer: Buffer.from("Chương 1: Mưa\nNắng sớm.\nChương 5\nGió nhẹ."),
+    };
+    await file.setInputFiles(revised);
+    await compare.waitFor();
+    assert.equal(await compare.locator(".excerpt").innerText(), "Mưa về.");
+    await conflicts.selectOption("1");
+    assert.equal(await compare.locator(".excerpt").innerText(), "Gió nhẹ.");
+    await compare.getByRole("button", { name: "Bỏ qua mục này" }).click();
+    const replace = compare.getByRole("checkbox", {
+      name: /Xác nhận thay chương 1 /,
+    });
+    await replace.check();
+    const oldBox = await replace.boundingBox();
+    const switchTab = await context.newPage();
+    await switchTab.bringToFront();
+    await page.bringToFront();
+    await switchTab.close();
+    assert.ok(await replace.isChecked());
+    assert.deepEqual(await replace.boundingBox(), oldBox);
+    await apply.click();
+    assert.equal(writes, 1);
+    assert.equal(await page.locator(".body-copy").inputValue(), "Nắng sớm.");
+    console.log("DUPLICATE_REVIEW_OK");
     const extra = ["Sáng", "Trưa"].map((name) => ({
       name: name + ".txt",
       mimeType: "text/plain",

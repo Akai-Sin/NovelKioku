@@ -1,12 +1,8 @@
 "use client";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  conflicts,
-  splitChapters,
-  checkText,
-  type Chapters,
-} from "@/lib/split-chapters";
-import { insertChapters, insertionRange } from "@/lib/batch-import";
+import { splitChapters, checkText, type Chapters } from "@/lib/split-chapters";
+import { DuplicateReview, reason } from "./duplicate-review";
+import { reviewBatch, insertionRange } from "@/lib/batch-import";
 import type { Volume } from "@/lib/volumes";
 
 type Source = { title: string; chapters: Chapters };
@@ -121,11 +117,21 @@ function Review({
   const at = before === "" ? start + count : Number(before);
   const [preview, view] = useState(0);
   const [included, include] = useState(() => plan.chapters.map(() => true));
-  const chosen = useMemo(
-    () => plan.chapters.filter((_, i) => included[i]),
-    [plan.chapters, included],
+  const [confirmed, setConfirmed] = useState(new Map<number, number>());
+  const { issues, pending, added, replaced, prepare } = useMemo(
+    () => reviewBatch(plan.chapters, current, included, confirmed),
+    [plan.chapters, current, included, confirmed],
   );
-  const issue = useMemo(() => conflicts(chosen, current), [chosen, current]);
+  const chosen = added + replaced + pending.length;
+  const issue = issues.get(preview);
+  function toggle(i: number) {
+    const next = included.slice();
+    next[i] = !next[i];
+    include(next);
+    const retained = new Map(confirmed);
+    retained.delete(i);
+    setConfirmed(retained);
+  }
   const page = Math.floor(preview / pageSize) * pageSize;
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -173,21 +179,40 @@ function Review({
       )}
       <div className="batch-bar">
         <strong>
-          Đã chọn {chosen.length} / {plan.chapters.length}
+          Đã chọn {chosen} / {plan.chapters.length}
         </strong>
         <button
           type="button"
-          onClick={() =>
-            include(
-              plan.chapters.map(() => chosen.length !== plan.chapters.length),
-            )
-          }
+          onClick={() => {
+            include(plan.chapters.map(() => chosen !== plan.chapters.length));
+            setConfirmed(new Map());
+          }}
         >
-          {chosen.length === plan.chapters.length
-            ? "Bỏ chọn tất cả"
-            : "Chọn tất cả"}
+          {chosen === plan.chapters.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
         </button>
       </div>
+      {issues.size > 0 && (
+        <label>
+          Chương cần kiểm tra ({issues.size})
+          <select
+            value={issue ? preview : ""}
+            onChange={(e) => view(Number(e.currentTarget.value))}
+          >
+            <option disabled value="">
+              Chọn mục để so sánh
+            </option>
+            {Array.from(issues, ([i, row]) => (
+              <option key={i} value={i}>
+                {i + 1} ·{" "}
+                {row.target !== undefined && confirmed.get(i) === row.target
+                  ? "Đã xác nhận"
+                  : reason(row)}{" "}
+                · {plan.chapters[i]?.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {plan.chapters.length > pageSize && (
         <label>
           Nhóm chương
@@ -214,11 +239,7 @@ function Review({
                   type="checkbox"
                   aria-label={"Chọn chương " + (i + 1) + " · " + chapter.title}
                   checked={included[i]}
-                  onChange={() => {
-                    const next = included.slice();
-                    next[i] = !next[i];
-                    include(next);
-                  }}
+                  onChange={() => toggle(i)}
                 />
               </label>
               <button
@@ -228,6 +249,14 @@ function Review({
               >
                 {i + 1} · {chapter.title}
                 <small>{plan.files[i]?.name}</small>
+                {issues.has(i) && (
+                  <small>
+                    {confirmed.has(i) &&
+                    issues.get(i)?.target === confirmed.get(i)
+                      ? "Đã xác nhận"
+                      : "Cần kiểm tra"}
+                  </small>
+                )}
               </button>
             </div>
           );
@@ -237,12 +266,46 @@ function Review({
       <div className="excerpt" tabIndex={0} key={"excerpt-" + preview}>
         {plan.chapters[preview]?.text}
       </div>
-      {issue ? (
-        <p role="alert">{issue}</p>
+      {issue && (
+        <DuplicateReview
+          key={"compare-" + preview}
+          issue={issue}
+          index={preview}
+          current={current}
+          incoming={plan.chapters}
+          files={plan.files}
+          confirmed={
+            issue.target !== undefined &&
+            confirmed.get(preview) === issue.target
+          }
+          confirm={() => {
+            if (issue.target === undefined) return;
+            const next = new Map(confirmed);
+            if (next.get(preview) === issue.target) next.delete(preview);
+            else next.set(preview, issue.target);
+            setConfirmed(next);
+          }}
+          skip={() => {
+            toggle(preview);
+            view(pending.find((i) => i !== preview) ?? preview);
+          }}
+        />
+      )}
+      {pending.length > 0 ? (
+        <p role="alert">
+          Còn {pending.length} mục cần xử lý. Hãy so sánh hoặc bỏ qua trước khi
+          thêm.
+        </p>
       ) : (
         <p>
-          {chosen.length
-            ? "Kiểm tra bản tiếng Việt. Chỉ lưu khi bạn xác nhận trong trình soạn."
+          {chosen
+            ? "Thêm " +
+              added +
+              " · Thay " +
+              replaced +
+              " · Bỏ qua " +
+              (plan.chapters.length - chosen) +
+              ". Chỉ lưu khi bạn xác nhận trong trình soạn."
             : "Chọn ít nhất một chương."}
         </p>
       )}
@@ -257,12 +320,11 @@ function Review({
         <button
           type="button"
           className="btn"
-          disabled={!!issue || !chosen.length}
+          disabled={pending.length > 0 || !chosen}
           onClick={() => {
             apply({
               title: plan.files[included.indexOf(true)]?.title ?? "",
-              chapters: insertChapters(current, volumes, volume, at, chosen),
-              at,
+              ...prepare(volumes, volume, at),
             });
             dialog.current?.close();
           }}

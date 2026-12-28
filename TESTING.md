@@ -402,3 +402,7 @@ Check both chapter picker triggers, sample and published details, and management
 ## Batch addition regression
 
 Use synthetic Vietnamese TXT and EPUB fixtures only. Check a malformed later file, duplicate exclusion, no selection, cancellation, mixed file order, headingless files, target groups and insertion points. Verify that the preview and selection remain stable on tab return at mobile widths. Confirm that adding issues no write, an interrupted private draft retries with the same request ID and existing chapters keep their IDs and reading anchors. Reload a saved draft. Unsaved file previews do not persist across reload. Exercise 1,000 and 10,000 generated chapters in the insertion tests.
+
+## Duplicate review regression
+
+Compare the previous first warning with a multi-file selection containing repeated normalized titles and bodies. Verify original item numbers across pages and exclusions. Test empty chapters, identical input, multiple editor matches and two candidates for one target. Require explicit confirmation for each replacement and block ambiguous mappings. Exercise deselection, cancellation, tab return, manual draft retry and reload. Check that no file text or decision persists automatically, that old reading keys and volumes survive replacement, and that no publication request is made by reviewing or applying the selection. Test shared match groups with 10,000 synthetic duplicates.

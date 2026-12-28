@@ -1600,6 +1600,27 @@
       overflow-wrap: anywhere;
       outline-offset: -3px;
     }
+    .duplicate-review {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #536280;
+    }
+    .duplicate-review > strong {
+      color: #ffce96;
+    }
+    .duplicate-review .replace-choice {
+      display: flex;
+      gap: 10px;
+      padding-block: 8px;
+      cursor: pointer;
+    }
+    .duplicate-review .replace-choice input {
+      flex: 0 0 20px;
+      height: 20px;
+      min-height: 20px;
+      margin: 3px 0 0;
+      accent-color: #a5b4fc;
+    }
     .batch-list button[aria-pressed="true"] {
       background: #303d61;
       color: var(--nk-text);
