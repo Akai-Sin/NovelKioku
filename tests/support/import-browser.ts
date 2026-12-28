@@ -321,6 +321,46 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(await page.locator(".body-copy").inputValue(), "Trưa bên hồ.");
     await summary.fill(originalSummary);
     console.log("PRIVATE_PREVIEW_OK");
+    const batch = page.locator(".batch-edit");
+    const launch = page.getByRole("button", {
+      name: "Sửa hàng loạt",
+      exact: true,
+    });
+    const title = page.getByLabel("Tiêu đề chương 3", { exact: true });
+    const oldTitle = await title.inputValue();
+    await launch.click();
+    await batch.getByLabel("Lọc theo tập").selectOption({ label: "Quyển đầu" });
+    await batch.getByRole("button", { name: "Chọn tất cả kết quả" }).click();
+    await batch.getByLabel("Thao tác").selectOption("move");
+    await batch.getByRole("button", { name: "Xem thay đổi" }).click();
+    await batch.locator(".batch-list strong").first().waitFor();
+    await batch.getByRole("button", { name: "Hủy" }).click();
+    await batch.waitFor({ state: "detached" });
+    assert.equal(await title.inputValue(), oldTitle);
+    await launch.click();
+    await batch.locator(".batch-list input").nth(2).check();
+    await batch.getByLabel("Số bắt đầu").fill("-1");
+    await batch.getByRole("button", { name: "Xem thay đổi" }).click();
+    await batch.getByRole("alert").waitFor();
+    await batch.getByLabel("Số bắt đầu").fill("17");
+    await batch.getByRole("button", { name: "Xem thay đổi" }).click();
+    const change = batch.locator(".batch-list strong");
+    assert.match(await change.innerText(), /Chương 17/);
+    const bounds = await change.boundingBox();
+    const comparisonTab = await context.newPage();
+    await comparisonTab.bringToFront();
+    await page.bringToFront();
+    await comparisonTab.close();
+    assert.deepEqual(await change.boundingBox(), bounds);
+    assert.ok(await batch.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await batch.getByRole("button", { name: "Áp dụng vào trình soạn" }).click();
+    await batch.waitFor({ state: "detached" });
+    assert.match(await title.inputValue(), /^Chương 17/);
+    await page.getByRole("button", { name: "Hoàn tác sửa hàng loạt" }).click();
+    assert.equal(await title.inputValue(), oldTitle);
+    assert.equal(await page.locator(".body-copy").inputValue(), "Trưa bên hồ.");
+    assert.equal(writes, 1);
+    console.log("BATCH_EDIT_OK");
     await save(true);
     assert.equal(saved?.chapters[0]?.text, "Nắng sớm.");
     assert.deepEqual(

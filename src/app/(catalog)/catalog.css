@@ -2063,3 +2063,45 @@
   margin-bottom: 12px;
   color: #c4b5fd;
 }
+
+.nk-catalog .author .batch-actions {
+  margin-top: 12px;
+}
+.nk-catalog .author dialog.batch-edit {
+  width: min(640px, calc(100% - 24px));
+  overscroll-behavior: contain;
+  .tools {
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .batch-list {
+    max-height: 30dvh;
+    overflow: auto;
+    border-block: 1px solid var(--nk-border);
+  }
+  .batch-list > div,
+  .batch-list label {
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--nk-border);
+    white-space: pre-wrap;
+  }
+  .batch-list label {
+    display: flex;
+    gap: 10px;
+    min-height: 44px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .batch-list input {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    flex: none;
+    margin: 0;
+  }
+  .batch-list strong {
+    color: #c4b5fd;
+  }
+}

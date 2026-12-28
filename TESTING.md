@@ -410,3 +410,7 @@ Compare the previous first warning with a multi-file selection containing repeat
 ## Private preview regression
 
 Use synthetic unsaved edits after importing into a private draft. Compare the cover, metadata, summary, selected chapter and volume against the editor. Filter the chapter picker, change chapters and font size, switch tabs and close with Escape or Đóng. Check focus, unchanged editor selection, stable geometry, unchanged URL and browser storage, and absence of publication or progress writes. Verify guest exclusion after reload. Exercise 1,000 and 10,000 chapters at mobile and desktop widths.
+
+## Batch editing regression
+
+Check numbering, literal replacement, adding and removing affixes, moving into and out of volumes, stable legacy keys and untouched bodies. Test partial selections at 1,000 and 10,000 chapters. Reject empty selections, invalid targets, unsafe numbers and invalid titles atomically. Compare indirect moves and original titles. Verify cancellation, unchanged coordinates after tab return, apply without writes, undo before save and the existing interrupted draft retry. Confirm before undoing intervening chapter or volume edits. Use synthetic chapters only.

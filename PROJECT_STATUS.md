@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C2. C3 deployed and verified with synthetic data. |
-| Current phase | 12.1C.3 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted C3. C4 implemented for verification. |
+| Current phase | 12.1C.4 in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [f251c85](https://github.com/Akai-Sin/NovelKioku/commit/f251c853942f86c67bd2bb663b95657c96b0440c) on main. |
@@ -14,16 +14,22 @@
 
 ## Feature extension tracker
 
-**7 of 14 features accepted · 30% of extension weight.** Stages A and B are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**8 of 14 features accepted · 30% of extension weight.** Stages A and B are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
-| C · Editing and publication | 2/4 | 25% | C1 and C2 accepted, C3 deployed pending owner review |
+| C · Editing and publication | 3/4 | 25% | C1 through C3 accepted, C4 in verification |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Batch editing
+
+The owner accepted C3 on 2026-12-28 ICT. The editor previously supported individual title edits, volume changes and reordering. Sửa hàng loạt adds selection across search results, title numbering, affix changes, literal replacement and volume moves. The comparison includes indirect position changes and preserves the current chapter by identity. Undo stays in memory until manual save or leaving the editor. No new storage or publication path.
+
+Local Windows typecheck, lint, 198 tests, benchmark, audit and build passed. Chrome exercised 1,000 chapters at 320 and 1280 px and 10,000 at 390 px with simulated administrator responses. After reload, selection across pages, unchanged comparison coordinates on tab return, apply and undo passed without publication requests. Cancel and accept paths for undo after later edits preserved and restored text respectively. Physical Android and authenticated hosted saves remain unverified.
 
 ## Story contents dialog
 
@@ -183,11 +189,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C3 acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approved after CI. C4 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review before C4. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify C4 and await owner review before D. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

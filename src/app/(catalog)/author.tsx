@@ -13,6 +13,7 @@ import {
 } from "@/lib/volumes";
 import { VolumeEditor } from "./volume-editor";
 import { useChapterSearch } from "./chapter-search";
+import { BatchEditor } from "./batch-editor";
 import { ChapterOrder } from "./chapter-order";
 import { Cover } from "./shelves";
 import {
@@ -77,6 +78,17 @@ export function Author({ id }: { id?: number }) {
   const [removed, remember] = useState<
     { index: number; chapter: Story["chapters"][number] }[]
   >([]);
+  const [batch, showBatch] = useState(false);
+  const [history, recordBatch] = useState<
+    {
+      before: Chapter[];
+      after: Chapter[];
+      volumes: Volume[] | undefined;
+      removed: typeof removed;
+      selected: number;
+    }[]
+  >([]);
+  const undo = history.at(-1);
   const lastRemoved = removed.at(-1);
   const [preview, showPreview] = useState(false);
   const [rights, confirm] = useState(false);
@@ -547,6 +559,42 @@ export function Author({ id }: { id?: number }) {
               Xóa chương
             </button>
           </div>
+          <div className="tools batch-actions">
+            <button
+              type="button"
+              className="control"
+              aria-haspopup="dialog"
+              onClick={() => showBatch(true)}
+            >
+              Sửa hàng loạt
+            </button>
+            {undo && (
+              <button
+                type="button"
+                className="control"
+                onClick={() => {
+                  if (
+                    (data.chapters !== undo.after ||
+                      ((data.volumes?.length || undo.volumes?.length) &&
+                        data.volumes !== undo.volumes)) &&
+                    !window.confirm(
+                      "Khôi phục danh sách chương và tập trước lần sửa hàng loạt? Các chỉnh sửa chương và tập sau đó cũng sẽ bị bỏ.",
+                    )
+                  )
+                    return;
+                  recordBatch(history.slice(0, -1));
+                  remember(undo.removed);
+                  select(undo.selected);
+                  update({
+                    chapters: undo.before,
+                    volumes: undo.volumes ?? [],
+                  });
+                }}
+              >
+                Hoàn tác sửa hàng loạt
+              </button>
+            )}
+          </div>
           <div className="chapter-history">
             <small id="chapter-removal-note" aria-live="polite">
               {removed.length
@@ -702,6 +750,27 @@ export function Author({ id }: { id?: number }) {
           </div>
         </fieldset>
       </form>
+      {batch && (
+        <BatchEditor
+          chapters={data.chapters}
+          volumes={volumes}
+          close={() => showBatch(false)}
+          apply={({ chapters, order }) => {
+            recordBatch([
+              ...history,
+              {
+                before: data.chapters,
+                after: chapters,
+                volumes: data.volumes,
+                removed,
+                selected,
+              },
+            ]);
+            select(order[selected] ?? selected);
+            update({ chapters });
+          }}
+        />
+      )}
       {preview && (
         <StoryPreview
           story={data}
