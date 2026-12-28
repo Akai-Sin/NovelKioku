@@ -8,9 +8,9 @@
 | Current phase | 12.1C.3 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [41ffdf9](https://github.com/Akai-Sin/NovelKioku/commit/41ffdf9b506c7a32dedd58eb45f03e4dea681ef3) on main. |
-| Latest CI results | [#229](https://github.com/Akai-Sin/NovelKioku/actions/runs/52220690698) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 41ffdf9 to novelkioku.com in Singapore, replacing cb54207. No database changes. |
+| Latest verified commit | [f251c85](https://github.com/Akai-Sin/NovelKioku/commit/f251c853942f86c67bd2bb663b95657c96b0440c) on main. |
+| Latest CI results | [#230](https://github.com/Akai-Sin/NovelKioku/actions/runs/52222764565) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of f251c85 to novelkioku.com in Singapore, replacing 41ffdf9. No database changes. |
 
 ## Feature extension tracker
 
@@ -27,7 +27,11 @@
 
 ## Story contents dialog
 
-The owner requested Mục lục in the sample Studio link position. Sample and published details now open a searchable volume and chapter dialog after the collection control. The inline index keeps the original numbering, saved marker and volume toggles without the search field. The sample Studio route remains available directly. Local Windows lint, typecheck, 194 tests, storage benchmark, audit, build and smoke passed. Chrome at 320, 390 and 1280 px verified search by unaccented title and padded number, stable tab return after reload, focus restoration and chapter navigation on a sample. Separate deployment authorized after CI. No change to C3 acceptance or overall progress.
+The owner requested Mục lục in the sample Studio link position. Sample and published details now open a searchable volume and chapter dialog after the collection control. The inline index keeps the original numbering, saved marker and volume toggles without the search field. The sample Studio route remains available directly. Local Windows lint, typecheck, 194 tests, storage benchmark, audit, build and smoke passed. Chrome at 320, 390 and 1280 px verified search by unaccented title and padded number, stable tab return after reload, focus restoration and chapter navigation on a sample. Separate deployment approval used. No change to C3 acceptance or overall progress.
+
+[CI #230](https://github.com/Akai-Sin/NovelKioku/actions/runs/52222764565) verified f251c853942f86c67bd2bb663b95657c96b0440c. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52222764565/job/161492321794) skipped Windows setup and passed PostgreSQL baseline, rollback, isolated Supabase history, replay and access. Windows initially failed the accessibility contrast check at alpha 0.99 after the contents check passed. Remaining smoke and post-job caches were skipped. [Windows retry](https://github.com/Akai-Sin/NovelKioku/actions/runs/52222764565/job/161497292413) passed unchanged, skipping three Ubuntu database steps. Both platforms passed lint, typecheck, 194 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke. Monitor intermittent Windows accessibility checks.
+
+Verified production alias at dpl_Hm9GwAZ2jp5ZvCbfZtGDcjXLPCJc in Singapore. Repeated sample contents and simulated administrator preview checks on novelkioku.com at all three widths. Physical Android and live populated multi-volume details remain unverified. Await owner review.
 
 ## Private story preview
 
