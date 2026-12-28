@@ -432,6 +432,9 @@ done
 sql < "$root/tests/sql/recovery-email.sql"
 sql < "$root/tests/sql/session-devices.sql"
 sql < "$root/tests/sql/factor-codes.sql"
+# Only synthetic rows from the disposable project enter this pipeline.
+node "$root/scripts/recovery/hosted-sql.ts" query | sql -qAt |
+  node "$root/scripts/recovery/hosted-sql.ts" fixture | sql -q
 alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"
 [[ "$alias_hash" =~ ^[0-9a-f]{64}$ ]]
 sql -c "insert into nk_accounts.administrator(alias_hash) values('$alias_hash')"

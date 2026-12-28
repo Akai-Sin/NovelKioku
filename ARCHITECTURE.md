@@ -106,3 +106,7 @@ The hosted single administrator uses persistent sign-in with rolling cookie and 
 ## Planned feature boundaries
 
 The [extension](docs/phases/12-release/phase-12-feature-plan.md) requires stable chapter identity across edits, imports, notifications and exports. B1 stores ordered volumes and stable chapter IDs in the existing encrypted story payload. See [NK-028](docs/DECISIONS.md) for numbered links and recovery compatibility. Keep discovery public-only, previews and exports owner-only, and reader recovery separate from administrator authentication. No schema, provider or runtime change follows from the plan.
+
+## Hosted application recovery
+
+The [independent snapshot](docs/DECISIONS.md#nk-034--independent-hosted-application-snapshots) is an operator-only TypeScript tool outside runtime and deployment. It reads a stable allowlisted projection twice around bounded Storage reads. The existing NKCE implementation verifies every revision and part. The tool retains original SQL JSON text for numeric precision and seals that projection, immutable ciphertext and application key material under a fresh AES-256-GCM key with an authenticated format header. The separate checkpoint binds the generation identifier and SHA-256 digest. Restore builds fresh private row sets and an object map in memory without provider credentials. No automatic failover or production writer is included.

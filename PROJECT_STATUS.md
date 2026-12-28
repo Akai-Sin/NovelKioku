@@ -2,6 +2,8 @@
 
 ## Current status
 
+The owner approved a bounded independent application snapshot. The [recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) requires successful checks before live capture. No UI, runtime deployment or production schema changes.
+
 | Field | Evidence |
 | --- | --- |
 | Last verified update | 2026-12-29 ICT · Owner accepted F3 and completed the feature extension. Operational review started. |

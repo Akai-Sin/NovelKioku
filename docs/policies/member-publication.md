@@ -95,3 +95,7 @@ Open a saved draft or published work in Quản lý truyện, choose Xuất truy�
 | Download | Readable, unencrypted user file. Store privately and delete from the device when no longer needed. Abort unfinished streams and revoke temporary browser URLs. | Interrupted generation, denied final check and retry |
 
 Large selections above eight million UTF-16 units use a writable file when available. Other browsers assemble the output from bounded chunks in a Blob and need space for the completed file. The browser may leave an empty file after canceling a new save. Existing import limits still apply. Re-import restores the title and ordered chapters through the import review. Additional metadata, artwork and volume headings are for reading, not an automatic replacement of editor settings. These downloads are separate from encrypted backup and recovery procedures.
+
+## Independent recovery generations
+
+The owner-authorized snapshot is a confidential point-in-time recovery artifact. Only the operator may access it. Never publish it or its key. Direct story deletion does not rewrite historical operator snapshots. Before any recovery, reconcile later deletions, revocations, retired identities and ownership with independent evidence. Block promotion on uncertainty. Inventory affected generations for separately authorized retirement. Never silently reintroduce a removed work. See [recovery procedure](../phases/12-release/phase-12-production-release.md#hosted-recovery-drill).

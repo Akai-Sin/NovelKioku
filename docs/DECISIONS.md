@@ -495,3 +495,7 @@ On 2026-12-29 ICT the owner approved F2 session metadata and controls. Retain th
 ## 2026-12-29 ICT · Lost Authenticator
 
 The owner chose [factor removal](policies/account-access.md#factor-code-storage) with password and a one-time recovery code. Keep the existing AAL2 checks and use the server-only [Auth Admin operation](https://supabase.com/docs/reference/javascript/auth-admin-deletefactor). Revoke application sessions, discard the batch and require a new sign-in. Re-enrollment is manual. Do not enroll or remove a real factor during deployment.
+
+### NK-034 — Independent hosted application snapshots
+
+Accepted 2026-12-29 ICT for a manual, bounded generation. The owner selected private R2 Standard and a private folder in the owner's primary Google Drive, with the recovery key and digest held separately. Read the hosted application projection and authenticated private Storage copies using existing operator access. Keep service credentials out of both archives. This separates recovery from a loss of either publishing provider without a new paid service. The two archive copies share one custody risk. Loss of the independent key prevents recovery. See [operating procedure](phases/12-release/phase-12-production-release.md#hosted-recovery-drill).
