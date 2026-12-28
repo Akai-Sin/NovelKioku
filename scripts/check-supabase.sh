@@ -391,6 +391,9 @@ for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261216012637_segmented_stories.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261216201933_story_discovery.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261227071101_first_publication.sql"
+  # The legacy owner isolation drill also finalizes stories through the current gateway.
+  sql < "$root/supabase/accounts/supabase/migrations/20261216210116_reader_collections.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261228051344_chapter_notices.sql"
 done
 account_test="$(openssl rand -hex 32)"
 fingerprint="$(NK_ACCOUNT_TEST="$account_test" node -e 'const c=require("node:crypto");const proof=c.createHmac("sha256",process.env.NK_ACCOUNT_TEST).update("rpc\0v1").digest("hex");process.stdout.write(c.createHash("sha256").update(proof).digest("hex"))')"
