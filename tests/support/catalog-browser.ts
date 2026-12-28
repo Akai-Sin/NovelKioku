@@ -921,13 +921,24 @@ export async function catalog(browser: Browser, origin: string) {
       "7px",
     );
     assert.equal(await mobile.locator("#related-stories").count(), 0);
-    const chapterQuery = mobile.locator("main .chapter-search input");
+    assert.equal(await mobile.locator("main .chapter-search").count(), 0);
+    const toc = mobile.getByRole("button", { name: "Mục lục", exact: true });
+    await toc.click();
+    const popup = mobile.getByRole("dialog", { name: "Mục lục" });
+    const chapterQuery = popup.getByLabel("Tìm theo số hoặc tên chương");
     await chapterQuery.fill("mot tach tra");
-    assert.equal(await mobile.locator(".row").count(), 1);
-    assert.equal(await dot.innerText(), "Chương 2");
+    assert.equal(await popup.locator("li a").count(), 1);
+    assert.equal(await popup.locator("[aria-current]").innerText(), "Chương 2");
     await chapterQuery.fill("1");
-    assert.equal(await dot.count(), 0);
+    assert.equal(await popup.locator("[aria-current]").count(), 0);
+    assert.equal(
+      await popup.locator("li a").getAttribute("href"),
+      "/novel/1001/chapter/1",
+    );
     await chapterQuery.fill("");
+    await chapterQuery.press("Escape");
+    await popup.waitFor({ state: "detached" });
+    assert.ok(await toc.evaluate((el) => document.activeElement === el));
     assert.equal(await dot.innerText(), "Chương 2");
     console.log("CURRENT_CHAPTER_DOT_OK");
     await mobile.getByRole("link", { name: "Đọc tiếp · Chương 2" }).click();
@@ -1003,7 +1014,12 @@ export async function catalog(browser: Browser, origin: string) {
   );
   await input.press("Enter");
   await check("/novel/1002");
-  await page.getByText("Studio mẫu").click();
+  assert.equal(await page.getByText("Studio mẫu").count(), 0);
+  await page.getByRole("button", { name: "Mục lục", exact: true }).click();
+  await page.locator(".chapter-list li a").last().click();
+  await check("/novel/1002/chapter/2");
+  console.log("STORY_CONTENTS_OK");
+  await page.goto(origin + "/novel/1002/studio");
   await check("/novel/1002/studio");
   const draft = page.locator("textarea");
   await draft.click();

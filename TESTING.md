@@ -397,7 +397,7 @@ Compare the flat legacy list with grouped, mixed and empty volumes. Exercise ren
 
 ## Chapter search regression
 
-Check both chapter picker triggers, sample and published details, and management. Search short and long lists by exact number, leading zeros, Vietnamese title with and without accents, and volume including unassigned chapters. Combine filters, verify no results and clear. Keep the original chapter numbers, current marker, volume collapse state, font size and focus restoration. Filtering in management must neither select another chapter nor submit the form on Enter. Check mobile widths, reload, tab return and desktop with synthetic content.
+Check both chapter picker triggers, sample and published details, and management. Verify Mục lục replaces Studio mẫu, with no inline search. Open the dialog, filter, switch tabs, dismiss to the trigger and reopen to follow a chapter. Check the full inline list stays unchanged. Search short and long lists by exact number, leading zeros, Vietnamese title with and without accents, and volume including unassigned chapters. Combine filters, verify no results and clear. Keep the original chapter numbers, current marker, volume collapse state, font size and focus restoration. Filtering in management must neither select another chapter nor submit the form on Enter. Check mobile widths, reload, tab return and desktop with synthetic content.
 
 ## Batch addition regression
 

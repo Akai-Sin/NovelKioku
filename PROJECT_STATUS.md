@@ -4,13 +4,13 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C2. C3 implemented for verification. |
-| Current phase | 12.1C.3 in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted C2. C3 deployed and verified with synthetic data. |
+| Current phase | 12.1C.3 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [cb54207](https://github.com/Akai-Sin/NovelKioku/commit/cb54207d79f00c0c15f090c48ed879599216c7a4) on main. |
-| Latest CI results | [#227](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of cb54207 to novelkioku.com in Singapore, replacing 7ec6a9b. No database changes. |
+| Latest verified commit | [41ffdf9](https://github.com/Akai-Sin/NovelKioku/commit/41ffdf9b506c7a32dedd58eb45f03e4dea681ef3) on main. |
+| Latest CI results | [#229](https://github.com/Akai-Sin/NovelKioku/actions/runs/52220690698) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of 41ffdf9 to novelkioku.com in Singapore, replacing cb54207. No database changes. |
 
 ## Feature extension tracker
 
@@ -20,10 +20,14 @@
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
-| C · Editing and publication | 2/4 | 25% | C1 and C2 accepted, C3 in verification |
+| C · Editing and publication | 2/4 | 25% | C1 and C2 accepted, C3 deployed pending owner review |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Story contents dialog
+
+The owner requested Mục lục in the sample Studio link position. Sample and published details now open a searchable volume and chapter dialog after the collection control. The inline index keeps the original numbering, saved marker and volume toggles without the search field. The sample Studio route remains available directly. Local Windows lint, typecheck, 194 tests, storage benchmark, audit, build and smoke passed. Chrome at 320, 390 and 1280 px verified search by unaccented title and padded number, stable tab return after reload, focus restoration and chapter navigation on a sample. Separate deployment authorized after CI. No change to C3 acceptance or overall progress.
 
 ## Private story preview
 
@@ -32,6 +36,8 @@ The owner accepted C2 on 2026-12-28 ICT. Previously the editor offered only draf
 Local Windows lint, typecheck, 194 tests, benchmark, audit, build and HTTP smoke passed after correcting duplicate test variable names and a documentation link. Chrome used simulated administrator responses at 320, 390 and 1280 px after reload with 1,000, 10,000 and 1,000 synthetic chapters respectively. Last-chapter navigation, unchanged coordinates on tab return and exact restoration of editor scroll passed. Browser tests checked the unsaved cover, summary, metadata, volume navigation, Escape, focus, unchanged storage and no progress or publication writes. Physical Android and real account verification remain open.
 
 [CI #228](https://github.com/Akai-Sin/NovelKioku/actions/runs/52218984829) tested 878b98b1f6a580189d4a36c99f9b5a4e94169e6f. Windows passed with the three Ubuntu database steps skipped. Both jobs passed lint, typecheck, 194 tests, storage benchmark, low audit with no known vulnerabilities and build. Ubuntu passed baseline, rollback, isolated Supabase history, replay and access, skipping Windows setup. Ubuntu smoke failed on an 8 px preview position change after chapter navigation and tab return. Remaining browser checks and post-job caches did not run on Ubuntu. No deployment or acceptance. Move scrolling from the next animation frame to the chapter layout effect before paint, then repeat the same exact bounds check on both platforms.
+
+[CI #229](https://github.com/Akai-Sin/NovelKioku/actions/runs/52220690698) verified 41ffdf9b506c7a32dedd58eb45f03e4dea681ef3. [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52220690698/job/161485675254) passed including baseline and rollback, skipping Windows setup and unchanged Supabase checks. Windows passed preview but failed a forced-colors accessibility assertion on the first attempt, skipping remaining smoke and post-job cache steps. The [Windows retry](https://github.com/Akai-Sin/NovelKioku/actions/runs/52220690698/job/161487414782) passed unchanged with three database steps skipped. Both platforms passed lint, typecheck, 194 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke. Production alias verified in Singapore at dpl_CL7g6DTz2axS1Nyk72MvJoc3AmgL. Guest exclusion and simulated administrator preview checks passed on the site at all three widths after reload and tab return with no publication or reading writes.
 
 ## Duplicate review
 
@@ -173,11 +179,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment authorized after verification. C3 acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C3 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Verify C3 and await owner review before C4. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Await owner review before C4. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

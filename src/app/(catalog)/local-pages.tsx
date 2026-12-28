@@ -1,6 +1,6 @@
 "use client";
 import { PersonalActions, PersonalPage } from "./personal";
-import { ChapterIndex } from "./chapter-list";
+import { ChapterIndex, ContentsButton } from "./chapter-list";
 import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { usePathname, notFound } from "next/navigation";
@@ -89,6 +89,7 @@ function Catalog() {
 
 function SampleNovel({ book }: { book: Book }) {
   const root = "/novel/" + book.id;
+  const contents = { root, titles: book.chapters.map(([title]) => title) };
   return (
     <ReadingProgress
       root={root}
@@ -111,18 +112,12 @@ function SampleNovel({ book }: { book: Book }) {
             <ReadingLinks root={root} />
             <ShelfControl book={Number(book.id)} />
             <PersonalActions book={Number(book.id)} />
-            <Destination className="back" href={root + "/studio"}>
-              Studio mẫu
-            </Destination>
+            <ContentsButton key={root} {...contents} />
           </div>
         </div>
       </div>
       <Synopsis key={book.id} text={book.summary} />
-      <ChapterIndex
-        key={root}
-        root={root}
-        titles={book.chapters.map(([title]) => title)}
-      />
+      <ChapterIndex key={root} {...contents} />
       <RelatedStories id={Number(book.id)} genres={book.discovery.genres} />
     </ReadingProgress>
   );

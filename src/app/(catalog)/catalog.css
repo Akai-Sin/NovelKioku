@@ -359,13 +359,13 @@
     color: #afbbff;
   }
   .chapter-list li button small,
-  .row .chapter-number {
+  :is(.row, .chapter-list li a) .chapter-number {
     position: relative;
     width: fit-content;
     padding-inline-end: 14px;
   }
   .chapter-list li button[aria-current="page"] small::after,
-  .row .chapter-number[aria-current="location"]::after {
+  :is(.row, .chapter-list li a) .chapter-number[aria-current="location"]::after {
     content: "";
     position: absolute;
     inset-inline-end: 0;

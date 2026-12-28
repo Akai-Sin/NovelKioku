@@ -16,7 +16,7 @@ export function ChapterList({
 }: {
   titles: string[];
   sections?: Group[];
-  position: number;
+  position?: number;
   dismiss: () => void;
 } & (
   | { root: string; suffix: string; pick?: never }
@@ -35,9 +35,7 @@ export function ChapterList({
   useLayoutEffect(() => {
     const container = list.current;
     if (!container) return;
-    const current = container.querySelector<HTMLElement>(
-      '[aria-current="page"]',
-    );
+    const current = container.querySelector<HTMLElement>("[aria-current]");
     container.scrollTop =
       current && !term
         ? current.offsetTop -
@@ -69,7 +67,9 @@ export function ChapterList({
       }}
     >
       <div className="chapter-list-bar">
-        <h2 id="chapter-list-title">Danh sách chương</h2>
+        <h2 id="chapter-list-title">
+          {position === undefined ? "Mục lục" : "Danh sách chương"}
+        </h2>
         <button
           type="button"
           aria-label="Đóng danh sách chương"
@@ -83,7 +83,11 @@ export function ChapterList({
         {matches.map(({ title, number }) => {
           const label = (
             <>
-              <small>Chương {number}</small>
+              {position === undefined ? (
+                <ChapterNumber number={number} />
+              ) : (
+                <small>Chương {number}</small>
+              )}
               <strong>{title}</strong>
             </>
           );
@@ -116,84 +120,93 @@ export function ChapterList({
   );
 }
 
-export function ChapterIndex({
-  titles,
-  root,
-  sections = [],
-}: {
+type Contents = {
   titles: string[];
   root: string;
   sections?: Group[];
-}) {
-  const { controls, matches, term, volume } = useChapterSearch(
-    titles,
-    sections,
-  );
-  const rows = new Map<Group | undefined, React.ReactNode[]>();
-  for (const { number, title, group } of matches) {
-    const list = rows.get(group) ?? [];
-    list.push(
-      <Destination
-        className="row"
-        key={number}
-        href={root + "/chapter/" + number}
+};
+
+export function ContentsButton({ titles, root, sections = [] }: Contents) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="control"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
       >
-        <ChapterNumber number={number} />
-        <b>{title}</b>
-        <span aria-hidden="true">→</span>
-      </Destination>,
-    );
-    rows.set(group, list);
+        Mục lục
+      </button>
+      {open && (
+        <ChapterList
+          titles={titles}
+          sections={sections}
+          root={root + "/chapter/"}
+          suffix=""
+          dismiss={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+export function ChapterIndex({ titles, root, sections = [] }: Contents) {
+  function rows(start: number, count: number) {
+    return titles.slice(start, start + count).map((title, offset) => {
+      const number = start + offset + 1;
+      return (
+        <Destination
+          className="row"
+          key={number}
+          href={root + "/chapter/" + number}
+        >
+          <ChapterNumber number={number} />
+          <b>{title}</b>
+          <span aria-hidden="true">→</span>
+        </Destination>
+      );
+    });
   }
   return (
     <>
       <div className="line">
         <h2>Danh sách chương</h2>
       </div>
-      {controls}
       {sections.length
         ? sections.map((group) => (
-            <VolumeSection
-              key={group.id ?? "loose"}
-              group={group}
-              filtering={!!(term || volume)}
-            >
-              {rows.get(group)}
+            <VolumeSection key={group.id ?? "loose"} group={group}>
+              {rows(group.start, group.count)}
             </VolumeSection>
           ))
-        : rows.get(undefined)}
+        : rows(0, titles.length)}
     </>
   );
 }
 
 function VolumeSection({
-  filtering,
   group,
   children,
 }: {
-  filtering: boolean;
   group: Group;
-  children: React.ReactNode[] | undefined;
+  children: React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(true);
-  if (!children) return null;
-  const open = filtering || expanded;
   return (
     <section>
       <h3>
         <button
           className="volume-toggle"
           type="button"
-          aria-expanded={open}
-          disabled={filtering}
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
           <span>{group.title}</span>
-          <small>{children.length} chương</small>
-          {!filtering && <span aria-hidden="true">{open ? "−" : "+"}</span>}
+          <small>{group.count} chương</small>
+          <span aria-hidden="true">{expanded ? "−" : "+"}</span>
         </button>
       </h3>
-      <div hidden={!open}>{children}</div>
+      <div hidden={!expanded}>{children}</div>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { PersonalActions } from "./personal";
-import { ChapterIndex } from "./chapter-list";
+import { ChapterIndex, ContentsButton } from "./chapter-list";
 import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
 import { notFound, redirect } from "next/navigation";
@@ -64,6 +64,11 @@ export async function Published({
     );
   }
   const keys = book.chapters.map(keyOf);
+  const contents = {
+    root,
+    titles: book.chapters.map((c) => c.title),
+    sections,
+  };
   return (
     <ReadingProgress root={root} keys={keys}>
       <Destination className="back" href="/catalog">
@@ -81,17 +86,13 @@ export async function Published({
             <ReadingLinks root={root} keys={keys} />
             <ShelfControl book={id} />
             <PersonalActions book={id} />
+            <ContentsButton key={root} {...contents} />
             <Mine book={id} />
           </div>
         </div>
       </div>
       <Synopsis key={book.id} text={book.summary} />
-      <ChapterIndex
-        key={root}
-        root={root}
-        titles={book.chapters.map((c) => c.title)}
-        sections={sections}
-      />
+      <ChapterIndex key={root} {...contents} />
       <RelatedStories id={id} genres={book.discovery?.genres ?? []} />
     </ReadingProgress>
   );
