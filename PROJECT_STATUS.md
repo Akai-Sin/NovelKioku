@@ -2,7 +2,7 @@
 
 ## Current status
 
-The owner approved a bounded independent application snapshot. The [recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) requires successful checks before live capture. No UI, runtime deployment or production schema changes.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. No UI, runtime deployment or production schema changes.
 
 | Field | Evidence |
 | --- | --- |
@@ -10,11 +10,17 @@ The owner approved a bounded independent application snapshot. The [recovery dri
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [133640e](https://github.com/Akai-Sin/NovelKioku/commit/133640e250c3a65d720b80cdb73fe6f9067dc481) on main. |
-| Latest CI results | [#244](https://github.com/Akai-Sin/NovelKioku/actions/runs/52400511631) passed on both platforms after the #243 regression. |
+| Latest verified commit | [6b4f7d3](https://github.com/Akai-Sin/NovelKioku/commit/6b4f7d393126f5c7ae30fea13d9867d597a3d577) on main. |
+| Latest CI results | [#245](https://github.com/Akai-Sin/NovelKioku/actions/runs/52407674669) passed on Windows and Ubuntu. |
 | Deployment status | Manual deployment of 133640e to novelkioku.com and www in Singapore. No database changes. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#245](https://github.com/Akai-Sin/NovelKioku/actions/runs/52407674669) tested [6b4f7d3](https://github.com/Akai-Sin/NovelKioku/commit/6b4f7d393126f5c7ae30fea13d9867d597a3d577). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, Supabase history, replay, access, synthetic typed staging and rollback, and isolated recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Local Windows passed all application checks.
+
+The authorized capture passed the stable metadata check and authenticated every edition. The encrypted generation was written to the selected Drive mount and recovered in a fresh in-memory stage with network access disabled. Windows locked before remote readback and private R2 upload. Next resume the operator session, verify both remote copies independently and secure offline custody. Full provider reconstruction, identity and policy validation and cutover rehearsal remain open. Overall progress stays at 98%.
+
+### Earlier provider review
 
 [CI #244](https://github.com/Akai-Sin/NovelKioku/actions/runs/52400511631) tested [133640e](https://github.com/Akai-Sin/NovelKioku/commit/133640e250c3a65d720b80cdb73fe6f9067dc481). Both systems passed lint, typecheck, 213 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP checks, account geometry at all four widths, navigation, long content and browser measurements. No failures. Ubuntu passed PostgreSQL baseline and rollback, skipped Windows setup and conditionally skipped isolated Supabase for the UI-only fix. Windows skipped the three database steps. The database and account integration checks passed in #243. Local Windows used Node 24.22.3 and pnpm 11.25.0, CI uses the pinned pnpm. The pre-fix Windows synthetic shelf and studio run reported no long tasks in 120 samples. Shelf load p95 was 28.6 ms desktop and 33.6 ms emulated mobile, compared with 27.6 and 30.2 ms in the earlier F3 run. These are local samples only.
 
