@@ -4,13 +4,13 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted B2. C1 under verification. |
-| Current phase | 12.1C.1 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted B2. C1 deployed to novelkioku.com. |
+| Current phase | 12.1C.1 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [9fdd389](https://github.com/Akai-Sin/NovelKioku/commit/9fdd38929bc430369f239bf750ff03c2301756d6) on main. |
-| Latest CI results | [#225](https://github.com/Akai-Sin/NovelKioku/actions/runs/52148602147) passed on both platforms. |
-| Deployment status | Owner-approved manual deployment of 9fdd389 to novelkioku.com in Singapore, replacing 5a04eaf. No database changes. |
+| Latest verified commit | [7ec6a9b](https://github.com/Akai-Sin/NovelKioku/commit/7ec6a9b932c1e7b5a7d1b379d56a56e2511c6f5c) on main. |
+| Latest CI results | [#226](https://github.com/Akai-Sin/NovelKioku/actions/runs/52208865166) passed on both platforms. |
+| Deployment status | Owner-approved manual deployment of 7ec6a9b to novelkioku.com in Singapore, replacing 9fdd389. No database changes. |
 
 ## Feature extension tracker
 
@@ -20,12 +20,16 @@
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
-| C · Editing and publication | 0/4 | 25% | C1 under verification |
+| C · Editing and publication | 0/4 | 25% | C1 deployed pending owner review |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## Batch addition
+
+[CI #226](https://github.com/Akai-Sin/NovelKioku/actions/runs/52208865166) verified 7ec6a9b932c1e7b5a7d1b379d56a56e2511c6f5c. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52208865166/job/161447716367) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52208865166/job/161447716723) each passed lint, typecheck, 191 tests, storage benchmark, low audit with no known vulnerabilities, build and browser smoke including batch import and private draft saves. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access.
+
+Local tests caught and corrected duplicate React keys in the chapter list and excerpt. Synthetic mixed files, malformed input, partial selection, cancellation, volume placement, chapter anchors and interrupted draft retry with the same request ID passed. Verified the production alias against the tested commit. Live guest checks confirmed the editor stayed private after reload and tab return. Chrome with simulated administrator responses on the deployed site exercised 1,000 chapters at 320 and 1280 px and 10,000 at 390 px. Preview coordinates and selection stayed stable on tab return. No production content writes. Physical Android and actual hosted administrator saves remain unverified.
 
 C1 extends the single-file, append-only import review. The administrator can now inspect multiple TXT and EPUB files, select chapters and insert them within a volume or the ungrouped list. Changes stay in the editor until manual save. No storage changes or automatic replacements. See [batch tests](TESTING.md) and [publication policy](docs/policies/member-publication.md).
 
@@ -153,11 +157,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. The owner authorized C1 deployment after verification. C1 acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C1 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Verify C1 and await owner review before C2. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Await owner review of C1 before C2. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
