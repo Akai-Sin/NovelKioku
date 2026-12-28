@@ -88,7 +88,12 @@ export function BackupCodes() {
           modal.current?.showModal();
         }}
       >
-        Mã khôi phục 2FA{count !== undefined && " · Còn " + count}
+        <span className="backup-label">
+          <span aria-hidden="true">Mã khôi phục 2FA · Còn 8</span>
+          <span>
+            Mã khôi phục 2FA{count !== undefined && " · Còn " + count}
+          </span>
+        </span>
       </button>
       {error && !open && <p role="alert">{error}</p>}
       <dialog

@@ -14,11 +14,13 @@
 
 ## Operational readiness
 
+[CI #243](https://github.com/Akai-Sin/NovelKioku/actions/runs/52398329183) tested [1cddb72](https://github.com/Akai-Sin/NovelKioku/commit/1cddb725465e4607152b4dfa27d2f8d1247248f8). Both systems passed lint, types, 213 tests, benchmark, audit with no known vulnerabilities, license inventory and build. Windows passed smoke and skipped the three Ubuntu database steps. Ubuntu passed PostgreSQL and isolated Supabase replay, access and recovery. Its 320 px smoke failed when the recovery count wrapped, changing button height from 44.8 to 69.6 px. Later smoke and browser measurements did not finish. Windows setup and Ubuntu cache and Node post steps were skipped on Ubuntu. No deployment. Reserve the full label with the same font metrics and rerun the unchanged geometry assertion on both systems.
+
 The completed [feature plan](docs/phases/12-release/phase-12-feature-plan.md) earns no additional release point. The owner authorized the 12.2 review. See the [gate matrix](docs/phases/12-release/phase-12-production-release.md#122--production-readiness).
 
 Public checks on 2026-12-29 ICT found the running F3 deployment reported foundation and linked to the repository root on /login, /account and /preview. The corresponding GitHub commit and license were accessible. The www host redirected each path to the apex. Two regression assertions failed before correcting the stale health metadata. The revision link now uses a validated deployment SHA on the server. No client-side label or layout change.
 
-Windows Chrome 159 on Ryzen 7 3700X passed the account composition check at 320, 390, 768 and 1440 CSS px with synthetic data. Before the change the count could arrive after the button rendered. No button size or position change was observed on resolution. Guest, reader and administrator views retained selected controls during simulated visibility changes. No Android device detected. The Windows production dependency scan reported 88 entries in eight license categories. The zip.js notice matches the installed text. Review the [notices](docs/third-party-notices.md) and unresolved native distribution checks before release.
+Windows Chrome 159 on Ryzen 7 3700X passed the account composition check at 320, 390, 768 and 1440 CSS px with synthetic data. Before the change the count could arrive after the button rendered. No button size or position change was observed on Windows. Ubuntu caught a wrap as recorded above. Guest, reader and administrator views retained selected controls during simulated visibility changes. No Android device detected. The Windows production dependency scan reported 88 entries in eight license categories. The zip.js notice matches the installed text. Review the [notices](docs/third-party-notices.md) and unresolved native distribution checks before release.
 
 ## Authenticator recovery codes
 

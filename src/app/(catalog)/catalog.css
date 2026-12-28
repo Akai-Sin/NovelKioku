@@ -2196,6 +2196,13 @@
     border-radius: 18px;
     padding: 16px 20px;
   }
+  .backup-label {
+    display: grid;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    > span { grid-area: 1 / 1; }
+    > [aria-hidden] { visibility: hidden; }
+  }
   .backup-batch {
     display: grid;
     gap: 10px;
