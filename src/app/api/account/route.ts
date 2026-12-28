@@ -1,4 +1,4 @@
-import { validPersonal } from "@/lib/personal";
+import { validPersonal, validSeen } from "@/lib/personal";
 import { username } from "@/lib/credentials";
 import { validChange, validRemoval } from "@/lib/reader-sync";
 import { NextResponse, type NextRequest } from "next/server";
@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
         return reply(200, await service.personal(handle));
       if (
         (data.reader !== null && typeof data.reader !== "string") ||
-        !validPersonal(data.update) ||
+        (!validPersonal(data.update) && !validSeen(data.update)) ||
         Buffer.byteLength(JSON.stringify(data.update)) > 48000
       )
         return reply(400);

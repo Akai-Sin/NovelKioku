@@ -1,4 +1,10 @@
 "use client";
+import { useLists } from "./account";
+import { isNewChapter } from "@/lib/personal";
+
+function useNotice(edition?: string) {
+  return useLists().view?.notices?.find((n) => n.version === edition);
+}
 import { useLayoutEffect, useRef, useState } from "react";
 import { useChapterSearch } from "./chapter-search";
 import { ChapterNumber } from "./resume";
@@ -6,6 +12,7 @@ import type { Group } from "@/lib/volumes";
 import { Destination } from "./destination";
 
 export function ChapterList({
+  edition,
   titles,
   sections = [],
   position,
@@ -14,6 +21,7 @@ export function ChapterList({
   pick,
   dismiss,
 }: {
+  edition?: string | undefined;
   titles: string[];
   sections?: Group[];
   position?: number;
@@ -22,6 +30,7 @@ export function ChapterList({
   | { root: string; suffix: string; pick?: never }
   | { pick: (number: number) => void; root?: never; suffix?: never }
 )) {
+  const notice = useNotice(edition);
   const modal = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const { controls, matches, labels, term, volume } = useChapterSearch(
@@ -88,7 +97,12 @@ export function ChapterList({
               ) : (
                 <small>Chương {number}</small>
               )}
-              <strong>{title}</strong>
+              <strong>
+                {title}
+                {isNewChapter(notice, number) && (
+                  <em className="notice-badge">Mới</em>
+                )}
+              </strong>
             </>
           );
           return (
@@ -121,12 +135,18 @@ export function ChapterList({
 }
 
 type Contents = {
+  edition?: string | undefined;
   titles: string[];
   root: string;
   sections?: Group[];
 };
 
-export function ContentsButton({ titles, root, sections = [] }: Contents) {
+export function ContentsButton({
+  titles,
+  root,
+  sections = [],
+  edition,
+}: Contents) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -140,6 +160,7 @@ export function ContentsButton({ titles, root, sections = [] }: Contents) {
       </button>
       {open && (
         <ChapterList
+          edition={edition}
           titles={titles}
           sections={sections}
           root={root + "/chapter/"}
@@ -151,7 +172,13 @@ export function ContentsButton({ titles, root, sections = [] }: Contents) {
   );
 }
 
-export function ChapterIndex({ titles, root, sections = [] }: Contents) {
+export function ChapterIndex({
+  titles,
+  root,
+  sections = [],
+  edition,
+}: Contents) {
+  const notice = useNotice(edition);
   function rows(start: number, count: number) {
     return titles.slice(start, start + count).map((title, offset) => {
       const number = start + offset + 1;
@@ -162,7 +189,12 @@ export function ChapterIndex({ titles, root, sections = [] }: Contents) {
           href={root + "/chapter/" + number}
         >
           <ChapterNumber number={number} />
-          <b>{title}</b>
+          <b>
+            {title}
+            {isNewChapter(notice, number) && (
+              <em className="notice-badge">Mới</em>
+            )}
+          </b>
           <span aria-hidden="true">→</span>
         </Destination>
       );

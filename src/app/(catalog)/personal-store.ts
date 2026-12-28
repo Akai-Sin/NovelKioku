@@ -5,12 +5,35 @@ import {
   validPersonal,
   validView,
   type Personal,
+  type Notice,
 } from "@/lib/personal";
 export function usePersonal() {
   const { view, merge } = useLists();
   const member = useMember();
   const [busy, lock] = useState(false);
   const [error, report] = useState("");
+  async function markSeen({ book, version }: Notice) {
+    if (!view || busy) return;
+    lock(true);
+    report("");
+    try {
+      const response = await account({
+        action: "personal",
+        reader: view.reader,
+        update: { book, version, revision: view.data.revision },
+      });
+      if (!response.ok) throw new Error();
+      const next: unknown = await response.json();
+      if (!validView(next) || next.reader !== view.reader) throw new Error();
+      merge(next);
+      if (next.notices?.some((n) => n.book === book))
+        report("Có cập nhật mới. Hãy kiểm tra lại trước khi đánh dấu.");
+    } catch {
+      report("Chưa thể đánh dấu đã xem. Vui lòng thử lại.");
+    } finally {
+      lock(false);
+    }
+  }
   async function save(update: Personal) {
     if (!view || busy || !validPersonal(update)) return false;
     lock(true);
@@ -52,6 +75,8 @@ export function usePersonal() {
     }
   }
   return {
+    notices: view?.notices,
+    markSeen,
     ready: !!view,
     guest:
       !view &&

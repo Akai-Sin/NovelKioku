@@ -414,3 +414,7 @@ Use synthetic unsaved edits after importing into a private draft. Compare the co
 ## Batch editing regression
 
 Check numbering, literal replacement, adding and removing affixes, moving into and out of volumes, stable legacy keys and untouched bodies. Test partial selections at 1,000 and 10,000 chapters. Reject empty selections, invalid targets, unsafe numbers and invalid titles atomically. Compare indirect moves and original titles. Verify cancellation, unchanged coordinates after tab return, apply without writes, undo before save and the existing interrupted draft retry. Confirm before undoing intervening chapter or volume edits. Use synthetic chapters only.
+
+## Favorite chapter notifications
+
+Use synthetic data. Verify menu total, per-story count, Mới markers on both sides of gaps and filtering, and no change to the reading dot. Check F5, visibility return, small screens, guest exclusion and same-account acknowledgment on another device. The Ubuntu account drill replays the SQL, checks direct grant restrictions, publishes to a followed story, retries, edits and moves chapters, rejects stale acknowledgment and another reader, verifies progress isolation and exercises draft, restore and withdrawal. Keep live publication outside the test.

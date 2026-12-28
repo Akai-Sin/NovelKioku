@@ -1,3 +1,4 @@
+import { identify } from "../../lib/volumes.ts";
 import "server-only";
 import {
   manifest,
@@ -422,6 +423,7 @@ export function storyService(
         title: parsed.title,
         discovery: parsed.discovery,
         count: parsed.chapters.length,
+        ...(parsed.visible ? {chapterIds:identify(parsed.chapters).map(c=>c.id)} : {}),
         visible: parsed.visible,
         checksum,
       });

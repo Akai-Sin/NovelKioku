@@ -39,7 +39,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 
 ## 12.1D — New chapter notifications
 
-1. **D1 · In-site updates.** Follow favorites by default. Show a badge in Yêu thích, per-story new chapter counts and markers in chapter lists. Allow marking as seen and synchronize across devices. Use stable chapter identity and confirmed publication from B and C. No push or email delivery in this scope.
+1. **D1 · In-site updates.** Follow favorites by default. Show a badge in Yêu thích, per-story new chapter counts and markers in chapter lists. Allow marking as seen and synchronize across devices. Use stable chapter identity and confirmed publication from B and C. No push or email delivery in this scope. Following starts with the current publication marked seen. Marking one story seen requires the same edition and list revision. See [account controls](../../policies/account-access.md#favorite-notifications).
 
 **Acceptance.** Count each newly published chapter once. Exercise retries, edits, renames, moves, draft saves and withdrawals. Exclude private data. Keep seen state separate from reading position and verify account isolation.
 

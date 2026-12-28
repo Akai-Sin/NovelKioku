@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { chapterKey } from "../src/lib/volumes.ts";
 import { newestPublications } from "../src/lib/story.ts";
 import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
@@ -527,6 +528,81 @@ if (process.argv[2] === "alias") {
   assert.equal(after[1001]?.value, "removed");
   assert.equal(after[1002]?.value, "removed");
   assert.equal(after[0]?.value, "32");
+  const follow = { ...lists, revision: 1, favorites: [other.id] };
+  const followed = await peer.personal(a, follow, "reader_alpha");
+  assert.deepEqual(followed.notices, []);
+  const old = {
+    title: "Nắng",
+    text: "Nắng trên sân.",
+    id: chapterKey("Nắng", "Nắng trên sân."),
+  };
+  const added = { title: "Mưa", text: "Mưa nhẹ.", id: 17 };
+  const updateStory = (
+    base: string,
+    chapters: (typeof old)[],
+    visible = true,
+  ) => ({
+    ...record,
+    request: randomUUID(),
+    book: other.id,
+    base,
+    content: { ...record.content, chapters, visible },
+  });
+  const addition = updateStory(other.version, [old, added]);
+  const publishedUpdate = await stories.write(final, addition);
+  assert.ok(publishedUpdate && typeof publishedUpdate === "object");
+  assert.deepEqual(await stories.write(final, addition), publishedUpdate);
+  const notice = { book: other.id, version: publishedUpdate.version };
+  assert.deepEqual((await peer.personal(second)).notices, [
+    { ...notice, count: 1, ranges: [[2, 2]] },
+  ]);
+  assert.deepEqual((await peer.personal(b)).notices, []);
+  await assert.rejects(
+    peer.personal(b, { ...notice, revision: 2 }, "reader_alpha"),
+  );
+  const moved = [{ ...added, title: "Gió", text: "Gió nhẹ." }, old];
+  const edit = await stories.write(
+    final,
+    updateStory(publishedUpdate.version, moved),
+  );
+  assert.ok(edit && typeof edit === "object");
+  const staleNotice = await peer.personal(
+    second,
+    { ...notice, revision: 2 },
+    "reader_alpha",
+  );
+  assert.deepEqual(staleNotice.notices, [
+    { ...notice, version: edit.version, count: 1, ranges: [[1, 1]] },
+  ]);
+  const seen = await peer.personal(
+    a,
+    { ...notice, version: edit.version, revision: 2 },
+    "reader_alpha",
+  );
+  assert.deepEqual(seen.notices, []);
+  assert.deepEqual(await peer.personal(second), seen);
+  assert.deepEqual(await peer.reading(a), after);
+  const draft = await stories.write(
+    final,
+    updateStory(edit.version, [...moved, { ...old, id: 18 }], false),
+  );
+  assert.ok(draft && typeof draft === "object");
+  assert.deepEqual((await peer.personal(a)).notices, []);
+  const restored = await stories.write(
+    final,
+    updateStory(draft.version, [...moved, { ...old, id: 18 }]),
+  );
+  assert.ok(restored && typeof restored === "object");
+  assert.deepEqual((await peer.personal(a)).notices, [
+    { ...notice, version: restored.version, count: 1, ranges: [[3, 3]] },
+  ]);
+  const withdraw = await stories.write(
+    final,
+    updateStory(restored.version, moved, false),
+  );
+  assert.ok(withdraw && typeof withdraw === "object");
+  assert.deepEqual((await peer.personal(second)).notices, []);
+  console.log("CHAPTER_NOTICES_ISOLATION_OK");
   await peer.readerLogout(a);
   await assert.rejects(peer.clearHistory(a, one, "reader_alpha"));
   await assert.rejects(peer.reading(a));

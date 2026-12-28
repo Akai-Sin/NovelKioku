@@ -1,5 +1,11 @@
 import "server-only";
-import { validPersonal, validView, type Personal } from "../../lib/personal.ts";
+import {
+  validPersonal,
+  validView,
+  validSeen,
+  type Seen,
+  type Personal,
+} from "../../lib/personal.ts";
 import {
   isReading,
   validChange,
@@ -85,6 +91,7 @@ export function accounts(config: AccountConfig) {
     // Enrollment includes the full QR as SVG. Keep the normal account limit elsewhere.
     const gallery =
       path === "/rest/v1/rpc/nk_public_catalog" ||
+      path === "/rest/v1/rpc/nk_personal_notices" ||
       (path === "/rest/v1/rpc/nk_story_v5" &&
         object(data) &&
         data.op === "mine");
@@ -259,12 +266,17 @@ export function accounts(config: AccountConfig) {
         proof: mac("rpc", "v1"),
         payload,
       });
-    return post("/rest/v1/rpc/nk_story_v5", {
-      proof: mac("rpc", "v1"),
-      op,
-      handle,
-      payload,
-    });
+    return post(
+      op === "finish"
+        ? "/rest/v1/rpc/nk_finish_notices"
+        : "/rest/v1/rpc/nk_story_v5",
+      {
+        proof: mac("rpc", "v1"),
+        op,
+        handle,
+        payload,
+      },
+    );
   }
   async function challenge(
     token: string,
@@ -452,12 +464,17 @@ export function accounts(config: AccountConfig) {
     digest: string,
     payload: Record<string, unknown>,
   ) {
-    return post("/rest/v1/rpc/nk_personal_v1", {
-      proof: mac("rpc", "v1"),
-      op,
-      handle: digest,
-      payload,
-    });
+    return post(
+      ["get", "save", "seen"].includes(op)
+        ? "/rest/v1/rpc/nk_personal_notices"
+        : "/rest/v1/rpc/nk_personal_v1",
+      {
+        proof: mac("rpc", "v1"),
+        op,
+        handle: digest,
+        payload,
+      },
+    );
   }
   return {
     async readerEnter(
@@ -507,30 +524,33 @@ export function accounts(config: AccountConfig) {
     },
     async personal(
       handle: string,
-      update?: Personal,
+      update?: Personal | Seen,
       expectedReader: string | null = null,
     ) {
-      if (update !== undefined && !validPersonal(update))
+      const seen = validSeen(update);
+      if (update !== undefined && !seen && !validPersonal(update))
         throw new Error("INVALID_LIST");
       const reader = /^r_[a-f0-9]{64}$/.test(handle);
       if (update && reader !== (expectedReader !== null))
         throw new Error("SESSION_CHANGED");
       const admin = reader ? undefined : await details(handle);
       const result = await personalRpc(
-        update ? "save" : "get",
+        seen ? "seen" : update ? "save" : "get",
         admin?.digest ?? mac("reader-token", handle),
         {
           ...(admin ? { id: admin.id } : {}),
-          ...(update
-            ? {
-                reader: expectedReader,
-                revision: update.revision,
-                content: {
-                  favorites: update.favorites,
-                  collections: update.collections,
-                },
-              }
-            : {}),
+          ...(seen
+            ? { ...update, reader: expectedReader }
+            : update
+              ? {
+                  reader: expectedReader,
+                  revision: update.revision,
+                  content: {
+                    favorites: update.favorites,
+                    collections: update.collections,
+                  },
+                }
+              : {}),
         },
       );
       if (!validView(result) || (result.reader !== null) !== reader)

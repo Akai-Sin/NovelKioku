@@ -79,3 +79,7 @@ The public catalog wrapper reuses the proof-checked, paginated projection, exclu
 ## Story volumes
 
 The administrator can name, reorder or remove groups and assign chapters before explicitly saving. Removing a group retains all its chapters after named volumes. Public readers see only populated groups of visible works. Keep volume UUIDs, titles and chapter IDs inside the existing encrypted edition, including segmented transfers and recovery copies. No catalog columns, new grants, bulk rewrite or database migration. Old works remain readable. Roll back UI changes with a compatible edition decoder retained. A pre-volume decoder rejects the extended format, so do not revert it or strip metadata from saved works.
+
+## Confirmed chapter notifications
+
+The server derives stable chapter keys from the validated final story, including assembled imports. The [notification gateway](account-access.md#favorite-notifications) delegates authorization and finalization to the existing story gateway within the same transaction. Only the visible committed head updates release positions. Failed transfers, private drafts and previews never release a chapter. Withdrawing a story hides its alerts. Restoring a known chapter retains its original release sequence. Permanent removal cascades to release and seen records.

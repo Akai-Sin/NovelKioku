@@ -90,3 +90,7 @@ Inside the administrator editor, keep the form mounted behind Xem trước riên
 ### Batch chapter editing
 
 Keep Sửa hàng loạt beside the chapter controls. Keep the editor mounted while selecting or comparing changes. Preserve filters, selection and comparison position on tab return. Page through all affected chapters, including moves of unselected rows. Return to the same chapter on apply and restore the original selection on undo.
+
+### Favorite notifications
+
+Show a count beside Yêu thích in the menu only when new chapters exist. Keep per-story Đánh dấu đã xem controls separate from the reading link and removal action. Show Mới beside matching titles in the inline index, Mục lục and the reader dialog. Preserve the reading dot, focus, search and scroll on unchanged tab returns. Use private server state at first render and refresh in place without an intermediate empty or loading state.

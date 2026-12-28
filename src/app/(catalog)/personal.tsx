@@ -123,7 +123,8 @@ export function PersonalActions({ book }: { book: number }) {
 }
 
 function PersonalList({ ids, name }: { ids: number[]; name?: string }) {
-  const { data, save, busy, error } = usePersonal();
+  const { data, save, busy, error, notices, markSeen } = usePersonal();
+  const updates = new Map(notices?.map((n) => [n.book, n]));
   const items = new Map(
     [
       ...books.map((b) => ({
@@ -141,6 +142,7 @@ function PersonalList({ ids, name }: { ids: number[]; name?: string }) {
       {error && <p role="alert">{error}</p>}
       {ids.map((id) => {
         const b = items.get(id);
+        const notice = name ? undefined : updates.get(id);
         return (
           <div className="personal-row" key={id}>
             {b ? (
@@ -151,8 +153,25 @@ function PersonalList({ ids, name }: { ids: number[]; name?: string }) {
                   <small>{b.count} chương</small>
                 </span>
               </Destination>
+            ) : notice ? (
+              <Destination className="recent-item" href={"/novel/" + id}>
+                Truyện #{id}
+              </Destination>
             ) : (
               <span>Truyện không khả dụng</span>
+            )}
+            {notice && (
+              <div className="story-notice">
+                <strong>{notice.count} chương mới</strong>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void markSeen(notice)}
+                  aria-label={"Đánh dấu đã xem · " + (b?.title ?? id)}
+                >
+                  Đánh dấu đã xem
+                </button>
+              </div>
             )}
             <button
               type="button"

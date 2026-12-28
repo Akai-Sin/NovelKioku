@@ -9,6 +9,7 @@ import { useReaderPreference } from "../../../../reader-preference";
 import { defaultSize, sizes, validSize } from "../../../../reader-size";
 
 export function Reader({
+  edition,
   fingerprint,
   paragraphs,
   root,
@@ -16,6 +17,7 @@ export function Reader({
   titles,
   sections = [],
 }: {
+  edition?: string;
   fingerprint: number;
   paragraphs: string[];
   root: string;
@@ -81,6 +83,7 @@ export function Reader({
       </div>
       {open && (
         <ChapterList
+          edition={edition}
           sections={sections}
           titles={titles}
           position={position}

@@ -53,6 +53,7 @@ export async function Published({
         </Destination>
         <Reader
           key={n}
+          edition={book.version}
           sections={sections}
           titles={book.chapters.map((chapter) => chapter.title)}
           fingerprint={keyOf(chapter)}
@@ -65,6 +66,7 @@ export async function Published({
   }
   const keys = book.chapters.map(keyOf);
   const contents = {
+    edition: book.version,
     root,
     titles: book.chapters.map((c) => c.title),
     sections,

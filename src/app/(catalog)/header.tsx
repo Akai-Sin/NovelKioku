@@ -15,7 +15,9 @@ export function Header({
   fallback: Pick<Profile, "displayName" | "avatar"> | undefined;
 }) {
   const member = useMember();
-  const reader = useLists().view?.reader;
+  const { view } = useLists();
+  const reader = view?.reader;
+  const unread = view?.notices?.reduce((sum, n) => sum + n.count, 0) ?? 0;
   const admin = typeof member === "object";
   const returning = useReturning();
   const userMenu = useRef<HTMLDetailsElement>(null);
@@ -123,6 +125,14 @@ export function Header({
             )}
             <Destination href="/favorite" current={path === "/favorite"}>
               Yêu thích
+              {unread > 0 && (
+                <span
+                  className="notice-badge"
+                  aria-label={unread + " chương mới"}
+                >
+                  {unread}
+                </span>
+              )}
             </Destination>
             <Destination
               href="/collection"

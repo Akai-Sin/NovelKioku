@@ -2,7 +2,12 @@ import { validChange, type Reading } from "../../src/lib/reader-sync.ts";
 import assert from "node:assert/strict";
 import type { Browser } from "playwright-core";
 import { record } from "../../src/lib/story.ts";
-import { emptyPersonal, validPersonal } from "../../src/lib/personal.ts";
+import {
+  emptyPersonal,
+  validPersonal,
+  validSeen,
+  type Notice,
+} from "../../src/lib/personal.ts";
 
 export async function personalBrowser(browser: Browser, origin: string) {
   const context = await browser.newContext({
@@ -14,6 +19,8 @@ export async function personalBrowser(browser: Browser, origin: string) {
   let signed = false;
   let rejectSave = false;
   let data = emptyPersonal;
+  let notices: Notice[] = [];
+  const version = "6e831e7b-9c06-4acc-a055-88288d599539";
   const reader = "reader_test";
   const errors: string[] = [];
   p.on("pageerror", (e) => errors.push(e.name));
@@ -30,6 +37,16 @@ export async function personalBrowser(browser: Browser, origin: string) {
       if (body.action === "personal") {
         if (rejectSave) return route.fulfill({ status: 409, json: {} });
         assert.equal(body.reader, reader);
+        if (validSeen(body.update)) {
+          assert.deepEqual(body.update, {
+            book: 10001,
+            version,
+            revision: data.revision,
+          });
+          notices = [];
+          data = { ...data, revision: data.revision + 1 };
+          return route.fulfill({ json: { reader, data, notices } });
+        }
         assert.ok(validPersonal(body.update));
         data = { ...body.update, revision: data.revision + 1 };
         return route.fulfill({ json: { reader, data } });
@@ -41,7 +58,9 @@ export async function personalBrowser(browser: Browser, origin: string) {
         return route.fulfill({ json: reading });
       }
       return route.fulfill({
-        json: { personal: { reader, data, reading, scope: "a".repeat(32) } },
+        json: {
+          personal: { reader, data, reading, notices, scope: "a".repeat(32) },
+        },
       });
     });
     await p.goto(origin + "/login");
@@ -160,6 +179,34 @@ export async function personalBrowser(browser: Browser, origin: string) {
     await p.getByRole("button", { name: /Bỏ yêu thích/ }).click();
     await p.getByText(/Nhấn Yêu thích/).waitFor();
     assert.equal(data.collections[0]?.books[0], 1001);
+    data = { ...data, revision: data.revision + 1, favorites: [10001] };
+    notices = [
+      {
+        book: 10001,
+        version,
+        count: 3,
+        ranges: [
+          [1, 1],
+          [3, 4],
+        ],
+      },
+    ];
+    await p.reload();
+    const mark = p.getByRole("button", { name: /Đánh dấu đã xem/ });
+    await mark.waitFor();
+    assert.equal(await menu.locator(".notice-badge").textContent(), "3");
+    const bounds = await mark.boundingBox();
+    const tab = await context.newPage();
+    await tab.bringToFront();
+    await p.bringToFront();
+    await tab.close();
+    assert.deepEqual(await mark.boundingBox(), bounds);
+    const beforeSeen = structuredClone(reading);
+    await mark.click();
+    await mark.waitFor({ state: "detached" });
+    assert.deepEqual(reading, beforeSeen);
+    assert.equal(await menu.locator(".notice-badge").count(), 0);
+    console.log("FAVORITE_NOTICES_OK");
     signed = false;
     await p.goto(origin + detail);
     await p.locator('.personal a[href="/login"]').waitFor();

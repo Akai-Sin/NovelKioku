@@ -83,10 +83,22 @@ The v2 reader gateway timestamps accepted position saves on the server, under th
 
 ## Planned feature checks
 
-D requires synchronized notification state. F adds optional verified email recovery, session revocation and one-time recovery codes for supported factors. Preserve username signup, second-factor enforcement and role separation. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
+D uses synchronized favorite notifications. F adds optional verified email recovery, session revocation and one-time recovery codes for supported factors. Preserve username signup, second-factor enforcement and role separation. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. See project status for the remaining approvals.
 
 ## History management
 
 On /history choose Quản lý, select one or more stories and choose Xóa đã chọn, or choose Xóa tất cả. Confirmation removes matching reading positions, timestamps, home entries and chapter indicators. Font size, favorites and collections remain. Guest removal stays in the current browser. Account removal follows live administrator or reader session checks and syncs on foreground refresh. Reading a story again can start new progress.
 
 Apply the [history function](../../supabase/accounts/supabase/migrations/20261227061422_clear_reading_history.sql) after reader progress in the separate account installation. It makes no data changes on installation. An explicit removal keeps a private book ID and revision with a removed marker to reject stale writes and legacy imports. A full clear covers withdrawn stories too. Book zero is excluded. Roll back the operation by disabling the control and revoking execution of public.nk_clear_history(text,text,jsonb) from anon. Keep marker-aware reads in place. Older clients cannot parse removed markers. Never restore deleted positions as part of rollback.
+
+## Favorite notifications
+
+For both account types, adding a favorite starts after the current release. Removing it deletes its seen cursor. Re-adding starts afresh. The signed personal gateway derives the subject from the verified session. It returns counts and compressed chapter ranges only for visible favorites. The current published edition identifies the list to mark. Account refresh on return to a visible tab, reload and the existing periodic refresh synchronize devices. Đánh dấu đã xem checks the list revision and public edition under lock. A stale request returns fresh state so it cannot clear newer chapters.
+
+| Data | Access and lifetime | Check |
+| --- | --- | --- |
+| Story, stable numeric chapter key, current ordinal and first release sequence | Private database metadata. Retain withdrawn chapter keys for deduplication until permanent story removal. No body or title. | Synthetic publish, retry, edit, withdrawal and restore |
+| Subject, favorite and seen cursor | Session owner via the proof-checked gateway. Cascade on story or personal row deletion. Remove on unfollow. | Two reader sessions, another account, stale edition and history comparison |
+| Counts and markers | Private initial render and no-store account responses. No browser persistence, public cache or external delivery. | Guest exclusion, tab return and reload |
+
+Apply the [account extension](../../supabase/accounts/supabase/migrations/20261228051344_chapter_notices.sql) after reader lists and the publication gateway. Deployment assumes an empty public catalog at installation. For populated installations establish a verified identity baseline first. Monitor database size, with one release row per distinct published chapter and at most one cursor per followed story per account. Retain the response size guard and avoid per-reader delivery jobs. For rollback stop new publication, return to the previous client, revoke anon execution of both new gateways and retain metadata. Reconcile any intervening publications before resuming. The archive migration history stays separate.

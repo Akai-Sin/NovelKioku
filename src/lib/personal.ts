@@ -1,3 +1,4 @@
+import { isRevisionId } from "../shared/revision-values.ts";
 import { isReading, type Reading } from "./reader-sync.ts";
 import { record, storyId } from "./story.ts";
 export type Collection = { name: string; books: number[] };
@@ -60,7 +61,74 @@ export function validPersonal(value: unknown): value is Personal {
 export function toggleId(ids: number[], id: number) {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [id, ...ids];
 }
+export type Notice = {
+  book: number;
+  version: string;
+  count: number;
+  ranges: [number, number][];
+};
+export type Seen = Pick<Notice, "book" | "version"> & { revision: number };
+
+export function validSeen(value: unknown): value is Seen {
+  return (
+    record(value) &&
+    Object.keys(value).sort().join() === "book,revision,version" &&
+    storyId(value.book) &&
+    isRevisionId(value.version) &&
+    typeof value.revision === "number" &&
+    Number.isSafeInteger(value.revision) &&
+    value.revision > 0
+  );
+}
+function validNotices(value: unknown, data: Personal) {
+  if (!Array.isArray(value)) return false;
+  const favorites = new Set(data.favorites);
+  for (const entry of value) {
+    if (
+      !record(entry) ||
+      !storyId(entry.book) ||
+      !favorites.delete(entry.book) ||
+      !isRevisionId(entry.version) ||
+      !Array.isArray(entry.ranges)
+    )
+      return false;
+    let last = 0,
+      count = 0;
+    for (const range of entry.ranges) {
+      if (!Array.isArray(range) || range.length !== 2) return false;
+      const [start, end]: unknown[] = range;
+      if (
+        typeof start !== "number" ||
+        typeof end !== "number" ||
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start <= last ||
+        end < start
+      )
+        return false;
+      count += end - start + 1;
+      last = end;
+    }
+    if (!count || count !== entry.count) return false;
+  }
+  return true;
+}
+export function isNewChapter(notice: Notice | undefined, number: number) {
+  if (!notice) return false;
+  let lo = 0,
+    hi = notice.ranges.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const range = notice.ranges[mid];
+    if (!range) return false;
+    if (number < range[0]) hi = mid;
+    else if (number > range[1]) lo = mid + 1;
+    else return true;
+  }
+  return false;
+}
 export type PersonalView = {
+  notices?: Notice[];
   scope?: string;
   reading?: Reading;
   reader: string | null;
@@ -77,6 +145,7 @@ export function validView(value: unknown): value is PersonalView {
     (value.reader === null ||
       (typeof value.reader === "string" &&
         /^[a-z0-9_]{3,32}$/.test(value.reader))) &&
-    validPersonal(value.data)
+    validPersonal(value.data) &&
+    (value.notices === undefined || validNotices(value.notices, value.data))
   );
 }
