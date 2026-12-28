@@ -22,10 +22,20 @@ export async function importBrowser(browser: Browser, origin: string) {
   let saved: Story | undefined;
   let writes = 0;
   let retry: unknown;
+  let permitted = false;
+  let checks = 0;
   try {
     await page.route(origin + "/api/account", (route) => {
       const data: unknown = route.request().postDataJSON();
       if (!record(data)) return route.abort();
+      if (data.action === "exportCheck") {
+        assert.deepEqual(data, { action: "exportCheck", book: 10002, version });
+        checks++;
+        return route.fulfill({
+          status: permitted ? 200 : 403,
+          json: { allowed: permitted },
+        });
+      }
       if (data.action === "reading") errors.push("Unexpected progress write");
       if (data.action === "publish") {
         if (writes === 1) {
@@ -371,6 +381,84 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(saved?.volumes?.[0]?.title, "Quyển đầu");
     assert.equal(saved?.chapters[0]?.volume, saved?.volumes?.[0]?.id);
     assert.equal(saved?.chapters[0]?.id, key);
+    await page.goto(origin + "/novel/10002/studio");
+    const exporter = page.getByRole("button", { name: "Xuất truyện" });
+    await exporter.click();
+    const dialog = page.locator(".export-dialog");
+    const download = dialog.getByRole("button", { name: /Tải / });
+    await download.click();
+    await dialog.getByRole("alert").waitFor();
+    assert.equal(checks, 1);
+    permitted = true;
+    const files = [];
+    for (const format of ["epub", "txt"]) {
+      if (format === "txt") await exporter.click();
+      await dialog.getByLabel("Định dạng").selectOption(format);
+      await dialog.getByLabel("Phạm vi").selectOption({ index: 1 });
+      assert.match(await download.innerText(), /1 chương/);
+      await dialog.getByLabel("Phạm vi").selectOption("custom");
+      assert.ok(await download.isDisabled());
+      await dialog.locator(".batch-list input").nth(2).check();
+      await dialog.locator(".batch-list input").first().check();
+      const rect = await download.boundingBox();
+      const extraTab = await context.newPage();
+      await extraTab.bringToFront();
+      await page.bringToFront();
+      await extraTab.close();
+      assert.deepEqual(await download.boundingBox(), rect);
+      assert.ok(
+        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      );
+      if (format === "epub")
+        await dialog.getByLabel("Phạm vi").selectOption("all");
+      const [output] = await Promise.all([
+        page.waitForEvent("download"),
+        download.click(),
+      ]);
+      const stream = await output.createReadStream();
+      const bytes: Buffer[] = [];
+      for await (const part of stream) bytes.push(Buffer.from(part));
+      files.push({
+        name: output.suggestedFilename(),
+        mimeType: format === "epub" ? "application/epub+zip" : "text/plain",
+        buffer: Buffer.concat(bytes),
+      });
+      await output.delete();
+      await dialog.waitFor({ state: "detached" });
+      assert.ok(await exporter.evaluate((el) => document.activeElement === el));
+    }
+    assert.equal(checks, 5);
+    assert.equal(writes, 2);
+    for (const output of files) {
+      await page.goto(origin + "/import-novel");
+      await file.setInputFiles(output);
+      await apply.click();
+      const expected: Story["chapters"] | undefined = output.name.endsWith(
+        ".txt",
+      )
+        ? saved?.chapters.filter((_, i) => i === 0 || i === 2)
+        : saved?.chapters;
+      assert.ok(expected);
+      assert.equal(
+        await page.getByLabel("Tên truyện", { exact: true }).inputValue(),
+        saved?.title,
+      );
+      assert.equal(
+        await choice.locator("option:enabled").count(),
+        expected.length,
+      );
+      for (const [index, c] of expected.entries()) {
+        await choice.selectOption(String(index));
+        assert.equal(
+          await page
+            .getByLabel("Tiêu đề chương " + (index + 1), { exact: true })
+            .inputValue(),
+          c.title,
+        );
+        assert.equal(await page.locator(".body-copy").inputValue(), c.text);
+      }
+    }
+    console.log("PRIVATE_EXPORT_ROUNDTRIP_OK");
     await page.goto(origin + "/novel/10002/studio");
     await save();
     assert.equal(writes, 3);

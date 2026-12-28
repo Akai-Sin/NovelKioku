@@ -29,7 +29,10 @@ async function parse(file: File, multiple: boolean): Promise<Source> {
           ? "utf-16be"
           : "utf-8";
     const text = new TextDecoder(encoding, { fatal: true }).decode(bytes);
-    parsed = {
+    const portable = text.startsWith("NovelKioku · TXT")
+      ? (await import("./export-file")).readTextExport(text)
+      : undefined;
+    parsed = portable ?? {
       title,
       chapters: splitChapters(text, "Chương 1", multiple ? title : undefined),
     };

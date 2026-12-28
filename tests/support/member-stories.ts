@@ -67,6 +67,11 @@ export async function checkStories(
   const published = await service.write(a, create);
   assert.ok(published && typeof published === "object");
   const { id, version } = published;
+  assert.equal(await service.canExport(a, id, version), true);
+  assert.equal(await service.canExport(b, id, version), false);
+  assert.equal(await service.canExport("", id, version), false);
+  assert.equal(await service.canExport(a, id, randomUUID()), false);
+  console.log("OWNER_EXPORT_ACCESS_OK");
   assert.deepEqual(await service.write(a, create), published);
   assert.equal(source.size, 1);
   assert.equal((await service.catalog())[0]?.id, id);

@@ -126,6 +126,7 @@ export async function POST(request: NextRequest) {
       return reply(400);
     if (
       action === "publish" ||
+      action === "exportCheck" ||
       action === "edit" ||
       action === "mine" ||
       action === "eraseStory"
@@ -134,6 +135,17 @@ export async function POST(request: NextRequest) {
       try {
         const stories = publication();
         if (!stories) return reply(503);
+        if (action === "exportCheck") {
+          if (
+            !storyId(data.book) ||
+            typeof data.version !== "string" ||
+            Object.keys(data).length !== 3
+          )
+            return reply(400);
+          return (await stories.canExport(handle, data.book, data.version))
+            ? reply(200, { allowed: true })
+            : reply(403);
+        }
         if (action === "eraseStory") {
           const state = await stories.erase(handle, data);
           if (!state) return reply(403);

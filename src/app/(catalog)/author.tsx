@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
 import { Classification } from "./classification";
 import { StoryPreview } from "./story-preview";
+import { ExportBook } from "./export-book";
 import { ImportBook } from "./import-book";
 import {
   arrange,
@@ -380,6 +381,16 @@ export function Author({ id }: { id?: number }) {
           Bản nháp →
         </Destination>
       </div>
+      {id && version && (
+        <ExportBook
+          id={id}
+          version={version}
+          book={data}
+          cover={originalCover}
+          disabled={busy || reading}
+          dirty={dirty}
+        />
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();

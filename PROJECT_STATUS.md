@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C4. D deployed and checked on novelkioku.com. |
-| Current phase | 12.1D deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted D. E implemented for verification. |
+| Current phase | 12.1E in verification under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [c00fe43](https://github.com/Akai-Sin/NovelKioku/commit/c00fe431aad13f8f2ee1999bcf28fd991d86c7e1) on main. |
@@ -14,16 +14,22 @@
 
 ## Feature extension tracker
 
-**9 of 14 features accepted · 55% of extension weight.** Stages A, B and C are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**10 of 14 features accepted · 65% of extension weight.** Stages A through D are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
 | C · Editing and publication | 4/4 | 25% | Accepted |
-| D · Notifications | 0/1 | 10% | Deployed pending owner review |
-| E · Export | 0/1 | 15% | Planned |
+| D · Notifications | 1/1 | 10% | Accepted |
+| E · Export | 0/1 | 15% | In verification |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Owner TXT and EPUB export
+
+The owner accepted D on 2026-12-28 ICT. Previously the editor only imported files. Xuất truyện now offers a whole saved story, one populated volume or selected chapters in reading order. The live server checks administrator ownership and the current edition before generation and again before completing the download. The export is a readable local file. It creates no public URL or provider object.
+
+Local Windows lint, typecheck, 205 tests, storage benchmark, audit, build and HTTP smoke passed after correcting TypeScript errors in the file writer and tests. Chrome used simulated account responses and synthetic chapters. After reload, the download control retained its coordinates on tab return at 320, 390 and 1280 px. Volume EPUB and full TXT downloads passed with 1,000, 10,000 and 1,000 chapters respectively. Denied checks yielded no download. A simulated writable file aborted on a denied final check and closed once on retry. Actual Android, native save pickers, third-party reading applications and authenticated hosted downloads remain unverified.
 
 ## Favorite chapter notifications
 
@@ -203,11 +209,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. D acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment and acceptance remain open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review of D before E. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify E, obtain deployment approval and await owner review before F. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

@@ -157,6 +157,12 @@ if (process.argv[2] === "alias") {
   assert.ok(view && "edition" in view && view.edition.id === first.id);
   assert.equal(view.edition.visible, false);
   assert.equal(view.edition.cover, art);
+  assert.equal(
+    await stories.canExport(handle, first.id, changed.version),
+    true,
+  );
+  assert.equal(await stories.canExport(handle, first.id, first.version), false);
+  console.log("PRIVATE_DRAFT_EXPORT_ACCESS_OK");
   assert.equal(library?.owned[0]?.cover, thumb);
   assert.ok(!(await stories.catalog()).some((row) => row.id === first.id));
   const clear = await stories.write(handle, {

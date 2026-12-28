@@ -418,3 +418,7 @@ Check numbering, literal replacement, adding and removing affixes, moving into a
 ## Favorite chapter notifications
 
 Use synthetic data. Verify menu total, per-story count, Mới markers on both sides of gaps and filtering, and no change to the reading dot. Check F5, visibility return, small screens, guest exclusion and same-account acknowledgment on another device. The Ubuntu account drill replays the SQL, checks direct grant restrictions, publishes to a followed story, retries, edits and moves chapters, rejects stale acknowledgment and another reader, verifies progress isolation and exercises draft, restore and withdrawal. Keep live publication outside the test.
+
+## Owner export regression
+
+Check denied and stale access for saved drafts and published stories in the isolated account drill. Exercise whole work, volume and partial exports after a tab switch. Re-import downloaded synthetic TXT and EPUB and compare title, chapter names, order and exact Vietnamese text. Inspect the first stored mimetype, spine, navigation, metadata, embedded cover and absence of private IDs. Test cancellation, denial before final commit and cleanup of temporary downloads. Verify mobile widths and focus restoration without publishing anything.

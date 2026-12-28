@@ -83,3 +83,15 @@ The administrator can name, reorder or remove groups and assign chapters before 
 ## Confirmed chapter notifications
 
 The server derives stable chapter keys from the validated final story, including assembled imports. The [notification gateway](account-access.md#favorite-notifications) delegates authorization and finalization to the existing story gateway within the same transaction. Only the visible committed head updates release positions. Failed transfers, private drafts and previews never release a chapter. Withdrawing a story hides its alerts. Restoring a known chapter retains its original release sequence. Permanent removal cascades to release and seen records.
+
+## Owner file export
+
+Open a saved draft or published work in Quản lý truyện, choose Xuất truyện and select EPUB or UTF-8 TXT. Export the entire work, one populated volume, ungrouped chapters or an explicit selection. Selection follows the original order. Save any changes first. Metadata includes available author, genres, status and synopsis. EPUB embeds the saved WebP cover on request and always includes navigation, even when the separate contents page is disabled.
+
+| Data | Authorization and retention | Verification |
+| --- | --- | --- |
+| Story ID and expected head | Same-origin no-store account POST verifies the live owner and sealed head before generation and completion. No new stored record. | Guest, reader, different owner and stale revision denial |
+| Selected Vietnamese text and optional artwork | Use only already authorized editor data. No upload, remote assets or public link. Omit source keys, account details, history and revision identifiers. | Synthetic round trip, cover bytes, order and escaped markup |
+| Download | Readable, unencrypted user file. Store privately and delete from the device when no longer needed. Abort unfinished streams and revoke temporary browser URLs. | Interrupted generation, denied final check and retry |
+
+Large selections above eight million UTF-16 units use a writable file when available. Other browsers assemble the output from bounded chunks in a Blob and need space for the completed file. The browser may leave an empty file after canceling a new save. Existing import limits still apply. Re-import restores the title and ordered chapters through the import review. Additional metadata, artwork and volume headings are for reading, not an automatic replacement of editor settings. These downloads are separate from encrypted backup and recovery procedures.

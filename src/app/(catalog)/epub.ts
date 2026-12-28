@@ -33,6 +33,21 @@ function extract(doc: Document, chapters: Chapters) {
       "script,style,nav,svg,iframe,object,template,form,link,[hidden]",
     )
     .forEach((n) => n.remove());
+  const exact = body.querySelector('div[data-novelkioku="chapter"]');
+  if (
+    exact &&
+    body.children.length === 2 &&
+    body.firstElementChild?.localName === "h1" &&
+    !exact.childElementCount
+  ) {
+    const label = body.firstElementChild.textContent ?? "";
+    const content = exact.textContent ?? "";
+    checkText(label);
+    checkText(content);
+    if (!label.trim() || !content.trim()) throw new Error();
+    chapters.push({ title: label, text: content });
+    return;
+  }
   let title = "",
     text = "";
   function flush() {

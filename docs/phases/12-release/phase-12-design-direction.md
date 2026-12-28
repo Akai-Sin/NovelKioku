@@ -94,3 +94,7 @@ Keep Sửa hàng loạt beside the chapter controls. Keep the editor mounted whi
 ### Favorite notifications
 
 Show a count beside Yêu thích in the menu only when new chapters exist. Keep per-story Đánh dấu đã xem controls separate from the reading link and removal action. Show Mới beside matching titles in the inline index, Mục lục and the reader dialog. Preserve the reading dot, focus, search and scroll on unchanged tab returns. Use private server state at first render and refresh in place without an intermediate empty or loading state.
+
+### Owner export
+
+Show Xuất truyện only in an owned, saved story editor. Disable export during import, pending saves and unsaved edits. Offer format, scope, metadata, contents and an optional EPUB cover when available. Keep the editor mounted behind the dialog. Preserve chapter selection across filters, pages and tab returns. Keep the action label stable during generation. Restore focus on dismissal.

@@ -45,7 +45,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 
 ## 12.1E — Portable exports
 
-1. **E1 · TXT and EPUB.** Allow only the owning administrator to export an entire work, one volume or selected chapters. Offer metadata and a contents list where applicable. Preserve UTF-8 Vietnamese, chapter titles and volume order. EPUB supports embedded cover, formatting and navigable contents. TXT uses plain text.
+1. **E1 · TXT and EPUB.** Allow only the owning administrator to export an entire work, one volume or selected chapters. Offer metadata and a contents list where applicable. Preserve UTF-8 Vietnamese, chapter titles and volume order. EPUB supports embedded cover, formatting and navigable contents. TXT uses plain text. The [export control](../../policies/member-publication.md#owner-file-export) operates on the current saved edition, including private drafts.
 
 **Acceptance.** Export large books in bounded chunks. Round-trip synthetic files through import and compare text, order, counts and supported metadata. Check denied access, interruption and cleanup. Exclude original-language text, private operational records, secrets and public download links.
 

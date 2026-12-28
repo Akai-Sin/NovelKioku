@@ -497,6 +497,15 @@ export function storyService(
     erase,
     read,
     write,
+    async canExport(handle: string, id: number, version: string) {
+      if (!handle || !storyId(id) || !isRevisionId(version)) return false;
+      const actor = await auth.identity(handle);
+      if (!actor) return false;
+      const row = await rpc("edit", actor.digest, { story: id, id: actor.id });
+      if (!row) return false;
+      const head = reference(row);
+      return !!head.checksum && head.owner === actor.id && head.id === id && head.revision === version;
+    },
     async catalog() {
       return (await gallery("catalog")).filter((item) => item.visible);
     },
