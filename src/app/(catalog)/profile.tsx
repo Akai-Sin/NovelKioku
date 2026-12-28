@@ -1,4 +1,5 @@
 "use client";
+import { SessionDevices } from "./session-devices";
 import { GoogleAccount } from "./google-account";
 import { RecoveryEmail } from "./recovery";
 import Image from "next/image";
@@ -270,6 +271,7 @@ function ProfileForm({
       </form>
       <GoogleAccount name={name} />
       <RecoveryEmail name={name} />
+      <SessionDevices key={"devices-" + name} name={name} />
       {(["password", "factor"] as const).map((key) => (
         <div className="profile-option" key={key}>
           <button

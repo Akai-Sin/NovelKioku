@@ -748,6 +748,60 @@ if (process.argv[2] === "alias") {
   assert.ok(withdraw && typeof withdraw === "object");
   assert.deepEqual((await peer.personal(second)).notices, []);
   console.log("CHAPTER_NOTICES_ISOLATION_OK");
+  const readerDevices = {
+    action: "devices",
+    op: "list",
+    name: "reader_alpha",
+  } as const;
+  await peer.devices(a, "Android Chrome/120");
+  const active = await peer.devices(
+    second,
+    "Windows Firefox/120",
+    readerDevices,
+  );
+  assert.ok(active && active.length === 2);
+  const here = active.find((row) => row.current);
+  const otherSession = active.find((row) => !row.current);
+  assert.ok(
+    here &&
+      otherSession &&
+      otherSession.label === "Chrome · Android" &&
+      otherSession.seen,
+  );
+  assert.equal(await peer.devices(b, "", readerDevices), undefined);
+  const foreign = await peer.devices(b, "", {
+    ...readerDevices,
+    name: "reader_beta",
+  });
+  const outside = foreign?.find((row) => row.current);
+  assert.ok(outside);
+  const kick = {
+    ...readerDevices,
+    op: "revoke",
+    current: here.id,
+    target: otherSession.id,
+  } as const;
+  assert.equal(
+    await peer.devices(second, "", { ...kick, target: outside.id }),
+    undefined,
+  );
+  assert.equal(
+    await peer.devices(second, "", { ...kick, target: here.id }),
+    undefined,
+  );
+  assert.equal(
+    await peer.devices(a, "", {
+      ...readerDevices,
+      op: "others",
+      current: here.id,
+    }),
+    undefined,
+  );
+  assert.equal((await peer.devices(second, "", kick))?.length, 1);
+  assert.ok(await peer.personal(b));
+  assert.ok(await peer.personal(second));
+  assert.equal(await peer.devices(a, "", readerDevices), undefined);
+  console.log("READER_SESSION_REVOCATION_OK");
   await peer.readerLogout(a);
   await assert.rejects(peer.clearHistory(a, one, "reader_alpha"));
   await assert.rejects(peer.reading(a));
@@ -817,6 +871,34 @@ if (process.argv[2] === "alias") {
   );
   await assert.rejects(service.reading(handle));
   await assert.rejects(peer.reading(randomBytes(32).toString("hex")));
+  const adminDevices = { action: "devices", op: "list", name } as const;
+  const devices = await peer.devices(
+    peerSession,
+    "Windows Chrome/122",
+    adminDevices,
+  );
+  const current = devices?.find((row) => row.current);
+  assert.ok(current && devices && devices.length >= 2);
+  assert.equal(
+    await peer.devices(peerSession, "", {
+      ...adminDevices,
+      op: "revoke",
+      current: current.id,
+      target: outside.id,
+    }),
+    undefined,
+  );
+  const remaining = await peer.devices(peerSession, "", {
+    ...adminDevices,
+    op: "others",
+    current: current.id,
+  });
+  assert.ok(
+    remaining && remaining.length === 1 && remaining[0]?.id === current.id,
+  );
+  await assert.rejects(service.reading(final));
+  assert.ok(await peer.personal(second));
+  console.log("ADMIN_SESSION_REVOCATION_OK");
   await service.logout(final);
   await assert.rejects(service.reading(final));
   assert.equal((await peer.reading(peerSession))[0]?.value, "29");

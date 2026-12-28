@@ -2207,3 +2207,19 @@
   background: var(--nk-surface);
   border: 1px solid var(--nk-border);
 }
+
+.nk-catalog .devices {
+  .device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 12px;
+    border-top: 1px solid var(--nk-border);
+  }
+  .device small { display: block; color: #b7c4d8; }
+  .device span { color: #c4b5fd; font-weight: 600; }
+  .device button { min-width: 80px; }
+  .control { width: 100%; }
+}

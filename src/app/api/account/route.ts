@@ -1,3 +1,4 @@
+import { isSessionRequest } from "@/lib/session-devices";
 import { validPersonal, validSeen } from "@/lib/personal";
 import { username } from "@/lib/credentials";
 import { validChange, validRemoval } from "@/lib/reader-sync";
@@ -105,6 +106,7 @@ export async function POST(request: NextRequest) {
     const reader = /^r_[a-f0-9]{64}$/.test(handle);
     if (
       reader &&
+      action !== "devices" &&
       action !== "google" &&
       action !== "recovery" &&
       action !== "reading" &&
@@ -182,6 +184,18 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    const agent = headers.get("user-agent") ?? "";
+    function remember(session: string) {
+      after(async () => {
+        await service.devices(session, agent).catch(() => undefined);
+      });
+    }
+    if (action === "devices") {
+      if (!handle) return reply(401);
+      if (!isSessionRequest(data)) return reply(400);
+      const rows = await service.devices(handle, agent, data);
+      return rows ? reply(200, rows) : reply(403);
+    }
     if (action === "google") {
       const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
       if (
@@ -226,6 +240,7 @@ export async function POST(request: NextRequest) {
         if (result.ticket)
           return pending(reply(409, { requiresCode: true }), result.ticket);
         if (result.session) {
+          remember(result.session);
           if (handle)
             await (
               reader ? service.readerLogout(handle) : service.logout(handle)
@@ -307,6 +322,7 @@ export async function POST(request: NextRequest) {
         service.personal(handle),
         service.reading(handle).catch(() => undefined),
       ]);
+      remember(handle);
       return reply(200, { personal: { ...personal, reading } });
     }
     if (
@@ -390,6 +406,7 @@ export async function POST(request: NextRequest) {
           data.password,
           source,
         );
+        if (session) remember(session);
         if (session && reader)
           await service.readerLogout(handle).catch(() => undefined);
         return session ? reply(200, { reader: true }, session) : reply(401);
@@ -406,6 +423,7 @@ export async function POST(request: NextRequest) {
         await (
           reader ? service.readerLogout(handle) : service.logout(handle)
         ).catch(() => undefined);
+      remember(fresh);
       return reply(200, {}, fresh);
     }
     if (
@@ -423,6 +441,7 @@ export async function POST(request: NextRequest) {
           service.reading(handle).catch(() => undefined),
           service.personal(handle).catch(() => undefined),
         ]);
+        remember(handle);
         return reply(200, { ...result, reading, personal }, handle);
       }
       return result ? reply(200, result) : reply(401);

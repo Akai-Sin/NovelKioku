@@ -487,3 +487,7 @@ On 2026-12-29 ICT the owner approved showing both full addresses inside their ow
 ### NK-032 — Account change dialogs
 
 On 2026-12-29 ICT the owner requested Thay đổi beside each address with separate small removal controls. Preserve password confirmation inside the dialogs. For Google changes keep the previous identity until the provider returns, then compare and replace the binding in one transaction. This avoids disconnecting an account on cancellation or conflict. See [Google linking](policies/account-access.md#google-linking).
+
+### NK-033 — Role-scoped device sessions
+
+On 2026-12-29 ICT the owner approved F2 session metadata and controls. Retain the two existing session stores and assign independent UUIDs rather than sending authentication handles to the browser. Browser and platform labels are approximate. Update on existing account checks to avoid a polling loop. Serialize device management per subject and reject stale current-session selectors. See [account access](policies/account-access.md#session-devices) for limits and rollback.

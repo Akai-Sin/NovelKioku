@@ -4,13 +4,19 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · E accepted. Google sign-in and recovery email re-verification confirmed. F1 verification remains open. |
-| Current phase | 12.1F.1 email recovery and Google linking under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-29 ICT · Owner accepted F1 for development. F2 session management in verification. |
+| Current phase | 12.1F.2 session and device management under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [69d0c57](https://github.com/Akai-Sin/NovelKioku/commit/69d0c57882742d3ea0cf941bed37e0f6420e8312) on main. |
 | Latest CI results | [#239](https://github.com/Akai-Sin/NovelKioku/actions/runs/52354032944) passed on both platforms. |
 | Deployment status | Manual deployment of 69d0c57 to novelkioku.com and www in Singapore. Address display and Google replacement migrations applied. |
+
+## Session and device management
+
+2026-12-29 ICT · Owner accepted F1 for development and authorized F2. This leaves live reader, factor, reset and physical device checks open. Stage F earns its weight only when complete. Previously both account views offered local logout only. Added a private expandable session list with current-session marking, approximate activity, separate single and bulk revocation confirmations and a retained local logout path.
+
+Windows Chrome with synthetic responses at 320, 390 and 1280 px passed both roles, F5, visibility refresh with delayed responses, retained row identity, no horizontal overflow, cancellation, individual revocation and all other sessions. Local typecheck caught a missing return in the server adapter, corrected before the successful build. Run isolated session authorization and migration replay on Ubuntu before applying the approved production update. Never revoke real sessions as a test.
 
 ## Private address display
 
@@ -28,7 +34,7 @@ The owner subsequently requested compact rows with separate change and removal d
 
 ## Feature extension tracker
 
-**11 of 14 features accepted · 80% of extension weight.** Stages A through E are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**12 of 14 features accepted · 80% of extension weight.** Stages A through E are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
@@ -37,7 +43,7 @@ The owner subsequently requested compact rows with separate change and removal d
 | C · Editing and publication | 4/4 | 25% | Accepted |
 | D · Notifications | 1/1 | 10% | Accepted |
 | E · Export | 1/1 | 15% | Accepted |
-| F · Account protection | 0/3 | 20% | F1 in verification |
+| F · Account protection | 1/3 | 20% | F1 accepted by owner, F2 in verification |
 
 ## Google linking and optional recovery email
 
@@ -245,7 +251,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. F1 remains open. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify F2 and obtain owner review before starting F3. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
+import { SessionDevices } from "./session-devices";
 import { GoogleAccount } from "./google-account";
 import { RecoveryForm, RecoveryEmail } from "./recovery";
 import { AccountView } from "./profile";
@@ -83,6 +84,7 @@ function Login() {
         <p>{reader}</p>
         <GoogleAccount key={"google" + reader} name={reader} />
         <RecoveryEmail key={reader} name={reader} />
+        <SessionDevices key={"devices-" + reader} name={reader} />
         <div className="tools">
           <Destination href="/favorite">Yêu thích</Destination>
           <Destination href="/collection">Bộ sưu tập</Destination>

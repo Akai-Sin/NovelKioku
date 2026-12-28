@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  deviceLabel,
+  isSessionList,
+  type SessionRequest,
+} from "../../lib/session-devices.ts";
 import { readAddress } from "./address-box.ts";
 import { adminGrant, googleStart, googleFinish } from "./google.ts";
 import { recover, deliver } from "./recovery.ts";
@@ -656,7 +661,32 @@ export function accounts(config: AccountConfig) {
     if (session) return { session, reader: false };
     return undefined;
   }
+  async function devices(
+    handle: string,
+    agent: string,
+    request?: SessionRequest,
+  ) {
+    const reader = /^r_[0-9a-f]{64}$/.test(handle);
+    if (!reader && !/^[0-9a-f]{64}$/.test(handle)) return;
+    const admin = !reader && request ? await details(handle) : undefined;
+    if (admin && admin.name !== request?.name) return;
+    const rows = await post("/rest/v1/rpc/nk_devices", {
+      proof: mac("rpc", "v1"),
+      op: request?.op ?? "touch",
+      handle: mac(reader ? "reader-token" : "handle", handle),
+      payload: {
+        reader,
+        id: admin?.id,
+        name: request?.name,
+        label: deviceLabel(agent),
+        current: request && "current" in request ? request.current : undefined,
+        target: request?.op === "revoke" ? request.target : undefined,
+      },
+    });
+    return request && isSessionList(rows) ? rows : undefined;
+  }
   return {
+    devices,
     async google(
       handle: string,
       data: Record<string, unknown>,
