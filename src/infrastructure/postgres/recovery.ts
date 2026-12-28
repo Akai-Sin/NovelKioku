@@ -36,10 +36,17 @@ export async function deliver(email: string, code: string, reset: boolean) {
   if (!result.ok) throw Error("MAIL_UNAVAILABLE");
 }
 
-export async function replacePassword(
+export function replacePassword(origin: string, id: string, password: string) {
+  return changeAuth(origin, id, { password });
+}
+export function removeLostFactor(origin: string, id: string, factor: string) {
+  if (!isRevisionId(factor)) throw Error("INVALID_FACTOR");
+  return changeAuth(origin, id, { factor });
+}
+async function changeAuth(
   origin: string,
   id: string,
-  password: string,
+  change: { password: string } | { factor: string },
 ) {
   const key = process.env.NK_RECOVERY_ADMIN;
   const local = origin === "http://127.0.0.1:54321";
@@ -51,8 +58,12 @@ export async function replacePassword(
         process.env.VERCEL_ENV !== "production"))
   )
     throw Error("RESET_DISABLED");
-  const result = await fetch(origin + "/auth/v1/admin/users/" + id, {
-    method: "PUT",
+  const path =
+    "/auth/v1/admin/users/" +
+    id +
+    ("factor" in change ? "/factors/" + change.factor : "");
+  const result = await fetch(origin + path, {
+    method: "factor" in change ? "DELETE" : "PUT",
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(6000),
@@ -61,7 +72,7 @@ export async function replacePassword(
       ...(local ? { Authorization: "Bearer " + key } : {}),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ password }),
+    ...("password" in change ? { body: JSON.stringify(change) } : {}),
   });
   await result.body?.cancel();
   if (!result.ok) throw Error("RESET_UNAVAILABLE");

@@ -6,7 +6,8 @@ import {
 } from "../../lib/session-devices.ts";
 import { readAddress } from "./address-box.ts";
 import { adminGrant, googleStart, googleFinish } from "./google.ts";
-import { recover, deliver } from "./recovery.ts";
+import { factorCode } from "../../lib/factor-codes.ts";
+import { recover, deliver, removeLostFactor } from "./recovery.ts";
 import {
   validPersonal,
   validView,
@@ -739,6 +740,72 @@ export function accounts(config: AccountConfig) {
   }
   return {
     backupCodes,
+    async lostFactor(
+      input: string,
+      password: string,
+      raw: string,
+      source: string,
+    ) {
+      const name = username(input);
+      const code = factorCode(raw);
+      if (
+        !code ||
+        !name ||
+        !allowed(name) ||
+        !passwordAllowed(password) ||
+        !process.env.NK_RECOVERY_ADMIN
+      )
+        return false;
+      if (
+        (await rpc("limit", mac("lost-source", source))) !== true ||
+        (await rpc("limit", mac("lost-name", name))) !== true
+      )
+        return false;
+      const principal = mac("recovery-name", name);
+      const stamp = await recoveryRpc("stamp", principal, { principal });
+      if (typeof stamp !== "string") return false;
+      const email = mac("alias", name).slice(0, 48) + "@accounts.invalid";
+      const auth = await post("/auth/v1/token?grant_type=password", {
+        email,
+        password: mac("password", name + "\0" + password),
+      });
+      if (!object(auth) || typeof auth.access_token !== "string") return false;
+      const token = auth.access_token;
+      const user = await verifiedUser(config, token).finally(() =>
+        post("/auth/v1/logout?scope=local", {}, token).catch(() => undefined),
+      );
+      const factor = user.verified[0];
+      if (
+        !object(auth.user) ||
+        auth.user.email !== email ||
+        auth.user.id !== user.id ||
+        !factor ||
+        user.verified.length !== 1
+      )
+        return false;
+      const handle = randomBytes(32).toString("hex");
+      const request = (op: string) =>
+        post("/rest/v1/rpc/nk_lost_factor", {
+          proof: mac("rpc", "v1"),
+          op,
+          handle,
+          payload: {
+            principal,
+            stamp,
+            id: user.id,
+            factor,
+            verifier: mac("factor-code", factor + ":" + code),
+          },
+        });
+      if ((await request("begin")) !== true) return false;
+      try {
+        await removeLostFactor(config.origin, user.id, factor);
+      } finally {
+        if ((await request("finish")) !== true)
+          throw Error("RECOVERY_INCOMPLETE");
+      }
+      return true;
+    },
     devices,
     async google(
       handle: string,

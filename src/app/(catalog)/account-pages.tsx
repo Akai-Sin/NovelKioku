@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { factorCode } from "@/lib/factor-codes";
 import { username, passwordAllowed } from "@/lib/credentials";
 import { SessionDevices } from "./session-devices";
 import { GoogleAccount } from "./google-account";
@@ -29,6 +30,9 @@ function Login() {
   const [busy, setBusy] = useState(false);
   const [error, message] = useState("");
   const [visible, show] = useState(false);
+  const loginForm = useRef<HTMLFormElement>(null);
+  const [lost, setLost] = useState(false);
+  const [restored, setRestored] = useState(false);
   const [otp, requireCode] = useState(false);
   const reader = useLists().view?.reader;
   const [forgot, setForgot] = useState(false);
@@ -37,6 +41,7 @@ function Login() {
   const disabled = busy || member !== "guest";
   async function submit(data: Record<string, string>) {
     setBusy(true);
+    setRestored(false);
     message("");
     try {
       const result = await account(data);
@@ -46,6 +51,14 @@ function Login() {
         return;
       }
       if (result.ok) {
+        if (data.action === "lostFactor") {
+          setLost(false);
+          requireCode(false);
+          loginForm.current?.reset();
+          setRestored(true);
+          setBusy(false);
+          return;
+        }
         if (data.action === "logout") {
           window.location.replace("/");
           return;
@@ -69,11 +82,13 @@ function Login() {
       }
     } catch {}
     message(
-      data.action === "logout"
-        ? "Không xác nhận được việc đăng xuất. Hãy tải lại trang."
-        : join
-          ? "Không thể tạo tài khoản. Hãy thử tên khác hoặc thử lại sau."
-          : "Không thể đăng nhập. Hãy kiểm tra thông tin và mã xác nhận nếu đã bật 2FA.",
+      data.action === "lostFactor"
+        ? "Không xác nhận được việc gỡ 2FA. Hãy thử đăng nhập lại và kiểm tra thông tin trước khi dùng mã khác."
+        : data.action === "logout"
+          ? "Không xác nhận được việc đăng xuất. Hãy tải lại trang."
+          : join
+            ? "Không thể tạo tài khoản. Hãy thử tên khác hoặc thử lại sau."
+            : "Không thể đăng nhập. Hãy kiểm tra thông tin và mã xác nhận nếu đã bật 2FA.",
     );
     setBusy(false);
   }
@@ -151,6 +166,7 @@ function Login() {
       <h1>{title}</h1>
       <form
         aria-busy={member === "visitor"}
+        ref={loginForm}
         key={title}
         method="post"
         onSubmit={(event) => {
@@ -165,9 +181,13 @@ function Login() {
             return;
           }
           const code = String(values.get("code") ?? "");
+          if (lost && !factorCode(code)) {
+            message("Hãy nhập đúng mã khôi phục 2FA.");
+            return;
+          }
           show(false);
           void submit({
-            action: join ? "joinReader" : "login",
+            action: lost ? "lostFactor" : join ? "joinReader" : "login",
             name,
             password,
             ...(otp ? { code } : {}),
@@ -205,7 +225,7 @@ function Login() {
         >
           {visible ? "Ẩn" : "Hiện"} mật khẩu
         </button>
-        {otp && (
+        {otp && !lost && (
           <label>
             Mã Authenticator
             <input
@@ -219,6 +239,46 @@ function Login() {
             />
           </label>
         )}
+        {lost && (
+          <div key="lost">
+            <label>
+              Mã khôi phục 2FA
+              <input
+                name="code"
+                type="password"
+                autoComplete="off"
+                required
+                maxLength={35}
+                disabled={disabled}
+              />
+            </label>
+            <p>
+              Gỡ Authenticator sẽ đăng xuất tất cả thiết bị và hủy toàn bộ mã dự
+              phòng. Bạn cần đăng nhập lại để bật 2FA.
+            </p>
+          </div>
+        )}
+        {otp && (
+          <button
+            className="reveal"
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              setLost(!lost);
+              message("");
+            }}
+          >
+            {lost
+              ? "Dùng mã Authenticator"
+              : "Mất Authenticator? Dùng mã dự phòng"}
+          </button>
+        )}
+        {restored && (
+          <p role="status">
+            Đã gỡ Authenticator và đăng xuất tất cả thiết bị. Hãy đăng nhập lại,
+            vào Tài khoản → 2FA Authenticator để thiết lập lại và tạo bộ mã mới.
+          </p>
+        )}
         {member === "disabled" && (
           <p role="status">Chưa mở dịch vụ tài khoản trên môi trường này.</p>
         )}
@@ -229,7 +289,7 @@ function Login() {
           disabled={disabled}
           aria-busy={busy}
         >
-          {title}
+          {lost ? "Gỡ 2FA và đăng xuất tất cả thiết bị" : title}
         </button>
         {join && (
           <p>
@@ -245,6 +305,8 @@ function Login() {
           type="button"
           disabled={disabled}
           onClick={() => {
+            setLost(false);
+            setRestored(false);
             setForgot(true);
             requireCode(false);
             message("");
@@ -259,6 +321,8 @@ function Login() {
         type="button"
         disabled={busy}
         onClick={() => {
+          setLost(false);
+          setRestored(false);
           register(!join);
           requireCode(false);
           show(false);

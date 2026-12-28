@@ -2196,6 +2196,12 @@
     border-radius: 18px;
     padding: 16px 20px;
   }
+  .backup-batch {
+    display: grid;
+    gap: 10px;
+    font-size: clamp(11px, 3.2vw, 15px);
+    user-select: all;
+  }
   .address-dialog::backdrop { background: #060c1bc9; }
   .control { margin-block: 12px; }
   .reveal { min-height: 44px; color: var(--nk-danger); }

@@ -387,13 +387,18 @@ if (process.argv[2] === "alias") {
   );
   assert.ok(svg.includes("<svg") && svg.includes("</svg>"));
   // Only the fresh loopback fixture participates. Never log the QR or the code.
-  const bits = Array.from(setup.secret.replace(/=+$/, ""), (c) =>
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0"),
-  ).join("");
-  const fixtureKey = Buffer.from(
-    (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)),
-  );
-  async function nextCode() {
+  const firstSecret = setup.secret;
+  async function nextCode(secret = firstSecret) {
+    const bits = Array.from(secret.replace(/=+$/, ""), (c) =>
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        .indexOf(c)
+        .toString(2)
+        .padStart(5, "0"),
+    ).join("");
+    const fixtureKey = Buffer.from(
+      (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)),
+    );
+
     await delay(31000 - (Date.now() % 30000));
     const step = Buffer.alloc(8);
     step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
@@ -511,7 +516,7 @@ if (process.argv[2] === "alias") {
     elevated && "session" in elevated && elevated.session && !elevated.reader,
   );
   assert.ok((await service.profile(elevated.session)).twoFactor);
-  await service.logout(elevated.session);
+  const otherAdmin = elevated.session;
   assert.ok(
     !(await service.google(
       "",
@@ -559,11 +564,19 @@ if (process.argv[2] === "alias") {
   assert.equal(attempts.filter(Boolean).length, 1);
   assert.equal((await service.backupCodes(verified, query)).count, 7);
   console.log("FACTOR_CODES_ONCE_OK");
-  await service.manage(verified, {
-    action: "disable",
-    password: replacement,
-    code: await nextCode(),
-  });
+  const backup = renewed[1];
+  assert.ok(backup);
+  const lost = (value: string, password = replacement) =>
+    service.lostFactor(name, password, value, "isolated");
+  assert.ok(!(await lost(oldCode)));
+  assert.ok(!(await lost(newCode)));
+  await assert.rejects(lost(backup, randomUUID()));
+  assert.equal((await service.backupCodes(verified, query)).count, 7);
+  assert.ok(await lost(backup));
+  await assert.rejects(service.profile(verified));
+  await assert.rejects(service.profile(otherAdmin));
+  assert.ok(!(await lost(backup)));
+  console.log("LOST_AUTHENTICATOR_OK");
   const final = await service.enter("login", name, replacement, "isolated");
   assert.ok(final && !(await service.profile(final)).twoFactor);
   await assert.rejects(service.backupCodes(final, query));
@@ -942,6 +955,32 @@ if (process.argv[2] === "alias") {
   await service.logout(final);
   await assert.rejects(service.reading(final));
   assert.equal((await peer.reading(peerSession))[0]?.value, "29");
+  const again = await peer.manage(peerSession, {
+    action: "enroll",
+    password: replacement,
+  });
+  assert.ok("secret" in again && typeof again.secret === "string");
+  await peer.manage(peerSession, {
+    action: "activate",
+    factor: again.factor,
+    code: await nextCode(again.secret),
+  });
+  const signedAgain = await peer.enter(
+    "login",
+    name,
+    replacement,
+    "recovery-test",
+    await nextCode(again.secret),
+  );
+  assert.ok(signedAgain);
+  assert.equal((await peer.backupCodes(signedAgain, query)).count, 0);
+  await peer.manage(signedAgain, {
+    action: "disable",
+    password: replacement,
+    code: await nextCode(again.secret),
+  });
+  await assert.rejects(peer.profile(signedAgain));
+  console.log("RE_ENROLL_DISABLE_OK");
   await peer.logout(peerSession);
   const readerName = "reader_recovery";
   const oldReader = await peer.readerEnter(

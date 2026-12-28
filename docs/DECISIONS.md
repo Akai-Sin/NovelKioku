@@ -491,3 +491,7 @@ On 2026-12-29 ICT the owner requested Thay đổi beside each address with separ
 ### NK-033 — Role-scoped device sessions
 
 On 2026-12-29 ICT the owner approved F2 session metadata and controls. Retain the two existing session stores and assign independent UUIDs rather than sending authentication handles to the browser. Browser and platform labels are approximate. Update on existing account checks to avoid a polling loop. Serialize device management per subject and reject stale current-session selectors. See [account access](policies/account-access.md#session-devices) for limits and rollback.
+
+## 2026-12-29 ICT · Lost Authenticator
+
+The owner chose [factor removal](policies/account-access.md#factor-code-storage) with password and a one-time recovery code. Keep the existing AAL2 checks and use the server-only [Auth Admin operation](https://supabase.com/docs/reference/javascript/auth-admin-deletefactor). Revoke application sessions, discard the batch and require a new sign-in. Re-enrollment is manual. Do not enroll or remove a real factor during deployment.

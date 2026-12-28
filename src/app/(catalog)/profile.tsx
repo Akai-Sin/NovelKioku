@@ -1,4 +1,5 @@
 "use client";
+import { BackupCodes } from "./backup-codes";
 import { SessionDevices } from "./session-devices";
 import { GoogleAccount } from "./google-account";
 import { RecoveryEmail } from "./recovery";
@@ -291,6 +292,7 @@ function ProfileForm({
             )}
             <span aria-hidden="true">{panel === key ? "−" : "+"}</span>
           </button>
+          {key === "factor" && panel === key && active && <BackupCodes />}
           {panel === key && (
             <form
               key={security}

@@ -190,6 +190,30 @@ export async function POST(request: NextRequest) {
         await service.devices(session, agent).catch(() => undefined);
       });
     }
+    if (action === "lostFactor") {
+      if (
+        reader ||
+        fields !== "action,code,name,password" ||
+        typeof data.name !== "string" ||
+        typeof data.password !== "string" ||
+        typeof data.code !== "string"
+      )
+        return reply(400);
+      const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
+      if (!source) return reply(503);
+      return (await service.lostFactor(
+        data.name,
+        data.password,
+        data.code,
+        source,
+      ))
+        ? reply(200, {}, "")
+        : reply(401);
+    }
+    if (action === "backupCodes") {
+      if (!handle || reader) return reply(401);
+      return reply(200, await service.backupCodes(handle, data));
+    }
     if (action === "devices") {
       if (!handle) return reply(401);
       if (!isSessionRequest(data)) return reply(400);

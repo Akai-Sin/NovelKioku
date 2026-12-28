@@ -438,3 +438,5 @@ For session management test both /account and the reader profile at /login with 
 ### Authenticator code storage
 
 Use a synthetic administrator with TOTP on isolated Ubuntu. Replay the migration, reject missing proof and direct access, deny revoked and unenrolled sessions, replace a batch and reject the previous code. Race the same verifier twice and expect one success and seven remaining. Do not print credentials or generated codes. Keep live authentication, recovery and physical-device checks separate.
+
+Exercise lost Authenticator with the isolated Auth provider. Reject a replaced code, used code and wrong password. Confirm two sessions revoked, no automatic login, new enrollment with no inherited codes and normal disable. Check the password challenge and issuance dialog on desktop and narrow touch screens with delayed responses, tab return, reload and dismissal. Never run destructive recovery tests against hosted accounts.
