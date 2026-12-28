@@ -28,7 +28,11 @@ export function RecoveryForm({
   reset?: boolean;
 }) {
   const [disabled, disable] = useState(false);
-  const [state, setState] = useState<{ verified: boolean; pending: boolean }>();
+  const [state, setState] = useState<{
+    verified: boolean;
+    pending: boolean;
+    email?: string | undefined;
+  }>();
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");
   const [message, tell] = useState("");
@@ -68,7 +72,14 @@ export function RecoveryForm({
         )
           throw Error();
         if (active)
-          setState({ verified: body.verified, pending: body.pending });
+          setState({
+            verified: body.verified,
+            pending: body.pending,
+            email:
+              body.verified && "email" in body
+                ? recoveryEmail(body.email)
+                : undefined,
+          });
       })
       .catch(() => {
         if (active)
@@ -124,11 +135,35 @@ export function RecoveryForm({
         tell("Đã đổi mật khẩu. Hãy đăng nhập lại.");
       }
       if (op === "bind") {
-        setState({ verified: state?.verified ?? false, pending: true });
+        setState({
+          ...state,
+          verified: state?.verified ?? false,
+          pending: true,
+        });
         tell("Nhập mã trong email trên thiết bị này trong 10 phút.");
       }
       if (op === "confirm" || op === "remove") {
-        setState({ verified: op === "confirm", pending: false });
+        if (op === "confirm") {
+          const response = await account({
+            action: "recovery",
+            op: "status",
+            name: user,
+          });
+          const status: unknown = await response.json();
+          if (
+            !response.ok ||
+            !status ||
+            typeof status !== "object" ||
+            !("verified" in status) ||
+            status.verified !== true
+          )
+            throw Error();
+          setState({
+            verified: true,
+            pending: false,
+            email: "email" in status ? recoveryEmail(status.email) : undefined,
+          });
+        } else setState({ verified: false, pending: false });
         tell(op === "confirm" ? "Đã xác minh email." : "Đã gỡ email.");
       }
     } catch {
@@ -158,6 +193,12 @@ export function RecoveryForm({
             ? (state.verified ? "Đã xác minh" : "Chưa xác minh") +
               (state.pending ? " · Đang chờ mã" : "")
             : ""}
+          {state?.verified && (
+            <>
+              <br />
+              {state.email ?? "Xác minh lại email để hiển thị địa chỉ."}
+            </>
+          )}
         </p>
       )}
       {state?.pending && (

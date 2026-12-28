@@ -1,4 +1,6 @@
 import "server-only";
+import { recoveryEmail } from "../../lib/recovery.ts";
+import { sealAddress } from "./address-box.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { record } from "../../lib/story.ts";
 import { username } from "../../lib/credentials.ts";
@@ -18,7 +20,7 @@ export function googleStart(
     client_id: client,
     redirect_uri: redirect,
     response_type: "code",
-    scope: "openid",
+    scope: "openid email",
     prompt: "select_account",
     state: mac("google-flow", flow + "." + handle),
     code_challenge_method: "S256",
@@ -87,7 +89,14 @@ export async function googleFinish(
     !/^[-_a-zA-Z0-9.]{1,255}$/.test(user.sub)
   )
     return;
-  return { identity: mac("google-sub", user.sub), name };
+  const identity = mac("google-sub", user.sub);
+  const email =
+    user.email_verified === true ? recoveryEmail(user.email) : undefined;
+  return {
+    identity,
+    name,
+    box: email ? sealAddress(mac, "google:" + identity, email) : null,
+  };
 }
 
 // Supabase verifies the one-time token internally. No link is sent or returned to the browser.

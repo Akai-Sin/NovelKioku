@@ -12,6 +12,10 @@
 | Latest CI results | [#237](https://github.com/Akai-Sin/NovelKioku/actions/runs/52253327644) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 49aa4b5 to novelkioku.com in Singapore, replacing 4d86206. Both F1 account migrations applied. |
 
+## Private address display
+
+2026-12-29 ICT · Previously both panels showed status only. The owner requested full addresses in expanded settings and the Tài khoản Google heading. The proposed migration adds nullable encrypted fields for both roles. Existing fingerprints and Google links still work. Run isolated replay, grants and account tests before production. Narrow Chrome, physical Android, live consent and owner review are separate checks.
+
 ## Feature extension tracker
 
 **11 of 14 features accepted · 80% of extension weight.** Stages A through E are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.

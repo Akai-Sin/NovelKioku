@@ -16,7 +16,7 @@ NovelKioku combines a public Vietnamese catalog and reader with private account 
 | Metadata | Supabase PostgreSQL 17.12 baseline. Account and story metadata, progress and lists use a separate migration set from the private archive. |
 | Content | Private R2 objects for story content and recovery copies. See the [publication policy](docs/policies/member-publication.md) for separate cover metadata. |
 | Hosting | Vercel; Cloudflare DNS for novelkioku.com; GitHub for source and CI |
-| Identity | Server-verified administrator session and separate reader credentials and sessions. Public reading needs neither. Optional [email recovery](docs/policies/account-access.md#email-recovery) uses keyed mailbox fingerprints, a server-side mail sender and the existing identity providers. [Google linking](docs/policies/account-access.md#google-linking) adds a server-side identity check without changing account ownership. |
+| Identity | Server-verified administrator session and separate reader credentials and sessions. Public reading needs neither. Optional [email recovery](docs/policies/account-access.md#email-recovery) uses keyed mailbox fingerprints, a server-side mail sender and the existing identity providers. [Google linking](docs/policies/account-access.md#google-linking) adds a server-side identity check without changing account ownership. [Address display](docs/policies/account-access.md#address-display) uses authenticated encryption separate from lookup digests. |
 
 The target modular monolith uses provider-neutral storage ports. Hosted pages and the isolated archive have separate composition paths. Replacement providers must satisfy the same contracts, integrity, access and recovery checks before cutover.
 

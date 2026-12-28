@@ -479,3 +479,7 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 | Alternatives considered | Automatic email matching could assign an existing library to the wrong identity. |
 | Consequences | Requires Google OAuth setup, exact redirect and a server-only Supabase admin key. No mail, Drive or offline permissions. Live provider checks remain separate. |
 | Evidence | [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect), [Supabase generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink), [account policy](policies/account-access.md#google-linking) |
+
+### NK-031 — Private account address display
+
+On 2026-12-29 ICT the owner approved showing both full addresses inside their own account controls. Extend NK-030 with the Google email scope for display only. Existing fingerprints cannot supply the labels. Use [encrypted display fields](policies/account-access.md#address-display) instead of plaintext or browser storage. The server can decrypt these fields, so keep the account secret separate from the database. No change to subject mapping, role separation or TOTP.

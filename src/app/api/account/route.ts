@@ -220,6 +220,7 @@ export async function POST(request: NextRequest) {
         if ("linked" in result)
           return reply(200, {
             linked: result.linked,
+            email: "email" in result ? result.email : undefined,
             reader: "reader" in result && result.reader === true,
           });
         if (result.ticket)
@@ -276,6 +277,7 @@ export async function POST(request: NextRequest) {
           return reply(200, {
             verified: result.verified,
             pending: result.pending,
+            email: typeof result.email === "string" ? result.email : undefined,
           });
       } catch {
         return reply(400);

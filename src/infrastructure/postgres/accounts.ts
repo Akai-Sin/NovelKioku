@@ -1,4 +1,5 @@
 import "server-only";
+import { readAddress } from "./address-box.ts";
 import { adminGrant, googleStart, googleFinish } from "./google.ts";
 import { recover, deliver } from "./recovery.ts";
 import {
@@ -571,6 +572,7 @@ export function accounts(config: AccountConfig) {
     op: "status" | "authorize" | "unlink" | "link",
     password?: unknown,
     identity?: string,
+    box?: string | null,
   ) {
     if (!handle || username(name) !== name) return;
     const confirm = op === "authorize" || op === "unlink";
@@ -590,17 +592,19 @@ export function accounts(config: AccountConfig) {
         name,
         verifier,
         identity,
+        box,
       });
     }
     const owner = await details(handle);
     if (owner.name !== name) return;
     if (confirm) await confirmPassword(owner, password);
-    return googleRpc(op, owner.digest, { id: owner.id, identity });
+    return googleRpc(op, owner.digest, { id: owner.id, identity, box });
   }
   async function googleLogin(
     identity: string,
     challenge?: string,
     code?: string,
+    box?: string | null,
   ) {
     const reader = "r_" + randomBytes(32).toString("hex");
     const ticket = randomBytes(32).toString("hex");
@@ -608,6 +612,7 @@ export function accounts(config: AccountConfig) {
       ? await googleRpc("factor", mac("google-factor", challenge), {})
       : await googleRpc("login", mac("reader-token", reader), {
           identity,
+          box,
           challenge: mac("google-factor", ticket),
         });
     if (result === "reader") return { session: reader, reader: true };
@@ -657,7 +662,13 @@ export function accounts(config: AccountConfig) {
       if (op === "status" && name) {
         const status = await googleAccount(handle, name, op);
         if (object(status) && typeof status.linked === "boolean")
-          return { linked: status.linked };
+          return {
+            linked: status.linked,
+            email:
+              status.linked && typeof status.identity === "string"
+                ? readAddress(mac, "google:" + status.identity, status.box)
+                : undefined,
+          };
         return;
       }
       if (
@@ -706,10 +717,11 @@ export function accounts(config: AccountConfig) {
           "link",
           undefined,
           google.identity,
+          google.box,
         )) === true
           ? { linked: true, reader: handle.startsWith("r_") }
           : undefined;
-      return googleLogin(google.identity);
+      return googleLogin(google.identity, undefined, undefined, google.box);
     },
     async recovery(
       handle: string,

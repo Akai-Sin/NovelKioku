@@ -7,7 +7,7 @@ declare
  h text:=repeat('4',64);
  args jsonb:=jsonb_build_object('principal',k,'address',a,'cap',h,'verifier',h);
 begin
- if exists(select from pg_class where oid in ('nk_accounts.recovery'::regclass,'nk_accounts.mail_budget'::regclass)
+ if exists(select from pg_class where oid in ('nk_accounts.google_links'::regclass,'nk_accounts.recovery'::regclass,'nk_accounts.mail_budget'::regclass)
  and (not relrowsecurity or has_table_privilege('anon',oid,'select') or has_table_privilege('authenticated',oid,'insert')))
  then raise exception 'recovery grants'; end if;
  update nk_accounts.settings set fingerprint=encode(sha256(convert_to(p,'UTF8')),'hex');

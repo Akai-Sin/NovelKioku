@@ -1,4 +1,5 @@
 import "server-only";
+import { readAddress, sealAddress } from "./address-box.ts";
 import { randomBytes, randomInt } from "node:crypto";
 import { passwordAllowed, username } from "../../lib/credentials.ts";
 import { recoveryEmail, resetToken } from "../../lib/recovery.ts";
@@ -154,6 +155,7 @@ export async function recover(
       (await request(op, digest, {
         ...context,
         address,
+        box: sealAddress(mac, "recovery:" + principal, email),
         cap: mac("confirm-email", principal + pin),
       })) !== true
     )
@@ -170,5 +172,22 @@ export async function recover(
       })) === true
     );
   }
-  return request(op, digest, context);
+  const result = await request(op, digest, context);
+  if (
+    op === "status" &&
+    result &&
+    typeof result === "object" &&
+    "verified" in result &&
+    "pending" in result
+  ) {
+    return {
+      verified: result.verified,
+      pending: result.pending,
+      email:
+        result.verified && "box" in result
+          ? readAddress(mac, "recovery:" + principal, result.box)
+          : undefined,
+    };
+  }
+  return result;
 }

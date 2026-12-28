@@ -366,6 +366,7 @@ if (process.argv[2] === "alias") {
     assert.deepEqual(await recovery(session, "status", user), {
       verified: true,
       pending: false,
+      email,
     });
   }
   const ownerMail = "owner@example.org";
@@ -448,7 +449,7 @@ if (process.argv[2] === "alias") {
     );
     assert.ok(start && "url" in start);
     const params = new URL(start.url).searchParams;
-    assert.equal(params.get("scope"), "openid");
+    assert.equal(params.get("scope"), "openid email");
     assert.equal(params.get("code_challenge_method"), "S256");
     const state = params.get("state");
     const original = globalThis.fetch;
@@ -465,7 +466,11 @@ if (process.argv[2] === "alias") {
           return Response.json({ access_token: "synthetic" });
         }
         if (input === "https://openidconnect.googleapis.com/v1/userinfo")
-          return Response.json({ sub, email: "shared@example.org" });
+          return Response.json({
+            sub,
+            email: "shared@example.org",
+            email_verified: true,
+          });
         assert.ok(String(input).startsWith(origin + "/"));
         return original(input, init);
       };
@@ -489,6 +494,10 @@ if (process.argv[2] === "alias") {
   }
   const linkedOwner = await oauth("admin_google", verified, name, replacement);
   assert.ok(linkedOwner && "linked" in linkedOwner && linkedOwner.linked);
+  assert.deepEqual(
+    await service.google(verified, { op: "status", name }, "synthetic", ""),
+    { linked: true, email: "shared@example.org" },
+  );
   const factor = await oauth("admin_google");
   assert.ok(factor && "ticket" in factor && factor.ticket);
   const elevated = await service.google(
@@ -874,6 +883,18 @@ if (process.argv[2] === "alias") {
     freshPassword,
   );
   assert.ok(linkedReader && "linked" in linkedReader && linkedReader.linked);
+  assert.deepEqual(
+    await peer.google(
+      freshReader,
+      { op: "status", name: readerName },
+      "synthetic",
+      "",
+    ),
+    { linked: true, email: "shared@example.org" },
+  );
+  assert.ok(
+    !(await peer.google(freshReader, { op: "status", name }, "synthetic", "")),
+  );
   const signed = await oauth("reader_google");
   assert.ok(signed && "session" in signed && signed.session && signed.reader);
   assert.equal((await peer.personal(signed.session)).reader, readerName);
@@ -894,6 +915,15 @@ if (process.argv[2] === "alias") {
     ),
   );
   assert.ok(!(await oauth("reader_google")));
+  const unlinked = await peer.google(
+    freshReader,
+    { op: "status", name: readerName },
+    "synthetic",
+    "",
+  );
+  assert.ok(
+    unlinked && "linked" in unlinked && !unlinked.linked && !unlinked.email,
+  );
   console.log("GOOGLE_READER_LINK_OK");
   console.log("READER_RECOVERY_OK");
   console.log("PRIVATE_READER_SYNC_OK");

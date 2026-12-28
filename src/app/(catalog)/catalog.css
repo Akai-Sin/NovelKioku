@@ -2168,7 +2168,7 @@
 .nk-catalog .recovery {
   overflow-wrap: anywhere;
   fieldset { min-width: 0; }
-  .verification { min-height: 1.6em; color: #c4b5fd; }
+  .verification { min-width: 0; white-space: normal; min-height: 1.6em; color: #c4b5fd; }
   .control { margin-block: 12px; }
   .reveal { min-height: 44px; color: var(--nk-danger); }
 }

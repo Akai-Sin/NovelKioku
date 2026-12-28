@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { recoveryEmail } from "@/lib/recovery";
 import { account } from "./account";
 import { record } from "@/lib/story";
 
@@ -11,6 +12,7 @@ export function GoogleAccount({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState<string>();
   const [linked, setLinked] = useState<boolean>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,8 +29,10 @@ export function GoogleAccount({
       if (!response.ok) throw Error();
       const data: unknown = await response.json();
       if (!record(data)) throw Error();
-      if (typeof data.linked === "boolean") setLinked(data.linked);
-      else if (
+      if (typeof data.linked === "boolean") {
+        setEmail(data.linked ? recoveryEmail(data.email) : undefined);
+        setLinked(data.linked);
+      } else if (
         typeof data.url === "string" &&
         new URL(data.url).origin === "https://accounts.google.com"
       )
@@ -70,7 +74,7 @@ export function GoogleAccount({
           setOpen(!open);
         }}
       >
-        Liên kết Google<span aria-hidden="true">{open ? "−" : "+"}</span>
+        Tài khoản Google<span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       {open && (
         <div className="recovery">
@@ -95,6 +99,13 @@ export function GoogleAccount({
             >
               <p className="verification">
                 {linked ? "Đã liên kết" : "Chưa liên kết"}
+                {linked && (
+                  <>
+                    <br />
+                    {email ??
+                      "Đăng nhập lại bằng Google để hiển thị địa chỉ email."}
+                  </>
+                )}
               </p>
               <label>
                 Mật khẩu hiện tại
