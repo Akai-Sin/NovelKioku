@@ -2,6 +2,8 @@
 
 ## Current status
 
+Daily recovery automation is approved for the [scheduled operator procedure](docs/phases/12-release/phase-12-production-release.md#scheduled-operator-procedure). Activation and live verification require successful checks.
+
 The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. No UI, runtime deployment or production schema changes.
 
 | Field | Evidence |

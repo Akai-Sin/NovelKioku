@@ -110,3 +110,7 @@ The [extension](docs/phases/12-release/phase-12-feature-plan.md) requires stable
 ## Hosted application recovery
 
 The [independent snapshot](docs/DECISIONS.md#nk-034--independent-hosted-application-snapshots) is an operator-only TypeScript tool outside runtime and deployment. It reads a stable allowlisted projection twice around bounded Storage reads. The existing NKCE implementation verifies every revision and part. The tool retains original SQL JSON text for numeric precision and seals that projection, immutable ciphertext and application key material under a fresh AES-256-GCM key with an authenticated format header. The separate checkpoint binds the generation identifier and SHA-256 digest. Restore builds fresh private row sets and an object map in memory without provider credentials. No automatic failover or production writer is included.
+
+## Daily recovery operator
+
+[Scheduled captures](docs/DECISIONS.md#nk-035--daily-recovery-schedule) run from an isolated copy of tested sources under the interactive Windows account. PowerShell supplies Windows scheduling, DPAPI and mount checks. TypeScript handles the capture, budget, conditional upload and authenticated readback. One ICT date binds the Drive file, private R2 key and local checkpoint. The Windows account and signing material remain shared risks. No scheduler runs inside GitHub Actions or the website.

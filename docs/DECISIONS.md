@@ -499,3 +499,7 @@ The owner chose [factor removal](policies/account-access.md#factor-code-storage)
 ### NK-034 — Independent hosted application snapshots
 
 Accepted 2026-12-29 ICT for a manual, bounded generation. The owner selected private R2 Standard and a private folder in the owner's primary Google Drive, with the recovery key and digest held separately. Read the hosted application projection and authenticated private Storage copies using existing operator access. Keep service credentials out of both archives. This separates recovery from a loss of either publishing provider without a new paid service. The two archive copies share one custody risk. Loss of the independent key prevents recovery. See [operating procedure](phases/12-release/phase-12-production-release.md#hosted-recovery-drill).
+
+### NK-035 — Daily recovery schedule
+
+Accepted 2026-12-29 ICT. Extend NK-034 with a private Windows operator task at 03:00 ICT and catch-up on sign-in. Use the existing Drive mount and a dedicated persistent R2 Object Read & Write credential scoped only to the private backup bucket. Protect configuration with current-user DPAPI. Permission includes destructive capabilities at the provider, so the runner only lists, conditionally creates and reads. Revoke it in Cloudflare when retiring or rotating the task. Never use publishing credentials for this purpose. Keep existing generations. Stop before exceeding 1 GiB of scheduled objects at either destination.

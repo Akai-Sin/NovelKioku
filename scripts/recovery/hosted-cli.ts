@@ -92,7 +92,7 @@ async function run() {
   const [mode, a, b] = process.argv.slice(2);
   if (!a || !b) throw Error();
   if (mode === "verify") return verify(a, b);
-  if (mode !== "capture") throw Error();
+  if (mode !== "capture" && mode !== "daily") throw Error();
   const dest = realpathSync(a) + sep,
     custody = realpathSync(b) + sep;
   const repo = realpathSync(".") + sep;
@@ -109,24 +109,47 @@ async function run() {
   const ref = field(config, "ref");
   if (typeof ref !== "string" || !/^[a-z]{20}$/.test(ref)) throw Error();
   const remote = "--remote=" + ref;
-  step = "database";
-  const before = snapshot(remote);
-  step = "storage authorization";
-  const read = reader(ref, remote);
-  step = "application integrity";
-  const { id, archive, checkpoint } = await capture(
-    before,
-    config,
-    async (id, size) => {
-      step = "object read";
-      const bytes = await read(id, size);
-      step = "object integrity";
-      return bytes;
-    },
-  );
-  step = "consistency";
-  if (snapshot(remote) !== before) throw Error();
-  await restore(archive, checkpoint);
+  async function generate(remote: string, ref: string) {
+    step = "database";
+    const before = snapshot(remote);
+    step = "storage authorization";
+    const read = reader(ref, remote);
+    step = "application integrity";
+    const { id, archive, checkpoint } = await capture(
+      before,
+      config,
+      async (id, size) => {
+        step = "object read";
+        const bytes = await read(id, size);
+        step = "object integrity";
+        return bytes;
+      },
+    );
+    step = "consistency";
+    if (snapshot(remote) !== before) throw Error();
+    await restore(archive, checkpoint);
+    return { id, archive, checkpoint };
+  }
+  if (mode === "daily") {
+    const { daily, remote: connect, backupDay } = await import("./daily.ts");
+    const store = connect(field(config, "r2"));
+    try {
+      await daily(
+        backupDay(new Date()),
+        a,
+        b,
+        store,
+        () => generate(remote, ref),
+        (name) => {
+          step = name;
+        },
+      );
+    } finally {
+      store.close();
+    }
+    return;
+  }
+  const { id, archive, checkpoint } = await generate(remote, ref);
   const pin = join(custody, id + ".key"),
     file = join(dest, id + ".nkb");
   step = "custody";

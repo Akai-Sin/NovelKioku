@@ -450,3 +450,7 @@ After a separately authorized manual deployment, run `node scripts/check-hosted-
 ## Hosted recovery checks
 
 Run `node --test tests/hosted-recovery.test.ts` for synthetic single and segmented revision round trips, secret separation, invalid inputs, tampering, missing parts and checkpoint mismatch. Ubuntu isolated Supabase check projects synthetic rows into fresh typed temporary tables, compares every projected row set and rolls back. Keep all real archives and credentials out of CI. Verify each authorized remote copy separately using the [operator procedure](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill). An in-memory restore does not certify a live service cutover.
+
+## Daily backup checks
+
+The hosted recovery test also covers ICT rollover, malformed credentials, quota rejection, an ambiguous successful PUT, damaged readback, retry without a second capture, completed-day suppression and incomplete local state. After approval and successful CI, check the restricted task principal and triggers, execute once, confirm the R2 readback and remote Drive sync, then repeat to check idempotence. Never use live credentials in CI.

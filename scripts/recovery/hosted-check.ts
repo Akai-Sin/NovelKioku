@@ -160,3 +160,85 @@ await assert.rejects(
     load,
   ),
 );
+
+import {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  existsSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { daily, budget, backupDay, remote } from "./daily.ts";
+
+assert.equal(backupDay(new Date("2026-01-01T17:00:00Z")), "2026-01-02");
+assert.throws(() => budget([1024 ** 3], 1));
+assert.throws(() => budget([-1], 0));
+assert.throws(() => remote({ accountId: "bad" }));
+const today = backupDay(new Date(recovered.created));
+const dir = mkdtempSync(join(tmpdir(), "nk-daily-"));
+try {
+  const drive = join(dir, "drive"),
+    custody = join(dir, "keys");
+  mkdirSync(drive);
+  mkdirSync(custody);
+  let writes = 0,
+    captures = 0;
+  const copies = new Map<string, Buffer>();
+  const store = {
+    close() {},
+    async list() {
+      return [...copies].map(([key, b]) => ({ key, size: b.length }));
+    },
+    async create(key: string, b: Buffer) {
+      assert(!copies.has(key));
+      writes++;
+      copies.set(key, b);
+      throw Error("lost response");
+    },
+    async read(key: string) {
+      return copies.get(key) ?? Buffer.alloc(0);
+    },
+  };
+  const runDaily = () =>
+    daily(
+      today,
+      drive,
+      custody,
+      store,
+      async () => {
+        captures++;
+        return { archive, checkpoint };
+      },
+      () => {},
+    );
+  const ok = join(custody, "daily-" + today + ".ok");
+  await assert.rejects(runDaily(), /lost response/);
+  assert(!existsSync(ok));
+  const id = "daily/" + today + ".nkb";
+  copies.set(id, damaged);
+  await assert.rejects(runDaily());
+  assert(!existsSync(ok));
+  copies.set(id, archive);
+  await runDaily();
+  assert(existsSync(ok));
+  await runDaily();
+  assert.equal(captures, 1);
+  assert.equal(writes, 1);
+  const next = "2099-01-01";
+  writeFileSync(join(custody, "daily-" + next + ".key"), "partial");
+  await assert.rejects(
+    daily(
+      next,
+      drive,
+      custody,
+      store,
+      async () => ({ archive, checkpoint }),
+      () => {},
+    ),
+  );
+  assert(!existsSync(join(drive, "daily-" + next + ".nkb")));
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
