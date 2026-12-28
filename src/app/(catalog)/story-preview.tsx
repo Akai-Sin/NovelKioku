@@ -35,12 +35,15 @@ export function StoryPreview({
     const dialog = panel.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
+  const previousIndex = useRef(index);
+  useLayoutEffect(() => {
+    if (index === previousIndex.current) return;
+    previousIndex.current = index;
+    reader.current?.focus({ preventScroll: true });
+    reader.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [index]);
   function move(number: number) {
     setIndex(number - 1);
-    requestAnimationFrame(() => {
-      reader.current?.focus({ preventScroll: true });
-      reader.current?.scrollIntoView({ block: "start" });
-    });
   }
   const previous = index > 0 && (
     <button type="button" className="btn previous" onClick={() => move(index)}>
