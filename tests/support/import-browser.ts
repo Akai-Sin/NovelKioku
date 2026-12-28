@@ -214,7 +214,7 @@ export async function importBrowser(browser: Browser, origin: string) {
     await page.getByLabel(/^Tập của chương/).selectOption({ index: 1 });
     const filter = page.getByLabel("Lọc theo tập");
     const query = page.getByLabel("Tìm theo số hoặc tên chương");
-    const choice = page.getByLabel("Chọn chương");
+    const choice = page.getByLabel("Chọn chương", { exact: true });
     await filter.selectOption({ label: "Chưa phân tập" });
     await query.fill("chieu");
     await query.press("Enter");
@@ -433,6 +433,7 @@ export async function importBrowser(browser: Browser, origin: string) {
       await page.goto(origin + "/import-novel");
       await file.setInputFiles(output);
       await apply.click();
+      await review.waitFor({ state: "detached" });
       const expected: Story["chapters"] | undefined = output.name.endsWith(
         ".txt",
       )
