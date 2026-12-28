@@ -4,7 +4,7 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · E accepted. Google sign-in confirmed and recovery email enabled. F1 verification remains open. |
+| Last verified update | 2026-12-29 ICT · E accepted. Google sign-in and recovery email re-verification confirmed. F1 verification remains open. |
 | Current phase | 12.1F.1 email recovery and Google linking under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -16,7 +16,9 @@
 
 [CI #239](https://github.com/Akai-Sin/NovelKioku/actions/runs/52354032944) tested 69d0c57. Windows and Ubuntu passed lint, typecheck, 208 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures. The reader scenario also exercised duplicate refusal, replacement, login with the new identity and unlink.
 
-2026-12-29 ICT · Applied both reviewed account SQL files together in one transaction after comparing live function bodies. Verified the four additional columns, both updated functions, RLS and denied direct reads. Deployment dpl_8MwsDmdrGFycVqi6umk9T4hKhih3 serves both aliases. Recovery availability returned 200 private/no-store and Google start requested openid email. Hosted Chrome with mock account responses passed both roles at 320, 390 and 1280 px including reload, legacy fallback, wrapping, tab return, Escape and separate removal dialogs. The personal browser session was unavailable. Physical Android, real email re-verification, renewed Google consent and owner review remain open.
+2026-12-29 ICT · Applied both reviewed account SQL files together in one transaction after comparing live function bodies. Verified the four additional columns, both updated functions, RLS and denied direct reads. Deployment dpl_8MwsDmdrGFycVqi6umk9T4hKhih3 serves both aliases. Recovery availability returned 200 private/no-store and Google start requested openid email. Hosted Chrome with mock account responses passed both roles at 320, 390 and 1280 px including reload, legacy fallback, wrapping, tab return, Escape and separate removal dialogs. The personal browser session was unavailable.
+
+2026-12-29 ICT · The owner confirmed signing in again with Google and re-verifying recovery email. A read-only production check confirmed both encrypted display fields are populated, with a verified recovery binding and no pending replacement. Unauthenticated status requests for a synthetic name returned 400 for recovery and 403 for Google, both private and no-store with no address. No address values were retrieved. Live visual confirmation, physical Android and owner acceptance remain open.
 
 [CI #238](https://github.com/Akai-Sin/NovelKioku/actions/runs/52351805352) tested b0a1c85. Windows and Ubuntu passed lint, typecheck, 208 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures.
 
@@ -243,7 +245,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify owner-controlled email binding and complete the outstanding reader, factor and live recovery checks without disrupting active accounts. F1 remains open. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. F1 remains open. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
