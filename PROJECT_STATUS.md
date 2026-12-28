@@ -4,12 +4,12 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted C1. C2 under verification. |
-| Current phase | 12.1C.2 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted C1. C2 verified on main. |
+| Current phase | 12.1C.2 implemented under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [7ec6a9b](https://github.com/Akai-Sin/NovelKioku/commit/7ec6a9b932c1e7b5a7d1b379d56a56e2511c6f5c) on main. |
-| Latest CI results | [#226](https://github.com/Akai-Sin/NovelKioku/actions/runs/52208865166) passed on both platforms. |
+| Latest verified commit | [cb54207](https://github.com/Akai-Sin/NovelKioku/commit/cb54207d79f00c0c15f090c48ed879599216c7a4) on main. |
+| Latest CI results | [#227](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 7ec6a9b to novelkioku.com in Singapore, replacing 9fdd389. No database changes. |
 
 ## Feature extension tracker
@@ -20,12 +20,16 @@
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
 | B · Volumes and search | 2/2 | 20% | Accepted |
-| C · Editing and publication | 1/4 | 25% | C1 accepted, C2 under verification |
+| C · Editing and publication | 1/4 | 25% | C1 accepted, C2 verified on main, awaiting deployment approval |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
 
 ## Duplicate review
+
+[CI #227](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739) verified cb54207d79f00c0c15f090c48ed879599216c7a4. [Windows](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739/job/161459152958) and [Ubuntu](https://github.com/Akai-Sin/NovelKioku/actions/runs/52212412739/job/161459153285) each passed lint, typecheck, 194 tests, storage benchmark, low audit with no known vulnerabilities, build and smoke including duplicate review and private draft retry. No failures. Windows skipped three Ubuntu database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access.
+
+Local Chrome with simulated administrator responses exercised 1,000 conflicting chapters at 320 and 1280 px and 10,000 at 390 px. After a page reload, a fresh review retained its comparison selection and field coordinates on tab return. Cancellation caused no writes. Separate tests checked skip, explicit replacement, blocked ambiguity, unchanged target ID and volume and draft retry. Hosted checks and physical Android remain open.
 
 The owner accepted C1 on 2026-12-28 ICT. C2 replaces the first blocking warning with a list of all affected selections and a comparison against matching file items or editor chapters. Replacement requires confirmation for each unique target. The editor retains the original ID and volume. Changes remain local until manual save. Stage C has one of four features accepted.
 
@@ -165,7 +169,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify C2 and await owner review before C3. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+After separate deployment approval, verify C2 on the site and await owner review before C3. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
