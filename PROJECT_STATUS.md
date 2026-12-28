@@ -4,19 +4,21 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner accepted F1 for development. F2 session management in verification. |
+| Last verified update | 2026-12-29 ICT · Owner accepted F1 for development. F2 deployed for owner review. |
 | Current phase | 12.1F.2 session and device management under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [69d0c57](https://github.com/Akai-Sin/NovelKioku/commit/69d0c57882742d3ea0cf941bed37e0f6420e8312) on main. |
-| Latest CI results | [#239](https://github.com/Akai-Sin/NovelKioku/actions/runs/52354032944) passed on both platforms. |
-| Deployment status | Manual deployment of 69d0c57 to novelkioku.com and www in Singapore. Address display and Google replacement migrations applied. |
+| Latest verified commit | [4520b6d](https://github.com/Akai-Sin/NovelKioku/commit/4520b6dd592e84e01957ec26f1dec1dd9e49b429) on main. |
+| Latest CI results | [#240](https://github.com/Akai-Sin/NovelKioku/actions/runs/52362757160) passed on both platforms. |
+| Deployment status | Manual deployment of 4520b6d to novelkioku.com and www in Singapore. Session device migration applied. |
 
 ## Session and device management
 
 2026-12-29 ICT · Owner accepted F1 for development and authorized F2. This leaves live reader, factor, reset and physical device checks open. Stage F earns its weight only when complete. Previously both account views offered local logout only. Added a private expandable session list with current-session marking, approximate activity, separate single and bulk revocation confirmations and a retained local logout path.
 
-Windows Chrome with synthetic responses at 320, 390 and 1280 px passed both roles, F5, visibility refresh with delayed responses, retained row identity, no horizontal overflow, cancellation, individual revocation and all other sessions. Local typecheck caught a missing return in the server adapter, corrected before the successful build. Run isolated session authorization and migration replay on Ubuntu before applying the approved production update. Never revoke real sessions as a test.
+Windows Chrome with synthetic responses at 320, 390 and 1280 px passed both roles, F5, visibility refresh with delayed responses, retained row identity, no horizontal overflow, cancellation, individual revocation and all other sessions. Local typecheck caught a missing return in the server adapter, corrected before the successful build. [CI #240](https://github.com/Akai-Sin/NovelKioku/actions/runs/52362757160) tested [4520b6d](https://github.com/Akai-Sin/NovelKioku/commit/4520b6dd592e84e01957ec26f1dec1dd9e49b429). Windows and Ubuntu passed lint, typecheck, 211 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures. Isolated checks passed reader and administrator revocation and cross-account denial.
+
+Production checks confirmed six new columns, matching RPC body, restricted table access and expected execute grants. Vercel deployment dpl_3Tv3sFB7UrAy8rxgPAbdpc5Z18y8 matched the tested commit and both aliases. Recovery availability returned 200 and unauthenticated device listing returned 401, both private and no-store. Repeated all six Chrome scenarios against deployed assets with intercepted account responses. No real sessions revoked for testing. Next, owner review on signed-in devices including physical Android before F2 acceptance.
 
 ## Private address display
 
