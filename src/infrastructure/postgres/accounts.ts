@@ -1,4 +1,5 @@
 import "server-only";
+import { adminGrant, googleStart, googleFinish } from "./google.ts";
 import { recover, deliver } from "./recovery.ts";
 import {
   validPersonal,
@@ -500,7 +501,216 @@ export function accounts(config: AccountConfig) {
       payload,
     });
   }
+  async function finishAdmin(
+    result: unknown,
+    name: string,
+    email: string,
+    principal: string,
+    stamp: string,
+    code?: string,
+    google?: { id: string; identity: string },
+  ) {
+    if (
+      !object(result) ||
+      typeof result.access_token !== "string" ||
+      typeof result.refresh_token !== "string" ||
+      !result.refresh_token ||
+      !object(result.user) ||
+      result.user.email !== email
+    )
+      return;
+    let token = result.access_token;
+    let refresh = result.refresh_token;
+    const user = await verifiedUser(config, token);
+    const id = user.id;
+    if (id !== result.user.id || (google && google.id !== id)) return;
+    if (user.verified.length) {
+      try {
+        if (!code) throw new FactorRequired();
+        const factor = user.verified[0];
+        if (!factor) return;
+        const upgraded = await challenge(token, factor, code, id);
+        token = upgraded.token;
+        refresh = upgraded.refresh;
+      } catch (e) {
+        await post("/auth/v1/logout?scope=local", {}, token).catch(
+          () => undefined,
+        );
+        throw e;
+      }
+    }
+    const handle = randomBytes(32).toString("hex");
+    const digest = mac("handle", handle);
+    if (
+      (await (google ? googleRpc : recoveryRpc)("create", digest, {
+        ...(google ? { identity: google.identity } : {}),
+        principal,
+        stamp,
+        id,
+        box: seal(digest, name, token, refresh, id),
+      })) !== true
+    )
+      return;
+    return handle;
+  }
+  function googleRpc(
+    op: string,
+    handle: string,
+    payload: Record<string, unknown>,
+  ) {
+    return post("/rest/v1/rpc/nk_google_link", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle,
+      payload,
+    });
+  }
+  async function googleAccount(
+    handle: string,
+    name: string,
+    op: "status" | "authorize" | "unlink" | "link",
+    password?: unknown,
+    identity?: string,
+  ) {
+    if (!handle || username(name) !== name) return;
+    const confirm = op === "authorize" || op === "unlink";
+    if (
+      confirm &&
+      (typeof password !== "string" ||
+        !passwordAllowed(password) ||
+        (await rpc("limit", mac("google-confirm", name))) !== true)
+    )
+      return;
+    if (/^r_[a-f0-9]{64}$/.test(handle)) {
+      const verifier =
+        confirm && typeof password === "string"
+          ? await readerVerifier(name, password)
+          : undefined;
+      return googleRpc(op, mac("reader-token", handle), {
+        name,
+        verifier,
+        identity,
+      });
+    }
+    const owner = await details(handle);
+    if (owner.name !== name) return;
+    if (confirm) await confirmPassword(owner, password);
+    return googleRpc(op, owner.digest, { id: owner.id, identity });
+  }
+  async function googleLogin(
+    identity: string,
+    challenge?: string,
+    code?: string,
+  ) {
+    const reader = "r_" + randomBytes(32).toString("hex");
+    const ticket = randomBytes(32).toString("hex");
+    const result = challenge
+      ? await googleRpc("factor", mac("google-factor", challenge), {})
+      : await googleRpc("login", mac("reader-token", reader), {
+          identity,
+          challenge: mac("google-factor", ticket),
+        });
+    if (result === "reader") return { session: reader, reader: true };
+    if (result === "factor") return { ticket };
+    const id = object(result) ? result.id : result;
+    const linked = object(result) ? result.identity : identity;
+    const name = process.env.NK_ADMIN_NAME;
+    if (
+      !name ||
+      !isRevisionId(id) ||
+      typeof linked !== "string" ||
+      !linked ||
+      (await rpc("limit", mac("google-admin", name))) !== true
+    )
+      return;
+    const principal = mac("recovery-name", name);
+    const stamp = await recoveryRpc("stamp", principal, { principal });
+    if (typeof stamp !== "string") return;
+    const email = mac("alias", name).slice(0, 48) + "@accounts.invalid";
+    const token_hash = await adminGrant(config.origin, email, id);
+    const auth = await post("/auth/v1/verify", {
+      type: "magiclink",
+      token_hash,
+    });
+    const session = await finishAdmin(
+      auth,
+      name,
+      email,
+      principal,
+      stamp,
+      code,
+      { id, identity: linked },
+    );
+    if (session) return { session, reader: false };
+    return undefined;
+  }
   return {
+    async google(
+      handle: string,
+      data: Record<string, unknown>,
+      source: string,
+      flow: string,
+    ) {
+      const { op, password, code } = data;
+      const name =
+        typeof data.name === "string" ? username(data.name) : undefined;
+      if (op === "status" && name) {
+        const status = await googleAccount(handle, name, op);
+        if (object(status) && typeof status.linked === "boolean")
+          return { linked: status.linked };
+        return;
+      }
+      if (
+        (await rpc("limit", mac("google-source-" + String(op), source))) !==
+        true
+      )
+        return;
+      if (op === "unlink" && name)
+        return (await googleAccount(handle, name, op, password)) === true
+          ? { linked: false }
+          : undefined;
+      const client = process.env.NK_GOOGLE_CLIENT,
+        secret = process.env.NK_GOOGLE_SECRET;
+      if (!client || !secret) return;
+      if (op === "start") {
+        if (
+          data.name !== undefined &&
+          (!name ||
+            (await googleAccount(handle, name, "authorize", password)) !== true)
+        )
+          return;
+        return googleStart(client, mac, handle, name ?? "");
+      }
+      if (
+        op === "factor" &&
+        /^[a-f0-9]{64}$/.test(flow) &&
+        typeof code === "string" &&
+        /^\d{6}$/.test(code)
+      )
+        return googleLogin("", flow, code);
+      if (op !== "finish") return;
+      const google = await googleFinish(
+        client,
+        secret,
+        mac,
+        handle,
+        flow,
+        data.state,
+        code,
+      );
+      if (!google) return;
+      if (google.name)
+        return (await googleAccount(
+          handle,
+          google.name,
+          "link",
+          undefined,
+          google.identity,
+        )) === true
+          ? { linked: true, reader: handle.startsWith("r_") }
+          : undefined;
+      return googleLogin(google.identity);
+    },
     async recovery(
       handle: string,
       data: Record<string, unknown>,
@@ -683,47 +893,7 @@ export function accounts(config: AccountConfig) {
           : "/auth/v1/token?grant_type=password",
         { email, password: mac("password", name + "\0" + password) },
       );
-      if (
-        !object(result) ||
-        typeof result.access_token !== "string" ||
-        typeof result.refresh_token !== "string" ||
-        !result.refresh_token ||
-        !object(result.user) ||
-        result.user.email !== email
-      )
-        return;
-      let token = result.access_token;
-      let refresh = result.refresh_token;
-      const user = await verifiedUser(config, token);
-      const id = user.id;
-      if (id !== result.user.id) return;
-      if (user.verified.length) {
-        try {
-          if (!code) throw new FactorRequired();
-          const factor = user.verified[0];
-          if (!factor) return;
-          const upgraded = await challenge(token, factor, code, id);
-          token = upgraded.token;
-          refresh = upgraded.refresh;
-        } catch (e) {
-          await post("/auth/v1/logout?scope=local", {}, token).catch(
-            () => undefined,
-          );
-          throw e;
-        }
-      }
-      const handle = randomBytes(32).toString("hex");
-      const digest = mac("handle", handle);
-      if (
-        (await recoveryRpc("create", digest, {
-          principal,
-          stamp,
-          id,
-          box: seal(digest, name, token, refresh, id),
-        })) !== true
-      )
-        return;
-      return handle;
+      return finishAdmin(result, name, email, principal, stamp, code);
     },
     async shelf(
       handle: string,

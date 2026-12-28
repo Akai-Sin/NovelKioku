@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
     const reader = /^r_[a-f0-9]{64}$/.test(handle);
     if (
       reader &&
+      action !== "google" &&
       action !== "recovery" &&
       action !== "reading" &&
       action !== "clearHistory" &&
@@ -181,14 +182,74 @@ export async function POST(request: NextRequest) {
     }
     const service = accounts({ secret, origin, apiKey });
     const fields = Object.keys(data).sort().join(",");
+    if (action === "google") {
+      const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
+      if (
+        !source ||
+        typeof data.op !== "string" ||
+        !["status", "start", "finish", "factor", "unlink"].includes(data.op)
+      )
+        return reply(400);
+      if (
+        !process.env.NK_GOOGLE_CLIENT ||
+        !process.env.NK_GOOGLE_SECRET ||
+        !process.env.NK_RECOVERY_ADMIN
+      )
+        return reply(503);
+      const key = "__Host-nk-google";
+      function pending(response: NextResponse, value = "") {
+        response.cookies.set(key, value, {
+          httpOnly: true,
+          secure: true,
+          sameSite: "strict",
+          path: "/",
+          maxAge: value ? 300 : 0,
+        });
+        return response;
+      }
+      try {
+        const result = await service.google(
+          handle,
+          data,
+          source,
+          request.cookies.get(key)?.value ?? "",
+        );
+        if (!result) return reply(403);
+        if ("url" in result)
+          return pending(reply(200, { url: result.url }), result.flow);
+        if ("linked" in result)
+          return reply(200, {
+            linked: result.linked,
+            reader: "reader" in result && result.reader === true,
+          });
+        if (result.ticket)
+          return pending(reply(409, { requiresCode: true }), result.ticket);
+        if (result.session) {
+          if (handle)
+            await (
+              reader ? service.readerLogout(handle) : service.logout(handle)
+            ).catch(() => undefined);
+          return pending(reply(200, { reader: result.reader }, result.session));
+        }
+      } catch {
+        return reply(403);
+      }
+      return reply(403);
+    }
     if (action === "recovery") {
       const source = local ? "loopback" : headers.get("x-vercel-forwarded-for");
       if (
         !source ||
         typeof data.op !== "string" ||
-        !["status", "bind", "confirm", "remove", "forgot", "redeem"].includes(
-          data.op,
-        )
+        ![
+          "availability",
+          "status",
+          "bind",
+          "confirm",
+          "remove",
+          "forgot",
+          "redeem",
+        ].includes(data.op)
       )
         return reply(400);
       if (
@@ -196,6 +257,7 @@ export async function POST(request: NextRequest) {
         (!process.env.NK_RESEND_KEY || !process.env.NK_RECOVERY_ADMIN)
       )
         return reply(503);
+      if (data.op === "availability") return reply(200);
       if (data.op === "forgot") {
         after(async () => {
           await service.recovery("", data, source).catch(() => undefined);

@@ -431,6 +431,86 @@ if (process.argv[2] === "alias") {
     await nextCode(),
   );
   assert.ok(verified && (await service.profile(verified)).twoFactor);
+  process.env.NK_GOOGLE_CLIENT = "isolated";
+  process.env.NK_GOOGLE_SECRET = randomUUID();
+  process.env.NK_ADMIN_NAME = name;
+  async function oauth(
+    sub: string,
+    session = "",
+    accountName?: string,
+    current?: string,
+  ) {
+    const start = await service.google(
+      session,
+      { op: "start", name: accountName, password: current },
+      sub,
+      "",
+    );
+    assert.ok(start && "url" in start);
+    const params = new URL(start.url).searchParams;
+    assert.equal(params.get("scope"), "openid");
+    assert.equal(params.get("code_challenge_method"), "S256");
+    const state = params.get("state");
+    const original = globalThis.fetch;
+    try {
+      globalThis.fetch = async (input, init) => {
+        if (input === "https://oauth2.googleapis.com/token") {
+          assert.ok(init?.body instanceof URLSearchParams);
+          assert.equal(
+            createHash("sha256")
+              .update(init.body.get("code_verifier") ?? "")
+              .digest("base64url"),
+            params.get("code_challenge"),
+          );
+          return Response.json({ access_token: "synthetic" });
+        }
+        if (input === "https://openidconnect.googleapis.com/v1/userinfo")
+          return Response.json({ sub, email: "shared@example.org" });
+        assert.ok(String(input).startsWith(origin + "/"));
+        return original(input, init);
+      };
+      assert.ok(
+        !(await service.google(
+          session,
+          { op: "finish", state: "invalid", code: "fixture" },
+          sub + "-invalid",
+          start.flow,
+        )),
+      );
+      return await service.google(
+        session,
+        { op: "finish", state, code: "fixture" },
+        sub,
+        start.flow,
+      );
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+  const linkedOwner = await oauth("admin_google", verified, name, replacement);
+  assert.ok(linkedOwner && "linked" in linkedOwner && linkedOwner.linked);
+  const factor = await oauth("admin_google");
+  assert.ok(factor && "ticket" in factor && factor.ticket);
+  const elevated = await service.google(
+    "",
+    { op: "factor", code: await nextCode() },
+    "admin_google",
+    factor.ticket,
+  );
+  assert.ok(
+    elevated && "session" in elevated && elevated.session && !elevated.reader,
+  );
+  assert.ok((await service.profile(elevated.session)).twoFactor);
+  await service.logout(elevated.session);
+  assert.ok(
+    !(await service.google(
+      "",
+      { op: "factor", code: "000000" },
+      "admin_google",
+      factor.ticket,
+    )),
+  );
+  console.log("GOOGLE_ADMIN_TOTP_OK");
   await service.manage(verified, {
     action: "disable",
     password: replacement,
@@ -783,6 +863,38 @@ if (process.argv[2] === "alias") {
       password: freshPassword,
     }),
   );
+  assert.ok(
+    !(await oauth("admin_google", freshReader, readerName, freshPassword)),
+  );
+  assert.ok(!(await oauth("reader_google")));
+  const linkedReader = await oauth(
+    "reader_google",
+    freshReader,
+    readerName,
+    freshPassword,
+  );
+  assert.ok(linkedReader && "linked" in linkedReader && linkedReader.linked);
+  const signed = await oauth("reader_google");
+  assert.ok(signed && "session" in signed && signed.session && signed.reader);
+  assert.equal((await peer.personal(signed.session)).reader, readerName);
+  assert.ok(
+    !(await peer.google(
+      freshReader,
+      { op: "unlink", name: readerName, password },
+      "reader_google",
+      "",
+    )),
+  );
+  assert.ok(
+    await peer.google(
+      freshReader,
+      { op: "unlink", name: readerName, password: freshPassword },
+      "reader_google",
+      "",
+    ),
+  );
+  assert.ok(!(await oauth("reader_google")));
+  console.log("GOOGLE_READER_LINK_OK");
   console.log("READER_RECOVERY_OK");
   console.log("PRIVATE_READER_SYNC_OK");
   console.log("ADMIN_AUTHENTICATOR_OK");

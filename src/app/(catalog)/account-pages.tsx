@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { username, passwordAllowed } from "@/lib/credentials";
+import { GoogleAccount } from "./google-account";
 import { RecoveryForm, RecoveryEmail } from "./recovery";
 import { AccountView } from "./profile";
 import Library from "./library-view";
@@ -80,6 +81,7 @@ function Login() {
       <section className="sheet account">
         <h1>Tài khoản độc giả</h1>
         <p>{reader}</p>
+        <GoogleAccount key={"google" + reader} name={reader} />
         <RecoveryEmail key={reader} name={reader} />
         <div className="tools">
           <Destination href="/favorite">Yêu thích</Destination>
@@ -234,6 +236,7 @@ function Login() {
           </p>
         )}
       </form>
+      {!join && <GoogleAccount disabled={disabled} />}
       {!join && (
         <button
           className="reveal"

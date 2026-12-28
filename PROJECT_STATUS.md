@@ -5,11 +5,11 @@
 | Field | Evidence |
 | --- | --- |
 | Last verified update | 2026-12-28 ICT · Owner accepted E. F1 in verification. |
-| Current phase | 12.1F.1 email recovery under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Current phase | 12.1F.1 email recovery and Google linking under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [4d86206](https://github.com/Akai-Sin/NovelKioku/commit/4d86206d7b321fddbac9c10318b1f44c0cc8033c) on main. |
-| Latest CI results | [#235](https://github.com/Akai-Sin/NovelKioku/actions/runs/52237235749) passed on both platforms. |
+| Latest verified commit | [1eb9a56](https://github.com/Akai-Sin/NovelKioku/commit/1eb9a565351c7ecea3e133ac505eee94762b1a2a) on main. |
+| Latest CI results | [#236](https://github.com/Akai-Sin/NovelKioku/actions/runs/52251486830) passed on both platforms. |
 | Deployment status | Owner-approved manual deployment of 4d86206 to novelkioku.com in Singapore, replacing c00fe43. No database changes. |
 
 ## Feature extension tracker
@@ -25,7 +25,11 @@
 | E · Export | 1/1 | 15% | Accepted |
 | F · Account protection | 0/3 | 20% | F1 in verification |
 
-## Optional recovery email
+## Google linking and optional recovery email
+
+The owner retained email settings and approved explicit Google linking for both roles with existing TOTP. No Resend account is available. Keep delivery disabled without a verified sender. [CI #236](https://github.com/Akai-Sin/NovelKioku/actions/runs/52251486830) verified email recovery on 1eb9a565351c7ecea3e133ac505eee94762b1a2a. Windows and Ubuntu passed lint, typecheck, 207 tests each, storage benchmark, low audit with no known vulnerabilities, build and smoke. Ubuntu passed PostgreSQL baseline and rollback, Supabase migration history, replay, permissions, independent recovery and the administrator and reader reset drills. Windows skipped the three Linux database steps and Ubuntu skipped Windows setup. No failures. Delivery was simulated.
+
+Google linking is pending CI. Local Windows checks caught an incomplete return, an effect lint violation and static callback rendering without the required CSP nonce. Corrected all three. The dynamic callback passed synthetic cancellation and TOTP checks in Chrome at 320, 390 and 1280 px. Both role panels retained input values and positions on tab return after reload. The previous password and signup paths remain. Google OAuth setup, real consent and provider delivery remain unverified.
 
 Owner accepted E on 2026-12-28 ICT. F1 adds optional recovery in both existing account panels, a guest request on /login and a dedicated reset form. Previously, neither account type had email recovery. Windows lint, typecheck, 207 tests, audit and build passed. Local Chrome with synthetic responses at 320, 390 and 1280 px exercised reload, tab return, reader verification, administrator settings and password reset. Input positions stayed stable on tab return. Physical Android, real delivery, production roles and end-to-end recovery remain open. No change to live data. See [access and rollback](docs/policies/account-access.md#email-recovery).
 
@@ -223,7 +227,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify F1 in CI and check sender access, DNS and free capacity before activation. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify Google linking in CI and configure only approved production services with available credentials. Keep mail off until Resend, DNS and free capacity are verified. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

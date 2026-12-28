@@ -2172,3 +2172,10 @@
   .control { margin-block: 12px; }
   .reveal { min-height: 44px; color: var(--nk-danger); }
 }
+
+.nk-catalog .account .google-login {
+  width: 100%;
+  color: inherit;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+}

@@ -467,3 +467,15 @@ Use the stable ID when citing a decision. Dates denote the documented decision o
 | Alternatives considered | Replacing login aliases would change identity semantics. Hosted Auth delivery alone would exclude independent reader accounts. |
 | Consequences | The mail processor handles addresses and short-lived secrets. A Supabase secret key has broad privileges. Restrict it to production server execution, rotate on exposure and keep the application closed on ambiguous reset results. |
 | Evidence | [Account policy](policies/account-access.md#email-recovery), [Resend plans](https://resend.com/pricing), [Auth Admin](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid), [OWASP reset guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) |
+
+### NK-030 — Explicit Google linking
+
+| Field | Record |
+| --- | --- |
+| Date | 2026-12-28 ICT |
+| Status | Owner approved for F1 alongside optional email |
+| Context | Existing reader and administrator identities use different authentication stores. |
+| Decision | Use a server-side Google authorization code exchange with PKCE and UserInfo. Keep a unique keyed subject mapping, the original account and the administrator factor check. |
+| Alternatives considered | Automatic email matching could assign an existing library to the wrong identity. |
+| Consequences | Requires Google OAuth setup, exact redirect and a server-only Supabase admin key. No mail, Drive or offline permissions. Live provider checks remain separate. |
+| Evidence | [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect), [Supabase generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink), [account policy](policies/account-access.md#google-linking) |

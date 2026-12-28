@@ -1,4 +1,5 @@
 "use client";
+import { GoogleAccount } from "./google-account";
 import { RecoveryEmail } from "./recovery";
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
@@ -267,6 +268,7 @@ function ProfileForm({
           </button>
         </fieldset>
       </form>
+      <GoogleAccount name={name} />
       <RecoveryEmail name={name} />
       {(["password", "factor"] as const).map((key) => (
         <div className="profile-option" key={key}>

@@ -27,6 +27,7 @@ export function RecoveryForm({
   name?: string;
   reset?: boolean;
 }) {
+  const [disabled, disable] = useState(false);
   const [state, setState] = useState<{ verified: boolean; pending: boolean }>();
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");
@@ -37,10 +38,24 @@ export function RecoveryForm({
       token.current = location.hash.slice(1);
       history.replaceState(history.state, "", location.pathname);
     }
-    if (!name) return;
+    if (reset) return;
     let active = true;
-    void account({ action: "recovery", op: "status", name })
+    void account({
+      action: "recovery",
+      op: name ? "status" : "availability",
+      name,
+    })
       .then(async (r) => {
+        if (!active) return;
+        if (r.status === 503) {
+          disable(true);
+          return;
+        }
+        if (!name) {
+          if (!r.ok) throw Error();
+          setState({ verified: false, pending: false });
+          return;
+        }
         const body: unknown = await r.json();
         if (
           !r.ok ||
@@ -126,6 +141,15 @@ export function RecoveryForm({
       setBusy(false);
     }
   }
+  if (!reset && !state && !disabled)
+    return error ? <p role="alert">{error}</p> : null;
+  if (disabled)
+    return (
+      <p role="status">
+        Email khôi phục chưa được bật. Bạn vẫn có thể đăng nhập bằng mật khẩu
+        hoặc tài khoản Google đã liên kết.
+      </p>
+    );
   return (
     <div className="recovery">
       {name && (
@@ -172,7 +196,7 @@ export function RecoveryForm({
             )
           }
         >
-          <fieldset disabled={busy || Boolean(name && !state)}>
+          <fieldset disabled={busy || (!reset && !state)}>
             {!name && (
               <label>
                 Tên đăng nhập
