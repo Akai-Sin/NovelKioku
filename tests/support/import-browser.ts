@@ -21,11 +21,20 @@ export async function importBrowser(browser: Browser, origin: string) {
   });
   let saved: Story | undefined;
   let writes = 0;
+  let retry: unknown;
   try {
     await page.route(origin + "/api/account", (route) => {
       const data: unknown = route.request().postDataJSON();
       if (!record(data)) return route.abort();
       if (data.action === "publish") {
+        if (writes === 1) {
+          assert.equal(typeof data.request, "string");
+          if (!retry) {
+            retry = data.request;
+            return route.abort();
+          }
+          assert.equal(data.request, retry);
+        }
         writes++;
         saved = story(data.content);
         assert.equal(saved?.visible, false);
@@ -68,11 +77,14 @@ export async function importBrowser(browser: Browser, origin: string) {
       mimeType: "text/plain",
       buffer: Buffer.from("Chương 1: Mưa\r\nMưa về.\r\nChương 2\r\nNắng lên."),
     };
-    await file.setInputFiles({
-      name: "Lỗi.epub",
-      mimeType: "application/epub+zip",
-      buffer: Buffer.from("Lỗi"),
-    });
+    await file.setInputFiles([
+      txt,
+      {
+        name: "Lỗi.epub",
+        mimeType: "application/epub+zip",
+        buffer: Buffer.from("Lỗi"),
+      },
+    ]);
     await page.locator(".book-import [role=alert]").waitFor();
     assert.equal(await page.locator(".body-copy").inputValue(), "");
     await file.setInputFiles(txt);
@@ -96,11 +108,18 @@ export async function importBrowser(browser: Browser, origin: string) {
         '<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Chiều</h1><p>Gió <i>nhẹ</i>.</p><script>throw Error()</script><img src="https://example.invalid/test"/></body></html>',
     }))
       await archive.add(name, new TextReader(text));
-    await file.setInputFiles({
-      name: "Sách.epub",
-      mimeType: "application/epub+zip",
-      buffer: Buffer.from(await archive.close()),
-    });
+    await file.setInputFiles([
+      txt,
+      {
+        name: "Sách.epub",
+        mimeType: "application/epub+zip",
+        buffer: Buffer.from(await archive.close()),
+      },
+    ]);
+    await page.locator(".book-import [role=alert]").waitFor();
+    await page.getByLabel(/^Chọn chương 1 ·/).click();
+    await page.getByLabel(/^Chọn chương 2 ·/).click();
+    await page.getByText("Đã chọn 2 / 4").waitFor();
     await apply.click();
     assert.equal(await page.locator(".body-copy").inputValue(), "Gió nhẹ.");
     assert.equal(writes, 0);
@@ -118,9 +137,19 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(boxes.length, 2);
     assert.equal(boxes[0]?.top, boxes[1]?.top);
     assert.equal(boxes[0]?.height, boxes[1]?.height);
-    const save = async () => {
+    const save = async (interrupted = false) => {
       await page.getByLabel(/Tôi có quyền/).check();
       await page.getByRole("button", { name: "Lưu nháp", exact: true }).click();
+      if (interrupted) {
+        await page.getByText(/Chưa xác nhận được kết quả/).waitFor();
+        assert.equal(
+          await page.locator(".body-copy").inputValue(),
+          "Trưa bên hồ.",
+        );
+        await page
+          .getByRole("button", { name: "Lưu nháp", exact: true })
+          .click();
+      }
       await page.waitForURL(origin + "/import-novel/draft");
       await page.locator('main a[href="/novel/10001/studio"]').waitFor();
       assert.equal(
@@ -178,8 +207,42 @@ export async function importBrowser(browser: Browser, origin: string) {
     await query.fill("1");
     await choice.selectOption("0");
     await page.locator(".body-copy").fill("Nắng sớm.");
-    await save();
+    const extra = ["Sáng", "Trưa"].map((name) => ({
+      name: name + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(name + " bên hồ."),
+    }));
+    await file.setInputFiles(extra);
+    const review = page.locator(".book-import dialog");
+    await review.getByRole("button", { name: "Bỏ chọn tất cả" }).click();
+    assert.ok(await apply.isDisabled());
+    await review.getByRole("button", { name: "Hủy" }).click();
+    await review.waitFor({ state: "detached" });
+    assert.equal(await page.locator(".body-copy").inputValue(), "Nắng sớm.");
+    await file.setInputFiles(extra);
+    await page.getByLabel("Tập đích").selectOption({ index: 0 });
+    await page.getByLabel("Vị trí chèn").selectOption({ index: 2 });
+    const first = page.getByLabel(/^Chọn chương 1 ·/);
+    await first.click();
+    await review.getByText("Đã chọn 1 / 2").waitFor();
+    const pos = await first.boundingBox();
+    const tab = await context.newPage();
+    await tab.bringToFront();
+    await page.bringToFront();
+    await tab.close();
+    assert.equal(await first.isChecked(), false);
+    assert.deepEqual(await first.boundingBox(), pos);
+    assert.ok(await review.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await apply.click();
+    assert.equal(writes, 1);
+    assert.equal(await page.locator(".body-copy").inputValue(), "Trưa bên hồ.");
+    await save(true);
     assert.equal(saved?.chapters[0]?.text, "Nắng sớm.");
+    assert.deepEqual(
+      saved?.chapters.map((c) => c.title),
+      ["Chương 1: Mưa", "Chương 2", "Trưa", "Chiều", "Cuối ngày"],
+    );
+    console.log("BATCH_IMPORT_OK");
     assert.equal(saved?.volumes?.[0]?.title, "Quyển đầu");
     assert.equal(saved?.chapters[0]?.volume, saved?.volumes?.[0]?.id);
     assert.equal(saved?.chapters[0]?.id, key);

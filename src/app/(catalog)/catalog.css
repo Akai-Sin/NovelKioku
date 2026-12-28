@@ -1567,6 +1567,55 @@
 .nk-catalog .author {
   .book-import {
     margin: 16px 0;
+    small {
+      display: block;
+      margin-top: 4px;
+    }
+    .batch-bar,
+    .batch-list > div {
+      display: flex;
+      align-items: center;
+    }
+    .batch-bar {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .batch-bar button,
+    .batch-list button {
+      min-height: 44px;
+      color: #c4b5fd;
+      cursor: pointer;
+    }
+    .batch-list {
+      max-height: 24dvh;
+      overflow: auto;
+      background: var(--nk-bg);
+      border-radius: 12px;
+    }
+    .batch-list button {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 8px;
+      overflow-wrap: anywhere;
+      outline-offset: -3px;
+    }
+    .batch-list button[aria-pressed="true"] {
+      background: #303d61;
+      color: var(--nk-text);
+    }
+    .batch-list label {
+      padding: 12px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .batch-list input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      margin: 0;
+      accent-color: #a5b4fc;
+    }
     input[hidden] {
       display: none;
     }

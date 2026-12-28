@@ -398,3 +398,7 @@ Compare the flat legacy list with grouped, mixed and empty volumes. Exercise ren
 ## Chapter search regression
 
 Check both chapter picker triggers, sample and published details, and management. Search short and long lists by exact number, leading zeros, Vietnamese title with and without accents, and volume including unassigned chapters. Combine filters, verify no results and clear. Keep the original chapter numbers, current marker, volume collapse state, font size and focus restoration. Filtering in management must neither select another chapter nor submit the form on Enter. Check mobile widths, reload, tab return and desktop with synthetic content.
+
+## Batch addition regression
+
+Use synthetic Vietnamese TXT and EPUB fixtures only. Check a malformed later file, duplicate exclusion, no selection, cancellation, mixed file order, headingless files, target groups and insertion points. Verify that the preview and selection remain stable on tab return at mobile widths. Confirm that adding issues no write, an interrupted private draft retries with the same request ID and existing chapters keep their IDs and reading anchors. Reload a saved draft. Unsaved file previews do not persist across reload. Exercise 1,000 and 10,000 generated chapters in the insertion tests.

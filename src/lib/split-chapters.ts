@@ -11,7 +11,11 @@ export function checkText(value: string) {
 }
 const heading =
   /^(?:(?:chương|hồi|phần|quyển|chapter)\s+(?:\d+(?:[.,]\d+)?|[ivxlcdm]+)(?=$|[\s.:–—-])|(?:mở đầu|lời mở đầu|kết truyện|ngoại truyện|lời kết)(?:$|[\s.:–—-]))/iu;
-export function splitChapters(text: string, fallback: string): Chapters {
+export function splitChapters(
+  text: string,
+  fallback: string,
+  singleTitle?: string,
+): Chapters {
   checkText(text);
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const chapters: Chapters = [];
@@ -25,7 +29,7 @@ export function splitChapters(text: string, fallback: string): Chapters {
           title ||
           (end < lines.length && fallback === "Chương 1"
             ? "Lời dẫn"
-            : fallback),
+            : singleTitle || fallback),
         text: body,
       });
   }

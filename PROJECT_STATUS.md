@@ -4,8 +4,8 @@
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-28 ICT · Owner accepted B1. B2 deployed and checked on novelkioku.com. |
-| Current phase | 12.1B.2 deployed under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
+| Last verified update | 2026-12-28 ICT · Owner accepted B2. C1 under verification. |
+| Current phase | 12.1C.1 in progress under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [9fdd389](https://github.com/Akai-Sin/NovelKioku/commit/9fdd38929bc430369f239bf750ff03c2301756d6) on main. |
@@ -14,16 +14,20 @@
 
 ## Feature extension tracker
 
-**4 of 14 features accepted · 10% of extension weight.** Stage A is complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
+**5 of 14 features accepted · 30% of extension weight.** Stages A and B are complete. The existing 98% baseline is unchanged. Planning approval and partial implementations carry no acceptance credit.
 
 | Stage | Features accepted | Weight | State |
 | --- | ---: | ---: | --- |
 | A · History and discovery | 3/3 | 10% | Accepted |
-| B · Volumes and search | 1/2 | 20% | B1 accepted, B2 deployed pending owner review |
-| C · Editing and publication | 0/4 | 25% | Planned |
+| B · Volumes and search | 2/2 | 20% | Accepted |
+| C · Editing and publication | 0/4 | 25% | C1 under verification |
 | D · Notifications | 0/1 | 10% | Planned |
 | E · Export | 0/1 | 15% | Planned |
 | F · Account protection | 0/3 | 20% | Planned |
+
+## Batch addition
+
+C1 extends the single-file, append-only import review. The administrator can now inspect multiple TXT and EPUB files, select chapters and insert them within a volume or the ungrouped list. Changes stay in the editor until manual save. No storage changes or automatic replacements. See [batch tests](TESTING.md) and [publication policy](docs/policies/member-publication.md).
 
 ## Chapter search
 
@@ -31,7 +35,7 @@
 
 Local Chrome with a synthetic 121-chapter work at 320, 390 and 1280 px verified combined volume and accent-insensitive search, current chapter 88, unassigned chapter 121, reload, stable filter and marker coordinates on tab return, and restoration of collapsed groups after clearing. Both reader triggers kept the original numbering. Mock editor checks verified explicit selection and no accidental save on Enter. On 2026-12-28 ICT the production alias was verified against the tested commit in sin1. Guest Chrome on the live sample at 320, 390 and 1280 px passed number and accent-insensitive title search, both picker triggers, empty results, reload and tab return. The current marker stayed in place on tab return and the search field stayed in place on empty results. Physical Android, live volume filtering and authenticated editing remain unverified.
 
-B2 replaces the reader-only search for works over eight chapters with a shared number, title and volume filter in both reader pickers, story details and management. Use only chapter metadata already available to that view. Filtering neither fetches additional text nor saves a query. Preserve continuous numbering and the current chapter marker. B1 acceptance brings Stage B to one of two features. Its weight remains pending.
+B2 replaces the reader-only search for works over eight chapters with a shared number, title and volume filter in both reader pickers, story details and management. Use only chapter metadata already available to that view. Filtering neither fetches additional text nor saves a query. Preserve continuous numbering and the current chapter marker. The owner accepted B2 on 2026-12-28 ICT, completing Stage B.
 
 ## Story detail layout
 
@@ -149,11 +153,11 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Known issues.** The [health helper](src/lib/project.ts) still reports the foundation stage and demo flag in source. Treat health as process liveness only. Product behavior was outside this review. Emulation does not establish physical-device behavior. Account simulations do not verify live cross-device writes.
 - **Blockers.** Hosted recovery, key custody and quota monitoring evidence remain necessary for release. Retain all earlier [security and recovery gates](docs/policies/security-overview.md).
 - **Outstanding verification.** Physical Android, manual screen readers, real-device signed-in behavior and independent restoration of hosted metadata, keys and private objects.
-- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. B2 deployment approval was used. Owner acceptance remains open. No release or Phase 12.2 acceptance authorized.
+- **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. The owner authorized C1 deployment after verification. C1 acceptance remains open. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
 
-Await owner review of B2 before Stage C. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Verify C1 and await owner review before C2. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 

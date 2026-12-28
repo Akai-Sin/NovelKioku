@@ -30,7 +30,7 @@ Record evidence for each numbered feature. Count each stage once after its check
 
 ## 12.1C — Editing and publication
 
-1. **C1 · Batch addition.** Extend the existing TXT/EPUB append flow to multiple files, destination volume, insertion point and selective inclusion. Preserve existing chapters and manual private draft saving.
+1. **C1 · Batch addition.** Extend the existing TXT/EPUB append flow to multiple files, destination volume, insertion point and selective inclusion. Preserve existing chapters and manual private draft saving. [Batch addition](../../policies/member-publication.md#import-and-manual-drafts) preserves file order and keeps all imported content in the editor until an explicit save.
 2. **C2 · Duplicate review.** Extend the current [first-conflict check](../../../src/lib/split-chapters.ts) to report all title and body collisions within the selection and against existing chapters. Compare, skip or explicitly confirm replacement. Never overwrite automatically.
 3. **C3 · Preview before publishing.** Give only the owning administrator a reader-style preview of unsaved cover, metadata, genres, status, volumes, chapters and text. Keep preview out of public pages, searches, caches and notifications.
 4. **C4 · Batch editing.** Select chapters, renumber, change title prefixes or suffixes, find and replace in titles and move across volumes. Show the complete change set and allow undo before saving.

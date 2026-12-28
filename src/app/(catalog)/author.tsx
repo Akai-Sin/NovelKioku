@@ -375,13 +375,15 @@ export function Author({ id }: { id?: number }) {
         <fieldset disabled={busy || reading}>
           <ImportBook
             current={retained}
+            volumes={volumes}
+            initialVolume={chapter.volume ?? ""}
             reading={setReading}
-            apply={({ title, chapters }) => {
+            apply={({ title, chapters, at }) => {
               update({
                 title: data.title || title,
-                chapters: [...retained, ...chapters],
+                chapters,
               });
-              select(retained.length);
+              select(at);
               confirm(false);
             }}
           />

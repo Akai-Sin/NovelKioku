@@ -1,86 +1,94 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   conflicts,
   splitChapters,
   checkText,
   type Chapters,
 } from "@/lib/split-chapters";
+import { insertChapters, insertionRange } from "@/lib/batch-import";
+import type { Volume } from "@/lib/volumes";
 
-type Plan = { title: string; chapters: Chapters };
-export function ImportBook({
-  current,
-  apply,
-  reading,
-}: {
+type Source = { title: string; chapters: Chapters };
+type Batch = { chapters: Chapters; files: { name: string; title: string }[] };
+type Props = {
   current: Chapters;
-  apply: (plan: Plan) => void;
+  volumes: Volume[];
+  initialVolume: string;
+  apply: (plan: Source & { at: number }) => void;
   reading: (locked: boolean) => void;
-}) {
+};
+
+async function parse(file: File, multiple: boolean): Promise<Source> {
+  if (!/\.(txt|epub)$/i.test(file.name) || file.size > 64 * 1024 * 1024)
+    throw new Error();
+  const title = file.name.replace(/\.[^.]+$/, "").trim();
+  let parsed: Source;
+  if (/\.txt$/i.test(file.name)) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const encoding =
+      bytes[0] === 255 && bytes[1] === 254
+        ? "utf-16le"
+        : bytes[0] === 254 && bytes[1] === 255
+          ? "utf-16be"
+          : "utf-8";
+    const text = new TextDecoder(encoding, { fatal: true }).decode(bytes);
+    parsed = {
+      title,
+      chapters: splitChapters(text, "Chương 1", multiple ? title : undefined),
+    };
+  } else parsed = await (await import("./epub")).epub(file);
+  if (!parsed.chapters.length) throw new Error();
+  const name = parsed.title || title;
+  checkText(name);
+  return { title: name.length <= 120 ? name : "", chapters: parsed.chapters };
+}
+
+export function ImportBook(props: Props) {
   const input = useRef<HTMLInputElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [plan, show] = useState<Plan & { issue: string }>();
-  const [selected, select] = useState(0);
+  const [plan, show] = useState<Batch>();
   const [error, message] = useState("");
-  useLayoutEffect(() => {
-    if (plan) dialog.current?.showModal();
-  }, [plan]);
-  async function open(file: File) {
+  async function open(files: File[]) {
     message("");
-    if (!/\.(txt|epub)$/i.test(file.name) || file.size > 64 * 1024 * 1024) {
-      message("Chọn tệp TXT hoặc EPUB tối đa 64 MiB mỗi lần nhập.");
-      return;
-    }
-    reading(true);
+    props.reading(true);
+    const batch: Batch = { chapters: [], files: [] };
+    let index = 0;
     try {
-      const title = file.name.replace(/\.[^.]+$/, "").trim();
-      let parsed: Plan;
-      if (/\.txt$/i.test(file.name)) {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const encoding =
-          bytes[0] === 255 && bytes[1] === 254
-            ? "utf-16le"
-            : bytes[0] === 254 && bytes[1] === 255
-              ? "utf-16be"
-              : "utf-8";
-        parsed = {
-          title,
-          chapters: splitChapters(
-            new TextDecoder(encoding, { fatal: true }).decode(bytes),
-            "Chương 1",
-          ),
-        };
-      } else parsed = await (await import("./epub")).epub(file);
-      if (!parsed.chapters.length) throw new Error();
-      const name = parsed.title || title;
-      checkText(name);
-      select(0);
-      show({
-        ...parsed,
-        issue: conflicts(parsed.chapters, current),
-        title: name.length <= 120 ? name : "",
-      });
+      for (const file of files) {
+        index++;
+        const source = await parse(file, files.length > 1);
+        const origin = { name: file.name, title: source.title };
+        for (const chapter of source.chapters) {
+          batch.chapters.push(chapter);
+          batch.files.push(origin);
+        }
+      }
+      show(batch);
     } catch {
       message(
-        "Không thể nhập. Kiểm tra tệp văn bản tiếng Việt UTF-8/UTF-16 hoặc EPUB không khóa, tối đa 64 MiB văn bản giải nén.",
+        "Không thể nhập tệp " +
+          index +
+          " / " +
+          files.length +
+          ". Chưa thêm chương nào. Kiểm tra TXT tiếng Việt UTF-8/UTF-16 hoặc EPUB không khóa, tối đa 64 MiB mỗi tệp và 64 MiB XML giải nén.",
       );
     } finally {
-      reading(false);
+      props.reading(false);
     }
   }
-  const issue = plan?.issue;
   return (
     <div className="chapter-removal book-import">
       <input
         ref={input}
         hidden
+        multiple
         type="file"
         accept=".txt,.epub"
         aria-label="Tệp truyện"
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) void open(file);
+          const files = Array.from(e.currentTarget.files ?? []);
+          e.currentTarget.value = "";
+          if (files.length) void open(files);
         }}
       />
       <button
@@ -90,61 +98,178 @@ export function ImportBook({
       >
         Nhập TXT/EPUB
       </button>
+      <small>Chọn một hoặc nhiều tệp. Kiểm tra thứ tự trước khi thêm.</small>
       {error && <p role="alert">{error}</p>}
-      {plan && (
-        <dialog
-          aria-labelledby="import-heading"
-          ref={dialog}
-          onClose={() => show(undefined)}
-        >
-          <h2 id="import-heading">Xem trước · {plan.chapters.length} chương</h2>
-          <p>{plan.title}</p>
-          <label>
-            Chương trong tệp
-            <select
-              value={selected}
-              onChange={(e) => select(Number(e.target.value))}
-            >
-              {plan.chapters.map((c, i) => (
-                <option key={i} value={i}>
-                  {i + 1} · {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="excerpt" tabIndex={0} key={selected}>
-            {plan.chapters[selected]?.text}
-          </div>
-          {issue ? (
-            <p role="alert">{issue}</p>
-          ) : (
-            <p>
-              {current.length ? "Nối vào cuối truyện. " : ""}Kiểm tra bản tiếng
-              Việt trước khi lưu.
-            </p>
-          )}
-          <div className="tools">
-            <button
-              type="button"
-              className="control"
-              onClick={() => dialog.current?.close()}
-            >
-              Hủy
-            </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={!!issue}
-              onClick={() => {
-                apply(plan);
-                dialog.current?.close();
-              }}
-            >
-              Thêm vào trình soạn
-            </button>
-          </div>
-        </dialog>
-      )}
+      {plan && <Review {...props} plan={plan} close={() => show(undefined)} />}
     </div>
+  );
+}
+
+const pageSize = 25;
+function Review({
+  current,
+  volumes,
+  initialVolume,
+  apply,
+  plan,
+  close,
+}: Props & { plan: Batch; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [volume, setVolume] = useState(initialVolume);
+  const { start, count } = insertionRange(current, volumes, volume);
+  const [before, setBefore] = useState("");
+  const at = before === "" ? start + count : Number(before);
+  const [preview, view] = useState(0);
+  const [included, include] = useState(() => plan.chapters.map(() => true));
+  const chosen = useMemo(
+    () => plan.chapters.filter((_, i) => included[i]),
+    [plan.chapters, included],
+  );
+  const issue = useMemo(() => conflicts(chosen, current), [chosen, current]);
+  const page = Math.floor(preview / pageSize) * pageSize;
+  useLayoutEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  return (
+    <dialog aria-labelledby="import-heading" ref={dialog} onClose={close}>
+      <h2 id="import-heading">Thêm chương</h2>
+      {volumes.length > 0 && (
+        <label>
+          Tập đích
+          <select
+            value={volume}
+            onChange={(e) => {
+              setVolume(e.target.value);
+              setBefore("");
+            }}
+          >
+            <option value="">Chưa phân tập</option>
+            {volumes.map((v, i) => (
+              <option key={v.id} value={v.id}>
+                {i + 1} · {v.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {count > 0 && (
+        <label>
+          Vị trí chèn
+          <select value={before} onChange={(e) => setBefore(e.target.value)}>
+            <option value="">
+              {volume
+                ? "Cuối tập"
+                : volumes.length
+                  ? "Cuối nhóm chưa phân tập"
+                  : "Cuối truyện"}
+            </option>
+            {current.slice(start, start + count).map((c, i) => (
+              <option key={i} value={start + i}>
+                Trước chương {start + i + 1} · {c.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="batch-bar">
+        <strong>
+          Đã chọn {chosen.length} / {plan.chapters.length}
+        </strong>
+        <button
+          type="button"
+          onClick={() =>
+            include(
+              plan.chapters.map(() => chosen.length !== plan.chapters.length),
+            )
+          }
+        >
+          {chosen.length === plan.chapters.length
+            ? "Bỏ chọn tất cả"
+            : "Chọn tất cả"}
+        </button>
+      </div>
+      {plan.chapters.length > pageSize && (
+        <label>
+          Nhóm chương
+          <select value={page} onChange={(e) => view(Number(e.target.value))}>
+            {Array.from(
+              { length: Math.ceil(plan.chapters.length / pageSize) },
+              (_, i) => (
+                <option key={i} value={i * pageSize}>
+                  {i * pageSize + 1} –{" "}
+                  {Math.min((i + 1) * pageSize, plan.chapters.length)}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+      )}
+      <div className="batch-list" key={"page-" + page}>
+        {plan.chapters.slice(page, page + pageSize).map((chapter, n) => {
+          const i = page + n;
+          return (
+            <div key={i}>
+              <label>
+                <input
+                  type="checkbox"
+                  aria-label={"Chọn chương " + (i + 1) + " · " + chapter.title}
+                  checked={included[i]}
+                  onChange={() => {
+                    const next = included.slice();
+                    next[i] = !next[i];
+                    include(next);
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                aria-pressed={preview === i}
+                onClick={() => view(i)}
+              >
+                {i + 1} · {chapter.title}
+                <small>{plan.files[i]?.name}</small>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <p>Xem trước · {plan.chapters[preview]?.title}</p>
+      <div className="excerpt" tabIndex={0} key={"excerpt-" + preview}>
+        {plan.chapters[preview]?.text}
+      </div>
+      {issue ? (
+        <p role="alert">{issue}</p>
+      ) : (
+        <p>
+          {chosen.length
+            ? "Kiểm tra bản tiếng Việt. Chỉ lưu khi bạn xác nhận trong trình soạn."
+            : "Chọn ít nhất một chương."}
+        </p>
+      )}
+      <div className="tools">
+        <button
+          type="button"
+          className="control"
+          onClick={() => dialog.current?.close()}
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          className="btn"
+          disabled={!!issue || !chosen.length}
+          onClick={() => {
+            apply({
+              title: plan.files[included.indexOf(true)]?.title ?? "",
+              chapters: insertChapters(current, volumes, volume, at, chosen),
+              at,
+            });
+            dialog.current?.close();
+          }}
+        >
+          Thêm vào trình soạn
+        </button>
+      </div>
+    </dialog>
   );
 }
