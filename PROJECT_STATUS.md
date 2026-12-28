@@ -8,13 +8,15 @@
 | Current phase | 12.1F.3 Authenticator recovery codes under the [approved extension](docs/phases/12-release/phase-12-feature-plan.md). 12.2 and 12.3 remain open. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [4520b6d](https://github.com/Akai-Sin/NovelKioku/commit/4520b6dd592e84e01957ec26f1dec1dd9e49b429) on main. |
-| Latest CI results | [#240](https://github.com/Akai-Sin/NovelKioku/actions/runs/52362757160) passed on both platforms. |
+| Latest verified commit | [6c58b5e](https://github.com/Akai-Sin/NovelKioku/commit/6c58b5eb087eccdb99fe54ed605508d79f048c0b) on main. |
+| Latest CI results | [#241](https://github.com/Akai-Sin/NovelKioku/actions/runs/52368947132) passed on both platforms. |
 | Deployment status | Manual deployment of 4520b6d to novelkioku.com and www in Singapore. Session device migration applied. |
 
 ## Authenticator recovery codes
 
-F2 accepted for development on 2026-12-29 ICT. F3 first checkpoint covers isolated server-side issue, count, replacement and one-time consumption. The login outcome after factor loss requires an owner decision. No live migration, code generation, login change or deployment at this checkpoint. Next verify the database gates, integrate the approved recovery outcome and review the interface.
+F2 accepted for development on 2026-12-29 ICT. F3 first checkpoint covers isolated server-side issue, count, replacement and one-time consumption. The login outcome after factor loss requires an owner decision. No live migration, code generation, login change or deployment at this checkpoint. Next settle the recovery outcome and production permission with the owner, integrate the login flow and verify the complete feature.
+
+[CI #241](https://github.com/Akai-Sin/NovelKioku/actions/runs/52368947132) tested [6c58b5e](https://github.com/Akai-Sin/NovelKioku/commit/6c58b5eb087eccdb99fe54ed605508d79f048c0b). Windows and Ubuntu passed lint, typecheck, 212 tests each, storage benchmark, audit with no known vulnerabilities, build and HTTP/browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions, recovery and simulated Google flows with administrator TOTP. Windows skipped the three database steps and Ubuntu skipped Windows setup. No failures. The isolated factor test rejected the previous batch and consumed a new verifier exactly once across two simultaneous requests. Seven codes remained. Separate local-only Windows Chrome prototype with simulated responses passed at 320, 390 and 1280 px including reload, retaining typed password and visible codes on tab return, dismissal and overflow checks. This prototype is outside the tested commit. No physical device or live recovery test.
 
 ## Session and device management
 
