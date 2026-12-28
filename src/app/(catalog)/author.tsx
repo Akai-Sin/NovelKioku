@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { transfer } from "@/lib/story-transfer";
 import { Classification } from "./classification";
+import { StoryPreview } from "./story-preview";
 import { ImportBook } from "./import-book";
 import {
   arrange,
@@ -77,6 +78,7 @@ export function Author({ id }: { id?: number }) {
     { index: number; chapter: Story["chapters"][number] }[]
   >([]);
   const lastRemoved = removed.at(-1);
+  const [preview, showPreview] = useState(false);
   const [rights, confirm] = useState(false);
   const [error, message] = useState("");
   const [busy, saving] = useState(false);
@@ -666,6 +668,14 @@ export function Author({ id }: { id?: number }) {
           {published && (
             <p>Lưu nháp tạo bản sao riêng tư, giữ nguyên truyện công khai.</p>
           )}
+          <button
+            className="control preview-open"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => showPreview(true)}
+          >
+            Xem trước
+          </button>
           <div className="tools save-story">
             <button
               type="button"
@@ -692,6 +702,15 @@ export function Author({ id }: { id?: number }) {
           </div>
         </fieldset>
       </form>
+      {preview && (
+        <StoryPreview
+          story={data}
+          cover={cover}
+          art={(id ?? 0) % 6}
+          selected={selected}
+          dismiss={() => showPreview(false)}
+        />
+      )}
       {id && version && (
         <EraseStory
           book={id}

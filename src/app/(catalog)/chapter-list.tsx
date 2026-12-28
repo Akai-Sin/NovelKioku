@@ -11,15 +11,17 @@ export function ChapterList({
   position,
   root,
   suffix,
+  pick,
   dismiss,
 }: {
   titles: string[];
   sections?: Group[];
   position: number;
-  root: string;
-  suffix: string;
   dismiss: () => void;
-}) {
+} & (
+  | { root: string; suffix: string; pick?: never }
+  | { pick: (number: number) => void; root?: never; suffix?: never }
+)) {
   const modal = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const { controls, matches, labels, term, volume } = useChapterSearch(
@@ -92,6 +94,16 @@ export function ChapterList({
                 <button type="button" aria-current="page" onClick={close}>
                   {label}
                   <span>Đang đọc</span>
+                </button>
+              ) : pick ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    pick(number);
+                  }}
+                >
+                  {label}
                 </button>
               ) : (
                 <Destination href={root + number + suffix}>{label}</Destination>

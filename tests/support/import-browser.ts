@@ -26,6 +26,7 @@ export async function importBrowser(browser: Browser, origin: string) {
     await page.route(origin + "/api/account", (route) => {
       const data: unknown = route.request().postDataJSON();
       if (!record(data)) return route.abort();
+      if (data.action === "reading") errors.push("Unexpected progress write");
       if (data.action === "publish") {
         if (writes === 1) {
           assert.equal(typeof data.request, "string");
@@ -269,6 +270,57 @@ export async function importBrowser(browser: Browser, origin: string) {
     await apply.click();
     assert.equal(writes, 1);
     assert.equal(await page.locator(".body-copy").inputValue(), "Trưa bên hồ.");
+    const summary = page.getByLabel("Giới thiệu");
+    const originalSummary = await summary.inputValue();
+    await summary.fill("Tóm tắt chưa lưu");
+    const open = page.locator(".preview-open");
+    await open.scrollIntoViewIfNeeded();
+    const original = page.url();
+    const snapshot = () =>
+      page.evaluate(() =>
+        JSON.stringify([localStorage, sessionStorage, document.cookie]),
+      );
+    const previewStorage = await snapshot();
+    await open.click();
+    const preview = page.locator(".story-preview");
+    await preview.waitFor();
+    assert.equal(await preview.locator("a").count(), 0);
+    assert.equal(
+      await preview.locator(".synopsis p").innerText(),
+      "Tóm tắt chưa lưu",
+    );
+    const info = await preview.locator(".story-info").innerText();
+    for (const label of ["Tác giả mẫu", "Đang tiến hành", "Du hành"])
+      assert.ok(info.includes(label));
+    const text = preview.locator(".story-text");
+    assert.equal(await text.innerText(), "Trưa bên hồ.");
+    await preview.locator(".chapter-top button[aria-haspopup]").click();
+    const picker = preview.locator(".chapter-list");
+    await picker
+      .getByLabel("Lọc theo tập")
+      .selectOption({ label: "Quyển đầu" });
+    await picker.locator("li button").first().click();
+    await picker.waitFor({ state: "detached" });
+    assert.equal(await text.innerText(), "Nắng sớm.");
+    await preview.getByLabel("Cỡ chữ").selectOption({ index: 1 });
+    await preview.locator(".chapter-bottom .next").click();
+    const node = await text.elementHandle();
+    const box = await text.boundingBox();
+    const previewTab = await context.newPage();
+    await previewTab.bringToFront();
+    await page.bringToFront();
+    await previewTab.close();
+    assert.ok(await node?.evaluate((el) => el.isConnected));
+    assert.deepEqual(await text.boundingBox(), box);
+    await page.keyboard.press("Escape");
+    await preview.waitFor({ state: "detached" });
+    assert.ok(await open.evaluate((el) => document.activeElement === el));
+    assert.equal(page.url(), original);
+    assert.equal(await snapshot(), previewStorage);
+    assert.equal(writes, 1);
+    assert.equal(await page.locator(".body-copy").inputValue(), "Trưa bên hồ.");
+    await summary.fill(originalSummary);
+    console.log("PRIVATE_PREVIEW_OK");
     await save(true);
     assert.equal(saved?.chapters[0]?.text, "Nắng sớm.");
     assert.deepEqual(

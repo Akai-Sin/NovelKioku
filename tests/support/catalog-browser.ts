@@ -655,6 +655,14 @@ export async function catalog(browser: Browser, origin: string) {
       const image = page.locator(".cover-picker img");
       await image.waitFor();
       const saved = await image.getAttribute("src");
+      await page.locator(".preview-open").click();
+      const preview = page.locator(".story-preview");
+      assert.equal(
+        await preview.locator(".story-art img").getAttribute("src"),
+        saved,
+      );
+      await preview.getByRole("button", { name: "Đóng", exact: true }).click();
+      await preview.waitFor({ state: "detached" });
       await choose(200001);
       await page.locator(".cover-picker [role=alert]").waitFor();
       assert.equal(await image.getAttribute("src"), saved);

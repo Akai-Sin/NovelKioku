@@ -68,7 +68,7 @@ See [testing](../../TESTING.md) and [status](../../PROJECT_STATUS.md) for actual
 
 ## Planned feature checks
 
-A through E cover first-publication ordering, volumes, batch editing, private preview, public chapter updates and owner-only exports. Keep unpublished work private and preserve original ownership and verified recovery. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. These are pending requirements.
+A through E cover first-publication ordering, volumes, batch editing, private preview, public chapter updates and owner-only exports. Keep unpublished work private and preserve original ownership and verified recovery. See the [approved plan](../phases/12-release/phase-12-feature-plan.md) for acceptance criteria. The administrator can inspect unsaved work inside the authorized editor. Preview has no shareable URL and never sends work to the catalog, reading history or storage. Saving and publishing remain explicit actions. See [current progress](../../PROJECT_STATUS.md) for acceptance by feature.
 
 ## First publication order
 

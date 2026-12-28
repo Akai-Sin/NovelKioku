@@ -406,3 +406,7 @@ Use synthetic Vietnamese TXT and EPUB fixtures only. Check a malformed later fil
 ## Duplicate review regression
 
 Compare the previous first warning with a multi-file selection containing repeated normalized titles and bodies. Verify original item numbers across pages and exclusions. Test empty chapters, identical input, multiple editor matches and two candidates for one target. Require explicit confirmation for each replacement and block ambiguous mappings. Exercise deselection, cancellation, tab return, manual draft retry and reload. Check that no file text or decision persists automatically, that old reading keys and volumes survive replacement, and that no publication request is made by reviewing or applying the selection. Test shared match groups with 10,000 synthetic duplicates.
+
+## Private preview regression
+
+Use synthetic unsaved edits after importing into a private draft. Compare the cover, metadata, summary, selected chapter and volume against the editor. Filter the chapter picker, change chapters and font size, switch tabs and close with Escape or Đóng. Check focus, unchanged editor selection, stable geometry, unchanged URL and browser storage, and absence of publication or progress writes. Verify guest exclusion after reload. Exercise 1,000 and 10,000 chapters at mobile and desktop widths.
