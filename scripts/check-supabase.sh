@@ -422,6 +422,7 @@ for pass in 1 2; do
   sql < "$root/supabase/accounts/supabase/migrations/20261228175042_account_display_addresses.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261228175745_google_change.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261228184824_session_devices.sql"
+  sql < "$root/supabase/accounts/supabase/migrations/20261228192637_factor_codes.sql"
   sql < "$root/supabase/accounts/supabase/migrations/20261228051344_chapter_notices.sql"
   [[ "$(sql -Atc "select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select') and not has_table_privilege('authenticated',oid,'insert')) from pg_class where oid in ('nk_accounts.chapter_releases'::regclass,'nk_accounts.chapter_seen'::regclass)")" == t ]]
   [[ "$(sql -Atc "select bool_and(relrowsecurity and not has_table_privilege('anon',oid,'select') and not has_table_privilege('authenticated',oid,'insert')) from pg_class where oid in ('nk_accounts.readers'::regclass,'nk_accounts.reader_sessions'::regclass,'nk_accounts.personal'::regclass,'nk_accounts.reader_progress'::regclass)")" == t ]]
@@ -429,6 +430,7 @@ for pass in 1 2; do
 done
 sql < "$root/tests/sql/recovery-email.sql"
 sql < "$root/tests/sql/session-devices.sql"
+sql < "$root/tests/sql/factor-codes.sql"
 alias_hash="$(node --conditions=react-server "$root/scripts/check-admin.ts" alias)"
 [[ "$alias_hash" =~ ^[0-9a-f]{64}$ ]]
 sql -c "insert into nk_accounts.administrator(alias_hash) values('$alias_hash')"

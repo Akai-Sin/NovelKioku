@@ -457,6 +457,13 @@ export function accounts(config: AccountConfig) {
         code,
         admin.id,
       );
+      if (
+        (await factorRpc("clear", admin.digest, {
+          id: admin.id,
+          factor: admin.verified[0],
+        })) !== true
+      )
+        throw Error("CODES_UNAVAILABLE");
       await post(
         "/auth/v1/factors/" + admin.verified[0],
         {},
@@ -661,6 +668,51 @@ export function accounts(config: AccountConfig) {
     if (session) return { session, reader: false };
     return undefined;
   }
+  function factorRpc(
+    op: string,
+    handle: string,
+    payload: Record<string, unknown>,
+  ) {
+    return post("/rest/v1/rpc/nk_factor_codes", {
+      proof: mac("rpc", "v1"),
+      op,
+      handle,
+      payload,
+    });
+  }
+  async function backupCodes(handle: string, data: Record<string, unknown>) {
+    const admin = await details(handle);
+    const factor = admin.verified[0];
+    if (!admin.elevated || !factor || admin.verified.length !== 1)
+      throw Error("FACTOR_REQUIRED");
+    const fields = Object.keys(data).sort().join(",");
+    const identity = { id: admin.id, factor };
+    if (data.op === "count" && fields === "action,op") {
+      const count = await factorRpc("count", admin.digest, identity);
+      if (
+        typeof count === "number" &&
+        Number.isInteger(count) &&
+        count >= 0 &&
+        count <= 8
+      )
+        return { count };
+    }
+    if (data.op === "issue" && fields === "action,op,password") {
+      await confirmPassword(admin, data.password);
+      const codes = Array.from({ length: 8 }, () =>
+        randomBytes(16).toString("hex"),
+      );
+      const hashes = codes.map((code) =>
+        mac("factor-code", factor + ":" + code),
+      );
+      if (
+        (await factorRpc("issue", admin.digest, { ...identity, hashes })) ===
+        true
+      )
+        return { codes: codes.map((code) => code.match(/.{8}/g)?.join("-")) };
+    }
+    throw Error("CODES_UNAVAILABLE");
+  }
   async function devices(
     handle: string,
     agent: string,
@@ -686,6 +738,7 @@ export function accounts(config: AccountConfig) {
     return request && isSessionList(rows) ? rows : undefined;
   }
   return {
+    backupCodes,
     devices,
     async google(
       handle: string,

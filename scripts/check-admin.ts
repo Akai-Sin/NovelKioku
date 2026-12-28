@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { validBatch } from "../src/lib/factor-codes.ts";
 import { chapterKey } from "../src/lib/volumes.ts";
 import { newestPublications } from "../src/lib/story.ts";
 import { initialView } from "../src/app/(catalog)/initial-view.ts";
@@ -520,6 +521,44 @@ if (process.argv[2] === "alias") {
     )),
   );
   console.log("GOOGLE_ADMIN_TOTP_OK");
+  const query = { action: "backupCodes", op: "count" };
+  const issue = { action: "backupCodes", op: "issue", password: replacement };
+  await assert.rejects(service.backupCodes(next, query));
+  assert.equal((await service.backupCodes(verified, query)).count, 0);
+  const original = (await service.backupCodes(verified, issue)).codes;
+  assert.ok(validBatch(original));
+  const renewed = (await service.backupCodes(verified, issue)).codes;
+  assert.ok(validBatch(renewed));
+  assert.ok(!original.some((c) => renewed.includes(c)));
+  assert.equal((await service.backupCodes(verified, query)).count, 8);
+  const owner = await service.identity(verified);
+  assert.ok(owner);
+  const consume = async (value: string) => {
+    const r = await fetch(origin + "/rest/v1/rpc/nk_factor_codes", {
+      method: "POST",
+      headers: { apikey: apiKey, "content-type": "application/json" },
+      body: JSON.stringify({
+        proof: mac("rpc", "v1"),
+        op: "consume",
+        handle: mac(
+          "factor-code",
+          setup.factor + ":" + value.replaceAll("-", ""),
+        ),
+        payload: { id: owner.id, factor: setup.factor },
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    assert.ok(r.ok);
+    return (await r.json()) === true;
+  };
+  const oldCode = original[0],
+    newCode = renewed[0];
+  assert.ok(oldCode && newCode);
+  assert.equal(await consume(oldCode), false);
+  const attempts = await Promise.all([consume(newCode), consume(newCode)]);
+  assert.equal(attempts.filter(Boolean).length, 1);
+  assert.equal((await service.backupCodes(verified, query)).count, 7);
+  console.log("FACTOR_CODES_ONCE_OK");
   await service.manage(verified, {
     action: "disable",
     password: replacement,
@@ -527,6 +566,7 @@ if (process.argv[2] === "alias") {
   });
   const final = await service.enter("login", name, replacement, "isolated");
   assert.ok(final && !(await service.profile(final)).twoFactor);
+  await assert.rejects(service.backupCodes(final, query));
   // Disposable local provider only. Cross both former creation caps and a page boundary.
   const created = new Set<number>();
   for (let i = 0; i < 121; i++) {
