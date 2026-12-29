@@ -4,7 +4,7 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. No UI, runtime deployment or production schema changes.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud automation still requires isolated checks and a live rehearsal before scheduling.
 
 | Field | Evidence |
 | --- | --- |
@@ -12,11 +12,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [1fda306](https://github.com/Akai-Sin/NovelKioku/commit/1fda30606a7f8ca6898fd78af6625398f2a43866) on main. |
-| Latest CI results | [#247](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413156958) failed the route inventory on both operating systems. |
-| Deployment status | Manual deployment of 133640e to novelkioku.com and www in Singapore. No database changes. |
+| Latest verified commit | [297d4da](https://github.com/Akai-Sin/NovelKioku/commit/297d4daedc3a1976d37b5c389f36f8a237cdc5e7) on main. |
+| Latest CI results | [#248](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413551492) passed on Windows and Ubuntu. |
+| Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#248](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413551492) tested [297d4da](https://github.com/Akai-Sin/NovelKioku/commit/297d4daedc3a1976d37b5c389f36f8a237cdc5e7). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback and conditionally skipped isolated Supabase. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. The privacy route inventory and HTTP regression passed after #247. The cloud operator and independent restore remain separate gates. Overall progress remains 98%.
 
 On 2026-12-29 ICT [#247](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413156958) tested [cc652db](https://github.com/Akai-Sin/NovelKioku/commit/cc652db703d7faff1e153db1e8828383ad1cb90b). Both jobs passed lint, typecheck, 214 tests, storage benchmark, clean audit, license inventory and build. Smoke stopped on the new privacy route missing from the expected manifest before browser checks. Both skipped post-cache and setup-node cleanup. Ubuntu passed PostgreSQL rollback and skipped isolated Supabase and Windows setup. Windows skipped database steps. Local smoke reproduced the failure and the revised inventory passed the HTTP check including the notice. Rerun before deployment. No change to 98%.
 

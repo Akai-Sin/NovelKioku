@@ -451,12 +451,13 @@ After a separately authorized manual deployment, run `node scripts/check-hosted-
 
 Run `node --test tests/hosted-recovery.test.ts` for synthetic single and segmented revision round trips, secret separation, invalid inputs, tampering, missing parts and checkpoint mismatch. Ubuntu isolated Supabase check projects synthetic rows into fresh typed temporary tables, compares every projected row set and rolls back. Keep all real archives and credentials out of CI. Verify each authorized remote copy separately using the [operator procedure](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill). An in-memory restore does not certify a live service cutover.
 
-## Daily backup checks
-
-The hosted recovery test also covers ICT rollover, malformed credentials, quota rejection, an ambiguous successful PUT, damaged readback, retry without a second capture, completed-day suppression and incomplete local state. After approval and successful CI, check the restricted task principal and triggers, execute once, confirm the R2 readback and remote Drive sync, then repeat to check idempotence. Never use live credentials in CI.
 
 ## Privacy notice comparison
 
 On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy link. Windows Chrome compared the deployed footer with the candidate at 320, 390 and 1440 CSS pixels. Header height stayed at 119, 124 and 81 pixels. Links retained 44 pixel targets. Footer wrapping changed on narrow screens. Navigation, Back, Forward and reload passed after waiting for each route to settle. The first desktop probe raced history navigation and timed out. Physical Android and assistive technology checks remain open.
 
 HTTP smoke includes the privacy route in the exact build inventory, validates its heading and footer link and checks public access without session cookies.
+
+## Daily backup checks
+
+Hosted recovery tests cover ICT rollover, invalid credentials, budget limits, conflicting inventory, missing objects, metadata drift, a lost PUT response, tampered ciphertext, replay, date binding and offline recovery. Ubuntu replays the extension migration with the isolated account schema. Activation requires separate provider checks, a successful manual invocation, independent downloads, offline decryption and repeat invocation without duplication. Confirm the first scheduled execution separately. No real credentials in CI.

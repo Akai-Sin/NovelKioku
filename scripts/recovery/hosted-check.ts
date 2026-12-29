@@ -161,84 +161,91 @@ await assert.rejects(
   ),
 );
 
-import {
-  mkdtempSync,
-  mkdirSync,
-  rmSync,
-  existsSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { daily, budget, backupDay, remote } from "./daily.ts";
-
-assert.equal(backupDay(new Date("2026-01-01T17:00:00Z")), "2026-01-02");
+import { generateKeyPairSync } from "node:crypto";
+import { seal, cloudCapture } from "./cloud-seal.ts";
+import { openCloud } from "./cloud-open.ts";
+import { replicate, type CopyStore } from "./replicate.ts";
+import { backupDay, budget, remote } from "./daily.ts";
+const today = backupDay(new Date("2026-01-01T17:00:00Z"));
+assert.equal(today, "2026-01-02");
 assert.throws(() => budget([1024 ** 3], 1));
 assert.throws(() => budget([-1], 0));
 assert.throws(() => remote({ accountId: "bad" }));
-const today = backupDay(new Date(recovered.created));
-const dir = mkdtempSync(join(tmpdir(), "nk-daily-"));
-try {
-  const drive = join(dir, "drive"),
-    custody = join(dir, "keys");
-  mkdirSync(drive);
-  mkdirSync(custody);
-  let writes = 0,
-    captures = 0;
-  const copies = new Map<string, Buffer>();
-  const store = {
-    close() {},
+const pair = generateKeyPairSync("rsa", { modulusLength: 3072 });
+const pub = pair.publicKey
+  .export({ format: "der", type: "spki" })
+  .toString("base64");
+const priv = pair.privateKey
+  .export({ format: "der", type: "pkcs8" })
+  .toString("base64");
+const box = (await seal(pub, "application", JSON.stringify(input))).toString(
+  "base64",
+);
+const cloud = Buffer.concat([
+  randomBytes(32),
+  await cloudCapture(today, pub, box, async () => snapshot, read),
+]);
+const opened = await openCloud(cloud, today, priv);
+assert.deepEqual(opened.keys, input);
+assert.equal(opened.snapshot, snapshot);
+assert.deepEqual(opened.objects.get(object), bytes);
+await assert.rejects(openCloud(cloud, "2026-01-03", priv));
+await assert.rejects(openCloud(cloud.subarray(0, -1), today, priv));
+await assert.rejects(
+  cloudCapture(
+    today,
+    pub,
+    box,
+    async () => snapshot,
+    async () => Buffer.alloc(bytes.length),
+  ),
+);
+let rounds = 0;
+await assert.rejects(
+  cloudCapture(
+    today,
+    pub,
+    box,
+    async () => (rounds++ ? snapshot + " " : snapshot),
+    read,
+  ),
+);
+function bucket(lost: boolean) {
+  const items = new Map<string, Buffer>();
+  const store: CopyStore = {
     async list() {
-      return [...copies].map(([key, b]) => ({ key, size: b.length }));
+      return [...items].map(([key, b]) => ({ key, size: b.length }));
     },
-    async create(key: string, b: Buffer) {
-      assert(!copies.has(key));
-      writes++;
-      copies.set(key, b);
-      throw Error("lost response");
+    async create(key, b) {
+      assert(!items.has(key));
+      items.set(key, b);
+      if (lost) throw Error("lost reply");
     },
-    async read(key: string) {
-      return copies.get(key) ?? Buffer.alloc(0);
+    async read(key) {
+      return items.get(key) ?? Buffer.alloc(0);
     },
   };
-  const runDaily = () =>
-    daily(
-      today,
-      drive,
-      custody,
-      store,
-      async () => {
-        captures++;
-        return { archive, checkpoint };
-      },
-      () => {},
-    );
-  const ok = join(custody, "daily-" + today + ".ok");
-  await assert.rejects(runDaily(), /lost response/);
-  assert(!existsSync(ok));
-  const id = "daily/" + today + ".nkb";
-  copies.set(id, damaged);
-  await assert.rejects(runDaily());
-  assert(!existsSync(ok));
-  copies.set(id, archive);
-  await runDaily();
-  assert(existsSync(ok));
-  await runDaily();
-  assert.equal(captures, 1);
-  assert.equal(writes, 1);
-  const next = "2099-01-01";
-  writeFileSync(join(custody, "daily-" + next + ".key"), "partial");
-  await assert.rejects(
-    daily(
-      next,
-      drive,
-      custody,
-      store,
-      async () => ({ archive, checkpoint }),
-      () => {},
-    ),
-  );
-  assert(!existsSync(join(drive, "daily-" + next + ".nkb")));
-} finally {
-  rmSync(dir, { recursive: true, force: true });
+  return { items, store };
 }
+const a = bucket(true),
+  b = bucket(false);
+let captures = 0;
+const sync = () =>
+  replicate(
+    today,
+    a.store,
+    b.store,
+    async () => {
+      captures++;
+      return cloud;
+    },
+    (data) => data.equals(cloud),
+  );
+await assert.rejects(sync(), /lost reply/);
+assert.equal(b.items.size, 0);
+assert.equal(await sync(), cloud.length);
+assert.equal(await sync(), cloud.length);
+assert.equal(captures, 1);
+b.items.set("daily-" + today + ".nkb", damaged);
+await assert.rejects(sync());
+assert.equal(captures, 1);

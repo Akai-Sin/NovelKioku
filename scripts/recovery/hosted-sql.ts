@@ -80,7 +80,10 @@ export function drill(snapshot: string) {
     "\nrollback;"
   );
 }
-if (process.argv[1]?.endsWith("hosted-sql.ts")) {
+if (
+  typeof process !== "undefined" &&
+  process.argv[1]?.endsWith("hosted-sql.ts")
+) {
   if (process.argv[2] === "query")
     console.log("set timezone='UTC'; " + query + ";");
   else if (process.argv[2] === "fixture") {
