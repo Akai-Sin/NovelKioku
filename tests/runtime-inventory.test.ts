@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   activeProbe,
+  probeRuntime,
   inspectModules,
 } from "../src/infrastructure/runtime-inventory.ts";
 
@@ -63,6 +64,50 @@ test("runtime inventory hashes physical module binaries without following direct
     writeFileSync(join(pkg, "package.json"), "{");
     assert.throws(() => inspectModules(root));
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("only reviewed fields reach the operator log, once per instance", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "nk-log-"));
+  const saved = { ...process.env };
+  const key = "c".repeat(32);
+  try {
+    const folder = join(root, "node_modules", "fixture");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, "package.json"),
+      JSON.stringify({
+        name: "fixture",
+        version: "1.0.0",
+        privateField: "omitted",
+      }),
+    );
+    t.mock.method(process, "cwd", () => root);
+    const lines: string[] = [];
+    t.mock.method(console, "info", (line: string) => lines.push(line));
+    process.env.VERCEL = "1";
+    process.env.NK_RUNTIME_PROBE = String(Date.now() + 60000) + "." + key;
+    probeRuntime("api", new Headers());
+    assert.equal(lines.length, 0);
+    const headers = new Headers({ "x-nk-probe": key, cookie: "private" });
+    probeRuntime("api", headers);
+    probeRuntime("api", headers);
+    assert.equal(lines.length, 2);
+    assert.match(
+      lines[0] ?? "",
+      /^NK_RUNTIME \{"scope":"api","files":1,"links":0,"digest":"[a-f0-9]{64}","count":1,"native":\[\]\}$/,
+    );
+    assert.equal(
+      lines[1],
+      'NK_MODULES {"scope":"api","i":0,"packages":["fixture@1.0.0"]}',
+    );
+  } finally {
+    for (const field of ["VERCEL", "NK_RUNTIME_PROBE"]) {
+      const value = saved[field];
+      if (value === undefined) delete process.env[field];
+      else process.env[field] = value;
+    }
     rmSync(root, { recursive: true, force: true });
   }
 });

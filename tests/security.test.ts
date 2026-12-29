@@ -32,7 +32,14 @@ test("tracked files avoid credential material and CI stays read-only", () => {
     const source = readFileSync(path,"utf8");
     assert.ok(!credential.test(source),"Credential signature detected (redacted)");
     if (path.startsWith("src/")) {
-      assert.ok(!/console\.|NEXT_PUBLIC_/.test(source),"Review client environment and runtime logging");
+      // Only the three reviewed inventory records may use the runtime console.
+      const reviewed = path === "src/infrastructure/runtime-inventory.ts"
+        ? source.replace(/\s+/g, " ")
+          .replace('console.info( "NK_RUNTIME " + JSON.stringify({ scope, files, links, digest, count: packages.length, native, }), );', "")
+          .replace('console.info( "NK_MODULES " + JSON.stringify({ scope, i, packages: packages.slice(i, i + 15) }), );', "")
+          .replace('console.info("NK_RUNTIME " + JSON.stringify({ scope, incomplete: true }));', "")
+        : source;
+      assert.ok(!/console\.|NEXT_PUBLIC_/.test(reviewed),"Review client environment and runtime logging");
     }
   }
   const ci = readFileSync(".github/workflows/ci.yml","utf8").replaceAll("\r\n","\n");

@@ -22,6 +22,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 The owner authorized a short-lived [runtime inventory](TESTING.md#runtime-inventory) on Hobby after tests and CI. The existing page, proxy and health response contracts remain unchanged. Synthetic coverage includes time and key checks, a directory link, a native checksum and malformed JSON. Verify CI, deployment and the three output groups before drawing conclusions. Retain the current 98% and pending scheduled evidence.
 
+[CI #259](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456158456) on [d09f03f](https://github.com/Akai-Sin/NovelKioku/commit/d09f03f03ce1af93f5960a1f9ed422d3939bcc5f) passed lint and typecheck on Windows and Ubuntu. Both passed 216 of 217 tests and failed the tracked runtime logging guard. The new file was untracked during the first local run. Both skipped remaining benchmark, audit, license, database, cache, build and smoke steps. No deployment. Retest the exact three approved log statements and synthetic redaction on tracked files before rollout. Progress stays at 98%.
+
 ### Production output review
 
 2026-12-29 ICT. Read-only follow-up on the same live fcb8e8f build after [CI #258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953). No new deployment, plan change, account mutation or backup execution.
