@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · Drive version reconciled. Awaiting scheduled upload verification. See [operational readiness](#operational-readiness). |
+| Last verified update | 2026-12-30 ICT · Same-day retry verified both copies. Awaiting scheduled upload verification. See [operational readiness](#operational-readiness). |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -19,6 +19,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 ## Operational readiness
 
 ### Scheduled backup investigation
+
+2026-12-30 ICT. One owner-requested signed retry using the deployed fix returned HTTP 200 with verified true and no timeout. The existing Drive version matched the registry. Both encrypted copies passed date authentication and byte comparison. The registry stayed at two pairs. No new upload, overwrite or rotation. This verifies same-day readback only. Progress stays at 98% pending unattended creation, readback, rotation and owner acceptance.
 
 [CI #266 attempt 1](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/1) tested [87e1956](https://github.com/Akai-Sin/NovelKioku/commit/87e19567edb5a2cd7bed27bc39e7a66923ba2552). Both systems passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities and build. Ubuntu passed PostgreSQL rollback, isolated Supabase history, replay, access and browser smoke. Windows failed smoke at the accessibility contrast check (alpha 0.99), skipping subsequent browser benchmarks and cache/setup post steps. Ubuntu skipped Windows setup, Windows skipped three database steps. Local Windows checks including smoke passed. No deployment on this result.
 
