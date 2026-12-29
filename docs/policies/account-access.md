@@ -146,3 +146,7 @@ Apply the factor codes migration followed by lost authenticator. The elevated ad
 The server throttles by source and account, verifies the exact live subject and factor, then consumes one verifier under the recovery lock, invalidates pending challenges and revokes application sessions. Only the server uses the existing Auth Admin key to remove that exact factor. Finalization rechecks removal, deletes remaining verifiers on success and releases the lock. If removal fails, the submitted code is spent and previous sessions stay revoked. Check login before attempting another code. An interrupted lock requires private operator reconciliation of factor state and sessions before unlocking. Never replay an uncertain write automatically. Sign in again and immediately enroll a new Authenticator and issue new codes. Until re-enrollment, the account has no TOTP protection. No reader enrollment or new service.
 
 For rollback restore the previous application first, deny RPC execution and retain protected rows pending an approved disposal decision. No changes to existing sessions or Auth factors on migration.
+
+## Public privacy notice
+
+The catalog footer links to the Vietnamese notice at `/privacy`. The operator Drive client is separate from account linking. Reader sign-in never requests file access.

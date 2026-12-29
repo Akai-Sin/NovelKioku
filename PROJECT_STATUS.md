@@ -2,7 +2,7 @@
 
 ## Current status
 
-Daily recovery automation is approved for the [scheduled operator procedure](docs/phases/12-release/phase-12-production-release.md#scheduled-operator-procedure). Activation and live verification require successful checks.
+The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
 The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. No UI, runtime deployment or production schema changes.
 
@@ -12,11 +12,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [6b4f7d3](https://github.com/Akai-Sin/NovelKioku/commit/6b4f7d393126f5c7ae30fea13d9867d597a3d577) on main. |
-| Latest CI results | [#245](https://github.com/Akai-Sin/NovelKioku/actions/runs/52407674669) passed on Windows and Ubuntu. |
+| Latest verified commit | [1fda306](https://github.com/Akai-Sin/NovelKioku/commit/1fda30606a7f8ca6898fd78af6625398f2a43866) on main. |
+| Latest CI results | [#246](https://github.com/Akai-Sin/NovelKioku/actions/runs/52411112685) passed on Windows and Ubuntu. |
 | Deployment status | Manual deployment of 133640e to novelkioku.com and www in Singapore. No database changes. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#246](https://github.com/Akai-Sin/NovelKioku/actions/runs/52411112685) tested [1fda306](https://github.com/Akai-Sin/NovelKioku/commit/1fda30606a7f8ca6898fd78af6625398f2a43866). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Windows scheduling passed synthetic tests. Before activation the owner replaced it with cloud scheduling. No Windows task was enabled. Next verify the privacy page, dedicated Drive access and the cloud operator. Progress remains 98%.
 
 On 2026-12-29 ICT, CI [#245](https://github.com/Akai-Sin/NovelKioku/actions/runs/52407674669) tested [6b4f7d3](https://github.com/Akai-Sin/NovelKioku/commit/6b4f7d393126f5c7ae30fea13d9867d597a3d577). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, Supabase history, replay, access, synthetic typed staging and rollback, and isolated recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Local Windows passed all application checks.
 

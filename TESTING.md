@@ -454,3 +454,7 @@ Run `node --test tests/hosted-recovery.test.ts` for synthetic single and segment
 ## Daily backup checks
 
 The hosted recovery test also covers ICT rollover, malformed credentials, quota rejection, an ambiguous successful PUT, damaged readback, retry without a second capture, completed-day suppression and incomplete local state. After approval and successful CI, check the restricted task principal and triggers, execute once, confirm the R2 readback and remote Drive sync, then repeat to check idempotence. Never use live credentials in CI.
+
+## Privacy notice comparison
+
+On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy link. Windows Chrome compared the deployed footer with the candidate at 320, 390 and 1440 CSS pixels. Header height stayed at 119, 124 and 81 pixels. Links retained 44 pixel targets. Footer wrapping changed on narrow screens. Navigation, Back, Forward and reload passed after waiting for each route to settle. The first desktop probe raced history navigation and timed out. Physical Android and assistive technology checks remain open.
