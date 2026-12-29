@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
+import { editorSizeCookie } from "../reader-size";
 import { Author } from "../author";
-export default function ImportNovel() {
-  return <Author />;
+export default async function ImportNovel() {
+  return <Author initialSize={(await cookies()).get(editorSizeCookie)?.value} />;
 }

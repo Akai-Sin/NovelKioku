@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { editorSizeCookie, sizes, validSize } from "./reader-size";
 import { transfer } from "@/lib/story-transfer";
 import { Classification } from "./classification";
 import { StoryPreview } from "./story-preview";
@@ -40,7 +41,14 @@ const empty: Story = {
   chapters: [blank()],
 };
 
-export function Author({ id }: { id?: number }) {
+export function Author({
+  id,
+  initialSize,
+}: {
+  id?: number;
+  initialSize: string | undefined;
+}) {
+  const [fontSize, setFontSize] = useState(validSize(initialSize) ?? "19");
   const member = useMember();
   const name = typeof member === "object" ? member.name : null;
   const initial =
@@ -686,17 +694,43 @@ export function Author({ id }: { id?: number }) {
               onChange={(e) => changeChapter({ title: e.target.value })}
             />
           </label>
-          <label>
-            Nội dung tiếng Việt
-            <textarea
-              className="body-copy"
-              required
-              rows={14}
-              placeholder="Chỉ nhập bản dịch tiếng Việt"
-              value={chapter.text}
-              onChange={(e) => changeChapter({ text: e.target.value })}
-            />
-          </label>
+          <div className="editor-heading">
+            <label htmlFor="chapter-content">Nội dung</label>
+            <label className="reader-size">
+              Cỡ chữ
+              <select
+                aria-label="Cỡ chữ soạn thảo"
+                value={fontSize}
+                onChange={(event) => {
+                  const value = validSize(event.target.value);
+                  if (!value) return;
+                  setFontSize(value);
+                  const secure =
+                    location.protocol === "https:" ? "; Secure" : "";
+                  try {
+                    document.cookie = `${editorSizeCookie}=${value}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
+                  } catch {
+                    // Keep the current selection when storage is blocked.
+                  }
+                }}
+              >
+                {sizes.map((size) => (
+                  <option key={size} value={size}>
+                    {size} px
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <textarea
+            id="chapter-content"
+            className={`body-copy reader-size-${fontSize}`}
+            required
+            rows={14}
+            placeholder="Chỉ nhập bản dịch tiếng Việt"
+            value={chapter.text}
+            onChange={(e) => changeChapter({ text: e.target.value })}
+          />
           <small>
             Nhấn Lưu nháp để lưu riêng tư. Thay đổi chưa lưu chỉ có trong tab
             này.

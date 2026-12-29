@@ -458,6 +458,10 @@ On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy lin
 
 HTTP smoke includes the privacy route in the exact build inventory, validates its heading and footer link and checks public access without session cookies.
 
+## Chapter editor size
+
+Compare the [shared editor](src/app/%28catalog%29/author.tsx) with the previous fixed-size field. Run the import browser suite with synthetic data. Verify the Nội dung label, 19 px default, 14 and 40 px boundaries, no horizontal overflow, same size after reload and reopening Studio, unchanged text and selection, no reading preference or story write on size change. Check narrow portrait, landscape, desktop and tab return. Keep actual device checks separate from emulation.
+
 ## Build inventory and covers
 
 Run the [inventory test](tests/build-inventory.test.ts), then pnpm build. Check direct and traced flags, native checksums, missing or malformed trace rejection, duplicate handling and omission of private paths and unrelated values. Compare the [build records](docs/third-party-notices.md#build-inventory) with the target platform and locked dependencies. Verify inventory counts and the digest before promotion. Retain the exact deployment and commit in the status report.

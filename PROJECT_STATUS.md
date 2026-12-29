@@ -18,6 +18,14 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Owner checklist and chapter editor
+
+2026-12-29 ICT. The owner reported that all items in the preceding manual checklist passed, including device and account flows, private draft and export, reading continuity, recovery and rollback. This is aggregate owner evidence for the preceding interface. No new live reset, factor change, identity disclosure, outage or production restore was performed by the operator. Do not infer a recovery time objective or specific per-role measurements. The earlier evidence requests below are historical.
+
+A read-only aggregate showed zero published member works. Populated ordering, related works and delivery of a new chapter notification still have synthetic coverage only. Check them with authorized examples or obtain an explicit decision on that scope before acceptance. Keep unattended backup, live rotation, current capacity review and final owner sign-off separate. Overall progress stays 98%. No release.
+
+The shared chapter field previously used a fixed 1.2 rem size and the longer language label. The owner requested Nội dung and an independent [editor size](TESTING.md#chapter-editor-size). No publication rights or language checks change. Verify this new control separately from the preceding owner report.
+
 ### Device, account and recovery evidence review
 
 2026-12-29 ICT. Review of the [release gates](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) against the existing operator and owner reports. The deployed application remains [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7) from [CI #260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115). Earlier reports describe their original checkpoints. No new live account, provider, physical device or failover exercise was run during this review.

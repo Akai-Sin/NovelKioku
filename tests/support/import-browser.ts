@@ -81,6 +81,32 @@ export async function importBrowser(browser: Browser, origin: string) {
       return route.fulfill({ json: { name: "editor_test", books: [] } });
     });
     await page.goto(origin + "/import-novel");
+    const editor = page.getByRole("textbox", { name: "Nội dung", exact: true });
+    const font = page.getByRole("combobox", { name: "Cỡ chữ soạn thảo" });
+    await editor.waitFor();
+    assert.equal(await font.inputValue(), "19");
+    await font.selectOption("40");
+    assert.equal(
+      await editor.evaluate((e) => getComputedStyle(e).fontSize),
+      "40px",
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.reload();
+    await editor.waitFor();
+    assert.equal(await font.inputValue(), "40");
+    assert.equal(
+      await editor.evaluate((e) => getComputedStyle(e).fontSize),
+      "40px",
+    );
+    await font.selectOption("14");
+    assert.equal(
+      await editor.evaluate((e) => getComputedStyle(e).fontSize),
+      "14px",
+    );
     const file = page.getByLabel("Tệp truyện");
     const apply = page.getByRole("button", { name: "Thêm vào trình soạn" });
     const txt = {
@@ -100,7 +126,28 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(await page.locator(".body-copy").inputValue(), "");
     await file.setInputFiles(txt);
     await apply.click();
-    assert.equal(await page.locator(".body-copy").inputValue(), "Mưa về.");
+    await editor.evaluate((e) => {
+      if (e instanceof HTMLTextAreaElement) e.setSelectionRange(1, 4);
+    });
+    await font.selectOption("23");
+    assert.deepEqual(
+      await editor.evaluate((e) =>
+        e instanceof HTMLTextAreaElement
+          ? [
+              e.value,
+              e.selectionStart,
+              e.selectionEnd,
+              getComputedStyle(e).fontSize,
+            ]
+          : [],
+      ),
+      ["Mưa về.", 1, 4, "23px"],
+    );
+    assert.ok(
+      !(await context.cookies()).some((c) => c.name === "nk-reader-size"),
+    );
+    assert.equal(writes, 0);
+    console.log("EDITOR_FONT_SIZE_OK");
     await file.setInputFiles(txt);
     await page.locator(".book-import [role=alert]").waitFor();
     assert.ok(await apply.isDisabled());
@@ -382,6 +429,8 @@ export async function importBrowser(browser: Browser, origin: string) {
     assert.equal(saved?.chapters[0]?.volume, saved?.volumes?.[0]?.id);
     assert.equal(saved?.chapters[0]?.id, key);
     await page.goto(origin + "/novel/10002/studio");
+    await editor.waitFor();
+    assert.equal(await font.inputValue(), "23");
     const exporter = page.getByRole("button", { name: "Xuất truyện" });
     await exporter.click();
     const dialog = page.locator(".export-dialog");

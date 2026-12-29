@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { editorSizeCookie } from "../../../reader-size";
 import { memberId } from "../../../published";
 import { Author } from "../../../author";
 import { StudioPreview } from "../../../../_ui/studio-preview";
@@ -8,7 +10,10 @@ export default async function Studio({
 }: PageProps<"/novel/[id]/studio">) {
   const raw = (await params).id;
   const id = memberId(raw);
-  if (id) return <Author id={id} />;
+  if (id) {
+    const initialSize = (await cookies()).get(editorSizeCookie)?.value;
+    return <Author id={id} initialSize={initialSize} />;
+  }
   const book = lookup(raw);
   const [title, first, second] = book.chapters[0];
   return (

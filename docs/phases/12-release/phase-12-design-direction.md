@@ -10,6 +10,8 @@ These synthetic mockups establish hierarchy and visual character. Sample titles,
 
 ## Standing interface rules
 
+In the shared chapter editor, label the body Nội dung and pair it with a Cỡ chữ selector. Keep the size local to the browser, independent of reading and preview preferences. Keep the text area height stable on size changes and preserve the Vietnamese-only validation.
+
 Use plain 3:4 cover art with four equal 12 px rounded corners for the catalog, detail, recent items and editor previews. Preserve the reserved size and focus indicator. Do not overlay a spine or fold on either sample art or uploaded covers.
 
 In both account views show only the full address (or a dash when unavailable) next to Thay đổi in each expanded email or Google row. Keep the small removal action below when applicable. Put changes, verification and password confirmation inside dialogs. Preserve typed input during tab switches and clear fields on dismissal.

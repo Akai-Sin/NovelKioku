@@ -766,85 +766,112 @@
     font-variant-numeric: tabular-nums;
   }
   /* Explicit sizes keep server-rendered text compatible with the inline style policy. */
-  .reader-size-14 p {
+  .reader-size-14 p,
+  textarea.body-copy.reader-size-14 {
     font-size: 14px;
   }
-  .reader-size-15 p {
+  .reader-size-15 p,
+  textarea.body-copy.reader-size-15 {
     font-size: 15px;
   }
-  .reader-size-16 p {
+  .reader-size-16 p,
+  textarea.body-copy.reader-size-16 {
     font-size: 16px;
   }
-  .reader-size-17 p {
+  .reader-size-17 p,
+  textarea.body-copy.reader-size-17 {
     font-size: 17px;
   }
-  .reader-size-18 p {
+  .reader-size-18 p,
+  textarea.body-copy.reader-size-18 {
     font-size: 18px;
   }
-  .reader-size-19 p {
+  .reader-size-19 p,
+  textarea.body-copy.reader-size-19 {
     font-size: 19px;
   }
-  .reader-size-20 p {
+  .reader-size-20 p,
+  textarea.body-copy.reader-size-20 {
     font-size: 20px;
   }
-  .reader-size-21 p {
+  .reader-size-21 p,
+  textarea.body-copy.reader-size-21 {
     font-size: 21px;
   }
-  .reader-size-22 p {
+  .reader-size-22 p,
+  textarea.body-copy.reader-size-22 {
     font-size: 22px;
   }
-  .reader-size-23 p {
+  .reader-size-23 p,
+  textarea.body-copy.reader-size-23 {
     font-size: 23px;
   }
-  .reader-size-24 p {
+  .reader-size-24 p,
+  textarea.body-copy.reader-size-24 {
     font-size: 24px;
   }
-  .reader-size-25 p {
+  .reader-size-25 p,
+  textarea.body-copy.reader-size-25 {
     font-size: 25px;
   }
-  .reader-size-26 p {
+  .reader-size-26 p,
+  textarea.body-copy.reader-size-26 {
     font-size: 26px;
   }
-  .reader-size-27 p {
+  .reader-size-27 p,
+  textarea.body-copy.reader-size-27 {
     font-size: 27px;
   }
-  .reader-size-28 p {
+  .reader-size-28 p,
+  textarea.body-copy.reader-size-28 {
     font-size: 28px;
   }
-  .reader-size-29 p {
+  .reader-size-29 p,
+  textarea.body-copy.reader-size-29 {
     font-size: 29px;
   }
-  .reader-size-30 p {
+  .reader-size-30 p,
+  textarea.body-copy.reader-size-30 {
     font-size: 30px;
   }
-  .reader-size-31 p {
+  .reader-size-31 p,
+  textarea.body-copy.reader-size-31 {
     font-size: 31px;
   }
-  .reader-size-32 p {
+  .reader-size-32 p,
+  textarea.body-copy.reader-size-32 {
     font-size: 32px;
   }
-  .reader-size-33 p {
+  .reader-size-33 p,
+  textarea.body-copy.reader-size-33 {
     font-size: 33px;
   }
-  .reader-size-34 p {
+  .reader-size-34 p,
+  textarea.body-copy.reader-size-34 {
     font-size: 34px;
   }
-  .reader-size-35 p {
+  .reader-size-35 p,
+  textarea.body-copy.reader-size-35 {
     font-size: 35px;
   }
-  .reader-size-36 p {
+  .reader-size-36 p,
+  textarea.body-copy.reader-size-36 {
     font-size: 36px;
   }
-  .reader-size-37 p {
+  .reader-size-37 p,
+  textarea.body-copy.reader-size-37 {
     font-size: 37px;
   }
-  .reader-size-38 p {
+  .reader-size-38 p,
+  textarea.body-copy.reader-size-38 {
     font-size: 38px;
   }
-  .reader-size-39 p {
+  .reader-size-39 p,
+  textarea.body-copy.reader-size-39 {
     font-size: 39px;
   }
-  .reader-size-40 p {
+  .reader-size-40 p,
+  textarea.body-copy.reader-size-40 {
     font-size: 40px;
   }
   .sheet form:not([aria-busy="true"]) input:disabled {
@@ -940,7 +967,28 @@
     width: 100%;
     resize: vertical;
   }
+  .editor-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    label {
+      margin: 0;
+    }
+    .reader-size {
+      display: flex;
+      align-items: center;
+      font-weight: 400;
+    }
+    select {
+      flex: none;
+      min-height: 44px;
+    }
+  }
   .body-copy {
+    height: 32rem;
     font:
       1.2rem/1.8 Georgia,
       serif;
