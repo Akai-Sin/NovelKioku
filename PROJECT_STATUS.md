@@ -12,8 +12,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [83ae46d](https://github.com/Akai-Sin/NovelKioku/commit/83ae46dc80bc863a61a9c3b7b733b4faa2baaac4) on main. |
-| Latest CI results | [#263](https://github.com/Akai-Sin/NovelKioku/actions/runs/52470963401) passed on Windows and Ubuntu. |
+| Latest verified commit | [70f78b7](https://github.com/Akai-Sin/NovelKioku/commit/70f78b7c58ce1916d50eaf4aeeff9ac580513853) on main. |
+| Latest CI results | [#264](https://github.com/Akai-Sin/NovelKioku/actions/runs/52613715223) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
@@ -21,6 +21,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 ### Scheduled backup investigation
 
 2026-12-30 ICT. Read-only checks confirmed a single enabled schedule. Cron dispatched at midnight. The HTTP response returned 503 at `drive-auth` before inventory or creation. Only the 2026-12-29 pair was registered. The original response cannot distinguish a temporary provider failure from a rejected grant or configuration issue. Added fixed diagnostic labels and synthetic failure checks. No deployment, retry, deletion or credential change during inspection. Any authorized catch-up must be recorded separately from the first successful unattended run. Base retention review on actual registered generations.
+
+[CI #264](https://github.com/Akai-Sin/NovelKioku/actions/runs/52613715223) tested [70f78b7](https://github.com/Akai-Sin/NovelKioku/commit/70f78b7c58ce1916d50eaf4aeeff9ac580513853). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, build, HTTP smoke and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access. Only platform-specific steps were skipped (Windows environment on Ubuntu and three database steps on Windows). No failures. Local Windows checks through browser smoke passed. Progress remains 98%. Obtain approval for diagnostic deployment and one catch-up before checking the next unattended run and eventual rotation.
 
 ### Owner review and free capacity
 
