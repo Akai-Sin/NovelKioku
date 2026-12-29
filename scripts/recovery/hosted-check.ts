@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { digest, keyring } from "../../src/infrastructure/postgres/envelope.ts";
-import { capture, restore, metadata } from "./hosted.ts";
+import { capture, restore, metadata, reconcileStories } from "./hosted.ts";
 import { columns, query } from "./hosted-sql.ts";
 import { verifyHostedStage } from "./verify-hosted-stage.ts";
 
@@ -76,6 +76,37 @@ const fixture = {
   editions: [edition],
 };
 const snapshot = JSON.stringify(fixture);
+const erased = (value: string) => ({
+  ...row("erased_requests"),
+  fingerprint: "\\x" + createHash("sha256").update(value).digest("hex"),
+  created: timestamp,
+  first_edition: false,
+});
+for (const value of [
+  owner + ":" + request,
+  "done:" + owner + ":10001:" + revision,
+]) {
+  assert.throws(() =>
+    metadata(JSON.stringify({ ...fixture, erased_requests: [erased(value)] })),
+  );
+}
+assert.doesNotThrow(() =>
+  metadata(
+    JSON.stringify({ ...fixture, erased_requests: [erased(randomUUID())] }),
+  ),
+);
+reconcileStories(snapshot, snapshot);
+for (const change of [
+  { stories: [], editions: [] },
+  { stories: [{ ...fixture.stories[0], visible: true }] },
+  { editions: [{ ...edition, object_id: randomUUID() }] },
+  { erased_requests: [erased(randomUUID())] },
+  { erased_requests: [{ ...erased(request), fingerprint: "bad" }] },
+]) {
+  assert.throws(() =>
+    reconcileStories(snapshot, JSON.stringify({ ...fixture, ...change })),
+  );
+}
 assert.doesNotMatch(
   query,
   /sessions|factor_codes|ticket|pending|challenge|select \*/,

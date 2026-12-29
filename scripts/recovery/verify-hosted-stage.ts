@@ -1,11 +1,12 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
+import { throws } from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { isRevisionId } from "../../src/shared/revision-values.ts";
 import { check } from "./catalog.ts";
 import type { openCloud } from "./cloud-open.ts";
 import { columns, query } from "./hosted-sql.ts";
-import { recover } from "./hosted.ts";
+import { recover, reconcileStories, metadata } from "./hosted.ts";
 import { localIdentity } from "./identity.ts";
 import { target } from "./operator.ts";
 
@@ -100,4 +101,57 @@ export async function verifyHostedStage(
   });
   check(restored.objects.get(object)?.equals(bytes));
   console.log("HOSTED_AUTH_STORAGE_RESTORE_OK");
+
+  const before = target(query);
+  reconcileStories(stage.snapshot, before);
+  const head = stage.rows.stories[0]?.head;
+  check(isRevisionId(head));
+  const proof = createHmac("sha256", stage.keys.account)
+    .update("rpc\0v1")
+    .digest("hex");
+  const handle = randomUUID();
+  target(`insert into nk_accounts.sessions(digest,subject,sealed,expires)
+    values ('${handle}','${owner}','fixture',now()+interval '5 minutes')`);
+  const erase = (op: "erase" | "ack") =>
+    target(`select public.nk_story_v3('${proof}','${op}','${handle}',
+    '{"id":"${owner}","story":10001,"base":"${head}","removed":["${object}"]}'::jsonb)::text`);
+  check(erase("erase") === JSON.stringify([object]));
+  throws(
+    () => reconcileStories(stage.snapshot, target(query)),
+    /Invalid recovery input/,
+  );
+  const removal = await fetch(base + "nk-editions", {
+    ...options,
+    method: "DELETE",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      apikey: auth.apiKey,
+      authorization: "Bearer " + token,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ prefixes: [object] }),
+  });
+  await removal.body?.cancel();
+  check(removal.ok && erase("ack") === '"done"');
+  await denied(token);
+  const after = target(query);
+  const rows = metadata(after);
+  check(
+    !rows.stories.length &&
+      !rows.editions.length &&
+      rows.erased_requests.length === 2,
+  );
+  throws(
+    () => reconcileStories(stage.snapshot, after),
+    /Invalid recovery input/,
+  );
+  for (const receipt of rows.erased_requests) {
+    throws(
+      () =>
+        metadata(JSON.stringify({ ...stage.rows, erased_requests: [receipt] })),
+      /Invalid recovery input/,
+    );
+  }
+  reconcileStories(after, after);
+  console.log("HOSTED_ERASURE_RECONCILIATION_OK");
 }

@@ -17,8 +17,59 @@ import {
   slotBytes,
 } from "../../src/lib/story-transfer.ts";
 import { story } from "../../src/lib/story.ts";
-import { metadata, record, requireValid } from "./hosted-schema.ts";
-export { metadata };
+import { metadata as parse, record, requireValid } from "./hosted-schema.ts";
+import { isDeepStrictEqual } from "node:util";
+
+// Match the bytea receipts written by nk_story_v3, including earlier editions.
+export function metadata(snapshot: unknown) {
+  const rows = parse(snapshot);
+  const erased = new Set<string>();
+  for (const { fingerprint } of rows.erased_requests) {
+    requireValid(
+      typeof fingerprint === "string" &&
+        /^\\x[0-9a-f]{64}$/.test(fingerprint) &&
+        !erased.has(fingerprint),
+    );
+    erased.add(fingerprint);
+  }
+  const present = (value: string) =>
+    !erased.has("\\x" + digest(Buffer.from(value)));
+  for (const { author, request, story, version } of rows.editions) {
+    requireValid(
+      isRevisionId(author) &&
+        isRevisionId(request) &&
+        isRevisionId(version) &&
+        Number.isSafeInteger(story) &&
+        present(author + ":" + request) &&
+        present("done:" + author + ":" + story + ":" + version),
+    );
+  }
+  return rows;
+}
+
+// Only compare with an independently verified, current projection during a write freeze.
+export function reconcileStories(candidate: string, current: string) {
+  const before = metadata(candidate),
+    after = metadata(current);
+  for (const [table, key] of [
+    ["stories", "id"],
+    ["editions", "version"],
+    ["erased_requests", "fingerprint"],
+  ] as const) {
+    const index = (rows: typeof before) =>
+      new Map(rows[table].map((row) => [row[key], row]));
+    const saved = index(before),
+      live = index(after);
+    requireValid(
+      saved.size === before[table].length &&
+        live.size === after[table].length &&
+        isDeepStrictEqual(saved, live),
+    );
+  }
+  requireValid(
+    after.stories.every((s) => s.erasing === null && isRevisionId(s.head)),
+  );
+}
 function secret(value: unknown) {
   requireValid(typeof value === "string" && /^[a-f0-9]{64}$/.test(value));
   return value;

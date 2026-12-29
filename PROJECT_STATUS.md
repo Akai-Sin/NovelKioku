@@ -18,6 +18,14 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### 2026-12-29 ICT — Android screen reader
+
+The owner reported normal TalkBack behavior for the requested sample reader sequence on the previously identified Android phone. The sequence covered opening the contents dialog, finding and selecting a chapter, returning, control names, current selection and focus on close. This is a manual owner report for that flow. Other screens, desktop assistive technology and signed-in device pairs remain separate checks.
+
+### 2026-12-29 ICT — Deleted story reconciliation
+
+A generated snapshot containing both a live edition and its matching erasure receipt was accepted before the fix. The offline operator now rejects this contradiction. The [pre-promotion comparison](docs/phases/12-release/phase-12-production-release.md#reconcile-deleted-stories) also checks for later changes against a trusted current projection. Read-only aggregate checks found no conflicting receipts, malformed fingerprint lengths, incomplete editions or pending erasures in the hosted catalog at inspection time. No hosted data was restored, deleted or changed. The Ubuntu synthetic deletion rehearsal awaits CI. Keep live reconciliation and cutover approval separate.
+
 ### 2026-12-29 ICT — Encrypted key retrieval
 
 On 2026-12-29 ICT, [CI #255](https://github.com/Akai-Sin/NovelKioku/actions/runs/52441514976) tested [e9be71f](https://github.com/Akai-Sin/NovelKioku/commit/e9be71fe147b0926816355d35798c7561a521586). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed the PostgreSQL baseline and rollback, skipped Windows setup and omitted isolated Supabase integration for this documentation-only change. Windows skipped the three database steps. No failures. Progress stays at 98%. Verify independent device recovery next.
