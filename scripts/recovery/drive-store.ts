@@ -129,8 +129,30 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
       const id = ids.get(name);
       requireValid(id);
       const result = await request(api + "/" + id + "?alt=media", { headers });
-      requireValid(Number(result.headers.get("content-length")) === size);
-      return Buffer.from(await result.arrayBuffer());
+      return readDriveBytes(result, size);
     },
   };
+}
+
+export async function readDriveBytes(result: Response, size: number) {
+  const length = result.headers.get("content-length");
+  requireValid(length === null || Number(length) === size);
+  const stream = result.body;
+  requireValid(stream);
+  const bytes = Buffer.alloc(size);
+  let offset = 0;
+  const reader = stream.getReader();
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      requireValid(part.value.length <= size - offset);
+      bytes.set(part.value, offset);
+      offset += part.value.length;
+    }
+    requireValid(offset === size);
+    return bytes;
+  } finally {
+    await reader.cancel();
+  }
 }

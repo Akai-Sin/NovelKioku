@@ -249,3 +249,18 @@ assert.equal(captures, 1);
 b.items.set("daily-" + today + ".nkb", damaged);
 await assert.rejects(sync());
 assert.equal(captures, 1);
+
+import { readDriveBytes } from "./drive-store.ts";
+const streamed = () =>
+  new Response(
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2]));
+        controller.enqueue(new Uint8Array([3]));
+        controller.close();
+      },
+    }),
+  );
+await assert.rejects(readDriveBytes(streamed(), 2));
+await assert.rejects(readDriveBytes(streamed(), 4));
+assert.deepEqual(await readDriveBytes(streamed(), 3), Buffer.from([1, 2, 3]));

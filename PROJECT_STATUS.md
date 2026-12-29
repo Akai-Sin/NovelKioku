@@ -12,11 +12,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [297d4da](https://github.com/Akai-Sin/NovelKioku/commit/297d4daedc3a1976d37b5c389f36f8a237cdc5e7) on main. |
-| Latest CI results | [#248](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413551492) passed on Windows and Ubuntu. |
+| Latest verified commit | [fbc7d69](https://github.com/Akai-Sin/NovelKioku/commit/fbc7d69c1a7cad1277c0a782faa766f310e1816e) on main. |
+| Latest CI results | [#249](https://github.com/Akai-Sin/NovelKioku/actions/runs/52414799868) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#249](https://github.com/Akai-Sin/NovelKioku/actions/runs/52414799868) tested [fbc7d69](https://github.com/Akai-Sin/NovelKioku/commit/fbc7d69c1a7cad1277c0a782faa766f310e1816e). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Privacy deployment and OAuth production status verified. The authorized rehearsal wrote both encrypted copies but rejected chunked Drive readback without Content-Length. Scheduling remains off pending bounded stream verification, independent restore and retry. Progress remains 98%.
 
 On 2026-12-29 ICT, CI [#248](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413551492) tested [297d4da](https://github.com/Akai-Sin/NovelKioku/commit/297d4daedc3a1976d37b5c389f36f8a237cdc5e7). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback and conditionally skipped isolated Supabase. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. The privacy route inventory and HTTP regression passed after #247. The cloud operator and independent restore remain separate gates. Overall progress remains 98%.
 
