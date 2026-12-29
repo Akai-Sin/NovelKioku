@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · Drive grant renewed and deployed. Unattended backup verification remains open. See [operational readiness](#operational-readiness). |
+| Last verified update | 2026-12-30 ICT · Catch-up bytes matched across providers. Drive version mismatch blocks verification. See [operational readiness](#operational-readiness). |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -19,6 +19,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 ## Operational readiness
 
 ### Scheduled backup investigation
+
+2026-12-30 ICT. A separately approved single catch-up with the renewed grant returned HTTP 503 at transfer. Both encrypted objects were created. Independent read-only downloads matched byte for byte. The R2 identity matched and Drive returned the registered file ID in the same private Database folder, but its version was 2 while the creation receipt recorded 1. The inventory correctly excluded it. No repeat write, deletion or ledger change during verification. Investigate version stability and reconcile only after authenticated evidence and approval. Do not weaken manual upload protection. This is neither an unattended success nor a restore test.
 
 2026-12-30 ICT. The owner renewed drive.file access on the same backup Desktop client and kept the previous secret enabled. A read-only operator check refreshed the token and matched the private Database folder and prior file ID and version against the ledger. No second catch-up or archive changes.
 
@@ -498,7 +500,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
+Resolve the Drive version mismatch. Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
 
 Retain separate approval for any further live test or release. Review populated public examples and retained drafts when authorized examples are available, refresh capacity readings and review the remaining 12.2 evidence with the owner.
 
