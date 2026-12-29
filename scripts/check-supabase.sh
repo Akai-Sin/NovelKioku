@@ -452,7 +452,7 @@ unset key
 mkdir "$work/nkrestore"
 cd "$work/nkrestore"
 cli init
-cli start -x realtime,storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/restore-start.log"
+cli start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > "$work/restore-start.log"
 docker exec -i supabase_db_nkrestore psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
   -v baseline="$(cat "$root/.postgres-version")" < "$root/tests/sql/postgres-version.sql"
 mkdir -p supabase/migrations
@@ -475,6 +475,8 @@ admin="$(sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p' "$work/restore-status")"
 mkdir -m 700 archives
 { printf '%s' "$offline" | base64 -d; printf '%s' "$anchor" | base64 -d; } | NK_SAMPLE="$sample" NK_LOSS="$loss" NK_RETENTION_DRILL=synthetic-only NK_RECOVERY_ACTION=verify-stage NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
   timeout 100s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/restore.ts"
+NK_TEST_KEY="$anon" NK_TARGET_ADMIN="$admin" \
+  timeout 80s node --max-old-space-size=256 --conditions=react-server "$root/scripts/recovery/hosted-check.ts" isolated
 unset offline anchor anon admin
 
 # A third blank project receives only the synthetic owner ID and interchange.

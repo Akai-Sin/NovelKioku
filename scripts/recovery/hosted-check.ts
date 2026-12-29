@@ -3,6 +3,7 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { digest, keyring } from "../../src/infrastructure/postgres/envelope.ts";
 import { capture, restore, metadata } from "./hosted.ts";
 import { columns, query } from "./hosted-sql.ts";
+import { verifyHostedStage } from "./verify-hosted-stage.ts";
 
 const secret = () => randomBytes(32).toString("hex");
 const input = { account: secret(), mac: secret(), wrap: secret() };
@@ -34,8 +35,10 @@ const fingerprint = digest(
 );
 const row = (name: keyof typeof columns) =>
   Object.fromEntries(columns[name].split(",").map((k) => [k, null]));
+const timestamp = "2026-01-01T00:00:00+00:00";
 const edition = {
   ...row("editions"),
+  created: timestamp,
   author: owner,
   request,
   story: 10001,
@@ -49,6 +52,14 @@ const fixture = {
   ...Object.fromEntries(Object.keys(columns).map((k) => [k, []])),
   settings: [{ singleton: true, fingerprint }],
   identities: [{ id: owner }],
+  administrator: [
+    {
+      singleton: true,
+      alias_hash: secret(),
+      subject: owner,
+      deadline: timestamp,
+    },
+  ],
   stories: [
     {
       ...row("stories"),
@@ -56,6 +67,10 @@ const fixture = {
       author: owner,
       head: revision,
       scope: chapter,
+      title: "Mưa",
+      chapters: 1,
+      visible: false,
+      updated: timestamp,
     },
   ],
   editions: [edition],
@@ -194,6 +209,7 @@ const opened = await openCloud(cloud, today, priv);
 assert.deepEqual(opened.keys, input);
 assert.equal(opened.snapshot, snapshot);
 assert.deepEqual(opened.objects.get(object), bytes);
+if (process.argv[2] === "isolated") await verifyHostedStage(opened);
 await assert.rejects(openCloud(cloud, "2026-01-03", priv));
 await assert.rejects(openCloud(cloud.subarray(0, -1), today, priv));
 await assert.rejects(

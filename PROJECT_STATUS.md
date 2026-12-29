@@ -18,6 +18,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### 2026-12-29 ICT — Private edition service rehearsal
+
+Added an [Ubuntu service check](TESTING.md#daily-backup-checks) for the encrypted daily fixture on an isolated Supabase target. The offline test passed on Windows and isolated mode rejected execution outside CI. Awaiting the Ubuntu service result. Production and the free-plan configuration are unchanged.
+
 ### 2026-12-29 ICT — Physical Android reader check
 
 The owner tested the [deployed sample chapter](https://novelkioku.com/novel/1001/chapter/2) on a Redmi Note 17 using Chrome 159.0.8154.112. They reported that all steps tried passed without visible issues. The requested sequence covered font size changes, portrait and landscape rotation, switching tabs and returning, reload, and choosing a chapter through the contents dialog followed by Back. This is owner-reported device evidence under the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
