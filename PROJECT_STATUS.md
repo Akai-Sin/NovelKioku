@@ -8,19 +8,24 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · Catch-up bytes matched across providers. Drive version mismatch blocks verification. See [operational readiness](#operational-readiness). |
+| Last verified update | 2026-12-30 ICT · Drive version reconciled. Awaiting scheduled upload verification. See [operational readiness](#operational-readiness). |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [22feb05](https://github.com/Akai-Sin/NovelKioku/commit/22feb0580acdb5bebfb88a8fd32bd34d8b88ba7d) on main. |
-| Latest CI results | [#265](https://github.com/Akai-Sin/NovelKioku/actions/runs/52622198166) passed on Windows and Ubuntu. |
+| Latest verified commit | [87e1956](https://github.com/Akai-Sin/NovelKioku/commit/87e19567edb5a2cd7bed27bc39e7a66923ba2552) on main. |
+| Latest CI results | [#266](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/2) passed after the Windows retry. |
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Scheduled backup investigation
 
-2026-12-30 ICT. Reproduced premature Drive enrollment with synthetic metadata changes. Added bounded stabilization for new uploads only. Read-only review of the affected pair confirmed one original Drive content revision, matching creation window, private folder, registered R2 identity, SHA-256 and identical downloads. The proposed stamp passed a dry inventory check. Deployment and correction await CI.
+[CI #266 attempt 1](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/1) tested [87e1956](https://github.com/Akai-Sin/NovelKioku/commit/87e19567edb5a2cd7bed27bc39e7a66923ba2552). Both systems passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities and build. Ubuntu passed PostgreSQL rollback, isolated Supabase history, replay, access and browser smoke. Windows failed smoke at the accessibility contrast check (alpha 0.99), skipping subsequent browser benchmarks and cache/setup post steps. Ubuntu skipped Windows setup, Windows skipped three database steps. Local Windows checks including smoke passed. No deployment on this result.
+
+2026-12-30 ICT. Reproduced premature Drive enrollment with synthetic metadata changes. Added bounded stabilization for new uploads only. Read-only review of the affected pair confirmed one original Drive content revision, matching creation window, private folder, registered R2 identity, SHA-256 and identical downloads. The proposed stamp passed a dry inventory check.
+[CI #266 attempt 2](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/2) passed on unchanged 87e1956. Windows passed lint, typecheck, 218 tests, storage benchmark, audit with no known vulnerabilities, build, accessibility, HTTP and long-content smoke. Three database steps skipped on Windows. Ubuntu retained its passing result. No checks relaxed.
+
+2026-12-30 ICT. Deployed the approved daily function with JWT verification after CI. Repeated the read-only checks, then corrected only the enrolled December 30 Drive version from 1 to 2 under the job lock with a prior stamp guard. Fresh inventory recognized the registered ID and version. Both downloads matched byte for byte. Two pairs remain registered and midnight ICT is enabled. No archive changes or additional job invocation. Progress remains 98% pending unattended creation and readback, five-generation rotation and owner acceptance.
 
 2026-12-30 ICT. A separately approved single catch-up with the renewed grant returned HTTP 503 at transfer. Both encrypted objects were created. Independent read-only downloads matched byte for byte. The R2 identity matched and Drive returned the registered file ID in the same private Database folder, but its version was 2 while the creation receipt recorded 1. The inventory correctly excluded it. No repeat write, deletion or ledger change during verification. Investigate version stability and reconcile only after authenticated evidence and approval. Do not weaken manual upload protection. This is neither an unattended success nor a restore test.
 
@@ -502,7 +507,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Resolve the Drive version mismatch. Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
+Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
 
 Retain separate approval for any further live test or release. Review populated public examples and retained drafts when authorized examples are available, refresh capacity readings and review the remaining 12.2 evidence with the owner.
 
