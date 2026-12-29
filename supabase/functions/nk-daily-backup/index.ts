@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { validJob } from "../../../scripts/recovery/job.ts";
 import postgres from "postgres";
 import { remote, backupDay } from "../../../scripts/recovery/daily.ts";
 import { driveStore } from "../../../scripts/recovery/drive-store.ts";
@@ -39,13 +40,13 @@ async function readObject(id: string, size: number) {
 Deno.serve(async (req) => {
   let phase = "authorization";
   try {
-    const token = Buffer.from(req.headers.get("x-nk-job") ?? "");
-    const expected = Buffer.from(setting("NK_DAILY_JOB"));
     if (
       req.method !== "POST" ||
-      expected.length !== 64 ||
-      token.length !== expected.length ||
-      !timingSafeEqual(token, expected)
+      !validJob(
+        setting("NK_DAILY_JOB"),
+        req.headers.get("x-nk-time"),
+        req.headers.get("x-nk-job"),
+      )
     )
       return new Response(null, { status: 403 });
     phase = "configuration";

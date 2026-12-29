@@ -14,8 +14,11 @@ select cron.schedule('nk-daily-backup','0 20 * * *',$task$
    headers:=jsonb_build_object(
     'Content-Type','application/json',
     'Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='nk_daily_anon'),
-    'x-nk-job',(select decrypted_secret from vault.decrypted_secrets where name='nk_daily_job')
+    'x-nk-time',stamp,
+    'x-nk-job',encode(extensions.hmac('nk-daily-backup:' || stamp,
+      (select decrypted_secret from vault.decrypted_secrets where name='nk_daily_job'),
+      'sha256'),'hex')
    ),body:='{}'::jsonb,timeout_milliseconds:=135000
- );
+ ) from (select floor(extract(epoch from now()))::bigint::text as stamp) as clock;
 $task$);
 commit;

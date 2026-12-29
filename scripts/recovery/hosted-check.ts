@@ -264,3 +264,19 @@ const streamed = () =>
 await assert.rejects(readDriveBytes(streamed(), 2));
 await assert.rejects(readDriveBytes(streamed(), 4));
 assert.deepEqual(await readDriveBytes(streamed(), 3), Buffer.from([1, 2, 3]));
+
+import { validJob } from "./job.ts";
+const jobKey = secret();
+const stamp = "1800000000";
+const proof = createHmac("sha256", jobKey)
+  .update("nk-daily-backup:" + stamp)
+  .digest("hex");
+const valid = (time: number, token: string | null = proof) =>
+  validJob(jobKey, stamp, token, Number(stamp) + time);
+assert.equal(valid(1), true);
+assert.equal(valid(-65), false);
+assert.equal(valid(65), false);
+assert.equal(valid(0, jobKey), false);
+assert.equal(valid(0, null), false);
+assert.equal(validJob(jobKey, null, proof, Number(stamp)), false);
+assert.equal(validJob(jobKey, "1800000001", proof, Number(stamp)), false);
