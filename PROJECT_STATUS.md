@@ -8,22 +8,31 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Deployment source inventory matched. Native server payload and scheduled operation remain under review. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Scheduled operation and final packaging review remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [61ec16b](https://github.com/Akai-Sin/NovelKioku/commit/61ec16b11e559759995e43ee320104b43a0ab3b1) on main. |
-| Latest CI results | [#257](https://github.com/Akai-Sin/NovelKioku/actions/runs/52447127817) passed on Windows and Ubuntu. |
-| Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
+| Latest verified commit | [fcb8e8f](https://github.com/Akai-Sin/NovelKioku/commit/fcb8e8f02ec6e4631279836533c541783048d0c0) on main. |
+| Latest CI results | [#258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953) passed on Windows and Ubuntu. |
+| Deployment status | Manually promoted fcb8e8f on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Automatic inventory and plain covers
 
-The owner requested an [automatic inventory](docs/third-party-notices.md#build-inventory) during builds and plain rounded covers. The previous production sample shelf at 320, 390 and 1440 CSS px had 5 px left corners, 12 px right corners and a simulated fold. The shared style now clips all four corners equally and removes the overlay. The banner, artwork, dimensions and focus rules are unchanged. Verify [checks](TESTING.md#build-inventory-and-covers), CI and the staged Hobby build before manual promotion.
+The owner requested an [automatic inventory](docs/third-party-notices.md#build-inventory) during builds and plain rounded covers. The previous production sample shelf at 320, 390 and 1440 CSS px had 5 px left corners, 12 px right corners and a simulated fold. The shared style now clips all four corners equally and removes the overlay. The banner, artwork, dimensions and focus rules are unchanged. Live Chrome [checks](TESTING.md#build-inventory-and-covers) at those widths confirmed 12 px corners on shelf and detail, unchanged shelf dimensions, no overflow and no sampled disappearance after first display on reload or tab return. Navigation back restored the shelf. Mobile widths were emulated, with no new physical Android check.
+
+2026-12-29 ICT. [CI #258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953) tested [fcb8e8f](https://github.com/Akai-Sin/NovelKioku/commit/fcb8e8f02ec6e4631279836533c541783048d0c0). Windows and Ubuntu passed lint, typecheck, 215 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP smoke and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, permissions and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures.
+
+- The first promotion linked to the repository root. A second build of the same commit with explicit source SHA corrected the footer. All 452 uploaded files matched Git, eight directly and 444 with CRLF checkout. Only .gitignore was omitted. No extra files.
+- Final production build on Linux x64 reported 24 Next.js traces and 37 distinct direct or traced packages. Recomputed inventory SHA-256 matched 18465e38abc9d316cddf61523ba88837510a9581bef2887d9453ed1b5eb8f8df. Ubuntu CI reported 39 packages and Windows 38. Compared with Ubuntu, Vercel included lockfile semver 6.3.2 and omitted @next/env, client-only and styled-jsx from the inventory.
+- Both traced binaries matched Ubuntu CI and the integrity-checked upstream packages. SHA-256 for sharp-linux-x64-0.35.5.node was cf896cc1b7f3ae9c3e8eb3d7b2b198b8de2824ff7d0681d684bab5a825def335 and for libvips-cpp.so.8.18.7 was 4aa73553408c3964071728f4a231a8e86918e39bc49f1fbae75355f7ea933ea9.
+- This verifies build inputs and traced files only. Vercel's final repackaged functions and embedded JavaScript are not exhaustively enumerated. Retain the source and relinking review before binary redistribution. Progress remains 98%. Next observe unattended backup and rotation and review outstanding release evidence with the owner.
 
 
 ### Deployment review
+
+Historical evidence before the automatic inventory above.
 
 On 2026-12-29 ICT, [CI #257](https://github.com/Akai-Sin/NovelKioku/actions/runs/52447127817) tested [61ec16b](https://github.com/Akai-Sin/NovelKioku/commit/61ec16b11e559759995e43ee320104b43a0ab3b1). Windows and Ubuntu passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP smoke and browser checks. Ubuntu passed PostgreSQL baseline and rollback. It skipped Windows setup and isolated Supabase integration for the documentation-only change. Windows skipped the three database steps. No failures. Progress stays at 98% pending the remaining evidence and owner review. Next obtain the native deployment inventory and observe scheduled backups.
 
