@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Earlier runtime sampled. Owner checklist confirmed and compact editor selector deployed. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Earlier runtime sampled. Owner confirmed the compact editor on a phone and accepted isolated discovery and notice results. Free capacity reviewed. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -18,6 +18,21 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Owner review and free capacity
+
+2026-12-29 14:33 ICT. For the [12.2 review](docs/phases/12-release/phase-12-production-release.md#122--production-readiness), the owner confirmed the compact chapter font selector worked on a physical phone and accepted the [isolated populated checks](#populated-discovery-and-favorite-checks) from CI #263 for newest stories, related stories and favorite chapter notifications. This resolves the two follow-ups in the earlier entry. No live demonstration stories are needed for this review. No production publication or new deployment occurred.
+
+Read-only observations on 2026-12-29 ICT, with no plan changes or paid upgrades:
+
+| Service | Observed usage |
+| --- | --- |
+| Vercel Hobby | Over the displayed 30 days, 0.51 of 4 CPU hours, 25,467 of 1,000,000 CDN requests, 15,556 of 1,000,000 function calls, 0.07 of 10 GB origin transfer, 2.6 of 360 GB-hours memory and 0.35 of 100 GB data transfer. |
+| Supabase Free | Organization dashboard showed 29 of 500 MB database size, 0.01 of 5 GB egress, 0.00 of 1 GB file storage and one of 50,000 monthly active users. The project's database query measured 13.01 MiB and zero public storage buckets. |
+| Resend Free | Provider dashboard showed 1 of 100 daily and 4 of 3,000 monthly emails. Application reservations were 3 in both rolling windows, below the 80 and 2,200 internal limits. |
+| Cloudflare R2 | 227 Class A and 156 Class B operations, 53.38 kB total storage. The dashboard reported no billable usage this period. Metering may lag. |
+
+Capacity showed headroom at review time. Continue monitoring before release. The active midnight ICT schedule had zero runs in the preceding day. The registry contained one R2 entry and one Drive entry for 2026-12-29. Check the first unattended pair after 2026-12-30 00:00 ICT by independent readback on both destinations. If every night succeeds, check the sixth generation after 2027-01-03 00:00 ICT. Verify the five newest automatic dates on both providers, removal of only the oldest registered pair and preservation of manual copies. A cron success alone is insufficient. No forced run or deletion. Overall progress stays 98% until operational evidence and explicit owner acceptance. Release remains separate.
+
 ### Populated discovery and favorite checks
 
 2026-12-29 ICT. Read-only checks found the midnight ICT schedule enabled with one registered pair and no scheduled run yet. The public member catalog remained empty. Added [isolated checks](TESTING.md#populated-discovery-and-notifications) for multi-page ranking and persisted notice dismissal. Local Chrome at 360 × 640 and 360 × 850 passed the synthetic reader flow. Windows local checks through HTTP smoke passed. No live publication, deployment, forced backup or paid capacity. Progress stays at 98% pending the remaining acceptance evidence.
@@ -26,7 +41,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 Ubuntu confirmed the 121-story catalog, newest and related story ranking across pages, and account isolation for chapter notices. Both browser jobs confirmed that marking a notice seen survives reload without changing reading progress. A separate local Chrome check at 320 and 1440 CSS px used a synthetic catalog endpoint. The home shelf showed stories 121 through 116 on load and reload, then 120 through 115 when the endpoint omitted the newest work. No horizontal overflow or loss of the populated shelf was observed after it appeared.
 
-Next, review the compact editor on a physical phone and confirm whether isolated populated checks suffice or require authorized live examples. Check the first unattended run, five-pair rotation with manual copies preserved, free capacity and owner sign-off before closing 12.2.
+The [subsequent owner review](#owner-review-and-free-capacity) resolved the phone and isolated evidence questions. Check the first unattended run, five-pair rotation with manual copies preserved, free capacity and owner sign-off before closing 12.2.
 
 ### Owner checklist and chapter editor
 
