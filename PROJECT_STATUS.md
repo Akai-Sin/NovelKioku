@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. All three hosting output groups sampled. Scheduled operation and retention remain open. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. All three hosting output groups sampled. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,23 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manually promoted a12bdb5 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
+
+### Final readiness review before scheduled execution
+
+2026-12-29 ICT. Follow-up to [CI #260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115) on [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7). Local operator exercises and read-only checks only. No live backup, deletion, mail, deployment or paid upgrade. The [acceptance matrix](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) remains subject to owner review.
+
+| Area | New evidence | Limits |
+| --- | --- | --- |
+| Editing and export | Chrome 159.0.8154.113 on Windows ran the synthetic import browser suite at 320 × 740, 844 × 390 and 1440 × 900 with reduced motion. Duplicate review, preview, batch editing and import, TXT and EPUB private draft and export round trips passed. | Mocked account service, including touch emulation at the two narrow sizes. No populated production draft was opened. |
+| Reader and accounts | Synthetic collection, favorite notice and personal menu checks passed at 360 × 640 and 360 × 850. Account readiness passed at widths 320, 390, 768 and 1440 with simulated roles, tab return, reload and factor controls. | Operator evidence complements the owner device reports below. Dedicated live recovery and authenticated device checks per role are separate. |
+| Live guest | A fresh Chrome context restored sample chapter 2 and the 23 px preference from in-memory browser state. The size was already in the HTML for another story. A separate blank context had no resume link. At width 320, login, import, drafts, favorite, collection and history returned 200, fit horizontally, linked to the pinned source and showed no author text editor or publishing menu link. | UI visibility is distinct from server authorization. No personal browser profile used. |
+| Supabase | Read-only catalog comparison found all 23 declared account and backup tables. SHA-256 of all 26 latest function bodies matched the installer and 24 ordered account extensions after removing CR and trimming outer whitespace. All regular tables in both private schemas had RLS. No direct client table grants or effective client CRUD access were found. No public Storage bucket, busy recovery or pending erasure was observed. | The separate archive migration ledger has one other entry and none of the 24 account extension IDs. Function-body parity does not prove complete DDL, policies or migration history. No history repair attempted. |
+| Capacity | Vercel Hobby showed 13% CPU and at most 3% on the five other displayed meters. Supabase database footprint was about 13 MiB. Application mail reservations remained below both 80 per rolling day and 2,200 per rolling 31 days. | Reservations are not a Resend-wide meter. Prior R2, Resend and Supabase dashboard observations remain point-in-time, with the existing R2 telemetry exception. |
+| Backup readiness | One enabled midnight ICT job, expected signing references, all three required Vault names and one registered pair were present. No run in the preceding 24 hours. Only names and aggregate checks were used. | A registry entry does not establish remote object health. No forced execution. |
+
+An offline extension of the [synthetic drill](scripts/recovery/hosted-check.ts) used the real capture, replication and opening functions with memory stores and generated keys. Seventy simulated ICT midnights from 2027-12-28 to 2028-03-06 crossed New Year and leap day. The second store failed before writing on days 6 and 65. Both retries recovered. Repeating every successful date produced only 70 captures. All 140 daily restores matched the snapshot and encrypted edition. Both stores retained precisely the latest five automatic dates and unchanged manual bytes. This was a one-off local exercise with simulated dates, independent of the real schedule.
+
+Next check unattended completion and independent readback, then verify the first live rotation with the manual archive preserved. Retain the separate physical, assistive technology, dedicated account, rollback and redistribution evidence boundaries. Phase 12.2 stays at 98% overall pending final review. No release approval inferred.
 
 ### Runtime measurement
 
