@@ -1,3 +1,4 @@
+import { probeRuntime } from "@/infrastructure/runtime-inventory";
 import Link from "next/link";
 import { sourceUrl } from "@/lib/project";
 import { initialView } from "./initial-view";
@@ -63,6 +64,7 @@ export default async function Catalog({ children }: { children: ReactNode }) {
   const handle = jar.get(accountCookie)?.value ?? "";
   const returning = /^[a-f0-9]{64}$/.test(handle);
   const request = await headers();
+  probeRuntime("page", request);
   const path = request.get("x-nk-document");
   async function loadView() {
     if (!path) return;

@@ -18,6 +18,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Runtime measurement
+
+The owner authorized a short-lived [runtime inventory](TESTING.md#runtime-inventory) on Hobby after tests and CI. The existing page, proxy and health response contracts remain unchanged. Synthetic coverage includes time and key checks, a directory link, a native checksum and malformed JSON. Verify CI, deployment and the three output groups before drawing conclusions. Retain the current 98% and pending scheduled evidence.
+
 ### Production output review
 
 2026-12-29 ICT. Read-only follow-up on the same live fcb8e8f build after [CI #258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953). No new deployment, plan change, account mutation or backup execution.

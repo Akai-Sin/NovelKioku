@@ -28,6 +28,8 @@ After Next.js completes, [the inventory script](../scripts/build-inventory.ts) r
 
 A direct dependency may be bundled into JavaScript without a separate traced file. Traces identify Next.js build inputs to server packaging. They cannot enumerate code embedded by a bundler or prove a provider made no later changes. Review platform-specific notices and release evidence separately. Keep production builds and promotions manual.
 
+The [operator check](../TESTING.md#runtime-inventory) samples the physical node_modules tree in the running proxy, page and API functions. It counts skipped symbolic links, collects unique declared package names and versions and hashes recognized native files. Each loaded probe instance samples at most once. Scans stop above 50,000 entries, 96 MiB of selected inputs or a 1 MiB manifest. Failure reports only an incomplete marker. No inventory is sent to the browser. This does not identify linked targets outside the tree, the provider runtime, every embedded dependency or code loaded on other routes.
+
 ### Linux image dependencies
 
 The [cover processor](../src/infrastructure/postgres/story-cover.ts) imports [sharp](https://github.com/lovell/sharp/tree/v0.35.5). The Linux x64 and ARM64 packages reviewed against the [deployed lockfile](https://github.com/Akai-Sin/NovelKioku/blob/297d4daedc3a1976d37b5c389f36f8a237cdc5e7/pnpm-lock.yaml) have these upstream references.

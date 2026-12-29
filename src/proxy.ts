@@ -1,8 +1,10 @@
+import { probeRuntime } from "@/infrastructure/runtime-inventory";
 import { NextResponse, type NextRequest } from "next/server";
 import { documentPolicy } from "./lib/csp";
 
 // Transport policy only. Never authorize a user in Proxy.
 export function proxy(request: NextRequest) {
+  probeRuntime("proxy", request.headers);
   const { nonce, policy } = documentPolicy();
   const headers = new Headers(request.headers);
   headers.set("content-security-policy", policy);

@@ -464,6 +464,12 @@ Run the [inventory test](tests/build-inventory.test.ts), then pnpm build. Check 
 
 Require PLAIN_ROUNDED_COVERS_OK after home reload. Compare the same narrow and desktop viewport sizes before and after. Check the shared cover on detail navigation, Back and tab return. Preserve loading stability, crop, dimensions, keyboard focus and the existing hover outline.
 
+### Runtime inventory
+
+Run [the synthetic probe tests](tests/runtime-inventory.test.ts). After separate deployment approval and successful CI, set NK_RUNTIME_PROBE for that deployment only to a Unix millisecond deadline within one hour, a dot and 16 random bytes encoded as lowercase hex. Keep the value out of Git, CI and browser code. Send the hex part only in x-nk-probe on operator GETs to /privacy and /api/health over HTTPS without cookies or redirects. Compare the returned public content and headers with ordinary traffic. Never send the value to a different origin.
+
+Group private NK_RUNTIME and NK_MODULES records by deployment, request and scope. Check contiguous offsets, counts and SHA-256 of compact JSON in files, links, packages, native order. Compare identities and native hashes with the build and review any discrepancies. A missing scope, incomplete result or truncated log gives no proof of absence. Match probe routes to the actual output groups again after deployment and report uncovered groups.
+
 ## Daily backup checks
 
 Require the offline recovery checks to reject a revision or completion receipt that conflicts with an included edition. Reject malformed fingerprints and changed catalog rows, objects or receipts. Accept unrelated valid receipts. On Ubuntu require `HOSTED_ERASURE_RECONCILIATION_OK` after the private edition restore. Use the synthetic administrator to start erasure, reject the original snapshot during erasure, remove its private local Storage copy, acknowledge and check both SQL receipts independently. Deny readback, reject the old snapshot and accept the reconciled empty catalog. This drill does not contact R2.
