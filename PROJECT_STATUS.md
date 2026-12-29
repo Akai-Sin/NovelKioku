@@ -8,23 +8,27 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Synthetic private recovery passed through local Supabase Auth and Storage. Reviewed provider capacity and owner artwork confirmation. Both keys recovered from an encrypted download. Provider-loss coverage, full service recovery and broader device review remain open. |
+| Last verified update | 2026-12-29 ICT · Isolated restoration and erasure reconciliation passed. The owner reported successful TalkBack and phone–desktop sample sync checks. Provider-loss coverage and full service recovery remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [e9be71f](https://github.com/Akai-Sin/NovelKioku/commit/e9be71fe147b0926816355d35798c7561a521586) on main. |
-| Latest CI results | [#255](https://github.com/Akai-Sin/NovelKioku/actions/runs/52441514976) passed on Windows and Ubuntu. |
+| Latest verified commit | [866c857](https://github.com/Akai-Sin/NovelKioku/commit/866c8570d4e9c5157f9a48dee76cce0b698de180) on main. |
+| Latest CI results | [#256](https://github.com/Akai-Sin/NovelKioku/actions/runs/52443549722) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
 
 ### 2026-12-29 ICT — Android screen reader
 
-The owner reported normal TalkBack behavior for the requested sample reader sequence on the previously identified Android phone. The sequence covered opening the contents dialog, finding and selecting a chapter, returning, control names, current selection and focus on close. This is a manual owner report for that flow. Other screens, desktop assistive technology and signed-in device pairs remain separate checks.
+The owner reported normal TalkBack behavior for the requested sample reader sequence on the previously identified Android phone. The sequence covered opening the contents dialog, finding and selecting a chapter, returning, control names, current selection and focus on close. This is a manual owner report for that flow. Other screens and desktop assistive technology remain separate checks.
+
+The owner also reported successful two-way synchronization between phone and desktop on one signed-in account using the sample Sau cơn mưa. The requested sequence covered reading history, chapter 2 resume and font size, with the size changed back from the desktop. Account role was unspecified. Exact position in a long chapter and other roles remain unverified.
 
 ### 2026-12-29 ICT — Deleted story reconciliation
 
-A generated snapshot containing both a live edition and its matching erasure receipt was accepted before the fix. The offline operator now rejects this contradiction. The [pre-promotion comparison](docs/phases/12-release/phase-12-production-release.md#reconcile-deleted-stories) also checks for later changes against a trusted current projection. Read-only aggregate checks found no conflicting receipts, malformed fingerprint lengths, incomplete editions or pending erasures in the hosted catalog at inspection time. No hosted data was restored, deleted or changed. The Ubuntu synthetic deletion rehearsal awaits CI. Keep live reconciliation and cutover approval separate.
+[CI #256](https://github.com/Akai-Sin/NovelKioku/actions/runs/52443549722) tested [866c857](https://github.com/Akai-Sin/NovelKioku/commit/866c8570d4e9c5157f9a48dee76cce0b698de180). Windows and Ubuntu passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP smoke, browser performance and long-content checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup and Windows skipped the three database steps. No failures. Progress stays at 98%. Check the first unattended backup next.
+
+A generated snapshot containing both a live edition and its matching erasure receipt was accepted before the fix. The offline operator now rejects this contradiction. The [pre-promotion comparison](docs/phases/12-release/phase-12-production-release.md#reconcile-deleted-stories) also checks for later changes against a trusted current projection. Read-only aggregate checks found no conflicting receipts, malformed fingerprint lengths, incomplete editions or pending erasures in the hosted catalog at inspection time. No hosted data was restored, deleted or changed. Ubuntu returned `HOSTED_AUTH_STORAGE_RESTORE_OK` and `HOSTED_ERASURE_RECONCILIATION_OK`. The old candidate was rejected during and after synthetic erasure. Both SQL receipts independently conflicted with the old edition. Storage denied readback and the reconciled catalog passed. Keep live reconciliation and cutover approval separate.
 
 ### 2026-12-29 ICT — Encrypted key retrieval
 
@@ -351,7 +355,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Test key retrieval on a second device and verify an independent copy for loss of Drive access. Repeat the local reconstruction with actual isolated Auth and Storage services, re-provisioned identities, deletion reconciliation and a routing rollback drill before any promotion. Verify retention after six successful daily generations.
+After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Test key retrieval on a second device and verify an independent copy for loss of Drive access. Before promotion, extend the isolated synthetic service checks to an authorized full reconstruction with re-provisioned identities, factor re-enrollment, current deletion and revocation evidence and a routing rollback drill. Verify retention after six successful daily generations.
 
 Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
