@@ -8,23 +8,39 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Scheduled operation and final packaging review remain open. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. All three hosting output groups sampled. Scheduled operation and retention remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [fcb8e8f](https://github.com/Akai-Sin/NovelKioku/commit/fcb8e8f02ec6e4631279836533c541783048d0c0) on main. |
-| Latest CI results | [#258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953) passed on Windows and Ubuntu. |
-| Deployment status | Manually promoted fcb8e8f on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
+| Latest verified commit | [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7) on main. |
+| Latest CI results | [#260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115) passed on Windows and Ubuntu. |
+| Deployment status | Manually promoted a12bdb5 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Runtime measurement
 
-The owner authorized a short-lived [runtime inventory](TESTING.md#runtime-inventory) on Hobby after tests and CI. The existing page, proxy and health response contracts remain unchanged. Synthetic coverage includes time and key checks, a directory link, a native checksum and malformed JSON. Verify CI, deployment and the three output groups before drawing conclusions. Retain the current 98% and pending scheduled evidence.
+The owner authorized a short-lived [runtime inventory](TESTING.md#runtime-inventory) on Hobby after tests and CI. The existing page, proxy and health response contracts remain unchanged. Synthetic coverage includes time and key checks, a directory link, a native checksum and malformed JSON.
+
+On 2026-12-29 ICT, [CI #260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115) tested [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, licenses, build, HTTP smoke, browser and long-content checks. Ubuntu passed PostgreSQL baseline and rollback. It skipped Windows setup and isolated Supabase replay and access under the change filter. Windows skipped the three database steps. No failures.
+
+Windows also passed the tracked-file guard and synthetic output check. The full local development tree exceeded the byte cap and reported incomplete as intended. A partial test copy lacked required Next.js chunks. Restoring the build structure with a separate synthetic module tree produced identical expected hashes in all three scopes. The initial local benchmark log path was invalid on Windows. A separate storage benchmark rerun passed.
+
+The first upload failed before staging. Retried after checking the deployment list. Manually promoted Vercel Hobby deployment dpl_8bC31RM63qHB2VnTRiLDyLJCGdLf after verifying the 24 traces, 36 packages, two native hashes and build digest 9ab5eb3b437104366cb97c0c19cf5aa64a91bf78ae006042bae1d26ae7ed7799. All 454 uploaded source files matched Git, eight directly and 446 after CRLF checkout. Only .gitignore was omitted. No extra files.
+
+| Runtime sample | Outputs sharing identifier | Files | Skipped links | Named packages | Native files | Recomputed inventory SHA-256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Proxy | 1 | 93 | 3 | 2 | 0 | b0aabda2e64d256e88338097566eb44ac9742e22b8a647eb9cbf2260aa3d26ec |
+| API via /api/health | 4 | 277 | 102 | 31 | 2 | 927fa13313072f5bec98d12a01348de15dcc1935642b2d46abc146743a0d4c15 |
+| Page via /privacy | 45 | 276 | 102 | 31 | 2 | 1f25b68749776d4f3aca5721a2822bb9e4d21ab77dc35536efef94c5d28ef52b |
+
+All three inventory digests matched after grouping by request and checking record offsets and counts. Every observed name and version appeared at build time. The page and API both matched the sharp and libvips hashes recorded below. Five build entries lacked distinct named manifests in those two samples (zip.js, postgres, react-dom, react and server-only). This does not prove absence from compiled JavaScript. The measurement covers physical module trees in all three output groups, excluding link targets, provider layers and embedded modules. Retain the separate review before binary redistribution.
+
+Ordinary and operator GETs returned 200 with no-store and no probe value or inventory in either response. Home and privacy linked to the tested commit. Live Chrome at 320, 390 and 1440 CSS px matched the prior cover dimensions, 12 px corners and no fold. No sampled cover disappearance on reload or tab return. Detail and Back passed. Mobile widths were emulated. No new physical-device test, database change, paid upgrade or official release. Progress remains 98%. Next verify unattended backup and retention and submit outstanding device, account and recovery evidence for owner review.
 
 [CI #259](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456158456) on [d09f03f](https://github.com/Akai-Sin/NovelKioku/commit/d09f03f03ce1af93f5960a1f9ed422d3939bcc5f) passed lint and typecheck on Windows and Ubuntu. Both passed 216 of 217 tests and failed the tracked runtime logging guard. The new file was untracked during the first local run. Both skipped remaining benchmark, audit, license, database, cache, build and smoke steps. No deployment. Retest the exact three approved log statements and synthetic redaction on tracked files before rollout. Progress stays at 98%.
 
-### Production output review
+### Earlier production output review
 
 2026-12-29 ICT. Read-only follow-up on the same live fcb8e8f build after [CI #258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953). No new deployment, plan change, account mutation or backup execution.
 
