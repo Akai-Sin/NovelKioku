@@ -8,19 +8,23 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Isolated application recovery and restart passed. The owner reported a successful Android reader check. Provider reconstruction and broader device review remain open. |
+| Last verified update | 2026-12-29 ICT · Synthetic private recovery passed through local Supabase Auth and Storage. Reviewed provider capacity and owner artwork confirmation. Independent key retrieval, full service recovery and broader device review remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [1b4db36](https://github.com/Akai-Sin/NovelKioku/commit/1b4db3643a3c3cbe5560244985024eb6f7994e7d) on main. |
-| Latest CI results | [#253](https://github.com/Akai-Sin/NovelKioku/actions/runs/52431081500) passed on Windows and Ubuntu. |
+| Latest verified commit | [7a24918](https://github.com/Akai-Sin/NovelKioku/commit/7a24918983e96762be7a8e0835c9fb02f7e0f933) on main. |
+| Latest CI results | [#254](https://github.com/Akai-Sin/NovelKioku/actions/runs/52437517752) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
 
 ### 2026-12-29 ICT — Private edition service rehearsal
 
-Added an [Ubuntu service check](TESTING.md#daily-backup-checks) for the encrypted daily fixture on an isolated Supabase target. The offline test passed on Windows and isolated mode rejected execution outside CI. Awaiting the Ubuntu service result. Production and the free-plan configuration are unchanged.
+On 2026-12-29 ICT, [CI #254](https://github.com/Akai-Sin/NovelKioku/actions/runs/52437517752) tested [7a24918](https://github.com/Akai-Sin/NovelKioku/commit/7a24918983e96762be7a8e0835c9fb02f7e0f933). Windows and Ubuntu passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, production license inventory, build, HTTP smoke and browser checks including long content. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Only Windows setup on Ubuntu and the three database steps on Windows were skipped. No failures. Local Windows checks passed and isolated mode rejected execution outside CI.
+
+The [Ubuntu service check](TESTING.md#daily-backup-checks) returned `HOSTED_AUTH_STORAGE_RESTORE_OK`. Local Auth issued fresh sessions for two synthetic identities. The owner could not access the private Storage object after metadata rollback. After a committed retry, the authenticated owner read back the verified edition. The other identity, guest and public route were denied. This covers one generated story. The separate private archive drill below used substitute service interfaces. Full reconstruction with identity and factor recovery, deletion reconciliation and routing rollback remains open.
+
+Read-only dashboards showed headroom on Supabase Free and Resend Free and no current billable R2 usage. The schedule was active before its first unattended run. Keep monitoring usage. The owner confirmed website use and public repository distribution rights for the supplied logo and banner. This confirmation does not grant a separate artwork license. Hosted output metadata did not identify native libraries inside functions. Verify those payloads before release. Independent off-machine key retrieval remains untested. No production changes, paid capacity or release. Overall progress remains 98%.
 
 ### 2026-12-29 ICT — Physical Android reader check
 
