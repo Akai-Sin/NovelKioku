@@ -4,7 +4,7 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud automation still requires isolated checks and a live rehearsal before scheduling.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 03:00 ICT with a 1 GiB scheduled archive limit per destination. The first unattended execution is pending.
 
 | Field | Evidence |
 | --- | --- |
@@ -12,11 +12,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [69da59d](https://github.com/Akai-Sin/NovelKioku/commit/69da59da1602185a96e24b135a6e51e64e2c124f) on main. |
-| Latest CI results | [#250](https://github.com/Akai-Sin/NovelKioku/actions/runs/52417018861) passed on Windows and Ubuntu. |
+| Latest verified commit | [843879f](https://github.com/Akai-Sin/NovelKioku/commit/843879f6cf8c4856ce5d237f6c3e025628a6915b) on main. |
+| Latest CI results | [#251](https://github.com/Akai-Sin/NovelKioku/actions/runs/52418859210) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#251](https://github.com/Akai-Sin/NovelKioku/actions/runs/52418859210) tested [843879f](https://github.com/Akai-Sin/NovelKioku/commit/843879f6cf8c4856ce5d237f6c3e025628a6915b). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Deployed the tested recovery function. An invalid signature returned 403. A signed invocation and the actual job SQL through pg_net both returned HTTP 200 with verified readback. Same-day retries retained exactly one matching daily generation at each destination. Each independently downloaded copy restored in a separate network-disabled process. Enabled one active signed job at 20:00 GMT. No existing archives were removed, no production restore ran and no paid plan was activated. Verify the first unattended run and separate key custody next. Progress remains 98%.
 
 On 2026-12-29 ICT, CI [#250](https://github.com/Akai-Sin/NovelKioku/actions/runs/52417018861) tested [69da59d](https://github.com/Akai-Sin/NovelKioku/commit/69da59da1602185a96e24b135a6e51e64e2c124f). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Independent offline checks passed for both matching copies. Keep scheduling off until the signed queue request passes CI and a hosted retry. Progress remains 98%.
 
@@ -298,6 +300,8 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 - **Pending approvals.** B1 and the subsequent story layout deployment approvals were used. C1 deployment approval was used. C2 deployment approval was used. C3 deployment approval was used. C4 deployment approval was used. D account SQL and deployment approvals were used. E deployment approval was used. E accepted. F1 Google, account SQL and Vercel approvals used. Email delivery enabled and F2 and F3 deployment approvals used. No release or Phase 12.2 acceptance authorized.
 
 ## Next action
+
+After 2026-12-30 03:00 ICT, check the scheduled run, its HTTP response and both independent copies. Confirm offline custody of the recovery keys and rehearse isolated reconstruction before any promotion.
 
 Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
