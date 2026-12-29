@@ -18,6 +18,20 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Device, account and recovery evidence review
+
+2026-12-29 ICT. Review of the [release gates](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) against the existing operator and owner reports. The deployed application remains [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7) from [CI #260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115). Earlier reports describe their original checkpoints. No new live account, provider, physical device or failover exercise was run during this review.
+
+| Area | Evidence to retain | Evidence still needed |
+| --- | --- | --- |
+| Android and accessibility | Owner reported success on Redmi Note 17 with Chrome 159.0.8154.112 for size, orientation, tab return, reload, chapter selection and Back. The owner also confirmed the TalkBack contents flow and long-story reading. | Confirm zoom and return to the same passage after reopening. Distinguish same-device and cross-device results. Automated keyboard and forced-color checks are separate from manual desktop screen reader results. |
+| Personal data and devices | Owner confirmed two-way history, chapter and size sync on one account. Local tests covered simulated reader and administrator roles. | Identify which roles were exercised. For missing coverage check a controlled reader pair, private lists, guest isolation and remote sign-out on the next authenticated request. Do not revoke an administrator to obtain evidence. |
+| Editing and private drafts | Local synthetic editing, private preview and TXT/EPUB checks passed. The application parser recognized all three headings in a new synthetic Vietnamese sample. | Confirm a test draft retains volume assignment, order and text after reopening on the other device. Public catalog ordering, related works and new-chapter notice delivery still lack populated live examples. No test publication authorized here. |
+| Account recovery | Owner previously reported Google sign-in, recovery email verification and successful account and 2FA recovery. Isolated tests covered revocation and code handling. | Record the role, method and old-session outcome. Separate normal sign-in from an email reset and a lost-factor recovery with re-enrollment. Use only a dedicated reader for any new reset. No new admin factor change requested. |
+| Key custody and rollback | Owner reported recovery after loss of workstation or Drive and a successful system switch. The independent archive checks, isolated database restart and synthetic service permissions below cover separate layers. | Document which loss cases were exercised, which copies opened, approximate elapsed time if known, target, return path and access after rollback. The previous local timing excludes provisioning and transfer. No production interruption, credential disclosure or destructive retest is needed for this report. |
+
+Retain 98% overall. Next reconcile the owner's non-sensitive results with these gaps. Keep unattended backup, live rotation, remaining operational checks and explicit acceptance separate from release.
+
 ### Final readiness review before scheduled execution
 
 2026-12-29 ICT. Follow-up to [CI #260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115) on [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7). Local operator exercises and read-only checks only. No live backup, deletion, mail, deployment or paid upgrade. The [acceptance matrix](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) remains subject to owner review.
