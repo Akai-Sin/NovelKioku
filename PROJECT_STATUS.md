@@ -4,7 +4,7 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 03:00 ICT with a 1 GiB scheduled archive limit per destination. The first unattended execution is pending.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The first unattended execution is pending.
 
 | Field | Evidence |
 | --- | --- |
@@ -17,6 +17,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT the owner moved the existing job from 03:00 to midnight ICT. Supabase confirmed a single active schedule at 17:00 GMT with the original signed command unchanged. No extra backup was triggered.
 
 On 2026-12-29 ICT, CI [#251](https://github.com/Akai-Sin/NovelKioku/actions/runs/52418859210) tested [843879f](https://github.com/Akai-Sin/NovelKioku/commit/843879f6cf8c4856ce5d237f6c3e025628a6915b). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Deployed the tested recovery function. An invalid signature returned 403. A signed invocation and the actual job SQL through pg_net both returned HTTP 200 with verified readback. Same-day retries retained exactly one matching daily generation at each destination. Each independently downloaded copy restored in a separate network-disabled process. Enabled one active signed job at 20:00 GMT. No existing archives were removed, no production restore ran and no paid plan was activated. Verify the first unattended run and separate key custody next. Progress remains 98%.
 
@@ -301,7 +303,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 03:00 ICT, check the scheduled run, its HTTP response and both independent copies. Confirm offline custody of the recovery keys and rehearse isolated reconstruction before any promotion.
+After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Confirm offline custody of the recovery keys and rehearse isolated reconstruction before any promotion.
 
 Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 

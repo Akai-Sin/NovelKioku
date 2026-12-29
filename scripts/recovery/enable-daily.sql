@@ -1,4 +1,4 @@
--- Operator only, never applied by migration replay. UTC 20:00 is ICT 03:00.
+-- Operator only, never applied by migration replay. UTC 17:00 is ICT 00:00 the following day.
 begin;
 do $$
 begin
@@ -8,7 +8,7 @@ begin
   raise exception 'Verify job ownership and vault inputs';
  end if;
 end $$;
-select cron.schedule('nk-daily-backup','0 20 * * *',$task$
+select cron.schedule('nk-daily-backup','0 17 * * *',$task$
  select net.http_post(
    url:=(select decrypted_secret from vault.decrypted_secrets where name='nk_daily_url'),
    headers:=jsonb_build_object(
