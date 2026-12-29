@@ -12,13 +12,15 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [866c857](https://github.com/Akai-Sin/NovelKioku/commit/866c8570d4e9c5157f9a48dee76cce0b698de180) on main. |
-| Latest CI results | [#256](https://github.com/Akai-Sin/NovelKioku/actions/runs/52443549722) passed on Windows and Ubuntu. |
+| Latest verified commit | [61ec16b](https://github.com/Akai-Sin/NovelKioku/commit/61ec16b11e559759995e43ee320104b43a0ab3b1) on main. |
+| Latest CI results | [#257](https://github.com/Akai-Sin/NovelKioku/actions/runs/52447127817) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
 
 ### Deployment review
+
+On 2026-12-29 ICT, [CI #257](https://github.com/Akai-Sin/NovelKioku/actions/runs/52447127817) tested [61ec16b](https://github.com/Akai-Sin/NovelKioku/commit/61ec16b11e559759995e43ee320104b43a0ab3b1). Windows and Ubuntu passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP smoke and browser checks. Ubuntu passed PostgreSQL baseline and rollback. It skipped Windows setup and isolated Supabase integration for the documentation-only change. Windows skipped the three database steps. No failures. Progress stays at 98% pending the remaining evidence and owner review. Next obtain the native deployment inventory and observe scheduled backups.
 
 2026-12-29 ICT. The owner reported successful recovery for loss of the workstation or Drive, account and 2FA recovery, system switchover and long-story testing on a physical device. These are owner reports. The exact failure scenarios, duration, account role, direction of rollback and reading offsets were not supplied. Earlier open items below describe the state at their original dates. No additional live reset, restore, traffic change or deployment was performed.
 
