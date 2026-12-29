@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { record, requireValid } from "./hosted-schema.ts";
+import type { Ownership } from "./ownership.ts";
 import type { CopyStore } from "./replicate.ts";
 async function request(url: string, options: RequestInit) {
   const result = await fetch(url, {
@@ -10,7 +11,10 @@ async function request(url: string, options: RequestInit) {
   if (!result.ok) throw Error("provider " + result.status);
   return result;
 }
-export async function driveStore(config: unknown): Promise<CopyStore> {
+export async function driveStore(
+  config: unknown,
+  ledger: Ownership,
+): Promise<CopyStore> {
   record(config);
   const { client_id, client_secret, refresh_token, folder } = config;
   requireValid(
@@ -40,6 +44,7 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
   const ids = new Map<string, string>();
   return {
     async list() {
+      ids.clear();
       const parent: unknown = await (
         await request(
           api + "/" + folder + "?fields=name,ownedByMe,shared,trashed,mimeType",
@@ -58,7 +63,7 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
         q: "'" + folder + "' in parents and trashed=false",
         pageSize: "1000",
         fields:
-          "nextPageToken,incompleteSearch,files(id,name,size,shared,ownedByMe)",
+          "nextPageToken,incompleteSearch,files(id,version,name,size,shared,ownedByMe)",
       });
       const list: unknown = await (
         await request(api + "?" + params, { headers })
@@ -72,7 +77,13 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
       const entries = [];
       for (const item of list.files) {
         record(item);
-        if (typeof item.name !== "string" || !item.name.startsWith("daily-"))
+        if (
+          typeof item.name !== "string" ||
+          !ledger.matches(
+            item.name,
+            String(item.id) + ":" + String(item.version),
+          )
+        )
           continue;
         requireValid(
           !ids.has(item.name) &&
@@ -86,8 +97,34 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
       }
       return entries;
     },
+    async remove(name) {
+      const id = ids.get(name);
+      requireValid(id && /^daily-\d{4}-\d{2}-\d{2}\.nkb$/.test(name));
+      const file: unknown = await (
+        await request(
+          api +
+            "/" +
+            id +
+            "?fields=id,version,name,parents,ownedByMe,shared,trashed",
+          { headers },
+        )
+      ).json();
+      record(file);
+      requireValid(
+        file.id === id &&
+          file.name === name &&
+          file.ownedByMe === true &&
+          file.shared === false &&
+          file.trashed === false &&
+          Array.isArray(file.parents) &&
+          file.parents.includes(folder) &&
+          ledger.matches(name, id + ":" + String(file.version)),
+      );
+      await request(api + "/" + id, { method: "DELETE", headers });
+      ids.delete(name);
+    },
     async create(name, bytes) {
-      requireValid(!ids.has(name));
+      requireValid(!ids.has(name) && !ledger.known(name));
       const boundary = crypto.randomUUID();
       const meta = JSON.stringify({ name, parents: [folder] });
       const body = Buffer.concat([
@@ -105,7 +142,7 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
       ]);
       const out: unknown = await (
         await request(
-          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,shared,ownedByMe",
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,shared,ownedByMe",
           {
             method: "POST",
             headers: {
@@ -123,6 +160,10 @@ export async function driveStore(config: unknown): Promise<CopyStore> {
           out.shared === false &&
           out.ownedByMe === true,
       );
+      requireValid(
+        typeof out.version === "string" && /^\d+$/.test(out.version),
+      );
+      await ledger.enroll(name, out.id + ":" + out.version);
       ids.set(name, out.id);
     },
     async read(name, size) {

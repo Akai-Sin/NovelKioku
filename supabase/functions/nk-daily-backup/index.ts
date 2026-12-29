@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { validJob } from "../../../scripts/recovery/job.ts";
+import { registry } from "../../../scripts/recovery/ownership.ts";
 import postgres from "postgres";
 import { remote, backupDay } from "../../../scripts/recovery/daily.ts";
 import { driveStore } from "../../../scripts/recovery/drive-store.ts";
@@ -62,28 +63,36 @@ Deno.serve(async (req) => {
         typeof signing === "string" &&
         signing.length === 64,
     );
-    const sign = (b: Buffer) =>
-      createHmac("sha256", signing).update(day).update(b).digest();
+    const sign = (b: Buffer, date: string) =>
+      createHmac("sha256", signing).update(date).update(b).digest();
     const db = postgres(setting("SUPABASE_DB_URL"), {
-      max: 1,
+      max: 2,
       prepare: false,
       connect_timeout: 8,
       onnotice: () => {},
     });
-    const r2 = remote(config.r2);
+    let r2: ReturnType<typeof remote> | undefined;
     try {
       phase = "database";
       const bytes = await db.begin(async (tx) => {
         const [lock] =
           await tx`select pg_try_advisory_xact_lock(1821730156) as acquired`;
         requireValid(lock?.acquired === true);
+        // Persist successful creations independently of the lock transaction.
+        const rows = await tx<
+          { object_name: string; stamp: string }[]
+        >`select object_name,stamp from nk_backup.objects`;
+        const ledger = registry(rows, async (key, stamp) => {
+          await db`insert into nk_backup.objects(object_name,stamp) values (${key},${stamp})`;
+        });
+        r2 = remote(config.r2, ledger);
         const project = async () => {
           const [row] = await tx.unsafe(query);
           requireValid(typeof row?.snapshot === "string");
           return row.snapshot;
         };
         phase = "drive-auth";
-        const drive = await driveStore(config.drive);
+        const drive = await driveStore(config.drive, ledger);
         phase = "inventory";
         return replicate(
           day,
@@ -99,16 +108,16 @@ Deno.serve(async (req) => {
               readObject,
             );
             phase = "transfer";
-            return Buffer.concat([sign(archive), archive]);
+            return Buffer.concat([sign(archive, day), archive]);
           },
-          (b) =>
+          (b, date) =>
             b.length > 452 &&
-            timingSafeEqual(sign(b.subarray(32)), b.subarray(0, 32)),
+            timingSafeEqual(sign(b.subarray(32), date), b.subarray(0, 32)),
         );
       });
       return Response.json({ day, bytes, verified: true });
     } finally {
-      r2.close();
+      r2?.close();
       await db.end({ timeout: 2 });
     }
   } catch {

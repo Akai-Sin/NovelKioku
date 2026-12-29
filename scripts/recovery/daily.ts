@@ -2,10 +2,13 @@ import { Buffer } from "node:buffer";
 import {
   S3Client,
   GetObjectCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 
+import type { Ownership } from "./ownership.ts";
 const cap = 1024 ** 3;
 export function backupDay(now: Date) {
   return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
@@ -18,7 +21,7 @@ export function budget(sizes: number[], additional: number) {
   for (const n of sizes) total += n;
   if (total > cap) throw Error();
 }
-export function remote(input: unknown) {
+export function remote(input: unknown, ledger: Ownership) {
   if (
     !input ||
     typeof input !== "object" ||
@@ -49,6 +52,23 @@ export function remote(input: unknown) {
   });
   const Bucket = "novelkioku-backups";
   const options = () => ({ abortSignal: AbortSignal.timeout(45000) });
+  async function identify(Key: string, nonce?: string) {
+    const head = await client.send(
+      new HeadObjectCommand({ Bucket, Key }),
+      options(),
+    );
+    if (
+      !head.ETag ||
+      !head.LastModified ||
+      (nonce && head.Metadata?.origin !== nonce)
+    )
+      throw Error();
+    return [
+      head.ETag,
+      head.LastModified.toISOString(),
+      head.Metadata?.origin ?? "",
+    ].join(":");
+  }
   return {
     close: () => client.destroy(),
     async list() {
@@ -61,14 +81,28 @@ export function remote(input: unknown) {
         page.KeyCount !== (page.Contents ?? []).length
       )
         throw Error();
-      return (page.Contents ?? []).map((o) => ({
-        key: o.Key ?? "",
-        size: o.Size ?? -1,
-      }));
+      const items = [];
+      for (const o of page.Contents ?? []) {
+        if (
+          o.Key &&
+          ledger.known(o.Key) &&
+          ledger.matches(o.Key, await identify(o.Key))
+        )
+          items.push({ key: o.Key, size: o.Size ?? -1 });
+      }
+      return items;
+    },
+    async remove(Key: string) {
+      if (!/^daily\/\d{4}-\d{2}-\d{2}\.nkb$/.test(Key)) throw Error();
+      if (!ledger.matches(Key, await identify(Key))) throw Error();
+      await client.send(new DeleteObjectCommand({ Bucket, Key }), options());
     },
     async create(Key: string, Body: Buffer) {
+      if (ledger.known(Key)) throw Error();
+      const nonce = crypto.randomUUID();
       await client.send(
         new PutObjectCommand({
+          Metadata: { origin: nonce },
           Bucket,
           Key,
           Body,
@@ -78,6 +112,7 @@ export function remote(input: unknown) {
         }),
         options(),
       );
+      await ledger.enroll(Key, await identify(Key, nonce));
     },
     async read(Key: string, size: number): Promise<Buffer> {
       const response = await client.send(

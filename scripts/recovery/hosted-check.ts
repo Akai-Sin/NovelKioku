@@ -170,7 +170,12 @@ const today = backupDay(new Date("2026-01-01T17:00:00Z"));
 assert.equal(today, "2026-01-02");
 assert.throws(() => budget([1024 ** 3], 1));
 assert.throws(() => budget([-1], 0));
-assert.throws(() => remote({ accountId: "bad" }));
+assert.throws(() =>
+  remote(
+    { accountId: "bad" },
+    registry([], async () => {}),
+  ),
+);
 const pair = generateKeyPairSync("rsa", { modulusLength: 3072 });
 const pub = pair.publicKey
   .export({ format: "der", type: "spki" })
@@ -220,6 +225,9 @@ function bucket(lost: boolean) {
       assert(!items.has(key));
       items.set(key, b);
       if (lost) throw Error("lost reply");
+    },
+    async remove(key: string) {
+      assert(items.delete(key));
     },
     async read(key) {
       return items.get(key) ?? Buffer.alloc(0);
@@ -280,3 +288,134 @@ assert.equal(valid(0, jobKey), false);
 assert.equal(valid(0, null), false);
 assert.equal(validJob(jobKey, null, proof, Number(stamp)), false);
 assert.equal(validJob(jobKey, "1800000001", proof, Number(stamp)), false);
+
+// Rotate by authenticated ICT date, even if providers return different orders.
+const left = bucket(false),
+  right = bucket(false);
+const dateFor = (i: number) => "2026-01-" + String(i).padStart(2, "0");
+const fileFor = (i: number) => dateFor(i) + ".nkb";
+const rotate = (i: number) =>
+  replicate(
+    dateFor(i),
+    left.store,
+    right.store,
+    async () => Buffer.from(dateFor(i)),
+    (bytes, date) => bytes.toString() === date,
+  );
+left.items.set("daily/manual.nkb", cloud);
+right.items.set("daily-notes.nkb", cloud);
+for (const i of [1, 2, 3, 4, 5]) await rotate(i);
+assert.equal(left.items.size, 6);
+const normalRead = right.store.read;
+right.store.read = async () => Buffer.alloc(0);
+await assert.rejects(rotate(6));
+assert(left.items.has("daily/" + fileFor(1)));
+assert(right.items.has("daily-" + fileFor(1)));
+right.store.read = normalRead;
+await rotate(6);
+assert(!left.items.has("daily/" + fileFor(1)));
+assert(!right.items.has("daily-" + fileFor(1)));
+assert.equal(left.items.get("daily/manual.nkb"), cloud);
+assert.equal(right.items.get("daily-notes.nkb"), cloud);
+
+const removeDrive = right.store.remove;
+right.store.remove = async () => {
+  throw Error("interrupted cleanup");
+};
+await assert.rejects(rotate(7), /interrupted cleanup/);
+assert(!left.items.has("daily/" + fileFor(2)));
+assert(right.items.has("daily-" + fileFor(2)));
+right.store.remove = removeDrive;
+await rotate(7);
+assert(!right.items.has("daily-" + fileFor(2)));
+const retained = "daily-" + fileFor(6);
+right.items.delete(retained);
+await assert.rejects(rotate(8));
+assert(left.items.has("daily/" + fileFor(3)));
+right.items.set(retained, Buffer.from(dateFor(6)));
+const oldest = "daily/" + fileFor(3);
+left.items.set(oldest, Buffer.from("invalid"));
+await assert.rejects(rotate(8));
+assert(right.items.has("daily-" + fileFor(3)));
+left.items.set(oldest, Buffer.from(dateFor(3)));
+await rotate(8);
+await rotate(8);
+assert.equal(left.items.size, 6);
+assert.equal(right.items.size, 6);
+for (let i = 4; i <= 8; i++) {
+  assert(left.items.has("daily/" + fileFor(i)));
+  assert(right.items.has("daily-" + fileFor(i)));
+}
+
+import { registry } from "./ownership.ts";
+const ledger = registry([], async () => {});
+const manual = "daily-2026-01-01.nkb";
+assert(!ledger.matches(manual, "manualID:1"));
+await ledger.enroll(manual, "createdID:1");
+assert(ledger.matches(manual, "createdID:1"));
+assert(!ledger.matches(manual, "manualID:1"));
+assert(!ledger.matches(manual, "createdID:2"));
+await assert.rejects(ledger.enroll(manual, "manualID:1"));
+const failed = registry([], async () => {
+  throw Error("failed insert");
+});
+await assert.rejects(failed.enroll(manual, "createdID:1"));
+assert(!failed.matches(manual, "createdID:1"));
+
+const r2name = "daily/2026-01-01.nkb";
+await ledger.enroll(r2name, "etag:time:marker");
+assert(!ledger.matches(r2name, "etag:time:"));
+assert(!ledger.matches(r2name, "etag:later:marker"));
+import { driveStore } from "./drive-store.ts";
+const originalFetch = globalThis.fetch;
+const folder = "synthetic-folder";
+const owned = {
+  id: "createdID",
+  name: manual,
+  version: "1",
+  size: "9",
+  ownedByMe: true,
+  shared: false,
+  trashed: false,
+  parents: [folder],
+};
+const uploaded = { ...owned, id: "manualID" };
+const deleted: string[] = [];
+let changed = true;
+try {
+  globalThis.fetch = async (url, init) => {
+    const path = String(url);
+    if (init?.method === "DELETE") {
+      deleted.push(path);
+      return new Response(null, { status: 204 });
+    }
+    if (path.includes("oauth2.googleapis.com"))
+      return Response.json({
+        access_token: "test",
+        scope: "https://www.googleapis.com/auth/drive.file",
+      });
+    if (path.includes("/" + folder + "?"))
+      return Response.json({
+        ...owned,
+        name: "Database",
+        mimeType: "application/vnd.google-apps.folder",
+      });
+    if (path.includes("/createdID?"))
+      return Response.json(changed ? { ...owned, version: "2" } : owned);
+    return Response.json({ files: [owned, uploaded] });
+  };
+  const adapter = await driveStore(
+    { folder, client_id: "test", client_secret: "test", refresh_token: "test" },
+    ledger,
+  );
+  assert.deepEqual(await adapter.list(), [{ key: manual, size: 9 }]);
+  await assert.rejects(adapter.remove(manual));
+  assert.equal(deleted.length, 0);
+  changed = false;
+  await adapter.remove(manual);
+  assert.deepEqual(deleted, [
+    "https://www.googleapis.com/drive/v3/files/createdID",
+  ]);
+} finally {
+  globalThis.fetch = originalFetch;
+}

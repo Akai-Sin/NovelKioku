@@ -4,7 +4,7 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The first unattended execution is pending.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended execution and live rotation are pending.
 
 | Field | Evidence |
 | --- | --- |

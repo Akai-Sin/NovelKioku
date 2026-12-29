@@ -507,3 +507,14 @@ Superseded by NK-036 before activation on 2026-12-29 ICT. Extend NK-034 with a p
 ### NK-036 — Hosted daily recovery
 
 Accepted 2026-12-29 ICT. Supersedes NK-035 before activation. Use Supabase Cron, an authenticated Edge Function, private R2 Standard and owner-authorized Google Drive access scoped to drive.file. No Windows task. The original app keys are sealed locally for recovery. The hosted operator receives a public encryption key and encrypted key material. Keep the private decryption key outside the providers. The owner approved separate Google OAuth setup and a privacy notice. Review the [operating procedure](phases/12-release/phase-12-production-release.md#scheduled-operator-procedure).
+
+### NK-037 — Daily backup retention
+
+Owner decision 2026-12-29 ICT. Amend NK-036 to keep the five newest automatic generations by ICT date on both providers. Exclude the manual archive, offline keys and all unrelated files. Never overwrite. Treat the scheduled namespace as single-writer.
+
+| Data | Destination and actor | Retention and verification |
+| --- | --- | --- |
+| Encrypted daily copies | Locked Edge Function, private backup bucket and selected private Drive folder | Re-list after both readbacks. Require five matching pairs with valid date-bound tags before permanent deletion. Verify each older generation before removing its exact R2 key and listed Drive file ID, oldest first. |
+| Manual archive and recovery keys | Original locations under owner control | Outside automatic deletion. Preserve for independent restoration. |
+
+Only successful operator uploads are enrolled in a private Supabase registry. The single owner-approved bootstrap pair requires matching bytes, original creation times and date authentication. Match Drive ID and version or R2 ETag, last modification and (for new uploads) a random origin marker. Recheck before deletion. Preserve unmatched uploads, even with identical names or contents. If creation succeeds but enrollment fails, leave the object untouched for review. Registry metadata persists as an audit trail. The two providers cannot commit atomically. On failure stop and retry with fresh inventories. A lone expired copy is eligible only after authentication and verification of all five retained pairs. Do not replace the signing key without planning for validation of existing generations. At 13 MiB per archive, six generations use at most 78 MiB per destination before ordinary rotation. Keep the existing quota checks. Record synthetic and live evidence separately in [status](../PROJECT_STATUS.md).
