@@ -27,6 +27,14 @@ export async function catalog(browser: Browser, origin: string) {
       return heading.isConnected && top === heading.getBoundingClientRect().top;
     });
     assert.ok(stable);
+    const covers = home.locator(".shelves .cover");
+    assert.ok((await covers.count()) > 0);
+    assert.ok(await covers.evaluateAll((items) => items.every((item) => {
+      const style = getComputedStyle(item);
+      return style.borderRadius === "12px" && style.overflow === "hidden" &&
+        getComputedStyle(item, "::after").content === "none";
+    })));
+    console.log("PLAIN_ROUNDED_COVERS_OK");
     console.log("NEW_PUBLICATIONS_HOME_OK");
     const art = await home.evaluate(() =>
       performance

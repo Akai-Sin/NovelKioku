@@ -16,6 +16,18 @@ The application uses [zip.js](https://github.com/gildas-lormeau/zip.js) for EPUB
 
 [sharp](https://github.com/lovell/sharp) uses [libvips](https://github.com/libvips/libvips). The inspected Windows native package declares Apache-2.0 AND LGPL-3.0-or-later. Preserve its supplied terms. Check the target platform's actual native payload, corresponding source and replacement or relinking arrangements before distributing binaries. A Windows inventory does not identify the hosted Linux payload.
 
+### Build inventory
+
+After Next.js completes, [the inventory script](../scripts/build-inventory.ts) reads the resolved direct dependencies and the package files referenced by Next.js server output traces. Inspect `.next/library-inventory.json` locally or the corresponding Vercel build log for the exact deployment. The file is outside the public directory. The log uses these records.
+
+| Record | Scope |
+| --- | --- |
+| NK_PACKAGE | Installed name, version, declared license, direct dependency and traced package flags |
+| NK_NATIVE | Traced native file basename, owning package and SHA-256 |
+| NK_INVENTORY | Build platform and architecture, trace and inventory counts and SHA-256 of the compact JSON |
+
+A direct dependency may be bundled into JavaScript without a separate traced file. Traces identify Next.js build inputs to server packaging. They cannot enumerate code embedded by a bundler or prove a provider made no later changes. Review platform-specific notices and release evidence separately. Keep production builds and promotions manual.
+
 ### Linux image dependencies
 
 The [cover processor](../src/infrastructure/postgres/story-cover.ts) imports [sharp](https://github.com/lovell/sharp/tree/v0.35.5). The Linux x64 and ARM64 packages reviewed against the [deployed lockfile](https://github.com/Akai-Sin/NovelKioku/blob/297d4daedc3a1976d37b5c389f36f8a237cdc5e7/pnpm-lock.yaml) have these upstream references.

@@ -458,6 +458,12 @@ On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy lin
 
 HTTP smoke includes the privacy route in the exact build inventory, validates its heading and footer link and checks public access without session cookies.
 
+## Build inventory and covers
+
+Run the [inventory test](tests/build-inventory.test.ts), then pnpm build. Check direct and traced flags, native checksums, missing or malformed trace rejection, duplicate handling and omission of private paths and unrelated values. Compare the [build records](docs/third-party-notices.md#build-inventory) with the target platform and locked dependencies. Verify inventory counts and the digest before promotion. Retain the exact deployment and commit in the status report.
+
+Require PLAIN_ROUNDED_COVERS_OK after home reload. Compare the same narrow and desktop viewport sizes before and after. Check the shared cover on detail navigation, Back and tab return. Preserve loading stability, crop, dimensions, keyboard focus and the existing hover outline.
+
 ## Daily backup checks
 
 Require the offline recovery checks to reject a revision or completion receipt that conflicts with an included edition. Reject malformed fingerprints and changed catalog rows, objects or receipts. Accept unrelated valid receipts. On Ubuntu require `HOSTED_ERASURE_RECONCILIATION_OK` after the private edition restore. Use the synthetic administrator to start erasure, reject the original snapshot during erasure, remove its private local Storage copy, acknowledge and check both SQL receipts independently. Deny readback, reject the old snapshot and accept the reconciled empty catalog. This drill does not contact R2.

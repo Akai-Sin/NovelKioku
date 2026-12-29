@@ -18,6 +18,11 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Automatic inventory and plain covers
+
+The owner requested an [automatic inventory](docs/third-party-notices.md#build-inventory) during builds and plain rounded covers. The previous production sample shelf at 320, 390 and 1440 CSS px had 5 px left corners, 12 px right corners and a simulated fold. The shared style now clips all four corners equally and removes the overlay. The banner, artwork, dimensions and focus rules are unchanged. Verify [checks](TESTING.md#build-inventory-and-covers), CI and the staged Hobby build before manual promotion.
+
+
 ### Deployment review
 
 On 2026-12-29 ICT, [CI #257](https://github.com/Akai-Sin/NovelKioku/actions/runs/52447127817) tested [61ec16b](https://github.com/Akai-Sin/NovelKioku/commit/61ec16b11e559759995e43ee320104b43a0ab3b1). Windows and Ubuntu passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP smoke and browser checks. Ubuntu passed PostgreSQL baseline and rollback. It skipped Windows setup and isolated Supabase integration for the documentation-only change. Windows skipped the three database steps. No failures. Progress stays at 98% pending the remaining evidence and owner review. Next obtain the native deployment inventory and observe scheduled backups.
