@@ -12,11 +12,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [843879f](https://github.com/Akai-Sin/NovelKioku/commit/843879f6cf8c4856ce5d237f6c3e025628a6915b) on main. |
-| Latest CI results | [#251](https://github.com/Akai-Sin/NovelKioku/actions/runs/52418859210) passed on Windows and Ubuntu. |
+| Latest verified commit | [c799865](https://github.com/Akai-Sin/NovelKioku/commit/c79986516c19385be260810fd625d21913aace33) on main. |
+| Latest CI results | [#252](https://github.com/Akai-Sin/NovelKioku/actions/runs/52421803111) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT, CI [#252](https://github.com/Akai-Sin/NovelKioku/actions/runs/52421803111) tested [c799865](https://github.com/Akai-Sin/NovelKioku/commit/c79986516c19385be260810fd625d21913aace33). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. The local date boundary check passed immediately before and at midnight ICT. Verify the first unattended run next. Progress remains 98%.
 
 On 2026-12-29 ICT the owner moved the existing job from 03:00 to midnight ICT. Supabase confirmed a single active schedule at 17:00 GMT with the original signed command unchanged. No extra backup was triggered.
 
