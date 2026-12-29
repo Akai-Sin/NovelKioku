@@ -18,6 +18,16 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Production output review
+
+2026-12-29 ICT. Read-only follow-up on the same live fcb8e8f build after [CI #258](https://github.com/Akai-Sin/NovelKioku/actions/runs/52450405953). No new deployment, plan change, account mutation or backup execution.
+
+- Vercel listed 50 Lambda outputs grouped into three identifiers with 45, four and one outputs respectively. Each identifier returned HTTP 404 from the [deployment files API](https://vercel.com/docs/rest-api/deployments/list-deployment-files) content lookup. These identifiers are not a per-file manifest. This result cannot establish the presence or absence of a native dependency. Next obtain evidence inside each packaged runtime or an authoritative provider manifest.
+- Rechecked the lockfile integrity and both build hashes below. Static ELF inspection found sharp needs libvips-cpp.so.8.18.7 and uses relative library search paths. The shared library declares that exact SONAME. The upstream sharp license, libvips package notices and component versions, libvips license and pinned application license returned HTTP 200. No replacement binary was run. Keep the separate redistribution review.
+- Home, catalog, privacy, login and the sample chapter returned HTTP 200, linked to the tested source and included CSP, frame, MIME, referrer and indexing headers. All 13 distinct referenced static JS and CSS URLs loaded. SHA-256 of sorted lowercase SHA-256 body digests joined by LF was 50fd00c74e4543a075d423550c709aef769fd003eb1086cfa8245270d2f25ae5. This sample excludes lazy chunks and private screens.
+- Chrome at 320 and 1440 CSS px with forced colors and reduced motion exposed a named modal, search and current chapter. The initial test counted focus leaving the document for browser controls as a failure. The repeat verified that all in-document Tab stops stayed inside the modal, Escape restored the trigger and neither page overflowed horizontally. This is browser automation, not a desktop screen reader session.
+- Vercel Hobby reported 0.5 of 4 CPU hours, 25,008 of 1,000,000 CDN requests, 15,327 of 1,000,000 invocations, 0.07 of 10 GB origin transfer, 2.56 of 360 GB-hours memory and 0.34 of 100 GB data transfer over the displayed 30 days. Other provider checks below are earlier observations. Retain scheduled retention evidence, outstanding device and role checks and owner review. Progress remains 98%.
+
 ### Automatic inventory and plain covers
 
 The owner requested an [automatic inventory](docs/third-party-notices.md#build-inventory) during builds and plain rounded covers. The previous production sample shelf at 320, 390 and 1440 CSS px had 5 px left corners, 12 px right corners and a simulated fold. The shared style now clips all four corners equally and removes the overlay. The banner, artwork, dimensions and focus rules are unchanged. Live Chrome [checks](TESTING.md#build-inventory-and-covers) at those widths confirmed 12 px corners on shelf and detail, unchanged shelf dimensions, no overflow and no sampled disappearance after first display on reload or tab return. Navigation back restored the shelf. Mobile widths were emulated, with no new physical Android check.
