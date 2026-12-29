@@ -8,13 +8,13 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. All three hosting output groups sampled. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Earlier runtime sampled. Owner checklist confirmed and compact editor selector deployed. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [a12bdb5](https://github.com/Akai-Sin/NovelKioku/commit/a12bdb5e9a1c9679a0b2fe40d1fc765144b918e7) on main. |
-| Latest CI results | [#260](https://github.com/Akai-Sin/NovelKioku/actions/runs/52456608115) passed on Windows and Ubuntu. |
-| Deployment status | Manually promoted a12bdb5 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
+| Latest verified commit | [6088362](https://github.com/Akai-Sin/NovelKioku/commit/6088362cae893136eead660f66f4a6646804f49a) on main. |
+| Latest CI results | [#262](https://github.com/Akai-Sin/NovelKioku/actions/runs/52467377701) passed on Windows and Ubuntu. |
+| Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
@@ -24,9 +24,15 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 A read-only aggregate showed zero published member works. Populated ordering, related works and delivery of a new chapter notification still have synthetic coverage only. Check them with authorized examples or obtain an explicit decision on that scope before acceptance. Keep unattended backup, live rotation, current capacity review and final owner sign-off separate. Overall progress stays 98%. No release.
 
-The shared chapter field previously used a fixed 1.2 rem size and the longer language label. The owner requested Nội dung and an independent [editor size](TESTING.md#chapter-editor-size). No publication rights or language checks change. Verify this new control separately from the preceding owner report.
+The shared chapter field previously used a fixed 1.2 rem size and the longer language label. The owner requested Nội dung and an independent [editor size](TESTING.md#chapter-editor-size). No publication rights or language checks change. The following checks cover the new control separately from the preceding owner report.
 
 [CI #261](https://github.com/Akai-Sin/NovelKioku/actions/runs/52465331972) tested [b0d0e9d](https://github.com/Akai-Sin/NovelKioku/commit/b0d0e9d01a6804d358815636a932488a35df0d30). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, licenses, build, HTTP smoke, editor sizing and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. This candidate was not promoted. The owner requested a selector one label line high. Local Chrome at 320, 390 and 1440 CSS px measured about 25 px in place of 44 px, retained the 44 px interactive label and preserved synthetic text on tab return. Verify the smaller control in CI before deployment. Progress stays 98%.
+
+[CI #262](https://github.com/Akai-Sin/NovelKioku/actions/runs/52467377701) tested [6088362](https://github.com/Akai-Sin/NovelKioku/commit/6088362cae893136eead660f66f4a6646804f49a). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, licenses, build, HTTP smoke, editor sizing and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures.
+
+Manually promoted 6088362 on Hobby (dpl_DZxfQdjiMRYzqB61qU9q71Lhv2NV). All 454 uploaded sources matched the commit after accounting for CRLF. Only .gitignore was omitted. Privacy linked to the correct source. The inventory of 36 packages, two native files and 24 traces matched the prior build digest. The earlier runtime probe remains specific to its deployment.
+
+Local testing covered 14–40 px, the 19 px initial selection, independent browser preference, preserved text selection and reopening Studio. On novelkioku.com with the account API intercepted for a synthetic editor, Chrome at 320, 390 and 1440 CSS px measured a 24.8 px selector matching its label line. Tab return preserved text. Reload samples showed only the chosen 27 px, with no page error or horizontal overflow. Mobile widths were emulated. No live story writes. Next review the compact control on a physical phone, populated publication coverage and scheduled backup evidence. Progress remains 98%.
 
 ### Device, account and recovery evidence review
 
