@@ -12,15 +12,17 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [7a24918](https://github.com/Akai-Sin/NovelKioku/commit/7a24918983e96762be7a8e0835c9fb02f7e0f933) on main. |
-| Latest CI results | [#254](https://github.com/Akai-Sin/NovelKioku/actions/runs/52437517752) passed on Windows and Ubuntu. |
+| Latest verified commit | [e9be71f](https://github.com/Akai-Sin/NovelKioku/commit/e9be71fe147b0926816355d35798c7561a521586) on main. |
+| Latest CI results | [#255](https://github.com/Akai-Sin/NovelKioku/actions/runs/52441514976) passed on Windows and Ubuntu. |
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
 
 ### 2026-12-29 ICT — Encrypted key retrieval
 
-Verified owner-only folder access. A synthetic GnuPG round trip passed and wrong-passphrase and truncation checks failed closed. A separate web download matched the encrypted export. With a fresh owner-entered passphrase, both the daily and manual archives passed application recovery in memory using the downloaded keys. Both keys matched the originals before removal of the two original files and temporary copies. No production restore or change to scheduled credentials. [Retrieval procedure](docs/phases/12-release/phase-12-production-release.md#recovery-key-retrieval). This was a fresh download on the same workstation. Loss of the Drive account and recovery on a second machine remain untested.
+On 2026-12-29 ICT, [CI #255](https://github.com/Akai-Sin/NovelKioku/actions/runs/52441514976) tested [e9be71f](https://github.com/Akai-Sin/NovelKioku/commit/e9be71fe147b0926816355d35798c7561a521586). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed the PostgreSQL baseline and rollback, skipped Windows setup and omitted isolated Supabase integration for this documentation-only change. Windows skipped the three database steps. No failures. Progress stays at 98%. Verify independent device recovery next.
+
+Operator exercise outside CI. Verified owner-only folder access. A synthetic GnuPG round trip passed and wrong-passphrase and truncation checks failed closed. A separate web download matched the encrypted export. With a fresh owner-entered passphrase, both the daily and manual archives passed application recovery in memory using the downloaded keys. Both keys matched the originals before removal of the two original files and temporary copies. No production restore or change to scheduled credentials. [Retrieval procedure](docs/phases/12-release/phase-12-production-release.md#recovery-key-retrieval). This was a fresh download on the same workstation. Loss of the Drive account and recovery on a second machine remain untested.
 
 ### 2026-12-29 ICT — Private edition service rehearsal
 
