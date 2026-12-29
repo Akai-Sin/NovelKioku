@@ -526,6 +526,63 @@ try {
   assert.deepEqual(deleted, [
     "https://www.googleapis.com/drive/v3/files/createdID",
   ]);
+  const next = "daily-2026-01-02.nkb";
+  const data = Buffer.from("synthetic");
+  const receipt = {
+    ...owned,
+    id: "newDriveID",
+    name: next,
+    headRevisionId: "original",
+    sha256Checksum: createHash("sha256").update(data).digest("hex"),
+  };
+  let versions = ["1", "2", "2"];
+  let override: Record<string, unknown> = {};
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const path = String(url);
+    if (path.includes("/upload/")) return Response.json(receipt);
+    if (path.includes("/newDriveID?"))
+      return Response.json({
+        ...receipt,
+        version: versions.shift() ?? "2",
+        ...override,
+      });
+    if (path.includes("/files?"))
+      return Response.json({
+        files: [
+          { ...receipt, version: "2", ...override },
+          { ...receipt, id: "manualID", version: "2" },
+        ],
+      });
+    return previous(url, init);
+  };
+  await adapter.create(next, data);
+  assert(ledger.matches(next, "newDriveID:2"));
+  assert.deepEqual(await adapter.list(), [{ key: next, size: data.length }]);
+  override = { version: "3" };
+  await assert.rejects(adapter.remove(next));
+  assert.deepEqual(await adapter.list(), []);
+  assert.equal(deleted.length, 1);
+  for (const invalid of [
+    { id: "manualID" },
+    { headRevisionId: "replacement" },
+    { sha256Checksum: "wrong" },
+    { parents: ["other"] },
+    { shared: true },
+    { trashed: true },
+    { ownedByMe: false },
+    { name: "other" },
+    { size: "0" },
+    { version: "0" },
+    {},
+  ]) {
+    const fresh = registry([], async () => {});
+    const store = await driveStore(credentials, fresh);
+    override = invalid;
+    versions = Object.keys(invalid).length ? ["2", "2"] : ["2", "3", "4"];
+    await assert.rejects(store.create(next, data));
+    assert(!fresh.known(next));
+  }
 } finally {
   globalThis.fetch = originalFetch;
 }

@@ -20,6 +20,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ### Scheduled backup investigation
 
+2026-12-30 ICT. Reproduced premature Drive enrollment with synthetic metadata changes. Added bounded stabilization for new uploads only. Read-only review of the affected pair confirmed one original Drive content revision, matching creation window, private folder, registered R2 identity, SHA-256 and identical downloads. The proposed stamp passed a dry inventory check. Deployment and correction await CI.
+
 2026-12-30 ICT. A separately approved single catch-up with the renewed grant returned HTTP 503 at transfer. Both encrypted objects were created. Independent read-only downloads matched byte for byte. The R2 identity matched and Drive returned the registered file ID in the same private Database folder, but its version was 2 while the creation receipt recorded 1. The inventory correctly excluded it. No repeat write, deletion or ledger change during verification. Investigate version stability and reconcile only after authenticated evidence and approval. Do not weaken manual upload protection. This is neither an unattended success nor a restore test.
 
 2026-12-30 ICT. The owner renewed drive.file access on the same backup Desktop client and kept the previous secret enabled. A read-only operator check refreshed the token and matched the private Database folder and prior file ID and version against the ledger. No second catch-up or archive changes.

@@ -124,6 +124,8 @@ Use a trusted private workstation. Download the owner-only encrypted package sep
 
 [NK-036](../../DECISIONS.md#nk-036--hosted-daily-recovery) replaces the Windows proposal. Require successful CI, authenticated owner, approval, correct project, restricted Drive folder and private R2 Standard bucket. Stay on existing free allowances. No GitHub or website deployment hooks.
 
+For a fresh Drive upload only, compare the returned binary revision and ID against up to three metadata reads one second apart. Require two consecutive matching versions, the generated SHA-256 and size, private ownership, exact folder and name before recording the stamp. Keep the full download comparison and strict ID/version checks for listing and removal. A later mismatch requires operator review. Never infer ownership from a matching name or digest.
+
 For renewal, set the protected Edge secret `NK_DAILY_DRIVE` to base64 JSON containing only client_id, client_secret and refresh_token for the same Desktop client. Keep the original folder and all other settings in `NK_DAILY_CONFIG`. An absent override uses the original grant. Invalid overrides stop the job. Restore a known working grant for rollback. Never print credentials or pass them as command arguments.
 
 1. Review and apply the additive daily recovery extension migration. Replay provisions pg_cron and pg_net only. Do not remove shared extensions on rollback. Prepare dedicated R2 Object Read & Write limited to the backup bucket. Authorize only drive.file with a separate desktop OAuth client and owner-selected folder. Keep the secret values out of command arguments and logs.

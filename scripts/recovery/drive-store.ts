@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
 import { record, requireValid } from "./hosted-schema.ts";
 import type { Ownership } from "./ownership.ts";
 import type { CopyStore } from "./replicate.ts";
@@ -183,7 +184,7 @@ export async function driveStore(
       ]);
       const out: unknown = await (
         await request(
-          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,shared,ownedByMe",
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,shared,ownedByMe,headRevisionId",
           {
             method: "POST",
             headers: {
@@ -202,10 +203,51 @@ export async function driveStore(
           out.ownedByMe === true,
       );
       requireValid(
-        typeof out.version === "string" && /^\d+$/.test(out.version),
+        typeof out.version === "string" &&
+          /^[1-9]\d*$/.test(out.version) &&
+          typeof out.headRevisionId === "string" &&
+          out.headRevisionId.length > 0,
       );
-      await ledger.enroll(name, out.id + ":" + out.version);
-      ids.set(name, out.id);
+      // A new binary may receive a metadata-only version bump after upload.
+      // Never re-enroll an existing entry or discover ownership by filename.
+      const checksum = createHash("sha256").update(bytes).digest("hex");
+      let previous: string | undefined;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt) await new Promise((resolve) => setTimeout(resolve, 1000));
+        const file: unknown = await (
+          await request(
+            api +
+              "/" +
+              out.id +
+              "?fields=id,version,headRevisionId,sha256Checksum,size,name,parents,ownedByMe,shared,trashed",
+            { headers },
+          )
+        ).json();
+        record(file);
+        requireValid(
+          file.id === out.id &&
+            file.name === name &&
+            file.headRevisionId === out.headRevisionId &&
+            file.sha256Checksum === checksum &&
+            file.size === String(bytes.length) &&
+            file.ownedByMe === true &&
+            file.shared === false &&
+            file.trashed === false &&
+            Array.isArray(file.parents) &&
+            file.parents.length === 1 &&
+            file.parents[0] === folder &&
+            typeof file.version === "string" &&
+            /^[1-9]\d*$/.test(file.version) &&
+            BigInt(file.version) >= BigInt(previous ?? out.version),
+        );
+        if (file.version === previous) {
+          await ledger.enroll(name, out.id + ":" + file.version);
+          ids.set(name, out.id);
+          return;
+        }
+        previous = file.version;
+      }
+      throw Error("Drive version did not settle");
     },
     async read(name, size) {
       const id = ids.get(name);

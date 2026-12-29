@@ -482,6 +482,8 @@ Group private NK_RUNTIME and NK_MODULES records by deployment, request and scope
 
 ## Daily backup checks
 
+Simulate a new Drive upload whose metadata version moves from 1 to 2. Require two consecutive matching reads before enrollment. Reject unstable versions, different IDs, changed content revisions or checksums, incorrect sizes, wrong parents, renamed, shared, trashed or foreign files. A same-name manual copy and a later version change must never become deletion candidates.
+
 Test Drive renewal with the original Desktop client and folder. Reject a changed client, folder override, empty credential or malformed renewal without falling back to the old grant. Verify access to the registered Drive object by ID and version without starting another backup.
 
 Exercise Drive authorization using synthetic responses for rejection, provider failure, transport failure, malformed responses and scope mismatch. Only fixed stage names may reach the job response and logs. Compare the scheduled dispatch with its HTTP result and both provider copies before recording success.
