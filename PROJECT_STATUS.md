@@ -12,15 +12,21 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [6088362](https://github.com/Akai-Sin/NovelKioku/commit/6088362cae893136eead660f66f4a6646804f49a) on main. |
-| Latest CI results | [#262](https://github.com/Akai-Sin/NovelKioku/actions/runs/52467377701) passed on Windows and Ubuntu. |
+| Latest verified commit | [83ae46d](https://github.com/Akai-Sin/NovelKioku/commit/83ae46dc80bc863a61a9c3b7b733b4faa2baaac4) on main. |
+| Latest CI results | [#263](https://github.com/Akai-Sin/NovelKioku/actions/runs/52470963401) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Populated discovery and favorite checks
 
-2026-12-29 ICT. Read-only checks found the midnight ICT schedule enabled with one registered pair and no scheduled run yet. The public member catalog remained empty. Added [isolated checks](TESTING.md#populated-discovery-and-notifications) for multi-page ranking and persisted notice dismissal. Local Chrome at 360 × 640 and 360 × 850 passed the synthetic reader flow. Check both CI platforms and the isolated database markers. No live publication, deployment, forced backup or paid capacity. Progress stays at 98% pending the remaining acceptance evidence.
+2026-12-29 ICT. Read-only checks found the midnight ICT schedule enabled with one registered pair and no scheduled run yet. The public member catalog remained empty. Added [isolated checks](TESTING.md#populated-discovery-and-notifications) for multi-page ranking and persisted notice dismissal. Local Chrome at 360 × 640 and 360 × 850 passed the synthetic reader flow. Windows local checks through HTTP smoke passed. No live publication, deployment, forced backup or paid capacity. Progress stays at 98% pending the remaining acceptance evidence.
+
+[CI #263](https://github.com/Akai-Sin/NovelKioku/actions/runs/52470963401) tested [83ae46d](https://github.com/Akai-Sin/NovelKioku/commit/83ae46dc80bc863a61a9c3b7b733b4faa2baaac4). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, licenses, build, HTTP smoke, favorite notice dismissal and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures.
+
+Ubuntu confirmed the 121-story catalog, newest and related story ranking across pages, and account isolation for chapter notices. Both browser jobs confirmed that marking a notice seen survives reload without changing reading progress. A separate local Chrome check at 320 and 1440 CSS px used a synthetic catalog endpoint. The home shelf showed stories 121 through 116 on load and reload, then 120 through 115 when the endpoint omitted the newest work. No horizontal overflow or loss of the populated shelf was observed after it appeared.
+
+Next, review the compact editor on a physical phone and confirm whether isolated populated checks suffice or require authorized live examples. Check the first unattended run, five-pair rotation with manual copies preserved, free capacity and owner sign-off before closing 12.2.
 
 ### Owner checklist and chapter editor
 
