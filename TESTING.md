@@ -482,6 +482,8 @@ Group private NK_RUNTIME and NK_MODULES records by deployment, request and scope
 
 ## Daily backup checks
 
+Exercise Drive authorization using synthetic responses for rejection, provider failure, transport failure, malformed responses and scope mismatch. Only fixed stage names may reach the job response and logs. Compare the scheduled dispatch with its HTTP result and both provider copies before recording success.
+
 Require the offline recovery checks to reject a revision or completion receipt that conflicts with an included edition. Reject malformed fingerprints and changed catalog rows, objects or receipts. Accept unrelated valid receipts. On Ubuntu require `HOSTED_ERASURE_RECONCILIATION_OK` after the private edition restore. Use the synthetic administrator to start erasure, reject the original snapshot during erasure, remove its private local Storage copy, acknowledge and check both SQL receipts independently. Deny readback, reject the old snapshot and accept the reconciled empty catalog. This drill does not contact R2.
 
 On Ubuntu the existing Supabase integration gate also runs `hosted-check.ts isolated` inside the disposable `nkrestore` project. Require `HOSTED_AUTH_STORAGE_RESTORE_OK`. Use only a generated encrypted story and fresh local identities. Upload the ciphertext to private Storage, roll back the metadata transaction and verify the owner cannot read the orphan. Commit the retry, reject an unrelated signed-in user, anonymous access and the public route, then verify the owner's authenticated bytes through application recovery. Outside this CI target the isolated mode must reject before provisioning. Never supply an operator archive or hosted credentials.

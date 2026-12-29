@@ -91,8 +91,9 @@ Deno.serve(async (req) => {
           requireValid(typeof row?.snapshot === "string");
           return row.snapshot;
         };
-        phase = "drive-auth";
-        const drive = await driveStore(config.drive, ledger);
+        const drive = await driveStore(config.drive, ledger, (stage) => {
+          phase = stage;
+        });
         phase = "inventory";
         return replicate(
           day,

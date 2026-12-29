@@ -4,11 +4,11 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended execution and live rotation are pending.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended attempt failed. Successful unattended readback and live rotation remain pending.
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Production build inventory and live covers verified. Earlier runtime sampled. Owner confirmed the compact editor on a phone and accepted isolated discovery and notice results. Free capacity reviewed. Read-only schema parity and synthetic 70-day retention checked. Unattended operation and live retention remain open. |
+| Last verified update | 2026-12-30 ICT · First scheduled dispatch succeeded but Drive authorization failed before capture. See [operational readiness](#operational-readiness). |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
+
+### Scheduled backup investigation
+
+2026-12-30 ICT. Read-only checks confirmed a single enabled schedule. Cron dispatched at midnight. The HTTP response returned 503 at `drive-auth` before inventory or creation. Only the 2026-12-29 pair was registered. The original response cannot distinguish a temporary provider failure from a rejected grant or configuration issue. Added fixed diagnostic labels and synthetic failure checks. No deployment, retry, deletion or credential change during inspection. Any authorized catch-up must be recorded separately from the first successful unattended run. Base retention review on actual registered generations.
 
 ### Owner review and free capacity
 
@@ -484,7 +488,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
+Resolve the scheduled Drive authorization failure. Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
 
 Retain separate approval for any further live test or release. Review populated public examples and retained drafts when authorized examples are available, refresh capacity readings and review the remaining 12.2 evidence with the owner.
 

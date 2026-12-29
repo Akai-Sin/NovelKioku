@@ -430,6 +430,50 @@ const uploaded = { ...owned, id: "manualID" };
 const deleted: string[] = [];
 let changed = true;
 try {
+  const credentials = {
+    folder,
+    client_id: "test",
+    client_secret: "test",
+    refresh_token: "test",
+  };
+  for (const [expected, response] of [
+    [
+      "drive-auth-grant",
+      () => Response.json({ error: "invalid_grant" }, { status: 400 }),
+    ],
+    [
+      "drive-auth-client",
+      () => Response.json({ error: "invalid_client" }, { status: 401 }),
+    ],
+    [
+      "drive-auth-rejected",
+      () => Response.json({ error: "private-detail" }, { status: 400 }),
+    ],
+    [
+      "drive-auth-provider",
+      () => new Response("private-detail", { status: 503 }),
+    ],
+    [
+      "drive-auth-network",
+      () => {
+        throw Error("private-detail");
+      },
+    ],
+    ["drive-auth-response", () => new Response("invalid JSON")],
+    [
+      "drive-auth-scope",
+      () => Response.json({ access_token: "test", scope: "unexpected" }),
+    ],
+  ] as const) {
+    globalThis.fetch = async () => response();
+    let stage = "";
+    await assert.rejects(
+      driveStore(credentials, ledger, (value) => {
+        stage = value;
+      }),
+    );
+    assert.equal(stage, expected);
+  }
   globalThis.fetch = async (url, init) => {
     const path = String(url);
     if (init?.method === "DELETE") {
@@ -451,10 +495,7 @@ try {
       return Response.json(changed ? { ...owned, version: "2" } : owned);
     return Response.json({ files: [owned, uploaded] });
   };
-  const adapter = await driveStore(
-    { folder, client_id: "test", client_secret: "test", refresh_token: "test" },
-    ledger,
-  );
+  const adapter = await driveStore(credentials, ledger);
   assert.deepEqual(await adapter.list(), [{ key: manual, size: 9 }]);
   await assert.rejects(adapter.remove(manual));
   assert.equal(deleted.length, 0);

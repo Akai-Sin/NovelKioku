@@ -2,19 +2,24 @@ import { Buffer } from "node:buffer";
 import { record, requireValid } from "./hosted-schema.ts";
 import type { Ownership } from "./ownership.ts";
 import type { CopyStore } from "./replicate.ts";
-async function request(url: string, options: RequestInit) {
-  const result = await fetch(url, {
+function send(url: string, options: RequestInit) {
+  return fetch(url, {
     ...options,
     redirect: "error",
     signal: AbortSignal.timeout(25000),
   });
+}
+async function request(url: string, options: RequestInit) {
+  const result = await send(url, options);
   if (!result.ok) throw Error("provider " + result.status);
   return result;
 }
 export async function driveStore(
   config: unknown,
   ledger: Ownership,
+  report?: (stage: string) => void,
 ): Promise<CopyStore> {
+  report?.("drive-auth-config");
   record(config);
   const { client_id, client_secret, refresh_token, folder } = config;
   requireValid(
@@ -24,7 +29,8 @@ export async function driveStore(
       typeof client_secret === "string" &&
       typeof refresh_token === "string",
   );
-  const response = await request("https://oauth2.googleapis.com/token", {
+  report?.("drive-auth-network");
+  const response = await send("https://oauth2.googleapis.com/token", {
     method: "POST",
     body: new URLSearchParams({
       client_id,
@@ -33,12 +39,27 @@ export async function driveStore(
       grant_type: "refresh_token",
     }),
   });
+  // Only fixed labels can reach the job response and logs.
+  if (!response.ok) {
+    if (response.status === 429 || response.status >= 500) {
+      report?.("drive-auth-provider");
+    } else {
+      report?.("drive-auth-rejected");
+      const body: unknown = await response.json();
+      record(body);
+      if (body.error === "invalid_grant") report?.("drive-auth-grant");
+      if (body.error === "invalid_client") report?.("drive-auth-client");
+    }
+    throw Error("Drive authorization failed");
+  }
+  report?.("drive-auth-response");
   const access: unknown = await response.json();
   record(access);
   requireValid(
-    typeof access.access_token === "string" &&
-      access.scope === "https://www.googleapis.com/auth/drive.file",
+    typeof access.access_token === "string" && access.access_token.length > 0,
   );
+  report?.("drive-auth-scope");
+  requireValid(access.scope === "https://www.googleapis.com/auth/drive.file");
   const headers = { Authorization: "Bearer " + access.access_token };
   const api = "https://www.googleapis.com/drive/v3/files";
   const ids = new Map<string, string>();
