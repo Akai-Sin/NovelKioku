@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Owner accepted F3 and completed the feature extension. Operational review started. |
+| Last verified update | 2026-12-29 ICT · Isolated application recovery and restart passed. Provider reconstruction and hardware review remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,22 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+### 2026-12-29 ICT — Isolated application recovery and readiness review
+
+Reviewed main `99e1a65` against [CI #253](https://github.com/Akai-Sin/NovelKioku/actions/runs/52431081500). This was an operator exercise outside CI. No private fixtures, credentials, archives or database dumps entered GitHub. No hosted restore, production writes, release or paid capacity.
+
+| Check | Observed result | Boundary |
+| --- | --- | --- |
+| Local staging | WSL 2 could not start. On disposable Ubuntu 24.04 under WSL 1 the system service setup failed, so PostgreSQL 17.12 ran directly as a dedicated user on a restricted Unix socket with TCP disabled. Applied the account schema and application migrations against local Auth and Storage interfaces. | These interfaces represented identity IDs, disabled sign-in and private storage metadata. They did not run the provider services. The Ubuntu CI integration evidence remains separate. |
+| Recovery inputs | The manual archive passed its separate checkpoint check. Independently retrieved daily copies matched byte for byte and passed the date-bound authentication check. Each of the three inputs restored the complete allowlisted projection, sequence state and private edition ciphertext. The application re-read and verified the restored objects. | Measured archive age at rehearsal was about three hours for the manual generation and under three hours for the daily generation. Individual staged runs took about 1.1–1.2 seconds excluding provider transfer, setup and service reconstruction. These are not end-to-end recovery objectives. |
+| Access | A first assertion incorrectly expected all historical editions to belong to the current admin. Read-only ownership reconciliation and a corrected test showed that original ownership was preserved. The positive synthetic owner control passed. Anonymous and unaffiliated reads, bad proofs and direct reader-table access were denied. The application catalog matched eligible publication counts. | No identities were reassigned. No active sessions or factors were restored. Real sign-in and factor re-enrollment remain separate. |
+| Failure and restart | Deliberate corruption of a synthetic encrypted object stopped recovery. Rollback restored the initial projection and sequence state. A separate disposable database committed the restored state, restarted PostgreSQL and passed a second projection and application readback against the independent copy. Both test databases, working files and the temporary distribution were removed. | Database rollback and local restart only. Provider routing, complete identity and service reconstruction and cutover rollback remain open. |
+| Guest reader | On deployed sample content, Chrome passed touch and keyboard contents navigation, focus return, portrait and landscape widths, narrow reflow, reload with saved size and Back/Forward. The initial URL probe omitted a valid size parameter. The corrected path check passed. | Browser emulation at 320, 390, 820 and 1440 CSS px. A 2x page-scale probe exposed named dialog, close, search and chapter controls. Maximum font size fit at 320 CSS px. After the title first appeared, sampled reload and tab-return frames showed no missing title, password form or loading text. A first probe used a single-page harness and was rerun with a multi-page context. Physical Android, manual assistive technology and authenticated device pairs remain open. |
+| Hosting and source | Production was ready. The public source link on the privacy page matched `297d4da`, the pinned source and license returned HTTP 200 and the web build inputs matched main. Registry integrity matched the locked Linux x64 sharp and libvips packages, declaring Apache-2.0 and LGPL-3.0-or-later respectively. | Verify the actual deployment payload and artwork rights before release. |
+| Free capacity | Hosting usage showed headroom on the observed Hobby allowances. Database size, storage mapping and application mail reservations were checked read-only. | Local counters do not establish total provider usage. Refresh provider-wide capacity before release. Keep the approved R2 telemetry exception. |
+
+Windows rerun passed lint, typecheck, all 214 tests, storage benchmark, audit with no known vulnerabilities, production dependency license inventory, build, HTTP smoke, browser performance and long-content checks. The simulated two-device checks do not establish real device coverage. No CI rerun was needed for this status-only evidence. Overall progress stays at 98% pending owner review.
 
 On 2026-12-29 ICT, CI [#253](https://github.com/Akai-Sin/NovelKioku/actions/runs/52431081500) tested [1b4db36](https://github.com/Akai-Sin/NovelKioku/commit/1b4db3643a3c3cbe5560244985024eb6f7994e7d). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Applied the private ownership registry and enrolled only the verified bootstrap pair. Hosted role checks denied anonymous reads and authenticated inserts. Deployed the operator. Invalid proof returned 403 and signed same-day retry returned 200 with verified copies. Independent offline recovery passed again on both downloads. Synthetic checks covered same-name manual uploads, changed versions, missing copies and interrupted cleanup. No live deletion was tested. Observe the first unattended run and rotation after six successful generations. Progress remains 98%.
 
@@ -307,7 +323,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Confirm offline custody of the recovery keys and rehearse isolated reconstruction before any promotion.
+After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Check independent off-machine key retrieval. Repeat the local reconstruction with actual isolated Auth and Storage services, re-provisioned identities, deletion reconciliation and a routing rollback drill before any promotion. Verify retention after six successful daily generations.
 
 Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
