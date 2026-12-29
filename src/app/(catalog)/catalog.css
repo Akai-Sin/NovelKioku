@@ -984,7 +984,11 @@
     }
     select {
       flex: none;
-      min-height: 44px;
+      min-height: 0;
+      height: 1lh;
+      font: inherit;
+      padding: 0 3px 0 6px;
+      border-radius: 6px;
     }
   }
   .body-copy {

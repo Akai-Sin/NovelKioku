@@ -85,6 +85,17 @@ export async function importBrowser(browser: Browser, origin: string) {
     const font = page.getByRole("combobox", { name: "Cỡ chữ soạn thảo" });
     await editor.waitFor();
     assert.equal(await font.inputValue(), "19");
+    assert.ok(
+      await font.evaluate((e) => {
+        const label = e.closest("label");
+        if (!label) return false;
+        const line = parseFloat(getComputedStyle(label).lineHeight);
+        return (
+          Math.abs(e.getBoundingClientRect().height - line) < 1 &&
+          label.getBoundingClientRect().height >= 44
+        );
+      }),
+    );
     await font.selectOption("40");
     assert.equal(
       await editor.evaluate((e) => getComputedStyle(e).fontSize),

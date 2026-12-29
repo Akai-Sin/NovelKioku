@@ -460,7 +460,7 @@ HTTP smoke includes the privacy route in the exact build inventory, validates it
 
 ## Chapter editor size
 
-Compare the [shared editor](src/app/%28catalog%29/author.tsx) with the previous fixed-size field. Run the import browser suite with synthetic data. Verify the Nội dung label, 19 px default, 14 and 40 px boundaries, no horizontal overflow, same size after reload and reopening Studio, unchanged text and selection, no reading preference or story write on size change. Check narrow portrait, landscape, desktop and tab return. Keep actual device checks separate from emulation.
+Compare the [shared editor](src/app/%28catalog%29/author.tsx) with the previous fixed-size field. Run the import browser suite with synthetic data. Verify the Nội dung label, a selector one label line high within a 44 px touch label, 19 px default, 14 and 40 px boundaries, no horizontal overflow, same size after reload and reopening Studio, unchanged text and selection, no reading preference or story write on size change. Check narrow portrait, landscape, desktop and tab return. Keep actual device checks separate from emulation.
 
 ## Build inventory and covers
 
