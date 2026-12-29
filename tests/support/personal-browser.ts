@@ -206,6 +206,11 @@ export async function personalBrowser(browser: Browser, origin: string) {
     await mark.waitFor({ state: "detached" });
     assert.deepEqual(reading, beforeSeen);
     assert.equal(await menu.locator(".notice-badge").count(), 0);
+    await p.reload();
+    await p.locator(".personal-row .remove-item").waitFor();
+    assert.equal(await mark.count(), 0);
+    assert.equal(await menu.locator(".notice-badge").count(), 0);
+    assert.deepEqual(reading, beforeSeen);
     console.log("FAVORITE_NOTICES_OK");
     signed = false;
     await p.goto(origin + detail);

@@ -458,6 +458,12 @@ On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy lin
 
 HTTP smoke includes the privacy route in the exact build inventory, validates its heading and footer link and checks public access without session cookies.
 
+## Populated discovery and notifications
+
+Use only generated Vietnamese stories and the isolated Ubuntu Supabase stack. In [the administrator exercise](scripts/check-admin.ts), verify the newest six IDs after fetching 121 publications across 64-row pages. Use an earlier two-genre match and two newer single-genre matches on different pages. Require the exact ranking, excluding the selected title. Check PUBLIC_DISCOVERY_RANKING_OK, CATALOG_121_STORIES_OK and CHAPTER_NOTICES_ISOLATION_OK together. Keep the private, withdrawn and retry cases.
+
+In [the reader browser exercise](tests/support/personal-browser.ts), mark an unread favorite as seen. Reload, wait for the populated row and verify the action and badge stay absent while reading state remains unchanged. Require FAVORITE_NOTICES_OK. The browser uses a simulated account. No test story or real account belongs in CI.
+
 ## Chapter editor size
 
 Compare the [shared editor](src/app/%28catalog%29/author.tsx) with the previous fixed-size field. Run the import browser suite with synthetic data. Verify the Nội dung label, a selector one label line high within a 44 px touch label, 19 px default, 14 and 40 px boundaries, no horizontal overflow, same size after reload and reopening Studio, unchanged text and selection, no reading preference or story write on size change. Check narrow portrait, landscape, desktop and tab return. Keep actual device checks separate from emulation.

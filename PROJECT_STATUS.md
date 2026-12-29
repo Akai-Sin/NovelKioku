@@ -18,6 +18,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ## Operational readiness
 
+### Populated discovery and favorite checks
+
+2026-12-29 ICT. Read-only checks found the midnight ICT schedule enabled with one registered pair and no scheduled run yet. The public member catalog remained empty. Added [isolated checks](TESTING.md#populated-discovery-and-notifications) for multi-page ranking and persisted notice dismissal. Local Chrome at 360 × 640 and 360 × 850 passed the synthetic reader flow. Check both CI platforms and the isolated database markers. No live publication, deployment, forced backup or paid capacity. Progress stays at 98% pending the remaining acceptance evidence.
+
 ### Owner checklist and chapter editor
 
 2026-12-29 ICT. The owner reported that all items in the preceding manual checklist passed, including device and account flows, private draft and export, reading continuity, recovery and rollback. This is aggregate owner evidence for the preceding interface. No new live reset, factor change, identity disclosure, outage or production restore was performed by the operator. Do not infer a recovery time objective or specific per-role measurements. The earlier evidence requests below are historical.

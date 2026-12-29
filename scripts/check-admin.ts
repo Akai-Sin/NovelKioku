@@ -4,7 +4,7 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { validBatch } from "../src/lib/factor-codes.ts";
 import { chapterKey } from "../src/lib/volumes.ts";
-import { newestPublications } from "../src/lib/story.ts";
+import { newestPublications, relatedStories } from "../src/lib/story.ts";
 import { initialView } from "../src/app/(catalog)/initial-view.ts";
 import { storyService } from "../src/infrastructure/postgres/stories.ts";
 import { keyring } from "../src/infrastructure/postgres/envelope.ts";
@@ -586,7 +586,20 @@ if (process.argv[2] === "alias") {
     const saved = await stories.write(final, {
       ...record,
       request: randomUUID(),
-      content: { ...record.content, title: "Truyện thử " + (i + 1) },
+      content: {
+        ...record.content,
+        title: "Truyện thử " + (i + 1),
+        discovery: {
+          writer: "",
+          status: "",
+          genres:
+            i === 0 || i === 120
+              ? ["Kỳ ảo", "Tình cảm"]
+              : i === 1 || i === 119
+                ? ["Kỳ ảo"]
+                : ["Đời thường"],
+        },
+      },
     });
     assert.ok(saved && typeof saved === "object");
     created.add(saved.id);
@@ -601,6 +614,19 @@ if (process.argv[2] === "alias") {
   const ownRows = await stories.mine(final);
   assert.equal(publicRows.filter((item) => created.has(item.id)).length, 121);
   assert.equal(ownRows?.filter((item) => created.has(item.id)).length, 121);
+  const ids = [...created];
+  const newest = newestPublications(publicRows);
+  assert.deepEqual(newest.map((row) => row.id), ids.slice(-6).reverse());
+  const latestStory = newest[0];
+  assert.ok(latestStory?.discovery);
+  // The oldest match shares two genres. Newer one-genre matches span pages.
+  const related = relatedStories(
+    publicRows,
+    latestStory.id,
+    latestStory.discovery.genres,
+  );
+  assert.deepEqual(related.map((row) => row.id), [ids[0], ids[119], ids[1]]);
+  console.log("PUBLIC_DISCOVERY_RANKING_OK");
   console.log("CATALOG_121_STORIES_OK");
   const mark = {
     chapter: 2,
