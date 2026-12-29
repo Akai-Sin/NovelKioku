@@ -16,6 +16,18 @@ The application uses [zip.js](https://github.com/gildas-lormeau/zip.js) for EPUB
 
 [sharp](https://github.com/lovell/sharp) uses [libvips](https://github.com/libvips/libvips). The inspected Windows native package declares Apache-2.0 AND LGPL-3.0-or-later. Preserve its supplied terms. Check the target platform's actual native payload, corresponding source and replacement or relinking arrangements before distributing binaries. A Windows inventory does not identify the hosted Linux payload.
 
+### Linux image dependencies
+
+The [cover processor](../src/infrastructure/postgres/story-cover.ts) imports [sharp](https://github.com/lovell/sharp/tree/v0.35.5). The Linux x64 and ARM64 packages reviewed against the [deployed lockfile](https://github.com/Akai-Sin/NovelKioku/blob/297d4daedc3a1976d37b5c389f36f8a237cdc5e7/pnpm-lock.yaml) have these upstream references.
+
+| Component | Package declaration | Source and notices |
+| --- | --- | --- |
+| sharp and platform binding 0.35.5 | Apache-2.0 | [License](https://github.com/lovell/sharp/blob/v0.35.5/LICENSE) and [release](https://github.com/lovell/sharp/releases/tag/v0.35.5) |
+| @img/sharp-libvips Linux packages 1.3.4 | LGPL-3.0-or-later | [Build scripts](https://github.com/lovell/sharp-libvips/tree/v1.3.4), [component versions](https://github.com/lovell/sharp-libvips/blob/v1.3.4/versions.properties) and [third-party notices](https://github.com/lovell/sharp-libvips/blob/v1.3.4/THIRD-PARTY-NOTICES.md) |
+| libvips 8.18.7 within that bundle | See the upstream terms for the individual component | [Source](https://github.com/libvips/libvips/tree/v8.18.7) and [license](https://github.com/libvips/libvips/blob/v8.18.7/LICENSE) |
+
+Both libvips archives contain a shared library and component inventory. The libvips npm archives reviewed did not include a standalone license file. Retain the upstream notices alongside the review. Neither the lockfile nor these references identify which files a hosting platform included. See the [deployment review](../PROJECT_STATUS.md#deployment-review).
+
 ## React and React DOM
 
 MIT License

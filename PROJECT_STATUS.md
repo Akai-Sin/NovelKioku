@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Isolated restoration and erasure reconciliation passed. The owner reported successful TalkBack and phone–desktop sample sync checks. Provider-loss coverage and full service recovery remain open. |
+| Last verified update | 2026-12-29 ICT · Owner reported successful recovery, switchover and long-story device checks. Deployment source inventory matched. Native server payload and scheduled operation remain under review. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,15 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+### Deployment review
+
+2026-12-29 ICT. The owner reported successful recovery for loss of the workstation or Drive, account and 2FA recovery, system switchover and long-story testing on a physical device. These are owner reports. The exact failure scenarios, duration, account role, direction of rollback and reading offsets were not supplied. Earlier open items below describe the state at their original dates. No additional live reset, restore, traffic change or deployment was performed.
+
+- Vercel reported [297d4da](https://github.com/Akai-Sin/NovelKioku/tree/297d4daedc3a1976d37b5c389f36f8a237cdc5e7) ready in production. All 438 uploaded source file identifiers matched that Git tree, eight directly and 430 with CRLF checkout. Only .gitignore was omitted. No extra files. Build logs identified pnpm 11.29.0 and Next.js 16.4.6. The application and lockfile inputs still match main at 3051a2f.
+- Home, privacy, sign-in and a sample chapter linked to the matching source. Of 11 public JavaScript files sampled, two matched a Windows build byte for byte. The other nine differed. A request to the protected deployment origin redirected. Neither this comparison nor scanning the browser scripts establishes server binary contents.
+- Matched SHA-512 against the deployed lockfile for sharp, both Linux x64 and ARM64 bindings, both corresponding libvips packages and zip.js. The [ZIP notice](docs/zip-js-LICENSE.txt) matched the package after text normalization. Both native library inventories reported libvips 8.18.7. See [component references](docs/third-party-notices.md#linux-image-dependencies).
+- The CLI listed 50 Node.js function outputs with three distinct bundle digests. No per-bundle file list was exposed. Obtain an artifact inventory tied to the actual deployment before closing this gate. Preserve only platform, package identities, checksums and applicable notices. Do not log environment data, secrets or private paths. Retain the separate source and relinking review before binary redistribution.
 
 ### 2026-12-29 ICT — Android screen reader
 
@@ -355,9 +364,9 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Test key retrieval on a second device and verify an independent copy for loss of Drive access. Before promotion, extend the isolated synthetic service checks to an authorized full reconstruction with re-provisioned identities, factor re-enrollment, current deletion and revocation evidence and a routing rollback drill. Verify retention after six successful daily generations.
+After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
 
-Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
+Retain separate approval for any further live test or release. Review populated public examples and retained drafts when authorized examples are available, refresh capacity readings and review the remaining 12.2 evidence with the owner.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
