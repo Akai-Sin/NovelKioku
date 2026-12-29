@@ -20,6 +20,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ### Scheduled backup investigation
 
+2026-12-30 ICT. The owner renewed drive.file access on the same backup Desktop client and kept the previous secret enabled. A read-only operator check refreshed the token and matched the private Database folder and prior file ID and version against the ledger. The separate Drive override awaits CI and deployment. No second catch-up or archive changes.
+
 2026-12-30 ICT. Read-only checks confirmed a single enabled schedule. Cron dispatched at midnight. The HTTP response returned 503 at `drive-auth` before inventory or creation. Only the 2026-12-29 pair was registered. The original response cannot distinguish a temporary provider failure from a rejected grant or configuration issue. Added fixed diagnostic labels and synthetic failure checks. No deployment, retry, deletion or credential change during inspection. Any authorized catch-up must be recorded separately from the first successful unattended run. Base retention review on actual registered generations.
 
 [CI #264](https://github.com/Akai-Sin/NovelKioku/actions/runs/52613715223) tested [70f78b7](https://github.com/Akai-Sin/NovelKioku/commit/70f78b7c58ce1916d50eaf4aeeff9ac580513853). Windows and Ubuntu passed lint, typecheck, 218 tests each, storage benchmark, audit with no known vulnerabilities, build, HTTP smoke and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access. Only platform-specific steps were skipped (Windows environment on Ubuntu and three database steps on Windows). No failures. Local Windows checks through browser smoke passed. Progress remains 98%.

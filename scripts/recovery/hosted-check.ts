@@ -413,7 +413,7 @@ const r2name = "daily/2026-01-01.nkb";
 await ledger.enroll(r2name, "etag:time:marker");
 assert(!ledger.matches(r2name, "etag:time:"));
 assert(!ledger.matches(r2name, "etag:later:marker"));
-import { driveStore } from "./drive-store.ts";
+import { driveStore, renewedDrive } from "./drive-store.ts";
 const originalFetch = globalThis.fetch;
 const folder = "synthetic-folder";
 const owned = {
@@ -436,6 +436,28 @@ try {
     client_secret: "test",
     refresh_token: "test",
   };
+  assert.equal(renewedDrive(credentials, undefined), credentials);
+  const renewal = {
+    client_id: "test",
+    client_secret: "new",
+    refresh_token: "fresh",
+  };
+  const encodeGrant = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString("base64");
+  assert.deepEqual(renewedDrive(credentials, encodeGrant(renewal)), {
+    folder,
+    ...renewal,
+  });
+  for (const invalid of [
+    null,
+    {},
+    { ...renewal, client_id: "web" },
+    { ...renewal, refresh_token: "" },
+    { ...renewal, folder: "different" },
+  ]) {
+    assert.throws(() => renewedDrive(credentials, encodeGrant(invalid)));
+  }
+  assert.throws(() => renewedDrive(credentials, ""));
   for (const [expected, response] of [
     [
       "drive-auth-grant",

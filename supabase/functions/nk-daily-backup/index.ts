@@ -4,7 +4,10 @@ import { validJob } from "../../../scripts/recovery/job.ts";
 import { registry } from "../../../scripts/recovery/ownership.ts";
 import postgres from "postgres";
 import { remote, backupDay } from "../../../scripts/recovery/daily.ts";
-import { driveStore } from "../../../scripts/recovery/drive-store.ts";
+import {
+  driveStore,
+  renewedDrive,
+} from "../../../scripts/recovery/drive-store.ts";
 import { cloudCapture } from "../../../scripts/recovery/cloud-seal.ts";
 import { replicate } from "../../../scripts/recovery/replicate.ts";
 import { query } from "../../../scripts/recovery/hosted-sql.ts";
@@ -91,7 +94,12 @@ Deno.serve(async (req) => {
           requireValid(typeof row?.snapshot === "string");
           return row.snapshot;
         };
-        const drive = await driveStore(config.drive, ledger, (stage) => {
+        phase = "drive-auth-config";
+        const grant = renewedDrive(
+          config.drive,
+          Deno.env.get("NK_DAILY_DRIVE"),
+        );
+        const drive = await driveStore(grant, ledger, (stage) => {
           phase = stage;
         });
         phase = "inventory";

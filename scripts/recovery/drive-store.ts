@@ -2,6 +2,26 @@ import { Buffer } from "node:buffer";
 import { record, requireValid } from "./hosted-schema.ts";
 import type { Ownership } from "./ownership.ts";
 import type { CopyStore } from "./replicate.ts";
+export function renewedDrive(config: unknown, encoded: string | undefined) {
+  if (encoded === undefined) return config;
+  record(config);
+  const grant: unknown = JSON.parse(
+    Buffer.from(encoded, "base64").toString("utf8"),
+  );
+  record(grant);
+  const { client_id, client_secret, refresh_token } = grant;
+  requireValid(
+    Object.keys(grant).length === 3 &&
+      typeof client_id === "string" &&
+      client_id.length > 0 &&
+      client_id === config.client_id &&
+      typeof client_secret === "string" &&
+      client_secret.trim().length > 0 &&
+      typeof refresh_token === "string" &&
+      refresh_token.trim().length > 0,
+  );
+  return { folder: config.folder, client_id, client_secret, refresh_token };
+}
 function send(url: string, options: RequestInit) {
   return fetch(url, {
     ...options,
