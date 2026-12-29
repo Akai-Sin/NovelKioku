@@ -11,7 +11,7 @@ assert.ok(routes && typeof routes === "object");
 assert.deepEqual(Object.keys(routes).sort(), [
   "/(catalog)/account/page", "/(catalog)/catalog/page", "/(catalog)/collection/[name]/page", "/(catalog)/collection/page", "/(catalog)/favorite/page", "/(catalog)/history/page", "/(catalog)/import-novel/draft/page", "/(catalog)/import-novel/page", "/(catalog)/library/page", "/(catalog)/login/page",
   "/(catalog)/novel/[id]/chapter/[number]/page", "/(catalog)/novel/[id]/page",
-  "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/(catalog)/reset/page", "/(catalog)/setting/page", "/_global-error/page",
+  "/(catalog)/novel/[id]/studio/page", "/(catalog)/page", "/(catalog)/privacy/page", "/(catalog)/reset/page", "/(catalog)/setting/page", "/_global-error/page",
   "/_not-found/page", "/api/account/route", "/api/health/route", "/google/page", "/preview/page",
 ]);
 const assets = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter(path => /\.(js|map|css|json)$/.test(path));
@@ -151,13 +151,14 @@ try {
     assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/i);
     assert.equal(response.headers.has("x-powered-by"), false);
   }
-  for (const path of ["/login", "/account", "/setting", "/import-novel", "/import-novel/draft", "/favorite", "/collection", "/collection/test1", "/history", "/library", "/novel/1001", "/novel/1001/chapter/1", "/novel/1001/studio"]) {
+  for (const path of ["/privacy", "/login", "/account", "/setting", "/import-novel", "/import-novel/draft", "/favorite", "/collection", "/collection/test1", "/history", "/library", "/novel/1001", "/novel/1001/chapter/1", "/novel/1001/studio"]) {
     const sample = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(5000) });
     assert.equal(sample.status, 200);
     assert.match(sample.headers.get("cache-control") ?? "", /no-store/);
     assert.ok(!sample.headers.has("set-cookie"));
     const markup = await sample.text();
     assert.doesNotMatch(markup, /type="(?:email|file)"|studio-demo-state|development-progress/);
+    if (path === "/privacy") assert.ok(markup.includes("<h1>Chính sách quyền riêng tư</h1>") && markup.includes('href="/privacy"'));
     if (path === "/login") assert.match(markup, /<h1>Đăng nhập<\/h1>/);
     assert.doesNotMatch(markup, /Đang kiểm tra tài khoản|Đang mở truyện|Đang mở thư viện|Đăng nhập quản trị|type="password"/);
     assert.doesNotMatch(markup, /Đăng ký/);

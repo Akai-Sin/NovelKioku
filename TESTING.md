@@ -458,3 +458,5 @@ The hosted recovery test also covers ICT rollover, malformed credentials, quota 
 ## Privacy notice comparison
 
 On 2026-12-29 ICT the shared catalog footer gained a server-rendered privacy link. Windows Chrome compared the deployed footer with the candidate at 320, 390 and 1440 CSS pixels. Header height stayed at 119, 124 and 81 pixels. Links retained 44 pixel targets. Footer wrapping changed on narrow screens. Navigation, Back, Forward and reload passed after waiting for each route to settle. The first desktop probe raced history navigation and timed out. Physical Android and assistive technology checks remain open.
+
+HTTP smoke includes the privacy route in the exact build inventory, validates its heading and footer link and checks public access without session cookies.

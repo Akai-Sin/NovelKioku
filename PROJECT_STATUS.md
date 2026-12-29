@@ -13,10 +13,12 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [1fda306](https://github.com/Akai-Sin/NovelKioku/commit/1fda30606a7f8ca6898fd78af6625398f2a43866) on main. |
-| Latest CI results | [#246](https://github.com/Akai-Sin/NovelKioku/actions/runs/52411112685) passed on Windows and Ubuntu. |
+| Latest CI results | [#247](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413156958) failed the route inventory on both operating systems. |
 | Deployment status | Manual deployment of 133640e to novelkioku.com and www in Singapore. No database changes. |
 
 ## Operational readiness
+
+On 2026-12-29 ICT [#247](https://github.com/Akai-Sin/NovelKioku/actions/runs/52413156958) tested [cc652db](https://github.com/Akai-Sin/NovelKioku/commit/cc652db703d7faff1e153db1e8828383ad1cb90b). Both jobs passed lint, typecheck, 214 tests, storage benchmark, clean audit, license inventory and build. Smoke stopped on the new privacy route missing from the expected manifest before browser checks. Both skipped post-cache and setup-node cleanup. Ubuntu passed PostgreSQL rollback and skipped isolated Supabase and Windows setup. Windows skipped database steps. Local smoke reproduced the failure and the revised inventory passed the HTTP check including the notice. Rerun before deployment. No change to 98%.
 
 On 2026-12-29 ICT, CI [#246](https://github.com/Akai-Sin/NovelKioku/actions/runs/52411112685) tested [1fda306](https://github.com/Akai-Sin/NovelKioku/commit/1fda30606a7f8ca6898fd78af6625398f2a43866). Both systems passed lint, typecheck, 214 tests each, storage benchmark, audit with no known vulnerabilities, license inventory, build, HTTP and browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access and recovery. Ubuntu skipped Windows setup. Windows skipped the three database steps. No failures. Windows scheduling passed synthetic tests. Before activation the owner replaced it with cloud scheduling. No Windows task was enabled. Next verify the privacy page, dedicated Drive access and the cloud operator. Progress remains 98%.
 
