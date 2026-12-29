@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-29 ICT · Synthetic private recovery passed through local Supabase Auth and Storage. Reviewed provider capacity and owner artwork confirmation. Independent key retrieval, full service recovery and broader device review remain open. |
+| Last verified update | 2026-12-29 ICT · Synthetic private recovery passed through local Supabase Auth and Storage. Reviewed provider capacity and owner artwork confirmation. Both keys recovered from an encrypted download. Provider-loss coverage, full service recovery and broader device review remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manual promotion of 297d4da to novelkioku.com in Singapore. Privacy page returned HTTP 200 with the matching source link and passed the three-width navigation and reload probe. |
 
 ## Operational readiness
+
+### 2026-12-29 ICT — Encrypted key retrieval
+
+Verified owner-only folder access. A synthetic GnuPG round trip passed and wrong-passphrase and truncation checks failed closed. A separate web download matched the encrypted export. With a fresh owner-entered passphrase, both the daily and manual archives passed application recovery in memory using the downloaded keys. Both keys matched the originals before removal of the two original files and temporary copies. No production restore or change to scheduled credentials. [Retrieval procedure](docs/phases/12-release/phase-12-production-release.md#recovery-key-retrieval). This was a fresh download on the same workstation. Loss of the Drive account and recovery on a second machine remain untested.
 
 ### 2026-12-29 ICT — Private edition service rehearsal
 
@@ -337,7 +341,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Check independent off-machine key retrieval. Repeat the local reconstruction with actual isolated Auth and Storage services, re-provisioned identities, deletion reconciliation and a routing rollback drill before any promotion. Verify retention after six successful daily generations.
+After 2026-12-30 00:00 ICT, check the scheduled run, its HTTP response and both independent copies. Test key retrieval on a second device and verify an independent copy for loss of Drive access. Repeat the local reconstruction with actual isolated Auth and Storage services, re-provisioned identities, deletion reconciliation and a routing rollback drill before any promotion. Verify retention after six successful daily generations.
 
 Complete outstanding reader, factor and live recovery checks without disrupting active accounts. Use a dedicated test account for any authorized live password reset. Keep those operational checks open after F1 owner acceptance. Verify the remaining 12.2 gates before seeking acceptance. Keep populated live checks open until matching public stories exist. Retain earlier device checks.
 
