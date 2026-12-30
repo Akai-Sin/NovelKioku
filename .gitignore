@@ -9,6 +9,9 @@ next-env.d.ts
 .vercel/
 *.pem
 *.key
+*.[nN][kK][bBrR]
+*.[dD][pP][aA][pP][iI]
+client_secret*.[jJ][sS][oO][nN]
 *.log
 .DS_Store
 Thumbs.db

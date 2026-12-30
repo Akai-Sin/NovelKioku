@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · [Android chapter indicator accepted](#partial-acceptance-review). Scheduled creation and rotation remain open. |
+| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) started. Scheduled creation and rotation remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,15 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
+
+### Release preparation
+
+2026-12-30 ICT. The owner approved preparatory [12.3A and 12.3B reviews](docs/phases/12-release/phase-12-production-release.md#123--cutover-and-release) only. Phase 12.2 stays open at 98%. No interface, architecture, cloud plan or hosted resource changes.
+
+- **12.3A** — Compared f82cce3 with deployment source 6088362. No changes under src, in the root package, lockfile, Next configuration or Vercel configuration. The public directory contained only the two icons. TypeScript reported no unused locals or parameters. This check cannot prove all exported code is reachable. The synthetic browser callback is used by the browser harness. The three application log sites belong to the bounded runtime inventory probe. The backup function emits a fixed failure stage. No cleanup of these reviewed paths was warranted.
+- **12.3B** — Reviewed the two HTTP routes, request origin and method handling, private response policy, host-only secure session cookie, reader action restrictions, story identity and ownership checks, production fixture exclusion and CSP. Reviewed read-only CI, pinned actions and manual deployment. The tracked inventory contained no operator archives or OAuth downloads. A synthetic test reproduced missing Git exclusions. Added exclusions and tracked-path rejection for backup files, DPAPI material and conventional client JSON names.
+- **Dependency review** — The initial local run stopped at audit before licenses, build and smoke. Production dependencies returned no known advisories. The full audit reported one moderate [minimatch advisory](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) in the lint toolchain. Updated the existing parent-scoped override and its two transitive dependencies. The frozen local install and repeat full audit passed.
+- **Limits** — Local and CI evidence does not revalidate live credentials, provider permissions, device sessions or production rollback. Preserve the [deferred checklist](#partial-acceptance-review) and refresh operational evidence before any promotion.
 
 ### Partial acceptance review
 

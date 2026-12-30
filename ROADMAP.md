@@ -171,6 +171,8 @@ The owner authorized [11.1 baseline, 11.2 PostgreSQL growth, 11.3 object perform
 
 Each checkpoint carries one percentage point. Follow the [release criteria](docs/phases/12-release/phase-12-production-release.md) for 12.1 interface polish, 12.2 operational readiness and 12.3 cutover and release. See [recorded milestones](docs/history/CI_HISTORY.md#phase-121-accepted--2026-12-14-ict) for the original review and subsequent deployments.
 
+While 12.2 awaits scheduled backup evidence, the owner approved [12.3A source review and 12.3B security review](docs/phases/12-release/phase-12-production-release.md#123--cutover-and-release) as preparation only. Neither adds progress credit or authorizes cutover.
+
 ### Approved feature scope before 12.2 acceptance — 2026-12-27 ICT
 
 Complete the [14-feature plan](docs/phases/12-release/phase-12-feature-plan.md) in order. A covers history and discovery (10%), B volumes and search (20%), C editing (25%), D notifications (10%), E export (15%) and F account protection (20%). These weights total 100% of the extension only. Keep 12.1 accepted at 98% overall. Require all six stages and the existing operational evidence for 12.2 (99%), followed by separately approved 12.3 (100%).

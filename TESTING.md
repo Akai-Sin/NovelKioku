@@ -482,6 +482,8 @@ Group private NK_RUNTIME and NK_MODULES records by deployment, request and scope
 
 ## Daily backup checks
 
+Run `node --test tests/security.test.ts` with Git available. Synthetic paths exercise repository exclusions for recovery archives, DPAPI files and Google OAuth downloads, including nested files. The tracked-file check also rejects restricted names added by force. Keep real operator files outside the checkout.
+
 Simulate a new Drive upload whose metadata version moves from 1 to 2. Require two consecutive matching reads before enrollment. Reject unstable versions, different IDs, changed content revisions or checksums, incorrect sizes, wrong parents, renamed, shared, trashed or foreign files. A same-name manual copy and a later version change must never become deletion candidates.
 
 Test Drive renewal with the original Desktop client and folder. Reject a changed client, folder override, empty credential or malformed renewal without falling back to the old grant. Verify access to the registered Drive object by ID and version without starting another backup.

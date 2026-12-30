@@ -60,6 +60,15 @@ The owner reported passing the [manual checklist](../../../PROJECT_STATUS.md#own
 
 Require explicit approval for cutover, deployment verification and official release. No automatic provider writes or import.
 
+The owner authorized these preparatory reviews on 2026-12-30 ICT while the 12.2 backup checklist remains open. Preserve the accepted interface, architecture and free plans.
+
+| Review | Evidence before release |
+| --- | --- |
+| 12.3A source | Compare the candidate with the deployed source. Review unused symbols, debug output, fixture boundaries, public assets and build inventory. Preserve intentional synthetic examples and gated operational diagnostics. |
+| 12.3B security | Review account and publication boundaries, session revocation, cookie and cache policy, recovery custody, repository hygiene, workflow privileges and dependency audit. Use isolated tests and record limits separately from live evidence. |
+
+Repeat affected checks if the candidate changes. Reconfirm live revocation, deletion reconciliation, rollback, quota headroom and deployment inventory before promotion. See the [review record](../../../PROJECT_STATUS.md#release-preparation).
+
 ## 12.1 review candidate
 
 Historical baseline from CI #151. The approved multi-page direction supersedes this layout. Capture new evidence after implementation.

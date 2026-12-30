@@ -45,6 +45,8 @@ The check is lexical path classification, not full TypeScript module resolution 
 
 CI runs pnpm audit --audit-level low on both Windows and Linux. CI 48949650648 confirmed the scoped minimatch update (11.0.12) with frozen install, 44 tests and no known vulnerabilities reported. Do not suppress audit findings, weaken this gate or widen an override without reviewed evidence. This is a dependency advisory check, not a complete application security audit.
 
+2026-12-30 ICT. The 12.3B review raised the same development-only override to 11.0.25 for [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr). Its updated dependencies are brace-expansion 5.1.6 (MIT) and @isaacs/nonrecursive-glob-match 1.1.14 (BlueOak-1.0.0). The override remains limited to @typescript-eslint/typescript-estree.
+
 ## Repository progress and rule synchronization
 
 After every completed CI (success, failure or cancellation), record verified evidence and project progress in PROJECT_STATUS.md, including failures, skips, blockers and next action, before another implementation push. Reconcile unrecorded runs. Combine with the next substantive commit when possible; for a standalone PROJECT_STATUS.md-only report, a [skip ci] commit prevents recursive reporting CI. Never skip CI for implementation, rules, dependencies or workflow changes. Update AGENTS.md and affected canonical project documents whenever the user adds, changes or removes a rule. This policy applies across all projects, using their own canonical status and rule files. Preserve read-only CI and the no-overlap rule.

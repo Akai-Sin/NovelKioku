@@ -38,6 +38,8 @@ Detailed contracts: [admission](../phases/04-security/phase-04-admission.md), [a
 
 ## Secrets and repository safety
 
+Keep recovery files, DPAPI material and OAuth downloads outside the checkout and deployment inputs. The [repository checks](../../TESTING.md#daily-backup-checks) cover conventional filenames. Git ignores cannot prevent a forced add, detect every renamed credential or protect a separate upload directory.
+
 Keep actual credentials outside Git and browser-accessible environment variables. Use separate least-privilege credentials per capability and separate operational recovery authority. Never copy production values into local fixtures or CI. Review public changes, dependencies, workflow pins and build cache contents before pushing. Use synthetic-only cache inputs and never persist private runtime data in build caches.
 
 If a secret is suspected of exposure, restrict affected access, revoke or rotate the credential, invalidate related sessions when appropriate, preserve sanitized incident evidence, and inspect deployments, logs, caches and backups. Deleting a Git file or rewriting history is not sufficient to invalidate an exposed credential. For encryption keys, preserve an authorized recoverable key set and follow the reviewed recovery/rotation plan before retiring old keys. Avoid unapproved destructive actions.

@@ -23,12 +23,26 @@ test("the twelve reviewed migration contents remain unchanged", () => {
   ]);
 });
 
+const restrictedPath = /(?:^|\/)\.env(?!\.example$)(?:\.|$)|\.(?:nkr|nkb|dpapi|pem|key)$|(?:^|\/)client_secret[^/]*\.json$/i;
+
+test("operator archives and credentials stay outside the source tree", () => {
+  const privatePaths = ["daily/archive.nkb", "archive.nkr", "local/account.dpapi",
+    "client_secret_example.json", "downloads/client_secret.json", "daily/ARCHIVE.NKB"];
+  for (const path of privatePaths) assert.ok(restrictedPath.test(path));
+  const allowed = [".env.example", "package.json", "scripts/recovery/drive-store.ts"];
+  for (const path of allowed) assert.ok(!restrictedPath.test(path));
+  const ignored = execFileSync("git", ["-c", "core.ignoreCase=false", "check-ignore", "--no-index", "--stdin", "-z"], {
+    input: [...privatePaths, ...allowed].join("\0") + "\0", encoding: "utf8",
+  });
+  assert.deepEqual(ignored.split("\0").filter(Boolean), privatePaths);
+});
+
 test("tracked files avoid credential material and CI stays read-only", () => {
   const paths = execFileSync("git",["ls-files","-z"],{encoding:"utf8"}).split("\0").filter(Boolean);
   assert.ok(paths.includes("pnpm-lock.yaml"));
   const credential = /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|sb_secret_[\w-]{24,}|(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{30,}|AKIA[A-Z0-9]{16}|postgres(?:ql)?:\/\/[^\s/:]+:[^\s@]{8,}@|eyJ[\w-]{16,}\.eyJ[\w-]{16,}\.[\w-]{20,}/;
   for (const path of paths) {
-    assert.ok(!/(?:^|\/)\.env(?!\.example$)(?:\.|$)|\.(?:nkr|pem|key)$/.test(path),"Restricted file tracked");
+    assert.ok(!restrictedPath.test(path),"Restricted file tracked");
     const source = readFileSync(path,"utf8");
     assert.ok(!credential.test(source),"Credential signature detected (redacted)");
     if (path.startsWith("src/")) {
