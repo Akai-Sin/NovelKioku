@@ -8,7 +8,7 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · Same-day retry verified both copies. Awaiting scheduled upload verification. See [operational readiness](#operational-readiness). |
+| Last verified update | 2026-12-30 ICT · [Partial acceptance review](#partial-acceptance-review). Scheduled creation and rotation remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -17,6 +17,25 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
+
+### Partial acceptance review
+
+2026-12-30 ICT. At the owner's request, record the completed scope separately from the deferred checks. This review uses existing evidence for the [12.2 criteria](docs/phases/12-release/phase-12-production-release.md#122--production-readiness). It does not waive any gate or authorize release. Overall progress remains 98%.
+
+| Reviewed scope | Evidence accepted for this review |
+| --- | --- |
+| All 14 extension features | Prior owner acceptance through F3. The [owner review](#owner-review-and-free-capacity) accepts isolated populated discovery and notification tests. No live demonstration publication required. |
+| Interface, reading, accounts and recovery | [Owner checklist](#owner-checklist-and-chapter-editor), physical Android, TalkBack, two-way sync, private drafts, export and recovery reports within their recorded scope. Aggregate reports do not establish per-role measurements. |
+| Engineering and operations | [CI #266](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/2) passed on both systems after the Windows retry. Retain the isolated restore evidence, [runtime sample limits](#runtime-measurement), artwork authorization and [dated capacity review](#owner-review-and-free-capacity). |
+| Existing backup pair | [Signed same-day verification](#scheduled-backup-investigation) returned HTTP 200 and authenticated matching copies. This did not exercise a fresh scheduled upload. |
+
+Deferred evidence for separate owner acceptance. Keep each item open until its evidence is recorded.
+
+- [ ] Verify an unattended midnight ICT run created a fresh pair. Match the scheduled dispatch to HTTP 200 and verified true, confirm stable Drive identity and version, and independently read and compare both authenticated copies.
+- [ ] After six successful daily generations, verify both destinations retain exactly the five newest automatic dates and only the oldest enrolled pair was removed. Count actual generations, not elapsed days.
+- [ ] Compare manual and unrelated files before and after rotation. Verify their identities and contents are preserved. Do not force a deletion to obtain evidence.
+- [ ] Close the remaining physical Android published-story evidence item below when authorized data is available. Keep this separate from the accepted synthetic checks.
+- [ ] Present the outstanding results to the owner for explicit 12.2 acceptance. Keep cutover and release separate.
 
 ### Scheduled backup investigation
 
@@ -509,9 +528,7 @@ The owner accepted [Midnight Memory](docs/phases/12-release/phase-12-design-dire
 
 ## Next action
 
-Verify the HTTP result and independent readback for the first successful unattended run. Use the owner recovery reports above. Before any promotion verify current deletion and revocation evidence, rollback readiness and the exact deployment inventory. Verify retention after six successful daily generations.
-
-Retain separate approval for any further live test or release. Review populated public examples and retained drafts when authorized examples are available, refresh capacity readings and review the remaining 12.2 evidence with the owner.
+Follow the [deferred evidence checklist](#partial-acceptance-review). Capture the pre-rotation inventory before the sixth successful generation. Before any promotion refresh capacity readings, deletion and revocation evidence, rollback readiness and the exact deployment inventory. Retain separate approval for any further live test or release.
 
 Verify the saved chapter indicator on published details on physical Android with authorized test data. Record device, browser, reload, navigation and accessibility evidence against the [UI checklist](TESTING.md#ui-comparison-before-and-after-a-change).
 
