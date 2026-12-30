@@ -8,17 +8,28 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) performance and SEO preparation verified in CI. Scheduled creation and rotation remain open. |
+| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) performance and metadata checked on the hosted site. Scheduled creation and rotation remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
 | Latest verified commit | [192a710](https://github.com/Akai-Sin/NovelKioku/commit/192a7105568efc1ff45e7a91b187703f2db2c616) on main. |
 | Latest CI results | [#268](https://github.com/Akai-Sin/NovelKioku/actions/runs/52681517331) passed on Windows and Ubuntu. |
-| Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
+| Deployment status | Manually promoted 192a710 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+2026-12-31 ICT. Owner-approved manual promotion of 192a710 to novelkioku.com after CI #268. Vercel Hobby, sin1, deployment dpl_DTchTePjkMzTpvQbb6AVCk8ykxZ1. The first promotion linked to the repository root. Rebuilding the same source with the commit SHA supplied at build and runtime fixed the source link. Health returned 200. Public story and privacy pages had canonical and Open Graph metadata, absent on login, account and history. API crawler exclusion and pre-release noindex remain active.
+
+Chrome guest navigation on the live domain from one Windows machine. One warmup and five measured loads per page and viewport per build. Median first contentful paint in ms, 6088362 → 192a710.
+
+| Viewport | Home | Catalog | Sample 1001 | Chapter 1 |
+| --- | --- | --- | --- | --- |
+| 390 × 844 touch emulation | 300 → 296 | 308 → 284 | 316 → 288 | 296 → 280 |
+| 1440 × 900 | 300 → 280 | 268 → 244 | 280 → 260 | 288 → 260 |
+
+Median response start stayed within 51–54 ms. One final mobile chapter sample reached 852 ms. The home page had no new publications. These small samples cannot isolate the optimization or predict populated or signed-in performance. Seven viewport screenshots matched immediately and mobile home matched on repeat with minor raster variation between loads. No physical device retest. Scheduled backup gates and owner acceptance remain open at 98%.
 
 [CI #268](https://github.com/Akai-Sin/NovelKioku/actions/runs/52681517331) verified [192a710](https://github.com/Akai-Sin/NovelKioku/commit/192a7105568efc1ff45e7a91b187703f2db2c616). Windows and Ubuntu passed installation, lint, typecheck, 221/221 tests each, storage benchmark, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser checks. Windows skipped the three database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access. No failures. Local Windows application checks also passed. Next verify unattended backup readback and five-generation rotation with manual archives preserved before owner review.
 
