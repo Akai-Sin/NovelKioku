@@ -8,17 +8,19 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) initial reviews verified. Scheduled creation and rotation remain open. |
+| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) performance and SEO preparation verified in CI. Scheduled creation and rotation remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [24a38a3](https://github.com/Akai-Sin/NovelKioku/commit/24a38a38f7284c1686a283ef49722e7a77247d95) on main. |
-| Latest CI results | [#267](https://github.com/Akai-Sin/NovelKioku/actions/runs/52678579949) passed on Windows and Ubuntu. |
+| Latest verified commit | [192a710](https://github.com/Akai-Sin/NovelKioku/commit/192a7105568efc1ff45e7a91b187703f2db2c616) on main. |
+| Latest CI results | [#268](https://github.com/Akai-Sin/NovelKioku/actions/runs/52681517331) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+[CI #268](https://github.com/Akai-Sin/NovelKioku/actions/runs/52681517331) verified [192a710](https://github.com/Akai-Sin/NovelKioku/commit/192a7105568efc1ff45e7a91b187703f2db2c616). Windows and Ubuntu passed installation, lint, typecheck, 221/221 tests each, storage benchmark, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser checks. Windows skipped the three database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback plus isolated Supabase history, replay and access. No failures. Local Windows application checks also passed. Next verify unattended backup readback and five-generation rotation with manual archives preserved before owner review.
 
 2026-12-30 ICT. [12.3C and 12.3D](TESTING.md#catalog-performance-and-public-metadata) preparation against 3474519. The prior shelf repeatedly scanned ID arrays and the home ranking sorted all eligible items. A Windows synthetic comparison measured median shelf selection of 17.093 ms before and 0.487 ms after, and newest selection of 2.257 ms before and 0.127 ms after. This excludes rendering and network time. Local raw JS assets grew from 1,036,934 to 1,039,054 bytes. CSS stayed at 65,908 bytes. No changes to styles, artwork, server queries or shared cache policy.
 
