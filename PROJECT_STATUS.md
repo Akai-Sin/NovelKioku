@@ -8,17 +8,21 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) started. Scheduled creation and rotation remain open. |
+| Last verified update | 2026-12-30 ICT · [Release preparation](#release-preparation) initial reviews verified. Scheduled creation and rotation remain open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [87e1956](https://github.com/Akai-Sin/NovelKioku/commit/87e19567edb5a2cd7bed27bc39e7a66923ba2552) on main. |
-| Latest CI results | [#266](https://github.com/Akai-Sin/NovelKioku/actions/runs/52625787430/attempts/2) passed after the Windows retry. |
+| Latest verified commit | [24a38a3](https://github.com/Akai-Sin/NovelKioku/commit/24a38a38f7284c1686a283ef49722e7a77247d95) on main. |
+| Latest CI results | [#267](https://github.com/Akai-Sin/NovelKioku/actions/runs/52678579949) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 6088362 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+[CI #267](https://github.com/Akai-Sin/NovelKioku/actions/runs/52678579949) tested [24a38a3](https://github.com/Akai-Sin/NovelKioku/commit/24a38a38f7284c1686a283ef49722e7a77247d95). Windows and Ubuntu passed frozen installation, lint, typecheck, 219 tests each, storage benchmark, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase migration history, replay, access and erasure reconciliation. Windows skipped three database steps. Ubuntu skipped Windows setup. No CI failures.
+
+The local Windows repeat passed all application checks. Build inventory covered 26 traces, 38 packages and one native file. No source maps or references to seven selected server credential names were found in local static JavaScript assets. This is a limited build check. Recheck candidate changes and preserve the scheduled backup gates before final acceptance.
 
 2026-12-30 ICT. The owner approved preparatory [12.3A and 12.3B reviews](docs/phases/12-release/phase-12-production-release.md#123--cutover-and-release) only. Phase 12.2 stays open at 98%. No interface, architecture, cloud plan or hosted resource changes.
 
