@@ -20,6 +20,10 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ### Release preparation
 
+2026-12-30 ICT. [12.3C and 12.3D](TESTING.md#catalog-performance-and-public-metadata) preparation against 3474519. The prior shelf repeatedly scanned ID arrays and the home ranking sorted all eligible items. A Windows synthetic comparison measured median shelf selection of 17.093 ms before and 0.487 ms after, and newest selection of 2.257 ms before and 0.127 ms after. This excludes rendering and network time. Local raw JS assets grew from 1,036,934 to 1,039,054 bytes. CSS stayed at 65,908 bytes. No changes to styles, artwork, server queries or shared cache policy.
+
+Public metadata now follows the existing page data without a second edition read. Private routes retain a generic title. The prior build failed the new canonical check. The first navigation assertion sampled the URL before chapter rendering finished. The check now waits for the visible heading before matching metadata. Sitemap candidates remain offline. No live indexing, deployment, physical phone retest or release. The 12.2 checklist remains open at 98%.
+
 [CI #267](https://github.com/Akai-Sin/NovelKioku/actions/runs/52678579949) tested [24a38a3](https://github.com/Akai-Sin/NovelKioku/commit/24a38a38f7284c1686a283ef49722e7a77247d95). Windows and Ubuntu passed frozen installation, lint, typecheck, 219 tests each, storage benchmark, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase migration history, replay, access and erasure reconciliation. Windows skipped three database steps. Ubuntu skipped Windows setup. No CI failures.
 
 The local Windows repeat passed all application checks. Build inventory covered 26 traces, 38 packages and one native file. No source maps or references to seven selected server credential names were found in local static JavaScript assets. This is a limited build check. Recheck candidate changes and preserve the scheduled backup gates before final acceptance.

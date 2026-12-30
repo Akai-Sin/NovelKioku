@@ -10,3 +10,5 @@ export default function Reset() {
     </section>
   );
 }
+
+export const metadata = { title: "NovelKioku" };

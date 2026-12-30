@@ -28,3 +28,5 @@ export default async function Studio({
     </>
   );
 }
+
+export const metadata = { title: "NovelKioku" };

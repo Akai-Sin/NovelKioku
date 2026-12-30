@@ -480,6 +480,12 @@ The source guard permits only three exact inventory log statements in the probe 
 
 Group private NK_RUNTIME and NK_MODULES records by deployment, request and scope. Check contiguous offsets, counts and SHA-256 of compact JSON in files, links, packages, native order. Compare identities and native hashes with the build and review any discrepancies. A missing scope, incomplete result or truncated log gives no proof of absence. Match probe routes to the actual output groups again after deployment and report uncovered groups.
 
+## Catalog performance and public metadata
+
+Run `node --test tests/new-publications.test.ts` and the standard build and smoke checks. Compare the six newest results with full sorting, retaining the publication date and ID tie break. Check saved IDs in catalog order and missing IDs in shelf order. For a local timing comparison use 10,000 visible rows with IDs starting at 10001, publication time (index × 7919) modulo 10000 and 2,000 selected IDs starting at 10001 with stride six. Use the median of 21 runs after three warmups. Do not treat CPU timings as network latency.
+
+Compare [standing interface rules](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) on home, catalog, library, detail, reader and account. Check metadata in initial HTML and after native history changes. Match the visible chapter before checking the tab title. Public canonical URLs omit queries. Personal views must clear canonical and Open Graph tags. Confirm pre-release noindex and the API crawler exclusion. Exercise the sitemap preview only with synthetic listings, including hidden, erasing, duplicate and invalid rows. No live submission.
+
 ## Daily backup checks
 
 Run `node --test tests/security.test.ts` with Git available. Synthetic paths exercise repository exclusions for recovery archives, DPAPI files and Google OAuth downloads, including nested files. The tracked-file check also rejects restricted names added by force. Keep real operator files outside the checkout.

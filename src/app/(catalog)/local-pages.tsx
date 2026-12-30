@@ -15,6 +15,7 @@ import { ReadingLinks, ReadingProgress } from "./resume";
 import { chapterKey } from "./reading-position";
 import { Reader } from "./novel/[id]/chapter/[number]/reader";
 import AccountPages from "./account-pages";
+import { PageMeta } from "./page-meta";
 
 export default function LocalPages() {
   const path = usePathname();
@@ -28,22 +29,35 @@ export default function LocalPages() {
     return <SampleNovel key={path} book={route.book} />;
   }
   if (route.path === "/") return <Home />;
-  if (route.path === "/favorite" || route.path === "/collection")
-    return (
+  if (route.path === "/catalog") return <Catalog />;
+  const privateView =
+    route.path === "/favorite" || route.path === "/collection" ? (
       <PersonalPage
         key={path}
         collection={"name" in route ? route.name : ""}
         favorites={route.path === "/favorite"}
       />
+    ) : route.path === "/history" ? (
+      <ReadingNow history />
+    ) : (
+      <AccountPages />
     );
-  if (route.path === "/history") return <ReadingNow history />;
-  if (route.path === "/catalog") return <Catalog />;
-  return <AccountPages />;
+  return (
+    <>
+      <title>NovelKioku</title>
+      {privateView}
+    </>
+  );
 }
 
 function Home() {
   return (
     <>
+      <PageMeta
+        path="/"
+        title="NovelKioku"
+        description="Khám phá truyện tiếng Việt, tìm truyện theo thể loại và đọc tiếp từ chương đã lưu trên NovelKioku."
+      />
       <section className="hero">
         <h1>NovelKioku</h1>
         <p>Novel for memories.</p>
@@ -76,6 +90,11 @@ function Home() {
 function Catalog() {
   return (
     <>
+      <PageMeta
+        path="/catalog"
+        title="Truyện đã đăng"
+        description="Xem danh sách truyện tiếng Việt được đăng công khai trên NovelKioku."
+      />
       <Destination href="/" className="back">
         ← Trang chủ
       </Destination>
@@ -97,6 +116,11 @@ function SampleNovel({ book }: { book: Book }) {
         chapterKey(title, parts.join("\n")),
       )}
     >
+      <PageMeta
+        path={`/novel/${Number(book.id)}`}
+        title={book.title}
+        description={book.summary}
+      />
       <Destination className="back" href="/library">
         ← Thư viện
       </Destination>
@@ -128,6 +152,11 @@ function SampleChapter({ book, number }: { book: Book; number: string }) {
   const [title, ...paragraphs] = book.chapters[number === "1" ? 0 : 1];
   return (
     <article>
+      <PageMeta
+        path={`/novel/${Number(id)}/chapter/${Number(number)}`}
+        title={`${title} · ${book.title}`}
+        description={`Đọc chương ${number} của truyện ${book.title} trên NovelKioku.`}
+      />
       <Destination className="back" href={"/novel/" + id}>
         ← {book.title}
       </Destination>

@@ -11,6 +11,7 @@ import {
 import {
   listings,
   newestPublications,
+  shelfEntries,
   relatedStories,
   type Listing,
 } from "@/lib/story";
@@ -28,17 +29,14 @@ export function MemberBooks({
   const catalog = usePublicBooks();
   const failed = useCatalogUnavailable();
   if (home && failed) return null;
-  const entries = home
-    ? newestPublications(catalog)
-    : catalog.filter((row) => !ids || ids.includes(row.id));
-  const unavailable = ids?.filter(
-    (id) => id >= 10001 && !entries.some((row) => row.id === id),
-  );
-  if (!home && !entries.length && !unavailable?.length)
+  const { entries, unavailable } = home
+    ? { entries: newestPublications(catalog), unavailable: [] }
+    : shelfEntries(catalog, ids);
+  if (!home && !entries.length && !unavailable.length)
     return ids ? null : <p>Chưa có truyện đã đăng công khai.</p>;
   return (
     <>
-      {unavailable?.map((id) => (
+      {unavailable.map((id) => (
         <p key={id}>
           Truyện #{id} hiện không khả dụng. <ShelfControl book={id} />
         </p>

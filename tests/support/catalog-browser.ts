@@ -415,8 +415,16 @@ export async function catalog(browser: Browser, origin: string) {
   await check("/novel/1001/chapter/1");
   await page.locator(".chapter-bottom").getByText("Chương sau").click();
   await check("/novel/1001/chapter/2");
+  await page.getByRole("heading", { name: "Một tách trà", exact: true }).waitFor();
+  assert.equal(await page.title(), "Một tách trà · Sau cơn mưa · NovelKioku");
+  assert.equal(await page.locator('head link[rel="canonical"]').getAttribute("href"),
+    "https://novelkioku.com/novel/1001/chapter/2");
   await page.locator(".brand").click();
   await check("/");
+  await page.locator(".hero h1").waitFor();
+  assert.equal(await page.title(), "NovelKioku");
+  assert.equal(await page.locator('head meta[property="og:url"]').getAttribute("content"),
+    "https://novelkioku.com/");
   await page.getByRole("searchbox").fill("anh den");
   await page.locator("#matches a").first().click();
   await check("/novel/1002");
@@ -424,6 +432,8 @@ export async function catalog(browser: Browser, origin: string) {
   await accountLink.click();
   await page.locator('.user-menu a[href="/account"]').click();
   await page.getByRole("button", { name: "Đăng xuất" }).waitFor();
+  assert.equal(await page.locator('link[rel="canonical"],meta[property^="og:"]').count(), 0);
+  assert.equal(await page.title(), "NovelKioku");
   await page.getByRole("link", { name: "Thư viện của tôi" }).click();
   await check("/library");
   assert.equal(documents, 1);

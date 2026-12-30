@@ -66,6 +66,10 @@ The owner authorized these preparatory reviews on 2026-12-30 ICT while the 12.2 
 | --- | --- |
 | 12.3A source | Compare the candidate with the deployed source. Review unused symbols, debug output, fixture boundaries, public assets and build inventory. Preserve intentional synthetic examples and gated operational diagnostics. |
 | 12.3B security | Review account and publication boundaries, session revocation, cookie and cache policy, recovery custody, repository hygiene, workflow privileges and dependency audit. Use isolated tests and record limits separately from live evidence. |
+| 12.3C performance | Measure shelf selection and newest-story ranking on synthetic catalogs. Preserve visible order, missing items, cover geometry and reading continuity. Check browser and build regressions separately. |
+| 12.3D SEO | Check public titles, descriptions, canonical URLs and Open Graph on direct and local navigation. Keep pre-release noindex and private metadata isolation. Review sitemap candidates offline only. |
+
+Before enabling discovery, obtain release approval and coordinate HTTP and HTML robot directives. Review the sitemap preview against a current public projection, exclude private, erasing and sample rows, and verify the final public URLs before publishing a sitemap. The crawler policy does not provide access control.
 
 Repeat affected checks if the candidate changes. Reconfirm live revocation, deletion reconciliation, rollback, quota headroom and deployment inventory before promotion. See the [review record](../../../PROJECT_STATUS.md#release-preparation).
 

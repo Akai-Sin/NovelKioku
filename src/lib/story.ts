@@ -200,10 +200,28 @@ export function relatedStories(
 }
 
 export function newestPublications(rows: readonly Listing[]) {
-  return rows
-    .filter((row) => row.visible && !row.erasing)
-    .sort(publicationOrder)
-    .slice(0, 6);
+  const newest: Listing[] = [];
+  for (const row of rows) {
+    if (!row.visible || row.erasing) continue;
+    const last = newest[5];
+    if (last && publicationOrder(row, last) >= 0) continue;
+    const index = newest.findIndex((prior) => publicationOrder(row, prior) < 0);
+    if (index < 0) newest.push(row);
+    else newest.splice(index, 0, row);
+    if (newest.length > 6) newest.pop();
+  }
+  return newest;
+}
+
+export function shelfEntries(catalog: Listing[], ids?: number[]) {
+  if (!ids) return { entries: catalog, unavailable: [] };
+  const selected = new Set(ids);
+  const entries = catalog.filter((row) => selected.has(row.id));
+  const found = new Set(entries.map((row) => row.id));
+  return {
+    entries,
+    unavailable: ids.filter((id) => id >= 10001 && !found.has(id)),
+  };
 }
 export function listings(value: unknown): Listing[] {
   if (!Array.isArray(value)) throw new Error("CATALOG");

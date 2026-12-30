@@ -1,10 +1,15 @@
 import Link from "next/link";
 
-export const metadata = { title: "Quyền riêng tư · NovelKioku" };
+import { PageMeta } from "../page-meta";
 
 export default function Privacy() {
   return (
     <article>
+      <PageMeta
+        path="/privacy"
+        title="Quyền riêng tư"
+        description="Cách NovelKioku xử lý dữ liệu tài khoản, lịch sử đọc và bản sao lưu."
+      />
       <Link className="back" href="/">
         ← Trang chủ
       </Link>

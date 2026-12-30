@@ -4,8 +4,6 @@ import { projectIcon } from "@/lib/project";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NovelKioku",
-  description: "Không gian lưu giữ những câu chuyện.",
   robots: { index: false, follow: false },
   icons: {
     icon: [

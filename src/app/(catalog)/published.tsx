@@ -1,4 +1,5 @@
 import { PersonalActions } from "./personal";
+import { PageMeta } from "./page-meta";
 import { ChapterIndex, ContentsButton } from "./chapter-list";
 import { Synopsis } from "./synopsis";
 import { StoryInfo } from "./classification";
@@ -48,6 +49,11 @@ export async function Published({
     if (!chapter || !Number.isInteger(n) || String(n) !== number) notFound();
     return (
       <article>
+        <PageMeta
+          path={`/novel/${id}/chapter/${n}`}
+          title={`${chapter.title} · ${book.title}`}
+          description={`Đọc chương ${n} của truyện ${book.title} trên NovelKioku.`}
+        />
         <Destination className="back" href={root}>
           ← {book.title}
         </Destination>
@@ -73,6 +79,11 @@ export async function Published({
   };
   return (
     <ReadingProgress root={root} keys={keys}>
+      <PageMeta
+        path={`/novel/${id}`}
+        title={book.title}
+        description={book.summary || `Đọc ${book.title} trên NovelKioku.`}
+      />
       <Destination className="back" href="/catalog">
         ← Truyện đã đăng
       </Destination>

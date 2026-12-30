@@ -76,6 +76,16 @@ try {
   assert.match(home.headers.get("content-type") ?? "", /text\/html/);
   const landing = await home.text();
   assert.match(landing, /Truyện mẫu/);
+  const robots = await fetch(origin + "/robots.txt");
+  assert.equal(robots.status, 200);
+  assert.equal((await robots.text()).replaceAll("\r", "").trim(), "User-agent: *\nDisallow: /api/");
+  const catalog = await fetch(origin + "/catalog?q=synthetic-query");
+  assert.equal(catalog.status, 200);
+  const catalogHtml = await catalog.text();
+  assert.ok(catalogHtml.includes('rel="canonical" href="https://novelkioku.com/catalog"'));
+  assert.ok(catalogHtml.includes('<title>Truyện đã đăng · NovelKioku</title>'));
+  assert.match(catalog.headers.get("x-robots-tag") ?? "", /noindex/);
+  assert.match(landing, /<link rel="canonical" href="https:\/\/novelkioku\.com\/"/);
   assert.match(landing, /Chương mới cập nhật/);
   assert.doesNotMatch(landing, /DEVELOPMENT PREVIEW|studio-demo-state|development-progress/);
   const preview = await fetch(origin + "/preview", { signal: AbortSignal.timeout(5000), redirect: "manual" });
@@ -157,6 +167,13 @@ try {
     assert.match(sample.headers.get("cache-control") ?? "", /no-store/);
     assert.ok(!sample.headers.has("set-cookie"));
     const markup = await sample.text();
+    assert.match(sample.headers.get("x-robots-tag") ?? "", /noindex/);
+    if (path === "/novel/1001" || path === "/novel/1001/chapter/1" || path === "/privacy") {
+      assert.ok(markup.includes('rel="canonical" href="https://novelkioku.com' + path + '"'));
+      assert.ok(markup.includes('property="og:url" content="https://novelkioku.com' + path + '"'));
+    } else {
+      assert.doesNotMatch(markup, /rel="canonical"|property="og:/);
+    }
     assert.doesNotMatch(markup, /type="(?:email|file)"|studio-demo-state|development-progress/);
     if (path === "/privacy") assert.ok(markup.includes("<h1>Chính sách quyền riêng tư</h1>") && markup.includes('href="/privacy"'));
     if (path === "/login") assert.match(markup, /<h1>Đăng nhập<\/h1>/);

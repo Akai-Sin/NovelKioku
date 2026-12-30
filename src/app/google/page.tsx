@@ -6,3 +6,5 @@ export const dynamic = "force-dynamic";
 export default function GooglePage() {
   return <GoogleCallback />;
 }
+
+export const metadata = { title: "NovelKioku" };

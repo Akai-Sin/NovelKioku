@@ -1,8 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { listings, newestPublications } from "../src/lib/story.ts";
+import { sitemapPreview } from "../scripts/sitemap-preview.ts";
+import {
+  listings,
+  newestPublications,
+  shelfEntries,
+} from "../src/lib/story.ts";
 
 const book = { id: 10001, visible: true, title: "Nắng", count: 1 };
+test("sitemap preview uses only unique public story IDs and fixed public pages", () => {
+  assert.deepEqual(
+    sitemapPreview([
+      book,
+      book,
+      { ...book, id: 1001 },
+      { ...book, id: 10002, visible: false },
+      { ...book, id: 10003, erasing: "pending" },
+      { ...book, id: NaN },
+    ]),
+    ["/", "/catalog", "/privacy", "/novel/10001"].map(
+      (path) => "https://novelkioku.com" + path,
+    ),
+  );
+});
+test("large shelves keep catalog order, missing IDs and the same six newest stories", () => {
+  const rows = Array.from({ length: 10000 }, (_, i) => ({
+    ...book,
+    id: i + 10001,
+    firstPublished: (i * 7919) % 127,
+    visible: i % 4 !== 0,
+  }));
+  const visible = rows.filter((row) => row.visible);
+  const ids = [20005, 10004, 1001, 10002, 20003];
+  assert.deepEqual(shelfEntries(visible, ids), {
+    entries: [rows[1], rows[3]],
+    unavailable: [20005, 20003],
+  });
+  assert.deepEqual(shelfEntries(visible, []), { entries: [], unavailable: [] });
+  assert.deepEqual(
+    newestPublications(rows),
+    visible
+      .sort((a, b) => b.firstPublished - a.firstPublished || b.id - a.id)
+      .slice(0, 6),
+  );
+});
 test("home uses first publication, keeps legacy order stable and excludes private rows", () => {
   const rows = listings([
     { ...book, id: 10006, firstPublished: 40, visible: false },
