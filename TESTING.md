@@ -495,6 +495,8 @@ Use the standard Windows and Ubuntu checks and synthetic fixtures only. Compare 
 
 ## Daily backup checks
 
+Run `node --test tests/backup-review.test.ts` for the [operator signals](docs/phases/12-release/operations.md#daily-review). Test ICT midnight, missing or ambiguous responses, a failed call, partial registration and capacity warnings. Ubuntu exercises the aggregate query with recovered synthetic data and simulated scheduler tables. Require BACKUP_REVIEW_PROJECTION_OK. No provider call, alert delivery or rotation is implied.
+
 Run `node --test tests/security.test.ts` with Git available. Synthetic paths exercise repository exclusions for recovery archives, DPAPI files and Google OAuth downloads, including nested files. The tracked-file check also rejects restricted names added by force. Keep real operator files outside the checkout.
 
 Simulate a new Drive upload whose metadata version moves from 1 to 2. Require two consecutive matching reads before enrollment. Reject unstable versions, different IDs, changed content revisions or checksums, incorrect sizes, wrong parents, renamed, shared, trashed or foreign files. A same-name manual copy and a later version change must never become deletion candidates.

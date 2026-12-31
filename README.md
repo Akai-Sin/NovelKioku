@@ -3,7 +3,7 @@
   <h1>NovelKioku</h1>
   <hr>
   <p><strong>A quiet place to keep your favorite stories.</strong></p>
-  <p>A private library for Vietnamese translations of web novels.<br>
+  <p>Published Vietnamese web novels and a private reading library.<br>
   Designed to keep chapters in order, pick up where you left off, and edit translations in one place.</p>
   <p>
     <a href="https://novelkioku.com"><img src="https://img.shields.io/badge/Website-novelkioku.com-6D588F?style=flat-square" alt="Official website"></a>
@@ -34,7 +34,7 @@ A deep blue-black palette, soft lavender accents, and a minimal layout set the t
 
 ## Development status
 
-**98% of weighted development milestones verified** as of 2026-12-27. The [14-feature plan](docs/phases/12-release/phase-12-feature-plan.md) is approved and tracked separately before operational acceptance. The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Official release is pending.
+**98% of weighted development milestones verified** as of 2026-12-31. The [14-feature plan](docs/phases/12-release/phase-12-feature-plan.md) is accepted within its documented scope. Scheduled creation passed. Rotation, manual file preservation and owner acceptance remain open. See the [operations guide and draft release notes](docs/phases/12-release/operations.md). The Midnight Memory interface is accepted. Phase 12 has completed one of three checkpoints. Official release is pending.
 
 [Read published stories](https://novelkioku.com/catalog) without signing in. Create a reader account at [Đăng nhập](https://novelkioku.com/login) to save [favorites](https://novelkioku.com/favorite) and [collections](https://novelkioku.com/collection). [Reading history](https://novelkioku.com/history) includes finished stories. Sign in on each device to synchronize history, reading position and font size. Guest progress stays on that browser. The [administrator](https://novelkioku.com/login) can [post a story](https://novelkioku.com/import-novel) and [manage works](https://novelkioku.com/library). Administrator sign-in persists across browser restarts and renews on use. Use [Tài khoản](https://novelkioku.com/account) to set an avatar, edit the display name, change the password or enable Authenticator. Sign out on shared devices.
 
@@ -71,9 +71,9 @@ These root guides link to the detailed architecture, test gates and current proj
 
 ## Content and privacy
 
-The source code is public on GitHub. The library is designed for private access to chapters and reading data. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
+The source code is public on GitHub. Published stories are public. Drafts, personal libraries, account data and reading progress stay private. Chapter content is limited to Vietnamese translations. Source URLs and original chapter IDs can be kept as reference metadata.
 
-The planned architecture uses **Supabase PostgreSQL** for the catalog, revision metadata, and reading progress, private **Cloudflare R2** storage for chapter text, and **Vercel** to host the web app. The preview is for demo content. Real library data can be added once authentication, authorization, encryption, and recovery are verified. [Foundation documentation](docs/phases/01-foundation/phase-01-foundation.md)
+**Vercel** hosts the application. **Supabase** stores catalog and account data. Encrypted story editions use private **Cloudflare R2** and Supabase Storage. The scheduled job writes encrypted archives to private R2 and Google Drive destinations. See the [privacy notice](https://novelkioku.com/privacy) and [recovery boundaries](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill).
 
 ## Security
 

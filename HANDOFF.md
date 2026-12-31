@@ -35,6 +35,10 @@ gh run view RUN_ID --json headSha,conclusion,jobs
 
 Compare the tested SHA with the requested branch, working tree and status entry. Resolve branch drift and ownership before editing. Identify the authorized deliverable, exclusions, evidence needed for acceptance and any missing approval. The [archive](docs/history/CI_HISTORY.md#archived-handoff) preserves previous snapshots. Never replay their commands as current instructions.
 
+## Operations handoff
+
+Read the [daily review](docs/phases/12-release/operations.md#daily-review) and [current rotation evidence](PROJECT_STATUS.md#scheduled-backup-investigation). Separate scheduler reports from independent provider readback. Carry forward unknown meters, manual preservation evidence and owner approval gates. Never retry a write as a status check.
+
 ## Switching agents or environments
 
 Transfer by reviewed commit and branch. Identify uncommitted files and their owner separately. Coordinate safe transfer before switching machines. Never send secrets or private data in a handoff. The receiving agent repeats the Git and CI checks and verifies the local toolchain against TESTING.md. Transfer database checks to Ubuntu. Follow the CLI handoff boundary in AGENTS.md when terminal access is unavailable.

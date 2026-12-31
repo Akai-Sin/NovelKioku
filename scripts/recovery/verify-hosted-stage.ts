@@ -8,6 +8,8 @@ import type { openCloud } from "./cloud-open.ts";
 import { columns, query } from "./hosted-sql.ts";
 import { recover, reconcileStories, metadata } from "./hosted.ts";
 import { localIdentity } from "./identity.ts";
+import { summaryQuery } from "./review-query.ts";
+import { review } from "./review.ts";
 import { target } from "./operator.ts";
 
 // Only the generated single-story fixture in hosted-check.ts enters this drill.
@@ -101,6 +103,26 @@ export async function verifyHostedStage(
   });
   check(restored.objects.get(object)?.equals(bytes));
   console.log("HOSTED_AUTH_STORAGE_RESTORE_OK");
+
+  // Use the recovered projection but never enable Cron or HTTP in this drill.
+  const probe = summaryQuery
+    .replace("cron.job_run_details", "fixture_runs")
+    .replace("cron.job", "fixture_job")
+    .replace("net._http_response", "fixture_http")
+    .replaceAll("nk_backup.objects", "fixture_registry");
+  const sample = target(`with fixture_job as (
+      select 1 jobid, 'nk-daily-backup' jobname, true active, '0 17 * * *' schedule
+    ), fixture_runs as (
+      select 1 jobid, 'succeeded' status, now() start_time
+    ), fixture_http as (
+      select 200 status_code, false timed_out, null::text error_msg, now() created,
+        '{"day":"2027-01-01","bytes":27001,"verified":true}' content
+    ), fixture_registry(object_name) as (
+      values ('daily/2027-01-01.nkb'), ('daily-2027-01-01.nkb')
+    ) select row_to_json(report) from (${probe}) report`
+    .replaceAll("now()", "timestamptz '2026-12-31 17:00:00+00'"));
+  check(review(JSON.parse(sample), new Date("2026-12-31T17:04:00Z")) === "reported");
+  console.log("BACKUP_REVIEW_PROJECTION_OK");
 
   const before = target(query);
   reconcileStories(stage.snapshot, before);

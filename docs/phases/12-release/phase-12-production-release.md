@@ -69,7 +69,7 @@ The owner authorized these preparatory reviews on 2026-12-30 ICT while the 12.2 
 | 12.3C performance | Measure shelf selection and newest-story ranking on synthetic catalogs. Preserve visible order, missing items, cover geometry and reading continuity. Check browser and build regressions separately. |
 | 12.3D SEO | Check public titles, descriptions, canonical URLs and Open Graph on direct and local navigation. Keep pre-release noindex and private metadata isolation. Review sitemap candidates offline only. |
 
-The owner approved the remaining preparation sequence on 2026-12-31 ICT. E and F are active. G through J are planned. Keep the accepted interface, architecture, manual deployment and free plans. These reviews do not authorize provider access, live writes, cutover or release.
+The owner approved the remaining preparation sequence on 2026-12-31 ICT. E and F passed their automated scope. [G operations and H documentation](operations.md) are in preparation. I and J remain planned. Keep the accepted interface, architecture, manual deployment and free plans. These reviews do not authorize provider access, live writes, cutover or release.
 
 | Stage | Evidence to prepare |
 | --- | --- |
