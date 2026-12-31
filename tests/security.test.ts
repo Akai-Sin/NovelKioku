@@ -58,11 +58,22 @@ test("tracked files avoid credential material and CI stays read-only", () => {
   }
   const ci = readFileSync(".github/workflows/ci.yml","utf8").replaceAll("\r\n","\n");
   assert.ok(ci.includes("permissions:\n  contents: read\n") && ci.includes("persist-credentials: false"));
-  assert.equal((ci.match(/uses: actions\/cache@/g) ?? []).length, 1);
-  assert.match(ci, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'\s+uses: actions\/cache@/);
-  assert.match(ci, /path: \.next\/cache\s/);
+  const trust = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+  for (const action of ["restore", "save"]) {
+    const steps = ci.split("      - name: ").filter((step) =>
+      step.includes("uses: actions/cache/" + action + "@"),
+    );
+    assert.equal(steps.length, 1);
+    assert.ok(steps[0]?.includes("if: " + trust));
+    assert.ok(steps[0]?.includes("path: .next/cache/turbopack"));
+  }
+  assert.ok(ci.includes("steps.turbo.outputs.cache-matched-key == ''"));
+  assert.ok(ci.includes("steps.turbo.outputs.cache-primary-key != ''"));
+  assert.ok(ci.includes("hashFiles('src/**', 'public/**')"));
+  assert.ok(ci.includes("steps.window.outputs.week"));
+  assert.ok(!ci.includes("uses: actions/cache@"));
   assert.ok(!/secrets\s*[.[]|pull_request_target|contents:\s*write/.test(ci));
   for (const line of ci.split("\n").filter(line => line.includes("uses:"))) {
-    assert.ok(/uses: actions\/[a-z-]+@[0-9a-f]{40}(?: |$)/.test(line));
+    assert.ok(/uses: actions\/[a-z-]+(?:\/(?:restore|save))?@[0-9a-f]{40}(?: |$)/.test(line));
   }
 });

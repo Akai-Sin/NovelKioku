@@ -495,7 +495,7 @@ Use the standard Windows and Ubuntu checks and synthetic fixtures only. Compare 
 
 ## Daily backup checks
 
-Run `node --test tests/security.test.ts tests/backup-review.test.ts tests/hosted-recovery.test.ts`. Cover 1,024 projected rows, rejection at 1,025, more than 15 MiB of encrypted parts, both restore formats, a four-read peak, zero reads on oversized capture, large simulated Drive uploads and rejection of foreign session URLs.
+Run `node --test tests/security.test.ts tests/backup-review.test.ts tests/hosted-recovery.test.ts`. Cover weekly restore and save conditions, 1,024 projected rows, rejection at 1,025, more than 15 MiB of encrypted parts, both restore formats, a four-read peak, zero reads on oversized capture, large simulated Drive uploads and rejection of foreign session URLs. Check cache misses and saves in CI, then confirm reuse on a later compatible main push. Never force a push or delete caches to simulate reuse.
 
 Run `node --test tests/backup-review.test.ts` for the [operator signals](docs/phases/12-release/operations.md#daily-review). Test ICT midnight, missing or ambiguous responses, a failed call, partial registration and capacity warnings. Ubuntu exercises the aggregate query with recovered synthetic data and simulated scheduler tables. Require BACKUP_REVIEW_PROJECTION_OK. No provider call, alert delivery or rotation is implied.
 

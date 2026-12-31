@@ -525,7 +525,7 @@ Owner decision 2026-12-29 ICT. The operator may store a passphrase-encrypted Ope
 
 ### NK-039 — Bounded backup growth and CI cache reuse
 
-2026-12-31 ICT. The owner requested more headroom under the existing free plans. GitHub reported 264 caches totaling 10.04 GB against a 10 GB limit. Recent Windows and Linux seeds together used about 87 MB. The proposed weekly seed remains local pending GitHub workflow access. Keep the [existing cache standard](architecture-standard.md#nextjs-ci-build-cache-approved-exception), without cache deletion permissions, retention increase or paid storage.
+2026-12-31 ICT. The owner requested more headroom under the existing free plans. GitHub reported 264 caches totaling 10.04 GB against a 10 GB limit. Recent Windows and Linux seeds together used about 87 MB. Use the [weekly cache standard](architecture-standard.md#nextjs-ci-build-cache-approved-exception) with a full source hash in the primary key and a compatible restore prefix. No cache deletion permissions, retention increase or paid storage.
 
 The [shared limits](../scripts/recovery/limits.ts) supersede the initial limits in NK-034 through NK-037 for the updated tools only. Inspect at most 1,025 rows per relation and reject overflow. Bound projected metadata to 3 MiB, total encrypted editions to 16 MiB and archives to 28 MiB including the daily authenticator. All limits apply together. Retain the 1 GiB scheduled budget per destination and five automatic generations. Keep the same formats and keys. Preserve the updated decoder even when reverting the producer, since old tools cannot open larger snapshots.
 

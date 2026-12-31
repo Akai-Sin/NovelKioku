@@ -74,13 +74,25 @@ jobs:
         run: bash scripts/check-supabase.sh
       # Synthetic, secret-free build inputs only; do not cache private runtime data.
       # PRs and non-main branches deliberately build without a persisted cache.
-      - name: Cache Next.js build
+      - name: Select weekly cache window
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: window
+        shell: bash
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore compatible Turbopack cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: turbo
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .next/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-nextjs-v1-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs', '.github/workflows/ci.yml') }}-${{ hashFiles('src/**', 'public/**') }}
+          path: .next/cache/turbopack
+          key: ${{ runner.os }}-${{ runner.arch }}-turbo-${{ steps.window.outputs.week }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs', '.github/workflows/ci.yml') }}-${{ hashFiles('src/**', 'public/**') }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-nextjs-v1-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs', '.github/workflows/ci.yml') }}-
+            ${{ runner.os }}-${{ runner.arch }}-turbo-${{ steps.window.outputs.week }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs', '.github/workflows/ci.yml') }}-
       - run: pnpm build
       - run: pnpm smoke
+      - name: Save first successful build per compatible window
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.turbo.outputs.cache-primary-key != '' && steps.turbo.outputs.cache-matched-key == ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache/turbopack
+          key: ${{ steps.turbo.outputs.cache-primary-key }}
