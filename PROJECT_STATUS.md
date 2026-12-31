@@ -8,19 +8,23 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) G offline checks and H documentation verified. Live meters pending. Scheduled creation verified. Rotation remains open. |
+| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) Larger snapshots verified in isolation. Daily producer deployed. First scheduled run with the new producer pending. Scheduled creation verified. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [94a9f79](https://github.com/Akai-Sin/NovelKioku/commit/94a9f79140197758952b68cdb5f83136a72c1840) on main. |
-| Latest CI results | [#271](https://github.com/Akai-Sin/NovelKioku/actions/runs/52948921591) passed on Windows and Ubuntu. |
+| Latest verified commit | [550591d](https://github.com/Akai-Sin/NovelKioku/commit/550591d0be6976fb5f34ed3f52738545ddecca2e) on main. |
+| Latest CI results | [#272](https://github.com/Akai-Sin/NovelKioku/actions/runs/52995940595) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 192a710 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
 
-2026-12-31 ICT. [Backup changes and planned cache optimization](docs/DECISIONS.md#nk-039--bounded-backup-growth-and-ci-cache-reuse) address the prior 64-row rejection, 8 MiB edition ceiling and per-source cache growth. The new regression cases initially failed on the former parser, upload method and cache policy. GitHub rejected the combined push before CI because the CLI lacks workflow scope. The backup change is separate. The weekly cache workflow and policy test remain local. The scheduled operator still uses the earlier limits until separate deployment confirmation. No changes to the site, cloud plan, retention, manual archives or secrets. Keep scheduled rotation and preservation open at 98%.
+[CI #272](https://github.com/Akai-Sin/NovelKioku/actions/runs/52995940595) verified [550591d](https://github.com/Akai-Sin/NovelKioku/commit/550591d0be6976fb5f34ed3f52738545ddecca2e). Both Windows and Ubuntu passed frozen install, lint, typecheck, 223/223 tests each, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser tests. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, Auth and Storage restore, aggregate review and erasure checks. Windows skipped three database steps. Ubuntu skipped Windows setup. No failures. Both reused the earlier cache policy. Local Windows application checks passed with the pending cache guard.
+
+2026-12-31 23:21 ICT. After approval and successful CI, deployed only nk-daily-backup from 550591d. Supabase reported ACTIVE with JWT verification enabled. Cron remained active at 17:00 UTC with six registered objects. No manual invocation or deletion. Synthetic recovery exceeded 15 MiB of encrypted editions and included 1,024 profile rows. The new limits are 1,024 rows per relation, 3 MiB metadata, 16 MiB editions and 28 MiB per archive. The Drive session upload was simulated. Confirm scheduled readback, live rotation and manual preservation before owner review. No release credit. Overall progress remains 98%.
+
+2026-12-31 ICT. [Backup changes and planned cache optimization](docs/DECISIONS.md#nk-039--bounded-backup-growth-and-ci-cache-reuse) address the prior 64-row rejection, 8 MiB edition ceiling and per-source cache growth. The new regression cases initially failed on the former parser, upload method and cache policy. GitHub rejected the combined push before CI because the CLI lacks workflow scope. The backup change is separate. The weekly cache workflow and policy test remain local. The scheduled operator retained its earlier limits until the approved deployment above. No changes to the site, cloud plan, retention, manual archives or secrets. Keep scheduled rotation and preservation open at 98%.
 
 [CI #271](https://github.com/Akai-Sin/NovelKioku/actions/runs/52948921591) verified [94a9f79](https://github.com/Akai-Sin/NovelKioku/commit/94a9f79140197758952b68cdb5f83136a72c1840). Windows and Ubuntu passed installation, lint, typecheck, 223/223 tests each, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP and long-content browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, storage restore, aggregate backup review and erasure reconciliation. Windows skipped the three database steps. Ubuntu skipped Windows setup. No failures. Local Windows application checks passed. The operator signal runs on demand only. Seek separate authorization for current provider readings. The deployed application stays at 192a710.
 
