@@ -1,8 +1,9 @@
+import { archiveBytes, editionBytes } from "./limits.ts";
 import { Buffer } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
 import { requireValid, metadata } from "./hosted-schema.ts";
 
-export const maximum = 13 * 1024 * 1024;
+export const maximum = archiveBytes;
 const rsa = { name: "RSA-OAEP", hash: "SHA-256" };
 export const hash = (b: Uint8Array) =>
   createHash("sha256").update(b).digest("hex");
@@ -43,7 +44,7 @@ export async function seal(
     new TextEncoder().encode(payload),
   );
   const result = Buffer.concat([header, Buffer.from(body)]);
-  requireValid(result.length <= maximum);
+  requireValid(result.length + 32 <= maximum);
   return result;
 }
 
@@ -70,6 +71,7 @@ export async function cloudCapture(
         ),
     );
   }
+  const pending = new Map<string, { size: number; checksum: string }>();
   for (const {
     object_id: id,
     bytes,
@@ -82,7 +84,7 @@ export async function cloudCapture(
         /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
           id,
         ) &&
-        !data[id] &&
+        !pending.has(id) &&
         rows.stories.some((s) => s.author === author && s.id === story),
     );
     requireValid(
@@ -93,10 +95,20 @@ export async function cloudCapture(
         typeof checksum === "string",
     );
     total += bytes;
-    requireValid(total <= 8388608);
-    const b = await read(id, bytes);
-    requireValid(b.length === bytes && hash(b) === checksum);
-    data[id] = b.toString("base64");
+    requireValid(total <= editionBytes);
+    pending.set(id, { size: bytes, checksum });
+  }
+  // Validate the full budget before I/O. Bound concurrent object buffers.
+  const entries = [...pending];
+  for (let i = 0; i < entries.length; i += 4) {
+    const batch = await Promise.all(
+      entries.slice(i, i + 4).map(async ([id, { size, checksum }]) => {
+        const b = await read(id, size);
+        requireValid(b.length === size && hash(b) === checksum);
+        return [id, b.toString("base64")] as const;
+      }),
+    );
+    for (const [id, encoded] of batch) data[id] = encoded;
   }
   requireValid((await project()) === snapshot);
   return seal(publicKey, day, JSON.stringify({ day, keyBox, snapshot, data }));

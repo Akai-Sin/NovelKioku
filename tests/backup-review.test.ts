@@ -11,10 +11,11 @@ const report = {
 
 test("scheduled evidence needs a unique clean response and both registrations on the ICT day", () => {
   assert.equal(review(report, now), "reported");
+  assert.equal(review({ ...report, maxRows: 65, editionBytes: 9 * 1024 ** 2 }, now), "reported");
   for (const patch of [
     { day: "2026-12-31" }, { scheduled: false }, { responses: 0 },
     { responses: 2 }, { status: 503 }, { clean: false }, { verified: "true" },
-    { r2: false }, { drive: false }, { bytes: 0 }, { bytes: 14 * 1024 ** 2 },
+    { r2: false }, { drive: false }, { bytes: 0 }, { bytes: 29 * 1024 ** 2 },
   ]) assert.equal(review({ ...report, ...patch }, now), "investigate");
   for (const value of [null, [], {}, { ...report, maxRows: -1 }, { ...report, editionBytes: 0.1 }])
     assert.equal(review(value, now), "investigate");
@@ -22,7 +23,7 @@ test("scheduled evidence needs a unique clean response and both registrations on
 
 test("signal exhausted or nearly full snapshot limits even when today's job succeeded", () => {
   for (const patch of [
-    { maxRows: 64 }, { metadataBytes: 1024 ** 2 }, { editionBytes: 8 * 1024 ** 2 },
-    { bytes: 13 * 1024 ** 2 }, { maxRows: 63 },
+    { maxRows: 1024 }, { metadataBytes: 3 * 1024 ** 2 }, { editionBytes: 16 * 1024 ** 2 },
+    { bytes: 28 * 1024 ** 2 }, { maxRows: 615 },
   ]) assert.equal(review({ ...report, ...patch }, now), "capacity");
 });

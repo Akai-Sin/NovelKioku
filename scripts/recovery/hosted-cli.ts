@@ -1,3 +1,4 @@
+import { metadataBytes } from "./limits.ts";
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
@@ -10,7 +11,7 @@ function cli(args: string[]): unknown {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       timeout: 60000,
-      maxBuffer: 4194304,
+      maxBuffer: metadataBytes * 2 + 65536,
     }),
   );
 }

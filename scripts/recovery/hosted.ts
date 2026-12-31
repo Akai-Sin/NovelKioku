@@ -1,3 +1,4 @@
+import { archiveBytes, editionBytes } from "./limits.ts";
 import {
   createCipheriv,
   createDecipheriv,
@@ -173,7 +174,7 @@ export async function recover(
         /^[a-f0-9]{64}$/.test(checksum),
     );
     total += bytes;
-    requireValid(total <= 8388608);
+    requireValid(total <= editionBytes);
     const data = await read(id, bytes);
     const text = await cipher.open(
       1,
@@ -246,7 +247,7 @@ export function verifyEditionCopies(
 }
 
 const magic = Buffer.from("NKHOST01");
-export const limit = 13 * 1024 * 1024;
+export const limit = archiveBytes;
 export async function capture(
   snapshot: string,
   input: unknown,

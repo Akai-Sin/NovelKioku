@@ -1,3 +1,4 @@
+import { rowsPerRelation, metadataBytes } from "./limits.ts";
 import { Buffer } from "node:buffer";
 import { columns } from "./hosted-sql.ts";
 
@@ -10,7 +11,7 @@ export function record(value: unknown): asserts value is Row {
 }
 export function metadata(snapshot: unknown) {
   requireValid(
-    typeof snapshot === "string" && Buffer.byteLength(snapshot) <= 1048576,
+    typeof snapshot === "string" && Buffer.byteLength(snapshot) <= metadataBytes,
   );
   const parsed: unknown = JSON.parse(snapshot);
   record(parsed);
@@ -18,7 +19,7 @@ export function metadata(snapshot: unknown) {
   const rows: Record<string, Row[]> = {};
   for (const [name, fields] of Object.entries(columns)) {
     const list = parsed[name];
-    requireValid(Array.isArray(list) && list.length <= 64);
+    requireValid(Array.isArray(list) && list.length <= rowsPerRelation);
     const names = fields.split(",");
     for (const item of list) {
       record(item);

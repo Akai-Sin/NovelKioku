@@ -83,6 +83,63 @@ export async function driveStore(
   requireValid(access.scope === "https://www.googleapis.com/auth/drive.file");
   const headers = { Authorization: "Bearer " + access.access_token };
   const api = "https://www.googleapis.com/drive/v3/files";
+  async function upload(meta: string, bytes: Buffer) {
+    const endpoint = "https://www.googleapis.com/upload/drive/v3/files?uploadType=";
+    const fields = "&fields=id,version,shared,ownedByMe,headRevisionId";
+    if (bytes.length > 5_000_000) {
+      // One bounded transfer. Never persist the session URL or retry ambiguous writes.
+      const start = await request(endpoint + "resumable" + fields, {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Upload-Content-Type": "application/octet-stream",
+          "X-Upload-Content-Length": String(bytes.length),
+        },
+        body: meta,
+      });
+      const location = start.headers.get("location");
+      requireValid(location);
+      const url = new URL(location);
+      requireValid(
+        url.origin === "https://www.googleapis.com" &&
+          url.pathname === "/upload/drive/v3/files" &&
+          !url.username && !url.password && !!url.searchParams.get("upload_id"),
+      );
+      return (await request(url.href, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/octet-stream" },
+        body: new Uint8Array(bytes),
+      })).json();
+    }
+    const boundary = crypto.randomUUID();
+    const body = Buffer.concat([
+      Buffer.from(
+        "--" +
+          boundary +
+          "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+          meta +
+          "\r\n--" +
+          boundary +
+          "\r\nContent-Type: application/octet-stream\r\n\r\n",
+      ),
+      bytes,
+      Buffer.from("\r\n--" + boundary + "--\r\n"),
+    ]);
+    return (
+      await request(
+        endpoint + "multipart" + fields,
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": "multipart/related; boundary=" + boundary,
+          },
+          body: new Uint8Array(body),
+        },
+      )
+    ).json();
+  }
   const ids = new Map<string, string>();
   return {
     async list() {
@@ -167,34 +224,8 @@ export async function driveStore(
     },
     async create(name, bytes) {
       requireValid(!ids.has(name) && !ledger.known(name));
-      const boundary = crypto.randomUUID();
       const meta = JSON.stringify({ name, parents: [folder] });
-      const body = Buffer.concat([
-        Buffer.from(
-          "--" +
-            boundary +
-            "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
-            meta +
-            "\r\n--" +
-            boundary +
-            "\r\nContent-Type: application/octet-stream\r\n\r\n",
-        ),
-        bytes,
-        Buffer.from("\r\n--" + boundary + "--\r\n"),
-      ]);
-      const out: unknown = await (
-        await request(
-          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,shared,ownedByMe,headRevisionId",
-          {
-            method: "POST",
-            headers: {
-              ...headers,
-              "Content-Type": "multipart/related; boundary=" + boundary,
-            },
-            body: new Uint8Array(body),
-          },
-        )
-      ).json();
+      const out: unknown = await upload(meta, bytes);
       record(out);
       requireValid(
         typeof out.id === "string" &&

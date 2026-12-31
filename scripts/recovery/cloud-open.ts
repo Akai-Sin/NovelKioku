@@ -41,6 +41,7 @@ export async function openCloud(file: Buffer, day: string, privateKey: string) {
     );
     return JSON.parse(new TextDecoder("utf8", { fatal: true }).decode(plain));
   }
+  requireValid(file.length <= maximum);
   const value = await open(file.subarray(32), day);
   record(value);
   const { keyBox, snapshot, data } = value;

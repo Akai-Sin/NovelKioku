@@ -114,9 +114,16 @@ assert.doesNotMatch(
 assert.throws(() => metadata(JSON.stringify({ ...fixture, sessions: [] })));
 assert.throws(() =>
   metadata(
-    JSON.stringify({ ...fixture, profiles: Array(65).fill(row("profiles")) }),
+    JSON.stringify({ ...fixture, profiles: Array(1025).fill(row("profiles")) }),
   ),
 );
+const many = Array.from({ length: 1024 }, () => ({
+  ...row("profiles"), subject: randomUUID(), avatar: "a".repeat(1100),
+}));
+const expanded = JSON.stringify({ ...fixture, profiles: many });
+assert.equal(metadata(expanded).profiles.length, 1024);
+assert.throws(() => metadata(expanded + " ".repeat(3 * 1024 ** 2)));
+assert.match(query, /limit 1025/);
 const read = async (id: string, size: number) => {
   assert.equal(id, object);
   assert.equal(size, bytes.length);
@@ -183,12 +190,13 @@ await assert.rejects(
 await assert.rejects(restore(archive.subarray(0, -1), checkpoint));
 
 const large = Buffer.from(
-  text.replace("Một câu chuyện thử nghiệm.", "a".repeat(270000)),
+  text.replace("Một câu chuyện thử nghiệm.", "a".repeat(60 * 196608)),
 );
 const pieces = [
   JSON.stringify({ size: large.length, sha256: digest(large) }),
-  large.subarray(0, 196608).toString("base64"),
-  large.subarray(196608).toString("base64"),
+  ...Array.from({ length: Math.ceil(large.length / 196608) }, (_, i) =>
+    large.subarray(i * 196608, (i + 1) * 196608).toString("base64"),
+  ),
 ];
 const objects = new Map<string, Buffer>();
 const editions = await Promise.all(
@@ -284,6 +292,34 @@ const priv = pair.privateKey
 const box = (await seal(pub, "application", JSON.stringify(input))).toString(
   "base64",
 );
+if (process.argv[2] !== "isolated") {
+  const big = JSON.stringify({ ...fixture, editions, profiles: many });
+  const total = editions.reduce((sum, e) => sum + e.bytes, 0);
+  assert.ok(total > 15 * 1024 ** 2);
+  let reads = 0;
+  const oversized = JSON.stringify({
+    ...fixture,
+    editions: [
+      ...editions,
+      ...editions.slice(1, 6).map((e) => ({ ...e, object_id: randomUUID() })),
+    ],
+  });
+  await assert.rejects(cloudCapture(today, pub, box, async () => oversized,
+    async (id) => { reads++; return load(id); }));
+  assert.equal(reads, 0);
+  let active = 0, peak = 0;
+  const sealed = await cloudCapture(today, pub, box, async () => big, async (id) => {
+    active++;
+    peak = Math.max(active, peak);
+    const part = await load(id);
+    active--;
+    return part;
+  });
+  assert.equal(peak, 4);
+  const stage = await openCloud(Buffer.concat([randomBytes(32), sealed]), today, priv);
+  assert.deepEqual(stage.objects, objects);
+  assert.equal(stage.rows.profiles.length, 1024);
+}
 const cloud = Buffer.concat([
   randomBytes(32),
   await cloudCapture(today, pub, box, async () => snapshot, read),
@@ -635,6 +671,35 @@ try {
     await assert.rejects(store.create(next, data));
     assert(!fresh.known(next));
   }
+  const largeFile = Buffer.alloc(6 * 1024 ** 2, 1);
+  const session = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=test";
+  const response = {
+    ...receipt, version: "2", size: String(largeFile.length),
+    sha256Checksum: createHash("sha256").update(largeFile).digest("hex"),
+  };
+  let location = "https://example.invalid/upload";
+  let sends = 0;
+  const fresh = registry([], async () => {});
+  const largeStore = await driveStore(credentials, fresh);
+  globalThis.fetch = async (url, init) => {
+    if (init?.method === "POST") {
+      assert.match(String(url), /uploadType=resumable/);
+      return new Response(null, { headers: { location } });
+    }
+    if (init?.method === "PUT") {
+      sends++;
+      assert.equal(String(url), session);
+      assert.deepEqual(init.body, new Uint8Array(largeFile));
+    } else assert.match(String(url), /newDriveID/);
+    return Response.json(response);
+  };
+  await assert.rejects(largeStore.create(next, largeFile));
+  assert.equal(sends, 0);
+  assert(!fresh.known(next));
+  location = session;
+  await largeStore.create(next, largeFile);
+  assert.equal(sends, 1);
+  assert(fresh.matches(next, "newDriveID:2"));
 } finally {
   globalThis.fetch = originalFetch;
 }

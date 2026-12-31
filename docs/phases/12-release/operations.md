@@ -36,9 +36,11 @@ Use fresh account-wide readings in consistent units. [Quota checks](../../../src
 | Google Drive | Check shared account space and the private Database folder. Reserve room for a new copy before pruning. Count manual uploads and trash against space when applicable. Keep Recovery and its password separate. |
 | Resend | Compare daily and monthly sends with current plan allowances and application reservations of 80 and 2,200 respectively. Do not consume recovery mail capacity for test alerts. |
 
-The [snapshot parser](../../../scripts/recovery/hosted-schema.ts) allows 64 rows **per relation** and 1 MiB of projected metadata. [Capture](../../../scripts/recovery/cloud-seal.ts) also limits total encrypted editions to 8 MiB and the sealed archive to 13 MiB. At 128 KiB per encrypted object, 64 objects exhaust 8 MiB. Revisions and split parts each count. A high-volume reader table can reach 64 rows even with few stories. These limits can stop backups well before provider storage fills. Do not drop rows, revisions or history to fit. Escalate a change to the backup design separately.
+Check the [deployment record](../../../PROJECT_STATUS.md) first. Until the updated function is deployed, the original limits of 64 rows per relation, 1 MiB metadata, 8 MiB editions and 13 MiB per archive still govern scheduled work. Run the matching operator revision.
 
-At five complete pairs, reserve the sixth before deletion. Six 13 MiB archives occupy 78 MiB per destination under the 1 GiB scheduled cap. This estimate excludes manual files, orphans and other account usage. The local report cannot measure remaining provider space.
+The [snapshot parser](../../../scripts/recovery/hosted-schema.ts) allows 1,024 rows **per relation** and 3 MiB of projected metadata. [Capture](../../../scripts/recovery/cloud-seal.ts) also limits total encrypted editions to 16 MiB and the sealed archive to 28 MiB. At 128 KiB per encrypted object, 128 objects exhaust 16 MiB. Revisions and split parts each count. A high-volume reader table can reach 1,024 rows even with few stories. These limits can stop backups well before provider storage fills. Do not drop rows, revisions or history to fit. Escalate a change to the backup design separately.
+
+At five complete pairs, reserve the sixth before deletion. Six 28 MiB archives occupy 168 MiB per destination under the 1 GiB scheduled cap. This estimate excludes manual files, orphans and other account usage. At 16 MiB daily, 31 complete captures read 496 MiB of editions before retries and other traffic. Review actual shared egress and runtime before scaling. The local report cannot measure remaining provider space.
 
 ## Operator and recovery checklist
 

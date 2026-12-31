@@ -1,3 +1,4 @@
+import { rowsPerRelation, metadataBytes, editionBytes } from "./limits.ts";
 import { readFileSync } from "node:fs";
 import { conservative } from "../../src/modules/storage/quota.ts";
 import { maximum } from "./cloud-seal.ts";
@@ -17,13 +18,13 @@ export function review(value: unknown, now: Date) {
   let pressure = false;
   for (const [amount, limit] of [
     [row.bytes, maximum],
-    [row.maxRows, 64],
-    [row.metadataBytes, 1024 ** 2],
-    [row.editionBytes, 8 * 1024 ** 2],
+    [row.maxRows, rowsPerRelation],
+    [row.metadataBytes, metadataBytes],
+    [row.editionBytes, editionBytes],
   ] as const) {
     if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0)
       return "investigate";
-    if (amount === 0 && limit !== 8 * 1024 ** 2) return "investigate";
+    if (amount === 0 && limit !== editionBytes) return "investigate";
     if (amount * 100 >= limit * conservative.background) pressure = true;
   }
   return pressure ? "capacity" : "reported";

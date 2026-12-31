@@ -1,3 +1,4 @@
+import { rowsPerRelation, metadataBytes } from "./limits.ts";
 // Static projections only. Never serialize a whole auth or session row.
 export const columns = {
   settings: "singleton,fingerprint",
@@ -31,17 +32,18 @@ const aggregate = (from: string) =>
   from +
   " r),'[]'::jsonb)";
 export const query =
-  "select jsonb_build_object(" +
+  "with bounded_payload as materialized (select jsonb_build_object(" +
   entries
     .map(
       ([name, fields]) =>
         "'" +
         name +
         "'," +
-        aggregate("(select " + fields + " from " + source(name) + " limit 65)"),
+        aggregate("(select " + fields + " from " + source(name) + " limit " + (rowsPerRelation + 1) + ")"),
     )
     .join(",") +
-  ")::text as snapshot where not exists(select from nk_accounts.recovery where busy is not null)";
+  ")::text as snapshot where not exists(select from nk_accounts.recovery where busy is not null)) " +
+  "select snapshot from bounded_payload where octet_length(snapshot) <= " + metadataBytes;
 
 // Isolated Ubuntu schema drill. Confidential records must never reach CI.
 export function drill(snapshot: string) {
