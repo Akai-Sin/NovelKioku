@@ -4,11 +4,11 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended attempt failed. Successful unattended readback and live rotation remain pending.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended attempt failed. [Unattended creation and readback](#scheduled-backup-investigation) passed on 2026-12-31 ICT. Live rotation and preservation checks remain pending.
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) performance and metadata checked on the hosted site. Scheduled creation and rotation remain open. |
+| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) performance and metadata checked on the hosted site. Scheduled creation verified. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -63,12 +63,16 @@ The local Windows repeat passed all application checks. Build inventory covered 
 
 Deferred evidence for separate owner acceptance. Keep each item open until its evidence is recorded.
 
-- [ ] Verify an unattended midnight ICT run created a fresh pair. Match the scheduled dispatch to HTTP 200 and verified true, confirm stable Drive identity and version, and independently read and compare both authenticated copies.
+- [x] [Verified on 2026-12-31](#scheduled-backup-investigation) that an unattended midnight ICT run created a fresh pair. Match the scheduled dispatch to HTTP 200 and verified true, confirm stable Drive identity and version, and independently read and compare both authenticated copies.
 - [ ] After six successful daily generations, verify both destinations retain exactly the five newest automatic dates and only the oldest enrolled pair was removed. Count actual generations, not elapsed days.
 - [ ] Compare manual and unrelated files before and after rotation. Verify their identities and contents are preserved. Do not force a deletion to obtain evidence.
 - [ ] Present the outstanding results to the owner for explicit 12.2 acceptance. Keep cutover and release separate.
 
 ### Scheduled backup investigation
+
+2026-12-31 ICT. The active cron dispatched at 00:00:00.158 ICT. The single matching response returned HTTP 200 for the correct day with verified true, no error and no timeout. The function authenticated the dated archive and checked both uploads by readback. The registry grew from two to three pairs. Drive creation was at 00:00:09 ICT.
+
+Independent read-only verification matched R2 object identity and Drive file ID and version against the registry. Drive remained private in Database and the version matched before and after download. The first probe assumed a Content-Length header. It was absent, so the bounded project reader verified the actual stream length instead. Both encrypted copies matched byte for byte and by SHA-256. No catch-up, deletion or restore. After the sixth successful generation verify the five newest pairs and preservation of manual and unrelated files, then request owner acceptance. Overall progress remains 98%.
 
 2026-12-30 ICT. One owner-requested signed retry using the deployed fix returned HTTP 200 with verified true and no timeout. The existing Drive version matched the registry. Both encrypted copies passed date authentication and byte comparison. The registry stayed at two pairs. No new upload, overwrite or rotation. This verifies same-day readback only. Progress stays at 98% pending unattended creation, readback, rotation and owner acceptance.
 
