@@ -8,17 +8,19 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) Larger snapshots verified in isolation. Daily producer deployed. First scheduled run with the new producer pending. Scheduled creation verified. Rotation remains open. |
+| Last verified update | 2027-01-01 ICT · [Release preparation](#release-preparation) Weekly cache creation verified on both runners. Larger snapshots verified in isolation. Daily producer deployed. First scheduled run with the new producer pending. Scheduled creation verified. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [550591d](https://github.com/Akai-Sin/NovelKioku/commit/550591d0be6976fb5f34ed3f52738545ddecca2e) on main. |
-| Latest CI results | [#272](https://github.com/Akai-Sin/NovelKioku/actions/runs/52995940595) passed on Windows and Ubuntu. |
+| Latest verified commit | [74c18f0](https://github.com/Akai-Sin/NovelKioku/commit/74c18f0b47ccb17e120fe2dba832be6413b0fd54) on main. |
+| Latest CI results | [#273](https://github.com/Akai-Sin/NovelKioku/actions/runs/53006882502) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 192a710 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+CI [#273](https://github.com/Akai-Sin/NovelKioku/actions/runs/53006882502) verified [74c18f0](https://github.com/Akai-Sin/NovelKioku/commit/74c18f0b47ccb17e120fe2dba832be6413b0fd54) on main. Windows and Ubuntu each passed frozen install, lint, typecheck, 223/223 tests, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser checks. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, Auth and Storage recovery, backup review and erasure reconciliation. Windows skipped three database steps and Ubuntu skipped Windows setup as intended. No failures. Both runners missed the new weekly keys and saved Turbopack caches after smoke checks (Windows 43,341,826 bytes, Linux 43,720,782 bytes). The 10 GB limit is unchanged. Check reuse and skipped saves on the next compatible main push. Live rotation, manual archive preservation and owner acceptance remain open at 98%.
 
 [CI #272](https://github.com/Akai-Sin/NovelKioku/actions/runs/52995940595) verified [550591d](https://github.com/Akai-Sin/NovelKioku/commit/550591d0be6976fb5f34ed3f52738545ddecca2e). Both Windows and Ubuntu passed frozen install, lint, typecheck, 223/223 tests each, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP smoke and long-content browser tests. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, Auth and Storage restore, aggregate review and erasure checks. Windows skipped three database steps. Ubuntu skipped Windows setup. No failures. Both reused the earlier cache policy. Local Windows application checks passed with the pending cache guard.
 
