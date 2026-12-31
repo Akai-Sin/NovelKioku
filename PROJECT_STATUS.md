@@ -8,17 +8,21 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) performance and metadata checked on the hosted site. Scheduled creation verified. Rotation remains open. |
+| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) E regression and F isolated integrity checks passed. Scheduled creation verified. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [192a710](https://github.com/Akai-Sin/NovelKioku/commit/192a7105568efc1ff45e7a91b187703f2db2c616) on main. |
-| Latest CI results | [#268](https://github.com/Akai-Sin/NovelKioku/actions/runs/52681517331) passed on Windows and Ubuntu. |
+| Latest verified commit | [f6fc7cf](https://github.com/Akai-Sin/NovelKioku/commit/f6fc7cf8f30939f9fb9520494835384911039962) on main. |
+| Latest CI results | [#270](https://github.com/Akai-Sin/NovelKioku/actions/runs/52936008181) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 192a710 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+2026-12-31 ICT. [CI #270](https://github.com/Akai-Sin/NovelKioku/actions/runs/52936008181) tested [f6fc7cf](https://github.com/Akai-Sin/NovelKioku/commit/f6fc7cf8f30939f9fb9520494835384911039962) with js-yaml 4.3.3 in the ESLint tree. Windows and Ubuntu passed frozen install, lint, typecheck, 221/221 tests each, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP and browser smoke including foreground frames and long content. Local Windows application checks also passed. Windows skipped three database steps. Ubuntu skipped Windows setup and passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, Auth and Storage restore and erasure reconciliation. No failures.
+
+E passed within the automated scope. Desktop and narrow reader checks sampled simulated foreground changes after navigation and scroll restoration. F passed for synthetic single and segmented editions, scoped primary and replica inventories, catalog drift and cover field contracts. No real-device retest, external login, live inventory or provider writes. The deployed app remains at 192a710. Keep overall progress at 98%. Verify actual rotation and preservation before 12.2 owner review. G through J remain planned.
 
 [CI #269](https://github.com/Akai-Sin/NovelKioku/actions/runs/52935563745) tested [2666889](https://github.com/Akai-Sin/NovelKioku/commit/26668892001d31190473ef9c3b2457bfe28d0f51). Windows and Ubuntu passed installation, lint, typecheck, 221/221 tests each and storage benchmarks. Both failed audit on the high-severity [js-yaml advisory](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) in the ESLint dependency tree. License listing, database checks, Next cache, build, smoke and setup-node post-step skipped. Ubuntu also skipped Windows setup. Local production-only audit was clean. Update the transitive lock to the patched release and repeat all gates before crediting E or F. Rotation remains open at 98%.
 
