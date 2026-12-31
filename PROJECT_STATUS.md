@@ -8,17 +8,19 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) E regression and F isolated integrity checks passed. Scheduled creation verified. Rotation remains open. |
+| Last verified update | 2026-12-31 ICT · [Release preparation](#release-preparation) G offline checks and H documentation verified. Live meters pending. Scheduled creation verified. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
-| Latest verified commit | [f6fc7cf](https://github.com/Akai-Sin/NovelKioku/commit/f6fc7cf8f30939f9fb9520494835384911039962) on main. |
-| Latest CI results | [#270](https://github.com/Akai-Sin/NovelKioku/actions/runs/52936008181) passed on Windows and Ubuntu. |
+| Latest verified commit | [94a9f79](https://github.com/Akai-Sin/NovelKioku/commit/94a9f79140197758952b68cdb5f83136a72c1840) on main. |
+| Latest CI results | [#271](https://github.com/Akai-Sin/NovelKioku/actions/runs/52948921591) passed on Windows and Ubuntu. |
 | Deployment status | Manually promoted 192a710 on Vercel Hobby. Home and privacy on novelkioku.com link to the tested source. |
 
 ## Operational readiness
 
 ### Release preparation
+
+[CI #271](https://github.com/Akai-Sin/NovelKioku/actions/runs/52948921591) verified [94a9f79](https://github.com/Akai-Sin/NovelKioku/commit/94a9f79140197758952b68cdb5f83136a72c1840). Windows and Ubuntu passed installation, lint, typecheck, 223/223 tests each, storage benchmarks, audit with no known vulnerabilities, license listing, build, HTTP and long-content browser smoke. Ubuntu passed PostgreSQL baseline and rollback, isolated Supabase history, replay, access, storage restore, aggregate backup review and erasure reconciliation. Windows skipped the three database steps. Ubuntu skipped Windows setup. No failures. Local Windows application checks passed. The operator signal runs on demand only. Seek separate authorization for current provider readings. The deployed application stays at 192a710.
 
 2026-12-31 ICT. [G operations and H documentation](docs/phases/12-release/operations.md) add an on-demand aggregate review, operator checklist and unpublished notes. No scheduler, application, deployment or plan changes. The [dated capacity readings](#owner-review-and-free-capacity) are historical. Current account-wide meters and Drive free space remain unverified. The last verified 27,001-byte pair projects to 162,006 bytes per destination for six equal generations, excluding other files. Check the 64-row relation and 8 MiB edition limits independently. Reconcile public retention wording before release. Keep rotation, manual preservation and owner review open at 98%.
 
