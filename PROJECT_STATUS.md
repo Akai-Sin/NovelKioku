@@ -4,11 +4,11 @@
 
 The owner selected a cloud-only schedule and approved a public privacy notice before Google OAuth activation.
 
-The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended attempt failed. [Unattended creation and readback](#scheduled-backup-investigation) passed on 2026-12-31 ICT. Live rotation and preservation checks remain pending.
+The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.md#hosted-recovery-drill) is in progress. The cloud-only job is active at 00:00 ICT with a 1 GiB scheduled archive limit per destination. The owner selected retention of five automatic generations plus the separate manual archive. The first unattended attempt failed. [Unattended creation and readback](#scheduled-backup-investigation) passed on 2026-12-31 and 2027-01-01 ICT. Live rotation and preservation checks remain pending.
 
 | Field | Evidence |
 | --- | --- |
-| Last verified update | 2027-01-01 ICT · [Release preparation](#release-preparation) Weekly cache creation verified on both runners. Larger snapshots verified in isolation. Daily producer deployed. First scheduled run with the new producer pending. Scheduled creation verified. Rotation remains open. |
+| Last verified update | 2027-01-01 ICT · [Release preparation](#release-preparation) Weekly cache creation verified on both runners. Larger snapshots verified in isolation. Daily producer deployed. First scheduled run with the new producer verified on both providers. Four automatic pairs confirmed. Rotation remains open. |
 | Current phase | [12.2 production readiness](docs/phases/12-release/phase-12-production-release.md#122--production-readiness) in progress. No cutover or release. |
 | Verified progress | 98% weighted. Phases 01–11 accepted at their documented scopes. Only 12.1 of the three release checkpoints has owner acceptance. |
 | Current development baseline | [main](https://github.com/Akai-Sin/NovelKioku/tree/main), strict TypeScript and pnpm, PostgreSQL 17.12. See the runtime pins and [architecture](ARCHITECTURE.md). No official release. |
@@ -89,6 +89,8 @@ Deferred evidence for separate owner acceptance. Keep each item open until its e
 - [ ] Present the outstanding results to the owner for explicit 12.2 acceptance. Keep cutover and release separate.
 
 ### Scheduled backup investigation
+
+2027-01-01 00:00 ICT. The first scheduled run after the producer update passed the daily review. One clean HTTP 200 response confirmed the expected date and verified flag. Both registration checks passed. Independent read-only checks matched four automatic pairs by registered identity, date and size. The new R2 and Google Drive archives matched byte for byte and by SHA-256. The Drive file was private in Database and its registered version was stable across download. No retry, deletion or restore was requested. At the sixth successful generation, verify that only the five newest automatic pairs remain and manual and unrelated files are unchanged. Phase 12.2 remains open pending rotation evidence and owner acceptance. Overall progress remains 98%.
 
 2026-12-31 ICT. The active cron dispatched at 00:00:00.158 ICT. The single matching response returned HTTP 200 for the correct day with verified true, no error and no timeout. The function authenticated the dated archive and checked both uploads by readback. The registry grew from two to three pairs. Drive creation was at 00:00:09 ICT.
 
