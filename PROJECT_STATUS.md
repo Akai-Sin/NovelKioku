@@ -20,6 +20,8 @@ The [hosted recovery drill](docs/phases/12-release/phase-12-production-release.m
 
 ### Release preparation
 
+2026-12-31 ICT. The owner approved [12.3E–J](docs/phases/12-release/phase-12-production-release.md#123--cutover-and-release). E and F started with [isolated checks](TESTING.md#release-regression-and-integrity) against 192a710. A one-chapter fixture initially passed offline capture with a catalog count of two. The corrected verifier rejects this mismatch. No application, architecture, deployment, provider, retention or billing changes. Live reconciliation and physical device checks remain separate. Keep 12.2 open pending rotation, preservation and owner review.
+
 2026-12-31 ICT. Owner-approved manual promotion of 192a710 to novelkioku.com after CI #268. Vercel Hobby, sin1, deployment dpl_DTchTePjkMzTpvQbb6AVCk8ykxZ1. The first promotion linked to the repository root. Rebuilding the same source with the commit SHA supplied at build and runtime fixed the source link. Health returned 200. Public story and privacy pages had canonical and Open Graph metadata, absent on login, account and history. API crawler exclusion and pre-release noindex remain active.
 
 Chrome guest navigation on the live domain from one Windows machine. One warmup and five measured loads per page and viewport per build. Median first contentful paint in ms, 6088362 → 192a710.

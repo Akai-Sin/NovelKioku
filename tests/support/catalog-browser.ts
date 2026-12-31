@@ -5,6 +5,43 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Browser } from "playwright-core";
 
+async function checkReaderReturn(page: import("playwright-core").Page) {
+  const stable = await page.locator("[data-reading-key]").evaluate(async (body) => {
+    const offset = scrollY;
+    const first = body.querySelector("p");
+    const text = body.textContent;
+    const size = first && getComputedStyle(first).fontSize;
+    const title = document.title;
+    const url = location.href;
+    const previous = Object.getOwnPropertyDescriptor(document, "visibilityState");
+    try {
+      for (const state of ["hidden", "visible", "hidden", "visible"]) {
+        Object.defineProperty(document, "visibilityState", {
+          configurable: true,
+          value: state,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+        for (let frame = 0; frame < 3; frame++) {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          if (
+            !first?.isConnected || !first.getClientRects().length ||
+            !text || body.textContent !== text ||
+            getComputedStyle(first).fontSize !== size ||
+            document.title !== title || location.href !== url ||
+            Math.abs(scrollY - offset) > 1 ||
+            document.querySelector('input[type="password"]')
+          ) return false;
+        }
+      }
+      return true;
+    } finally {
+      if (previous) Object.defineProperty(document, "visibilityState", previous);
+      else Reflect.deleteProperty(document, "visibilityState");
+    }
+  });
+  assert.ok(stable, "Reader changed across foreground frames");
+}
+
 export async function catalog(browser: Browser, origin: string) {
   await accountReadiness(browser,origin);
   await personalBrowser(browser, origin);
@@ -416,6 +453,7 @@ export async function catalog(browser: Browser, origin: string) {
   await page.locator(".chapter-bottom").getByText("Chương sau").click();
   await check("/novel/1001/chapter/2");
   await page.getByRole("heading", { name: "Một tách trà", exact: true }).waitFor();
+  await checkReaderReturn(page);
   assert.equal(await page.title(), "Một tách trà · Sau cơn mưa · NovelKioku");
   assert.equal(await page.locator('head link[rel="canonical"]').getAttribute("href"),
     "https://novelkioku.com/novel/1001/chapter/2");
@@ -931,6 +969,8 @@ export async function catalog(browser: Browser, origin: string) {
     );
     await mobile.reload();
     await mobile.waitForFunction(() => Math.abs(window.scrollY - 545) <= 1);
+    await checkReaderReturn(mobile);
+    console.log("READER_FOREGROUND_FRAMES_OK");
     await mobile.goto(origin + "/novel/1001");
     await mobile.locator(marker).waitFor();
     await mobile.reload();

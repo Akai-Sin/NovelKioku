@@ -16,7 +16,7 @@ import {
   partBytes,
   slotBytes,
 } from "../../src/lib/story-transfer.ts";
-import { story } from "../../src/lib/story.ts";
+import { coverSource, story } from "../../src/lib/story.ts";
 import { metadata as parse, record, requireValid } from "./hosted-schema.ts";
 import { isDeepStrictEqual } from "node:util";
 
@@ -109,7 +109,13 @@ export async function recover(
   const decoded = new Map<unknown, string>();
   const versions = new Map(rows.editions.map((e) => [e.version, e]));
   requireValid(versions.size === rows.editions.length);
+  const heads = new Map(rows.stories.map((s) => [s.head, s]));
+  requireValid(heads.size === rows.stories.length);
   for (const s of rows.stories) {
+    requireValid(
+      (s.cover === null && s.thumbnail === null) ||
+        (coverSource(s.cover) && coverSource(s.thumbnail, 9600)),
+    );
     requireValid(
       Number.isSafeInteger(s.id) &&
         s.erasing === null &&
@@ -190,8 +196,21 @@ export async function recover(
     const parts = rows.editions
       .filter((p) => p.base === e.version && p.segment !== null)
       .sort((a, b) => Number(a.segment) - Number(b.segment));
+    const verifyStory = (data: unknown) => {
+      const content = story(data);
+      requireValid(content);
+      const current = heads.get(e.version);
+      if (current) {
+        requireValid(
+          current.chapters === content.chapters.length &&
+            current.title === content.title &&
+            current.visible === content.visible,
+        );
+      }
+    };
     if (!info) {
-      requireValid(!parts.length && story(value));
+      requireValid(!parts.length);
+      verifyStory(value);
       continue;
     }
     requireValid(parts.length === Math.ceil(info.size / partBytes));
@@ -205,14 +224,25 @@ export async function recover(
         return part;
       }),
     );
-    requireValid(
-      digest(full) === info.sha256 &&
-        story(
-          JSON.parse(new TextDecoder("utf8", { fatal: true }).decode(full)),
-        ),
-    );
+    requireValid(digest(full) === info.sha256);
+    verifyStory(JSON.parse(new TextDecoder("utf8", { fatal: true }).decode(full)));
   }
   return { rows, objects };
+}
+
+// Only compare complete, edition-scoped inventories from the same snapshot.
+// Unrelated buckets and manual backups are never in scope.
+export function verifyEditionCopies(
+  authenticated: ReadonlyMap<string, Buffer>,
+  primary: ReadonlyMap<string, Buffer>,
+  replica: ReadonlyMap<string, Buffer>,
+) {
+  for (const inventory of [primary, replica]) {
+    requireValid(inventory.size === authenticated.size);
+    for (const [id, bytes] of authenticated) {
+      requireValid(inventory.get(id)?.equals(bytes));
+    }
+  }
 }
 
 const magic = Buffer.from("NKHOST01");

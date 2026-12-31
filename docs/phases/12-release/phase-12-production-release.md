@@ -69,6 +69,17 @@ The owner authorized these preparatory reviews on 2026-12-30 ICT while the 12.2 
 | 12.3C performance | Measure shelf selection and newest-story ranking on synthetic catalogs. Preserve visible order, missing items, cover geometry and reading continuity. Check browser and build regressions separately. |
 | 12.3D SEO | Check public titles, descriptions, canonical URLs and Open Graph on direct and local navigation. Keep pre-release noindex and private metadata isolation. Review sitemap candidates offline only. |
 
+The owner approved the remaining preparation sequence on 2026-12-31 ICT. E and F are active. G through J are planned. Keep the accepted interface, architecture, manual deployment and free plans. These reviews do not authorize provider access, live writes, cutover or release.
+
+| Stage | Evidence to prepare |
+| --- | --- |
+| 12.3E regression | [Run the regression matrix](../../../TESTING.md#release-regression-and-integrity) for account protection, authoring, import and export, reader state, personal library and notifications. Compare desktop and narrow layouts on reload, navigation and foreground return. Distinguish simulated events from real device checks. |
+| 12.3F integrity | Verify authenticated editions against the current catalog and two complete scoped inventories in isolation. Reject missing or orphaned objects, damaged parts, chapter count drift and incomplete artwork. Separate any later authorized read-only provider reconciliation from fixtures. Never repair or delete automatically. |
+| 12.3G operations | Review provider quotas, growth, free headroom and backup failure alerts. Record unknown meters and defer work before exhaustion. |
+| 12.3H documentation | Reconcile README, roadmap, handoff, status, operator and recovery instructions, privacy, licensing and draft release notes. |
+| 12.3I rollback | Identify a known good deployment, rehearse isolated rollback and single-provider loss, and verify restored application state and erasure receipts. |
+| 12.3J final review | Match the candidate, deployment and runtime package inventory. Consolidate evidence, limitations and outstanding owner decisions. |
+
 Before enabling discovery, obtain release approval and coordinate HTTP and HTML robot directives. Review the sitemap preview against a current public projection, exclude private, erasing and sample rows, and verify the final public URLs before publishing a sitemap. The crawler policy does not provide access control.
 
 Repeat affected checks if the candidate changes. Reconfirm live revocation, deletion reconciliation, rollback, quota headroom and deployment inventory before promotion. See the [review record](../../../PROJECT_STATUS.md#release-preparation).

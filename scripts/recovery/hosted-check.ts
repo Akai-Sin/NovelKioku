@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { digest, keyring } from "../../src/infrastructure/postgres/envelope.ts";
-import { capture, restore, metadata, reconcileStories } from "./hosted.ts";
+import { capture, restore, metadata, reconcileStories, verifyEditionCopies } from "./hosted.ts";
 import { columns, query } from "./hosted-sql.ts";
 import { verifyHostedStage } from "./verify-hosted-stage.ts";
 
@@ -146,6 +146,33 @@ const recovered = await restore(archive, checkpoint);
 assert.equal(recovered.snapshot, snapshot);
 assert.deepEqual(recovered.keys, input);
 assert.deepEqual(recovered.objects.get(object), bytes);
+// Check the current catalog projection against authenticated story content.
+const artwork = "data:image/webp;base64,UklGRgAA";
+for (const patch of [
+  { chapters: 2 },
+  { visible: true },
+  { title: "Khác" },
+  { cover: artwork },
+  { thumbnail: artwork },
+  { cover: artwork, thumbnail: "invalid" },
+]) {
+  await assert.rejects(
+    capture(
+      JSON.stringify({ ...fixture, stories: [{ ...fixture.stories[0], ...patch }] }),
+      input,
+      read,
+    ),
+    /Invalid recovery input/,
+  );
+}
+await capture(
+  JSON.stringify({
+    ...fixture,
+    stories: [{ ...fixture.stories[0], cover: artwork, thumbnail: artwork }],
+  }),
+  input,
+  read,
+);
 const other = await capture(snapshot, input, read);
 await assert.rejects(restore(other.archive, checkpoint));
 const damaged = Buffer.from(archive);
@@ -195,9 +222,34 @@ const multi = await capture(
   input,
   load,
 );
-assert.deepEqual(
-  (await restore(multi.archive, multi.checkpoint)).objects,
-  objects,
+const restoredParts = (await restore(multi.archive, multi.checkpoint)).objects;
+assert.deepEqual(restoredParts, objects);
+const replica = new Map([...objects].map(([id, part]) => [id, Buffer.from(part)]));
+verifyEditionCopies(restoredParts, objects, replica);
+const firstPart = editions[1]?.object_id;
+assert.ok(firstPart);
+const missing = new Map(replica);
+missing.delete(firstPart);
+const orphan = randomUUID();
+const corrupt = Buffer.from(objects.get(firstPart) ?? []);
+assert.ok(corrupt.length);
+corrupt[0] = (corrupt[0] ?? 0) ^ 1;
+for (const mismatch of [
+  missing,
+  new Map(replica).set(orphan, corrupt),
+  new Map(missing).set(orphan, corrupt),
+  new Map(replica).set(firstPart, corrupt),
+]) {
+  assert.throws(() => verifyEditionCopies(restoredParts, objects, mismatch));
+  assert.throws(() => verifyEditionCopies(restoredParts, mismatch, replica));
+}
+await assert.rejects(
+  capture(
+    JSON.stringify({ ...fixture, stories: [{ ...fixture.stories[0], chapters: 2 }], editions }),
+    input,
+    load,
+  ),
+  /Invalid recovery input/,
 );
 await assert.rejects(
   capture(

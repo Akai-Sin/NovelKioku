@@ -486,6 +486,13 @@ Run `node --test tests/new-publications.test.ts` and the standard build and smok
 
 Compare [standing interface rules](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) on home, catalog, library, detail, reader and account. Check metadata in initial HTML and after native history changes. Match the visible chapter before checking the tab title. Public canonical URLs omit queries. Personal views must clear canonical and Open Graph tags. Confirm pre-release noindex and the API crawler exclusion. Exercise the sitemap preview only with synthetic listings, including hidden, erasing, duplicate and invalid rows. No live submission.
 
+## Release regression and integrity
+
+Use the standard Windows and Ubuntu checks and synthetic fixtures only. Compare the [accepted interface](docs/phases/12-release/phase-12-design-direction.md#standing-interface-rules) with deployed source 192a710. No UI changes are intended.
+
+- E — Run `pnpm test` and `pnpm smoke` after building. Check account readiness, session and factor tests, private draft, batch edit, export round trip, personal library, synchronized reading and notices. Require READER_FOREGROUND_FRAMES_OK alongside existing navigation and reload checks. Sample two simulated hide/show cycles on desktop after chapter navigation and at narrow width after restoring scroll and font size. Check paragraph continuity, geometry, URL, title and absence of a password form. These samples cannot certify every frame, device or external sign-in flow.
+- F — Run `node --test tests/hosted-recovery.test.ts`. Compare the authenticated current edition with title, visibility and chapter count, including reassembled content. Require both optional cover fields together within their WebP data URL contracts. This validates shape, not image decoding. Compare the restored encrypted object set with two complete synthetic edition inventories. Exercise missing, extra, substituted and corrupt objects on either side. Never pass a whole bucket or an incomplete listing. The isolated Ubuntu job also exercises storage recovery and erasure reconciliation. No live inventory, plaintext export or automated repair.
+
 ## Daily backup checks
 
 Run `node --test tests/security.test.ts` with Git available. Synthetic paths exercise repository exclusions for recovery archives, DPAPI files and Google OAuth downloads, including nested files. The tracked-file check also rejects restricted names added by force. Keep real operator files outside the checkout.
